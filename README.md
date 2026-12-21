@@ -19,7 +19,7 @@ cd ../..
 bun run dev
 ```
 
-Open [the game](http://127.0.0.1:5298/) or [the campus viewer](http://127.0.0.1:5298/campus.html?mode=sandbox) in a WebGL 2 browser. Vite forwards API requests to Bun on port 3022. Use **WASD** to move, **E** for the car, **F** to fly and **Esc** for the map.
+Open [the game](http://127.0.0.1:5298/) or [the campus viewer](http://127.0.0.1:5298/campus.html?mode=sandbox) in a WebGL 2 browser. Vite forwards API requests to Bun on port 3022. Click the scene to look around with the mouse. Press **Esc** to release it, then **Esc** again to open the map. Use **WASD** to move, **E** for the electric sports car and **F** to launch or land under the canopy.
 
 ## Build and verify
 
@@ -46,3 +46,5 @@ Run either the dev server or the built server on port 3022. The build commands w
 | [nginx-routing](nginx-routing/) | Production manifest, Nginx routes and systemd units |
 
 See the [game guide](services/world-xmu/not-code/README.md), [Blender source and validation notes](services/world-xmu/models/SANDBOX.md), [visual reference gallery](services/world-xmu/real-world/README.md) and [project skills](.agents/README.md). Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0. The scene is an approximation for exploration.
+
+Reference photos belong to their respective creators. Check the [source and rights notes](services/world-xmu/real-world/sources.json) before reuse. Some images have no verified redistribution license.

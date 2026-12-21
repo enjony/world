@@ -6,10 +6,10 @@ Nginx redirects HTTP to HTTPS except for ACME challenges. The site proxies reque
 
 ## Publish a reviewed revision
 
-A push to GitHub updates source. Release activation is a separate operation. Use a disposable clean checkout on the prepared VM and a non-root build user with administrative permission for activation. Supply authenticated read-only Git access to the private repository. The command below builds only World XMU.
+A push to GitHub updates source. Release activation is a separate operation. Use a disposable clean checkout on the prepared VM and a non-root build user with administrative permission for activation. The public repository supports anonymous HTTPS checkouts. The command below builds only World XMU.
 
 ```sh
-git clone --filter=blob:none --no-checkout https://github.com/leikunx/world.git world-release
+GIT_TERMINAL_PROMPT=0 git clone --filter=blob:none --no-checkout https://github.com/leikunx/world.git world-release
 cd world-release
 git sparse-checkout set deployment nginx-routing services-libraries \
   services/world-xmu/source-code services/world-xmu/data services/world-xmu/not-code

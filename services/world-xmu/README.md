@@ -13,7 +13,11 @@ bun run dev
 
 打开 [本地游戏](http://127.0.0.1:5298/)。正式构建后可用单个 Bun 进程启动。详见[操作、存档、验证及地图来源](not-code/README.md)。
 
-按 **Esc** 打开大地图，选择「从凌云路出发」或「从法学院出发」体验上坡，也能直接传送到情人谷。按 **M** 显示小地图。[查看路线图来源及高度估算](not-code/slopes.md)。
+在大南校门旁按 **E** 上车，驾驶挂着绿牌「闽D·168888」的红色电动跑车。按 **空格** 刹车，停稳后再按 **E** 下车。步行时按 **F** 展开滑翔伞起飞，再按 **F** 减速降落，接地后自动收伞。
+
+电脑上单击游戏画面即可锁定鼠标，移动鼠标环顾。按 **Esc** 释放鼠标。浏览器不支持锁定时可以按住鼠标拖动。手机上仍用左侧摇杆移动、滑动屏幕环顾，点「腾云」和「降落」控制滑翔伞。
+
+鼠标释放后按 **Esc** 打开大地图，选择「从凌云路出发」或「从法学院出发」体验上坡，也能直接传送到情人谷。按 **M** 显示小地图。[查看路线图来源及高度估算](not-code/slopes.md)。
 
 在此目录打开 Codex 即可使用 [18 个项目技能和浏览器回放用例](.agents/README.md)。
 
@@ -29,6 +33,6 @@ bun run dev
 | [艺术学院与东区门](http://127.0.0.1:5396/campus.html?mode=sandbox&topic=arts-passage) | [穿楼通道](http://127.0.0.1:5396/?place=艺术学院%20·%20穿楼通道&angle=2&quality=high) | 西院台阶、临海题字墙和通往东区门的步行路线。 |
 | [海韵公寓主入口](http://127.0.0.1:5396/campus.html?gate=apartments) | [从门外出发](http://127.0.0.1:5396/?gate=apartments&quality=high) | 双塔门厅、门前广场和围墙接缝。 |
 
-点击「在此步行」「从通道出发」或「从校门出发」开始操作。WASD 移动，按 F 腾云或降落，空格升高，Q 下降，按 Esc 打开地图。沙盘位置和高度包含影像推定，不能作为实地导航。建模依据见[沙盘说明](models/SANDBOX.md)，写实差异见[本地对照图册](real-world/index.html)。
+点击「在此步行」「从通道出发」或「从校门出发」开始操作。WASD 移动，按 F 腾云或降落，空格升高，Q 下降。沙盘位置和高度包含影像推定，不能作为实地导航。建模依据见[沙盘说明](models/SANDBOX.md)，写实差异见[本地对照图册](real-world/index.html)。
 
 [查看三处实拍与游戏截图](artifacts/rebuild/photo-comparison.jpg) · [公交场站资料](data/survey/danan-bus/README.md) · [软件园航片和楼位](data/survey/haiyun-software/README.md) · [艺术学院朝向与通行](data/survey/art-orientation/README.md)
