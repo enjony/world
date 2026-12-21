@@ -3,6 +3,7 @@ import { deckCenter, yanwuApproaches, yanwuRamp } from "./yanwu-ramps";
 import { baichengPortals } from "./baicheng-portals";
 import { baichengRamp, baichengApproaches, openRampRail } from "./baicheng-ramps";
 import { CoastalAsphalt, roadFinish } from "./road-surfaces";
+import { hallForecourt } from "./fengyu-plan";
 import { golfRange } from "./golf";
 import { onRange } from "./golf-plan";
 import { athleticGrounds, onCourt } from "./athletic-grounds";
@@ -200,7 +201,8 @@ export function buildWorld(scene: T.Scene, game: Game, high = false) {
 export function* worldSections(scene: T.Scene, game: Game, high: boolean) {
   const c = new Campus(scene, game, high);
   if (!scene.userData.recordLot)
-    c.clearPlanting = (x, z) => onCourt(x, z) || onLakeWalk(x, z) || onRange(x, z);
+    c.clearPlanting = (x, z) =>
+      onCourt(x, z) || onLakeWalk(x, z) || onRange(x, z) || hallForecourt(x, z);
   yield* groundSections(scene, game, high);
   const asphalt =
     scene.userData.recordLot || typeof HTMLCanvasElement === "undefined"

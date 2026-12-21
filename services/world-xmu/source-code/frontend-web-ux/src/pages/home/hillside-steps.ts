@@ -1,3 +1,4 @@
+import { hallSurface } from "./fengyu-plan";
 import { porticoSurface } from "./college-steps";
 import { canteenSurface } from "./nanguang-plan";
 import type { Campus } from "./campus";
@@ -98,7 +99,7 @@ function flights() {
 export const stairFlights = flights();
 
 export function stairSurface(x: number, z: number, base: number) {
-  let highest = porticoSurface(x, z, canteenSurface(x, z, base), terrainHeight);
+  let highest = porticoSurface(x, z, canteenSurface(x, z, hallSurface(x, z, base)), terrainHeight);
   for (const f of stairFlights) {
     if (x < f.minX || x > f.maxX || z < f.minZ || z > f.maxZ) continue;
     const dx = x - f.x,

@@ -38,8 +38,13 @@ for (const phone of [false, true]) {
         return bad;
       });
       expect(blocked).toEqual([]);
-      for (const [query, key, title] of [["东苑羽毛球场", "b1441416", "东苑球场"]] as const) {
+      for (const [query, key, title] of [
+        ["风雨球馆", "b382448", "风雨球场"],
+        ["东苑羽毛球场", "b1441416", "东苑球场"],
+      ] as const) {
+        const titleBefore = await page.locator("#sceneName").innerText();
         await select("#visitSite");
+        await expect(page.locator("#location")).toHaveText(titleBefore);
         await page.keyboard.press("Escape");
         await select("#sportsTour");
         await page.locator("#birdSearch").fill(query);

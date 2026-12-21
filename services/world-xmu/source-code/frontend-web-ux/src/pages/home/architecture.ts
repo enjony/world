@@ -1,3 +1,4 @@
+import { fengyu } from "./fengyu";
 import { campusRoof } from "./campus-roofs";
 import { songen } from "./songen";
 import { historic } from "./historic";
@@ -254,7 +255,8 @@ export function buildings(c: Campus) {
       c.base = undefined;
       continue;
     }
-    if ([564921671, 564921672].includes(id)) towers(c, x, z, height);
+    if (id === 152570634 && !c.scene.userData.recordLot) fengyu(c);
+    else if ([564921671, 564921672].includes(id)) towers(c, x, z, height);
     else if (id === 154987228) ziqin(c);
     else if (id === 560033573) southHall(c);
     else if (id === 156122776) songen(c);

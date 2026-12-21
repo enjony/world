@@ -1,6 +1,7 @@
 // The static Blender viewer preserves the original survey. Bake vertical offsets
 // for the game only, one level per building, in the verified GLB node order.
 import { terrainHeight as original } from "../blender/master-relief.ts";
+import { hall } from "../frontend-web-ux/src/pages/home/fengyu-plan.ts";
 import { foundations } from "./foundations.mjs";
 import { resolve } from "node:path";
 import { terrainHeight, lakeLevel, tunnelFloor } from "../frontend-web-ux/src/pages/home/relief.ts";
@@ -91,6 +92,7 @@ const roofLots = new Map(
 );
 if (roofLots.size !== roofIds.size) throw Error("Unknown roof lot");
 let aprons = 0;
+let hallInstances = 0;
 function offset(name, x, z, localHeight) {
   // The slab and 30 mortar joints between Song’en and the water now
   // follow the measured grade in furong-walks. Retain the tower steps.
@@ -105,6 +107,13 @@ function offset(name, x, z, localHeight) {
   if (roof && localHeight > roof.h + 0.02) {
     roof.count++;
     return null;
+  }
+  // The gym is one clear span with a pitched metal roof. Sink the solid
+  // Blender shell to eave level and let fengyu.ts supply the doors, windows,
+  // portico and roof. Its 13 default roof parts were already counted above.
+  if (name === "OSM 152570634") {
+    hallInstances++;
+    return localHeight === 0 ? levels.get(name) - hall.inset : null;
   }
   // Nanguang Canteen has two storeys at this gable. The runtime entrance
   // replaces the three generic window rows and the hedge on this face.
@@ -172,6 +181,8 @@ const shifts = groups.map((group, index) => {
 });
 for (const [name, roof] of roofLots)
   if (roof.count !== 13) throw Error("Unexpected roof detail " + name);
+if (hallInstances + 13 !== manifest.entries["OSM 152570634"].parts)
+  throw Error("Unexpected Fengyu Hall shell or fittings");
 console.log("Terrain aprons", aprons);
 const count = groups.reduce((n, b) => n + b.length, 0);
 if (shifts.length !== manifest.drawGroups || count !== manifest.instances)
