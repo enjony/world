@@ -80,7 +80,7 @@ export const perimeterLines: { name: string; points: [number, number][]; source:
   },
   {
     name: "思明凌云段",
-    source: "OSM 154986493、1240889779，校图凌云与水库山侧估线",
+    source: "OSM 154986493、1240889779、152570613，校图凌云与水库山侧估线",
     points: [
       [209, -58],
       [219, -114],
@@ -93,13 +93,17 @@ export const perimeterLines: { name: string; points: [number, number][]; source:
       [52, -417],
       [27, -511],
       [2, -578],
-      [-48, -626],
-      [-77, -692],
-      [-96, -718],
-      [-134, -716],
-      [-185, -720],
-      [-210, -741],
-      [-208, -775],
+      // The old inferred straight return cut through both the tees and
+      // the fairway. Stay outside the range, inside the road to the hill gate.
+      [9, -634],
+      [21, -690],
+      [15, -732],
+      [-35, -779],
+      [-69, -813],
+      [-124, -828],
+      [-153, -842],
+      [-161, -835],
+      [-181, -817],
       [-196.59, -801.52],
       [-205.81, -810.68],
       [-242, -785],

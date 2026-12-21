@@ -17,6 +17,14 @@
     "source-code/frontend-web-ux/src/pages/home/perimeter-lines.ts": "e031edc2c969592b0989a255933b6d18cf78bd62faa7885dfaaab5bed23a2525",
     "source-code/frontend-web-ux/src/pages/home/perimeter.ts": "4a26c83cce1d1c26557f0b2cb06365908d0a3842b042b59e887cc2ebd302aed9"
   },
+  "runtimeUpdate": {
+    "reason": "旧版凌云段推算线穿越思明高尔夫场地。游戏沿 OSM 152570613 外缘与 152570618 道路之间重新估绘，保留北侧门洞。其余校门、旧版建模数据和下方导出记录按原样存档。",
+    "dateUTC": "2026-12-21",
+    "perimeterLinesSHA256": "98ad7d1f26493a98da8edee2587c16b7030c8d2542ce3c36626c0baaff8584ea",
+    "lingyun": { "vertices": 53, "builtLengthM": 2463.223 },
+    "wallRuns": 267,
+    "wallRunsLengthM": 9697.569
+  },
   "geometry": "perimeter-lines.ts 提供节点。perimeter.ts 以实际岗亭和翼墙边缘裁出开口。支路门禁是推定的场景通行设施，不计作实地确认的独立校门。",
   "lineCount": 11,
   "uncutLengthM": 9992.116,

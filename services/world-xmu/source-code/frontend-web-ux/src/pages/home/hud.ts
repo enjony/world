@@ -1,3 +1,4 @@
+import { inside } from "./geography";
 import { gameTitle } from "../../shared/site";
 import { artsWalk, artsCourt } from "./arts-plan";
 import { dockOrigin, dockHeading } from "./training-dock";
@@ -182,7 +183,10 @@ class Input {
     el("enter").hidden = !mode && !this.g.canEnter;
     if (time - this.mapTime < 0.08) return;
     this.mapTime = time;
-    const closest = stops[this.g.underground ? 16 : this.g.nearest()]!;
+    const { x, z } = this.g.subject;
+    const closest = this.g.underground
+      ? stops[16]!
+      : (this.g.areas.find((area) => inside(area.outline, x, z)) ?? stops[this.g.nearest()]!);
     if (flying && !falling) {
       const label = this.g.overRoof ? "屋顶降落" : "降落";
       const action = el("flight");

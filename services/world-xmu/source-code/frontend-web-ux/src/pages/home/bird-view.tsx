@@ -405,11 +405,15 @@ export function birdView(
   }
   return {
     active,
-    open(site?: string) {
+    open(site?: string, category?: string) {
       root.hidden = false;
       last = "";
-      search.value = filter.value = "";
+      search.value = "";
+      filter.value = category ?? "";
+      favorites = false;
+      star("birdStarred", false);
       reset();
+      if (category) find();
       if (site)
         choose(
           campusPlaces.find((p) => p.key === site || p.name === site) ?? searchPlaces(site, "")[0],

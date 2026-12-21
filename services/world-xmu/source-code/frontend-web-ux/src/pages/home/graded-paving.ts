@@ -115,6 +115,28 @@ export class GradedPaving {
     this.draw(ring, top, height, color);
   }
 
+  // Triangulate a concave site before clipping. A single plane cut through
+  // its neck can otherwise join two disconnected strips of lawn.
+  polygon(
+    points: [number, number][],
+    top: number,
+    color: string,
+    tint?: (x: number, z: number) => number,
+  ) {
+    const start = this.vertices.length;
+    const path = points.map(([x, z]) => new T.Vector2(x, z));
+    for (const face of T.ShapeUtils.triangulateShape(path, [])) {
+      const ring = face.map((i) => ({ x: path[i]!.x, z: path[i]!.y, edges: 0 })).reverse();
+      this.draw(ring, top, 0, color);
+    }
+    if (tint)
+      for (let i = start; i < this.vertices.length; i += 3) {
+        const factor = tint(this.vertices[i]!, this.vertices[i + 2]!);
+        for (let k = i; k < i + 3; k++)
+          this.colors[k] = Math.min(255, Math.round(this.colors[k]! * factor));
+      }
+  }
+
   private draw(ring: Polygon, top: number, height: number, color: string) {
     this.color.set(color).multiplyScalar(255);
     for (const strip of split(ring, alongX, grid.x)) {

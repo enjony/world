@@ -274,7 +274,7 @@ export function viewpoints(
   // Prefer the original photo library when a tour shares a place name.
   if (requested && !Object.hasOwn(library, requested)) {
     for (const [id, { entry }] of guideEntries) {
-      if (entry.name === requested) {
+      if (entry.name === requested || entry.aliases?.includes(requested)) {
         requested = id;
         break;
       }
@@ -307,7 +307,7 @@ export function viewpoints(
   const birdButton = el("birdOpen") as HTMLButtonElement;
   let visit = 0;
   menu.addEventListener("close", () => visit++);
-  async function flyOver(site?: string) {
+  async function flyOver(site?: string, category?: string) {
     const now = visit;
     birdButton.disabled = true;
     try {
@@ -320,7 +320,7 @@ export function viewpoints(
       bar.dataset.bird = "true";
       frame.reset();
       changeLight(0);
-      bird.open(site);
+      bird.open(site, category);
     } catch (e) {
       console.warn(e);
       el("mapHint").textContent = "鸟瞰地图载入失败，请重试";
@@ -329,6 +329,7 @@ export function viewpoints(
     }
   }
   birdButton.onclick = () => void flyOver();
+  el("sportsTour").onclick = () => void flyOver(undefined, "运动");
   if (requested === "思明鸟瞰") void flyOver(search.get("site") ?? "");
   window.addEventListener(
     "keydown",
@@ -376,7 +377,9 @@ export function viewpoints(
       // Widen the vertical angle on portrait screens without moving the
       // viewpoint behind trees or a neighbouring façade.
       camera.fov =
-        (place.value.startsWith("college-") || place.value === "scene-kindergarten") &&
+        (place.value.startsWith("college-") ||
+          place.value === "scene-kindergarten" ||
+          place.value === "scene-golf") &&
         camera.aspect < 1.08
           ? Math.min(
               98,

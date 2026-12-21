@@ -1,3 +1,4 @@
+import { sportScenes } from "./sport-scenes";
 import { kindergartenScene } from "./kindergarten";
 import { duskScenes } from "./dusk-scenes";
 import { trailScenes } from "./trail-scenes";
@@ -7,14 +8,21 @@ import { postcardScenes } from "./postcard-scenes";
 import { terrainHeight } from "./relief";
 
 export type GuidedScene = Pick<CollegeScene, "id" | "name" | "area" | "note" | "views"> &
-  Partial<Pick<CollegeScene, "building">>;
+  Partial<Pick<CollegeScene, "building">> & { aliases?: string[] };
 
 const groups = [
   { prefix: "college", label: "院系导览", list: collegeScenes },
   {
     prefix: "scene",
     label: "厦园风景",
-    list: [...postcardScenes, ...natureScenes, ...duskScenes, ...trailScenes, kindergartenScene],
+    list: [
+      ...postcardScenes,
+      ...natureScenes,
+      ...duskScenes,
+      ...trailScenes,
+      kindergartenScene,
+      ...sportScenes,
+    ],
   },
 ] as const;
 

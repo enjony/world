@@ -1,3 +1,4 @@
+import { levelGallery } from "./golf-grade";
 import survey from "./initial-survey";
 
 export const grid = survey.grid;
@@ -43,9 +44,11 @@ export function unpack(cm: string) {
 export const gridHeights = unpack(survey.cm);
 
 export let completeGrid = !import.meta.env?.PROD;
+if (completeGrid) levelGallery(gridHeights, grid);
 export async function loadGround() {
   if (completeGrid) return;
   const full = await import("../../../../../data/survey/terrain/ground.json");
   gridHeights.set(unpack(full.default.cm));
+  levelGallery(gridHeights, grid);
   completeGrid = true;
 }

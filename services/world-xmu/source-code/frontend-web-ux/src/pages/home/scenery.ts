@@ -3,6 +3,8 @@ import { deckCenter, yanwuApproaches, yanwuRamp } from "./yanwu-ramps";
 import { baichengPortals } from "./baicheng-portals";
 import { baichengRamp, baichengApproaches, openRampRail } from "./baicheng-ramps";
 import { CoastalAsphalt, roadFinish } from "./road-surfaces";
+import { golfRange } from "./golf";
+import { onRange } from "./golf-plan";
 import { athleticGrounds, onCourt } from "./athletic-grounds";
 import { street } from "./opening";
 import { kindergarten } from "./kindergarten";
@@ -197,7 +199,8 @@ export function buildWorld(scene: T.Scene, game: Game, high = false) {
 }
 export function* worldSections(scene: T.Scene, game: Game, high: boolean) {
   const c = new Campus(scene, game, high);
-  if (!scene.userData.recordLot) c.clearPlanting = (x, z) => onCourt(x, z) || onLakeWalk(x, z);
+  if (!scene.userData.recordLot)
+    c.clearPlanting = (x, z) => onCourt(x, z) || onLakeWalk(x, z) || onRange(x, z);
   yield* groundSections(scene, game, high);
   const asphalt =
     scene.userData.recordLot || typeof HTMLCanvasElement === "undefined"
@@ -260,6 +263,8 @@ export function* worldSections(scene: T.Scene, game: Game, high: boolean) {
   yield;
   if (!scene.userData.recordLot) {
     athleticGrounds(c);
+    yield;
+    golfRange(c);
     yield;
     buildPostcardDetails(c);
     yield;

@@ -168,6 +168,11 @@ def convert(raw, old):
             "coastlines",
         )
     }
+    # The terrain exporter levels the ordinary pitches. Keep other leisure
+    # areas separate so that a valley, a hill garden or a roof pool retains
+    # its relief. Preserve element type as well as id (ways and relations
+    # have separate id spaces).
+    recreation = {}
     buildings, roads, heights = [], [], {}
     for n, t in sorted(tags.items()):
         if t.get("building", "no") != "no":
@@ -186,6 +191,10 @@ def convert(raw, old):
             layers["beaches"][n] = ring(n)
         if t.get("leisure") == "pitch":
             layers["fields"][n] = ring(n)
+        elif "leisure" in t:
+            recreation.setdefault(t["leisure"], {})[f"w{n}"] = {
+                "outer": [ring(n)], "inner": []
+            }
         if t.get("amenity") == "university":
             layers["campuses"][n] = ring(n)
         if t.get("landuse") == "residential":
@@ -201,6 +210,15 @@ def convert(raw, old):
         layer = {"water": "water", "beach": "beaches"}.get(t.get("natural"))
         if t.get("leisure") == "pitch":
             layer = "fields"
+        elif "leisure" in t:
+            parts = {"outer": [], "inner": []}
+            for member in rel.findall("member"):
+                if member.get("type") != "way" or member.get("role") not in parts:
+                    raise ValueError(f"Review leisure relation {rel.get('id')}")
+                parts[member.get("role")].append(ring(int(member.get("ref"))))
+            if not parts["outer"]:
+                raise ValueError(f"No outline for leisure relation {rel.get('id')}")
+            recreation.setdefault(t["leisure"], {})[f"r{rel.get('id')}"] = parts
         if t.get("building"):
             raise ValueError("Review new multipolygon building before publishing")
         if not layer:
@@ -239,7 +257,7 @@ def convert(raw, old):
             if "name" in tags_of(n)
         ],
     }
-    return survey, {tag: len(root.findall(tag)) for tag in ("node", "way", "relation")}
+    return survey, recreation, {tag: len(root.findall(tag)) for tag in ("node", "way", "relation")}
 
 
 def audit(survey, old, source, counts, output):
@@ -349,11 +367,12 @@ def main():
     ):
         raise ValueError("Raw extract does not match its source record")
     old = json.loads(LEGACY.read_bytes())
-    survey, counts = convert(raw, old)
+    survey, recreation, counts = convert(raw, old)
     output = encode(survey)
     report = audit(survey, old, source, counts, output)
     files = {
         DATA / "siming.json": output,
+        DATA / "recreation.json": encode(recreation),
         DATA / "coverage.json": encode(report, pretty=True),
     }
     if args.download:

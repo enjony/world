@@ -118,7 +118,7 @@ export function travelTo(g: Game, point: Point, id: number) {
   return approach ? "已抵达 · " + stops[id]!.name : "已移至所选位置";
 }
 
-function drawBase(c: CanvasRenderingContext2D) {
+function drawBase(c: CanvasRenderingContext2D, areas: Game["areas"]) {
   function area(p: Outline, color: string, holes: Outline[] = []) {
     c.beginPath();
     for (const ring of [p, ...holes]) {
@@ -143,6 +143,7 @@ function drawBase(c: CanvasRenderingContext2D) {
     }
   for (const p of map.sand) area(p, "#d9bd7d");
   for (const [, p] of map.fields) area(p, "#82ae61");
+  for (const site of areas) if (site.color) area(site.outline, site.color);
   for (const [id, p] of map.water) area(p, "#36a3b8", map.waterHoles[id]);
   for (const [, h, p] of map.buildings) area(p, h > 26 ? "#294752" : "#395753");
   for (const b of [...residencePlan, ...staffPlan, ...coastalHousing, ...academics])
@@ -179,16 +180,18 @@ function drawBase(c: CanvasRenderingContext2D) {
 }
 let base: HTMLCanvasElement;
 let fullSurvey = false;
-function cachedMap() {
+let mappedAreas: Game["areas"] | undefined;
+function cachedMap(areas: Game["areas"]) {
   // The first radar can be drawn before the rest of the terrain arrives.
-  if (!base || completeGrid !== fullSurvey) {
+  if (!base || completeGrid !== fullSurvey || mappedAreas !== areas) {
+    mappedAreas = areas;
     fullSurvey = completeGrid;
     base = document.createElement("canvas");
     base.width = 3240;
     base.height = 1710;
     const c = base.getContext("2d")!;
     c.translate(1900, 1000);
-    drawBase(c);
+    drawBase(c, areas);
   }
   return base;
 }
@@ -209,7 +212,7 @@ export function mapContext(g: Game, full: boolean, compact = false) {
   };
   ctx.fillStyle = full ? "#143a4c" : "#247693";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  const source = cachedMap();
+  const source = cachedMap(g.areas);
   ctx.drawImage(source, x(-1900), z(-1000), source.width * scale, source.height * scale);
   ctx.textAlign = "center";
   if (full) {

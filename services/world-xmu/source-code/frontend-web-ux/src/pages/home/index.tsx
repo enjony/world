@@ -28,6 +28,7 @@ function Menu() {
         <div className="sceneShortcuts">
           <button id="collegeTour">院系导览</button>
           <button id="sceneTour">厦园风景</button>
+          <button id="sportsTour">运动场馆</button>
         </div>
         <small id="quality"></small>
         <button id="close" aria-label="关闭">

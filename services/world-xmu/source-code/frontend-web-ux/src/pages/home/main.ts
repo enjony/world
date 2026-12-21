@@ -311,10 +311,10 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
       const target = e.target;
       if (!(target instanceof Element)) return;
       const trigger = target.closest<HTMLElement>(
-        "#birdOpen,#photos,#collegeTour,#sceneTour,#atlas,#compact,#places button[aria-label],#slopeOpen,#busOpen,#lingyun,#law,#parked",
+        "#birdOpen,#photos,#collegeTour,#sceneTour,#sportsTour,#atlas,#compact,#places button[aria-label],#slopeOpen,#busOpen,#lingyun,#law,#parked",
       );
       if (!trigger) return;
-      const view = trigger.matches("#birdOpen,#photos,#collegeTour,#sceneTour");
+      const view = trigger.matches("#birdOpen,#photos,#collegeTour,#sceneTour,#sportsTour");
       if (canvas.dataset.buildings === "ready" && (!view || photograph)) return;
       e.stopImmediatePropagation();
       if (waiting) return;

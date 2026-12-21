@@ -11,6 +11,14 @@
 - 校图轮廓和四条示例路线只有二维坐标。区域记录均未标注可下载的三维模型。颂恩楼楼层平面资料无法给出道路海拔。游戏沿用[地形资料](terrain.md)，楼高、檐口、植被和[屋顶类型](../data/survey/xmu-map/roofs.json)属于建模估计。
 - 校图位置采用 24 组同名建筑配准。对该批公开坐标尝试 GCJ-02 转换并按对应点校正，留一检验的中位偏差约 6 米，90 分位约 15 米。以已确认的游戏入口、实体或院系场景为优先，另设室外步行点。地图中心和楼门可能相差数十米。
 
+## 思源谷北的高尔夫球场
+
+- [高尔夫教学练习场](https://world-xmu.leikunx.com/?scene=golf)有场边、打位和空中三个机位。Esc 选择「运动场馆」可搜索「高尔夫球场」「高尔夫球练习场」等称呼。沿思源谷北侧步道在岔口向东走，打位楼西端有入口。新增场地沿用原存档中的探索编号。
+- 2026 年 12 月 21 日 UTC 核对了[校图 390057](https://map.xmu.edu.cn/#/detail/fireBound/390057)的思明归属和名称、[厦大体育教学部照片](https://tyjxb.xmu.edu.cn/info/1050/1518.htm)中的弧形双层练习楼、白柱、分隔打位和距离牌，以及[校友总会对水库与高尔夫场地的描述](https://alumni.xmu.edu.cn/info/1025/22461.htm)。体育部文章发布于 2021 年 6 月 28 日，照片拍摄日期未标明。只参考照片，不再分发。
+- [OSM 152570613](https://www.openstreetmap.org/way/152570613) 提供球场范围，[152570609](https://www.openstreetmap.org/way/152570609) 提供步道末端。对照 [World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) 估算南侧弧形屋顶的位置、进深和面向西北的球道。打位数量、楼高、标牌距离、场地标高、外围墙位置和树林密度是游戏估值。游戏没有室内测绘或真实球场运营信息。
+- 旧导入只提取了普通 `leisure=pitch`。高尔夫的 `leisure=golf_course` 标签保留下来，轮廓却丢了。旧目录的步行检查能通过，搜「高尔夫球场」没有结果，鸟瞰只见树冠。现在[运动场地导入](../source-code/osm/siming.py)独立保留其他休闲用地及多边形内孔，避免普通球场找平逻辑抹去山谷。三维草坪沿地形三角面铺开。两档植被、校墙、碰撞、小地图与降落面共用这份位置依据。
+- 在服务目录执行 `python3 source-code/osm/siming.py --check` 和 `bun test source-code/frontend-web-ux/tests/golf.test.ts`。后者检查实际朝上的草地面积、打位、围墙避让、楼下通道和屋顶降落。浏览器用 `bun run test:e2e golf.e2e.ts` 验证整个世界载入后的落点、场景切换和本机存档。
+
 ## 从坡地到墙脚
 
 1. [对齐脚本](../source-code/terrain/align.mjs)先按实际导出顺序应用地块位移和被替换部件的移除记录。重新生成时须使用当前模型配套的 Blender 实例清单，命令见[地形重建说明](terrain.md)。

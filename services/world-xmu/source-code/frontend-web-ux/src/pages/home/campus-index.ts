@@ -1,4 +1,5 @@
 import records from "../../../../../data/survey/xmu-map/places.json" with { type: "json" };
+import { sportScenes } from "./sport-scenes";
 import { dockHeading, dockOrigin } from "./training-dock";
 import type { Point } from "./game";
 
@@ -14,6 +15,7 @@ export type Place = Point & {
 // IAEC identifies these as the overseas education centre and residences.
 // Keep the map's own names, IDs and coordinates intact.
 const localNames: Record<string, string[]> = {
+  ...Object.fromEntries(sportScenes.map((p) => [p.site, p.aliases])),
   b382446: ["海外教育服务中心", "留学生服务中心"],
   b382452: ["南光五号楼", "国际学生公寓五号楼", "外国留学生宿舍五号楼", "留学生公寓五号楼"],
   b382454: ["南光四号楼", "国际学生公寓四号楼", "外国留学生宿舍四号楼", "留学生公寓四号楼"],
