@@ -1,4 +1,5 @@
 import siming from "./siming.json" with { type: "json" };
+import { shoreline } from "./shoreline";
 import { dockHeight } from "./training-dock";
 import layout from "../../../../../data/osm/white-layout.json" with { type: "json" };
 export type Pair = [number, number];
@@ -15,9 +16,19 @@ type Survey = {
 };
 // Imported from the saved Blender meshes. Streets keep their calibrated
 // grades, bridge widths and cut points to preserve routes and existing saves.
-export const map = { ...siming, ...layout } as unknown as Survey;
+export const map = {
+  ...siming,
+  ...layout,
+  water: (siming.water as Survey["water"]).map(shoreline),
+} as unknown as Survey;
 export const furong = map.water.find(([id]) => id === 177695044)![1];
 export const reservoir = map.water.find(([id]) => id === 152570681)![1];
+// Foot saves on the former grassy point now belong on the water. Keep
+// this check local so an unrelated invalid save still follows normal validation.
+const formerBank = (siming.water as Survey["water"]).find(([id]) => id === 152570681)![1];
+export function wasInletSpur(x: number, z: number) {
+  return inside(reservoir, x, z) && !inside(formerBank, x, z);
+}
 export const lakeLevel = 41;
 // Ground, picking and flight keep references to the same outer rings.
 const islands = new Map<Outline, Outline[]>();

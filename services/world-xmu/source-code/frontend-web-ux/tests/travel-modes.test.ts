@@ -26,12 +26,16 @@ test("bike boosts, unfolds wings, restores in flight, lands as a bike or a boat"
   h.restore(state);
   expect(h.snapshot()).toEqual(state);
   h.toggleFlight();
+  expect(h.biking && h.falling).toBe(true);
+  advance(h, 1);
+  expect(h.canopy).toBe(1);
+  advance(h, 4);
   expect(h.biking && !h.flying).toBe(true);
   h.toggleFlight();
   advance(h, 1);
   Object.assign(h.player, { x: -1344, z: 540 });
   h.toggleFlight();
-  advance(h, 2);
+  advance(h, 5);
   expect([h.boating, h.flying, h.biking, h.firstPerson]).toEqual([true, false, false, false]);
   h.toggleFlight();
   expect(h.flying && !h.boating).toBe(true);

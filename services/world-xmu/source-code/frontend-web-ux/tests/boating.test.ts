@@ -58,7 +58,7 @@ for (const [label, x, z, yaw, level] of [
 test("flight can resume during a drop, restore in midair and launch from water", () => {
   const g = world();
   g.toggleFlight();
-  // Include canopy inflation and the climb to reservoir altitude.
+  // Climb past the reservoir before crossing the shore.
   frames(g, 96, 0, 1);
   Object.assign(g.player, { x: -32, z: -413 });
   const height = g.height;
@@ -71,14 +71,16 @@ test("flight can resume during a drop, restore in midair and launch from water",
   expect(copy.flying && !copy.falling).toBe(true);
   frames(copy, 30);
   expect(copy.height).toBeGreaterThan(g.height);
-  frames(g, 90);
+  frames(g, 60);
+  expect(g.falling && g.canopy === 1).toBe(true);
+  frames(g, 420);
   expect(g.boating && !g.falling && !g.flying).toBe(true);
   expect(g.height).toBeCloseTo(41.018);
   g.toggleFlight();
   expect(g.flying && !g.boating).toBe(true);
   frames(g, 60);
   const airborne = roundTrip(g);
-  frames(airborne, 60, 0, -1);
+  frames(airborne, 150, 0, -1);
   expect(airborne.boating && !airborne.falling && !airborne.flying).toBe(true);
   expect(airborne.height).toBeCloseTo(41.018);
 });
@@ -183,7 +185,7 @@ test("island flights touch down on land while adjacent drops end in a boat", () 
   Object.assign(g.player, island);
   expect(g.toggleFlight()).toBe("正在滑翔降落");
   expect(g.falling && g.flying).toBe(true);
-  frames(g, 180);
+  frames(g, 300);
   expect(g.player).toMatchObject(island);
   expect(g.flying || g.falling || g.boating).toBe(false);
   g.toggleFlight();
@@ -191,7 +193,33 @@ test("island flights touch down on land while adjacent drops end in a boat", () 
   const air = roundTrip(g);
   Object.assign(air.player, eastWater);
   expect(air.toggleFlight()).toBe("正在落向水面");
-  frames(air, 90);
+  frames(air, 240);
   expect(air.boating).toBe(true);
   expect(air.player).toMatchObject(eastWater);
+});
+
+test("sea-level takeoff and a last-moment go-around stay continuous and saveable", () => {
+  const g = world();
+  g.restore({ ...g.snapshot(), player: { x: -1300, z: 627, yaw: 0 }, boating: true });
+  expect(g.height).toBe(-0.15);
+  g.toggleFlight();
+  expect(g.height).toBe(-0.15);
+  const air = roundTrip(g);
+  expect(isSaveData({ ...air.snapshot(), flightY: -0.16 })).toBe(false);
+  expect(isSaveData({ ...air.snapshot(), launchTarget: undefined })).toBe(false);
+  frames(air, 120);
+  air.toggleFlight();
+  for (let i = 0; i < 300 && air.height > -0.06; i++) frames(air, 1);
+  expect(air.height).toBeLessThan(0);
+  expect(air.falling).toBe(true);
+  const before = air.height;
+  air.toggleFlight();
+  expect(air.height).toBe(before);
+  const resumed = roundTrip(air);
+  expect(resumed.canopy).toBe(0);
+  frames(resumed, 1);
+  expect(resumed.height).toBeGreaterThan(before);
+  expect(resumed.height - before).toBeLessThan(0.02);
+  frames(resumed, 90);
+  expect(resumed.flying && !resumed.falling).toBe(true);
 });

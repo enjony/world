@@ -52,10 +52,11 @@ function dockCameras(): Shot[] {
   };
   return [
     shot(-2.4, 34, 53.8, 11.5, 42),
-    shot(0, 0, 43.1, 13, 57, 3),
+    // Look down the gangway toward the towers above the far bank.
+    shot(0, -16, 56.5, 52, 52, 1),
     shot(-4.4, 24.5, 44.4, 14, 36),
     // North-up aerial view of the inlet mouth and its approach from the lake.
-    [71, 124, -336, 71, 41, -341, 49, 0],
+    [74, 124, -335, 74, 41, -340, 49, 0],
   ];
 }
 
@@ -251,16 +252,21 @@ export function viewpoints(camera: T.PerspectiveCamera, sun: T.DirectionalLight,
     const shot = library[place.value]?.[index];
     if (shot) {
       const [x, y, z, tx, ty, tz, fov] = shot;
+      const target = new T.Vector3(tx, ty, tz);
       camera.position.set(x, y, z);
-      camera.lookAt(tx, ty, tz);
+      if (place.value === "情人谷水上训练基地") {
+        // Pull back along the same bearing on narrow screens. Fit the T deck,
+        // the skyline, the boats and the east-bank shelter in their own views.
+        const halfWidth = [10.6, 19, 5.8, 30][index]!;
+        const range = halfWidth / (Math.tan(T.MathUtils.degToRad(fov / 2)) * camera.aspect);
+        const distance = camera.position.distanceTo(target);
+        if (range > distance) camera.position.sub(target).setLength(range).add(target);
+      }
+      camera.lookAt(target);
       camera.near = y > 120 ? 15 : y > 25 ? 0.72 : 0.13;
       camera.fov = fov;
       camera.updateProjectionMatrix();
-      const extent = T.MathUtils.clamp(
-        camera.position.distanceTo(new T.Vector3(tx, ty, tz)) * 0.93,
-        22,
-        750,
-      );
+      const extent = T.MathUtils.clamp(camera.position.distanceTo(target) * 0.93, 22, 750);
       sunlight(sun, extent);
       sun.target.position.set(tx, ty, tz);
       sun.position.copy(sun.target.position).addScaledVector(sunVector, extent * 3.18);

@@ -51,9 +51,9 @@ test("腾云 · 键鼠、多角度、悬停、取景、存读档和降落", asyn
   await page.waitForFunction((y) => window.game.height < y - 4, b.flightY!);
   await k.up("q");
   await k.press("v");
-  await expect(page.locator("#world")).toHaveAttribute("data-canopy", "open");
+  await expect(page.locator("#world")).toHaveAttribute("data-canopy", "closed");
   await k.press("f");
-  await expect(page.locator("#flight")).toContainText("腾云");
+  await expect(page.locator("#flight")).toContainText("复飞");
   await expect(page.locator("#world")).toHaveAttribute("data-canopy", "landing");
   await page.waitForFunction(() => !window.game.flying && window.game.canopy === 0);
   expect(
@@ -65,27 +65,30 @@ test("腾云 · 键鼠、多角度、悬停、取景、存读档和降落", asyn
   expect(errors).toEqual([]);
 });
 
-test("步行腾云先张伞，下降途中可复飞，触地后再收伞", async ({ page }, info) => {
+test("喷气背包起飞，只有降落才开伞，复飞后可再次平稳降落", async ({ page }, info) => {
   const canvas = page.locator("#world");
-  await expect(canvas).toHaveAttribute("data-canopy", "closed");
   const ground = await page.evaluate(() => window.game.height);
+  await expect(canvas).toHaveAttribute("data-canopy", "closed");
   await page.keyboard.press("f");
-  await page.waitForFunction(
-    (y) => window.game.canopy > 0 && window.game.canopy < 1 && window.game.height === y,
-    ground,
-  );
-  await expect(canvas).toHaveAttribute("data-canopy", "open");
+  await expect(canvas).toHaveAttribute("data-travel", "jet");
+  await expect(page.locator("#english")).toContainText("喷气背包");
   await page.waitForFunction((y) => window.game.height > y + 15, ground);
-  await page.screenshot({ path: info.outputPath("canopy.jpg"), quality: 94 });
+  await expect(canvas).toHaveAttribute("data-canopy", "closed");
+  await page.screenshot({ path: info.outputPath("powered.jpg"), quality: 94 });
   await page.keyboard.press("f");
+  await expect(canvas).toHaveAttribute("data-canopy", "opening");
+  await expect(page.locator("#bike")).toBeHidden();
   await expect(canvas).toHaveAttribute("data-canopy", "landing");
   await expect(canvas).toHaveAttribute("data-pose", "Drop");
+  await page.screenshot({ path: info.outputPath("canopy.jpg"), quality: 94 });
   await page.waitForFunction(() => window.game.touchdownClearance < 8);
   await page.keyboard.press("f");
-  await expect(canvas).toHaveAttribute("data-canopy", "open");
+  await expect(canvas).toHaveAttribute("data-travel", "jet");
+  await expect(canvas).toHaveAttribute("data-canopy", "closed");
   await page.waitForFunction((y) => window.game.height > y + 9, ground);
   await page.keyboard.press("f");
-  await page.waitForFunction(() => !window.game.flying && window.game.canopy > 0);
+  await expect(canvas).toHaveAttribute("data-canopy", "landing");
+  await expect(canvas).toHaveAttribute("data-canopy", "packing");
   expect(await page.evaluate(() => window.game.height)).toBe(ground);
   await expect(canvas).toHaveAttribute("data-canopy", "closed");
   await expect(canvas).toHaveAttribute("data-pose", "Idle");
@@ -103,10 +106,11 @@ test("建筑载入较慢时，旧存档仍能滑过大南校门再降落", async
     return { state: g.snapshot(), roof: g.roofHeight!(g.player.x, g.player.z) };
   });
   expect(saved.roof).toBeGreaterThan(10);
-  expect(saved.state.fallSpeed).toBe(0);
+  expect(saved.state.fallSpeed).toBeLessThan(0.2);
   // Older saves did not store a destination. Their landing must be replanned
   // using the gate roof even if the save response wins the network race.
   delete saved.state.approachPoint;
+  delete saved.state.canopyProgress;
   await page.route("**/api/save", (route) =>
     route.fulfill({
       json:
@@ -152,7 +156,7 @@ test.describe("mobile", () => {
     await page.waitForFunction(() => window.game.height > 38 && window.game.player.x > -750);
     await send("touchEnd", []);
     await page.waitForFunction(() => window.game.speed === 0);
-    await expect(page.locator("#world")).toHaveAttribute("data-canopy", "open");
+    await expect(page.locator("#world")).toHaveAttribute("data-canopy", "closed");
     await page.screenshot({ path: info.outputPath("touch.jpg"), quality: 92 });
     await page.locator("#perspective").tap();
     await expect(page.locator("#perspective")).toContainText("第三人称");
@@ -163,7 +167,10 @@ test.describe("mobile", () => {
     await send("touchEnd", []);
     await page.locator("#flight").tap();
     await expect(page.locator("#rise")).toBeHidden();
-    await expect(page.locator("#flight")).toContainText("腾云");
+    await expect(page.locator("#flight")).toContainText("复飞");
+    await expect(page.locator("#perspective")).toContainText("第一人称");
+    await expect(page.locator("#world")).toHaveAttribute("data-canopy", "landing");
+    await page.screenshot({ path: info.outputPath("touch-drop.jpg"), quality: 92 });
     await page.waitForFunction(() => !window.game.flying && window.game.canopy === 0);
     await expect(page.locator("#world")).toHaveAttribute("data-pose", "Idle");
   });

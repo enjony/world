@@ -174,7 +174,7 @@ export const topics: Topic[] = [
     target: mooring.target as [number, number, number],
     eye: mooring.eye as [number, number, number],
     width: 65,
-    note: "浮桥从东南湾北侧凹槽口的西岸向西南伸出。岸位按卫星图和对岸实拍估算，船只按校方训练照布置。",
+    note: "浮桥从缺口东岸向西略偏南伸出，朝向双子塔与颂恩楼之间。桥位按岸线和地标方位估算，船只按校方训练照布置。",
     source: "建筑与土木工程学院 · 思源谷实拍",
     url: "https://archt.xmu.edu.cn/info/1161/12323.htm",
   },

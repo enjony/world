@@ -116,7 +116,7 @@ class Equipment(Bridge):
         )
         ob.rotation_euler.z = ANGLE + yaw
         ob.color = materials[primary].diffuse_color
-        ob["placement"] = "Estimated from aerial imagery and shoreline photos"
+        ob["placement"] = "Estimated east bank, aligned with the Twin Towers and Song’en Tower"
         ob["lake_way"] = 152570681
         return ob
 
@@ -377,10 +377,10 @@ def small_craft(color, board=False):
 
 def buoys():
     m = Equipment()
-    for start in (11.55, 14.15, 16.75):
+    # Three parallel lines follow the pier towards the skyline, beyond the boats.
+    for x in (-6, 0, 6):
         for j in range(5):
-            # Follow the open channel west of the inlet, clear of the north bank.
-            x, v = 10 + 3.8 * j, start + 1.9 * j
+            v = 24 + 7 * j
             m.ball(x, v, 0.047, 0.183, 0.183, 0.157, RED if j % 2 == 0 else IVORY)
             if j == 4:
                 m.rod((x, v, 0.06), (x, v, 0.779), 0.015, IVORY)
@@ -450,5 +450,5 @@ def build(folder):
         "triangles": sum(len(o.data.loop_triangles) for o in objects),
         "sources": list(dict.fromkeys(r["page"] for r in sources)),
         "referenceIndex": "data/survey/watersports/sources.json",
-        "assumptions": "厦大体育教学部确认思源谷水库龙舟队基地。校方实拍可见蓝色拼接浮桥、三艘编号龙舟、皮艇、桨板与浮标。龙舟按 valley-14.png 从浮桥向外排列为 3、2、1。两套卫星图与对岸实拍交叉比对，取东南湾北侧凹槽口的西岸，详见 data/survey/watersports/location.md。草棚尺度、存放器材、浮桥布置、踏步、扶手、救生圈、船距、尺寸及常驻器材数量为场景推定。帆船训练另在临海码头。",
+        "assumptions": "厦大体育教学部确认思源谷水库龙舟队基地。校方实拍可见蓝色拼接浮桥、三艘编号龙舟、皮艇、桨板与浮标。龙舟按 valley-14.png 从浮桥向外排列为 3、2、1。按现场方位反馈修正东南湾缺口东岸，浮桥朝双子塔与颂恩楼之间伸出，详见 data/survey/watersports/location.md。草棚尺度、存放器材、浮桥布置、踏步、扶手、救生圈、船距、尺寸及常驻器材数量为场景推定。帆船训练另在临海码头。",
     }

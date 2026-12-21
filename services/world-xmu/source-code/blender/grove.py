@@ -183,7 +183,9 @@ def clear_access(folder, totals, gates, models):
 
     # Trim only the crowns reaching the current landing or its thatched roof.
     # Keep the seeded layout outside the inlet independent of dock placement.
-    from watersports import ANCHOR, ANGLE, SHELTER
+    from watersports import ANCHOR, ANGLE, SHELTER, FRAME
+    # Extra water inside the corrected east bank. Trim after seeded placement.
+    areas.append(FRAME["eastBank"] + [(77.3, -343.6), (78.1, -337.4)])
     for a, b, w, d in [(0, -2, 2.5, 5), (*SHELTER, 2.4, 5.5)]:
         areas.append([(ANCHOR[0]+u*cos(ANGLE)-v*sin(ANGLE), -ANCHOR[1]-u*sin(ANGLE)-v*cos(ANGLE))
                       for u,v in ((a-w,b-d), (a+w,b-d), (a+w,b+d), (a-w,b+d))])

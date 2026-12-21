@@ -1,17 +1,30 @@
 import { expect, test } from "bun:test";
+import { mapFile, mapFiles } from "../maps";
 import { isSaveData } from "../../backend-service/save";
-import { Game, distance } from "../src/pages/home/game";
-import { inside, map, reservoir, span, waterHeight } from "../src/pages/home/geography";
-import { dockHeight, mooringBlocked } from "../src/pages/home/training-dock";
+import { Game, distance, stops } from "../src/pages/home/game";
+import {
+  inside,
+  map,
+  reservoir,
+  span,
+  waterHeight,
+  wasInletSpur,
+} from "../src/pages/home/geography";
+import {
+  dockHeading,
+  dockHeight,
+  mooringBlocked,
+  wasOnOldDock,
+} from "../src/pages/home/training-dock";
 
 // Mooring origin and shoreline tangent from blender/watersports.py.
 // Positive v is forward from the shore. Positive u is the player's right.
-const heading = (-143 * Math.PI) / 180;
+const heading = (-95 * Math.PI) / 180;
 const c = Math.cos(heading),
   s = Math.sin(heading);
 const surface = 41.018;
 function at(u: number, v: number) {
-  return { x: 75.5 + u * c + v * s, z: -348 + u * s - v * c };
+  return { x: 84.5 + u * c + v * s, z: -340.5 + u * s - v * c };
 }
 function world() {
   const game = new Game();
@@ -139,7 +152,7 @@ test("moored dragon boats, kayaks and boards block travel while nearby water is 
   expect(boat.boating).toBe(true);
   const { x, z } = boat.player;
   expect(mooringBlocked(x, z, 0.34)).toBe(false);
-  const v = (x - 75.5) * s - (z + 348) * c;
+  const v = (x - 84.5) * s - (z + 340.5) * c;
   expect(v).toBeGreaterThanOrEqual(19.1);
   expect(v).toBeLessThan(19.25);
 });
@@ -168,7 +181,7 @@ test("a flight over the pier lands on foot and a legacy boat save on the deck is
   const air = reload(g);
   expect(air.toggleFlight()).toBe("正在滑翔降落");
   expect(air.falling && !air.boating).toBe(true);
-  move(air, 180);
+  move(air, 300);
   expect(air.player).toEqual(deck);
   expect(air.flying || air.falling || air.boating).toBe(false);
   expect(air.height).toBeCloseTo(surface + 0.27, 5);
@@ -191,7 +204,13 @@ test("a saved glide over the moored boats still touches down on the same clear d
   const resumed = reload(g);
   expect(resumed.falling).toBe(true);
   expect(isSaveData({ ...saved, approachPoint: { x: 0, z: 0 } })).toBe(false);
-  expect(isSaveData({ ...saved, biking: true })).toBe(false);
+  expect(isSaveData({ ...saved, boating: true })).toBe(false);
+  expect(isSaveData({ ...saved, biking: true })).toBe(true);
+  const rider = world();
+  rider.restore({ ...saved, biking: true });
+  move(rider, 480);
+  expect(rider.biking && !rider.flying && !rider.boating).toBe(true);
+  expect(rider.height).toBeCloseTo(surface + 0.27, 5);
   move(g, 480);
   move(resumed, 480);
   expect(resumed.flying || resumed.boating).toBe(false);
@@ -212,7 +231,7 @@ test("a drop beside the pier restores in midair, boards automatically and can fl
   move(g, 15);
   expect(g.falling && g.flying && !g.boating).toBe(true);
   const fall = reload(g);
-  move(fall, 100);
+  move(fall, 300);
   expect(fall.boating && !fall.flying && !fall.falling).toBe(true);
   expect(fall.player).toMatchObject(spot);
   expect(fall.height).toBeCloseTo(surface, 5);
@@ -224,16 +243,16 @@ test("a drop beside the pier restores in midair, boards automatically and can fl
   move(back, 5, 0, -1);
   expect(back.toggleFlight()).toBe("正在滑翔降落");
   expect(back.falling && !back.boating).toBe(true);
-  move(back, 180);
+  move(back, 300);
   expect(distance(back.player, at(7, 11))).toBeLessThan(0.001);
   expect(back.height).toBeCloseTo(surface + 0.27, 5);
   expect(back.boating || back.flying).toBe(false);
 });
 
-test("the landing meets the west lip of the northern inlet beside the dry shelter", () => {
+test("the landing meets the east bank of the inlet beside the dry shelter", () => {
   const foot = at(0, -4.57);
-  expect(foot.x).toBeCloseTo(78.25, 2);
-  expect(foot.z).toBeCloseTo(-351.65, 2);
+  expect(foot.x).toBeCloseTo(89.05261, 5);
+  expect(foot.z).toBeCloseTo(-340.8983, 5);
   for (const u of [-1.47, 0, 1.47]) {
     const step = at(u, -4.57),
       float = at(u, 1);
@@ -244,10 +263,10 @@ test("the landing meets the west lip of the northern inlet beside the dry shelte
   move(g, 59, 0, -1);
   expect(g.boating).toBe(false);
   expect(distance(g.player, at(0, -5))).toBeLessThan(0.2);
-  const shed = at(6.5, -5.5);
+  const shed = at(6.5, -12.8);
   expect(g.solid(shed.x, shed.z, 0.34)).toBe(true);
   for (const u of [4.6, 8.4]) {
-    for (const v of [-10.52, -0.48]) {
+    for (const v of [-17.82, -7.78]) {
       const corner = at(u, v);
       expect(inside(reservoir, corner.x, corner.z)).toBe(false);
     }
@@ -257,7 +276,8 @@ test("the landing meets the west lip of the northern inlet beside the dry shelte
 test("old walkway saves stay at the same position on the open lake", () => {
   for (const [x, z] of [
     [8, -360],
-    [76.2, -336.1],
+    [75.5, -348],
+    [71.741, -332.085],
     [68.025, -328.74],
   ] as const) {
     const g = world();
@@ -273,7 +293,8 @@ test("old walkway saves stay at the same position on the open lake", () => {
 test("an old walkway save now inside a moored hull resumes beside it with progress intact", () => {
   const g = world();
   const saved = g.snapshot();
-  saved.player = { x: 71.741, z: -332.085, yaw: 1.3 };
+  saved.player = { x: 68.9, z: -339.2, yaw: 1.3 };
+  expect(wasOnOldDock(saved.player.x, saved.player.z)).toBe(true);
   saved.visited = [1, 2];
   expect(mooringBlocked(saved.player.x, saved.player.z, 0.34)).toBe(true);
   g.restore(saved);
@@ -283,4 +304,46 @@ test("an old walkway save now inside a moored hull resumes beside it with progre
   expect(g.solid(g.player.x, g.player.z, 0.34)).toBe(false);
   expect(g.boating).toBe(false);
   reload(g);
+});
+
+test("the east-bank gangway faces between the Twin Towers and Song’en Tower", () => {
+  const origin = at(0, 0);
+  const bearing = (name: string) => {
+    const stop = stops.find((s) => s.name === name)!;
+    return Math.atan2(stop.x - origin.x, origin.z - stop.z);
+  };
+  expect(dockHeading).toBeCloseTo(heading, 6);
+  expect(bearing("世茂双子塔")).toBeLessThan(dockHeading);
+  expect(bearing("颂恩楼")).toBeGreaterThan(dockHeading);
+  for (const name of ["世茂双子塔", "颂恩楼"]) {
+    expect(Math.abs(bearing(name) - dockHeading)).toBeLessThan((4 * Math.PI) / 180);
+  }
+});
+
+test("the former point is open water under and beside the new deck, including for old saves", () => {
+  for (const [x, z] of [
+    [81, -336.8],
+    [79, -340],
+    [80, -338],
+  ] as const) {
+    expect(wasInletSpur(x, z)).toBe(true);
+    expect(inside(reservoir, x, z)).toBe(true);
+    const g = world();
+    const saved = { ...g.snapshot(), player: { x, z, yaw: 0.7 }, visited: [2, 3] };
+    g.restore(saved);
+    expect(g.snapshot().visited).toEqual(saved.visited);
+    expect(g.player.yaw).toBe(0.7);
+    expect(distance(g.player, saved.player)).toBeLessThan(2);
+    expect(g.boating).toBe(x === 81);
+    if (!g.boating) expect(dockHeight(g.player.x, g.player.z)).toBeCloseTo(0.27, 5);
+    reload(g);
+  }
+});
+
+test("the map download includes the corrected shore while the original extract is preserved", () => {
+  const water = (name: string) =>
+    new Map<number, number[][]>(JSON.parse(mapFile(name)).water).get(152570681)!;
+  expect(water(mapFiles[0]!)).toContainEqual([77.3, -343.6]);
+  expect(water(mapFiles[1]!)).toEqual(reservoir);
+  expect(reservoir).not.toContainEqual([77.3, -343.6]);
 });

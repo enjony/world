@@ -174,12 +174,17 @@ def inspect_scene():
     }
     origin = parts[DOCK].matrix_world.translation
     landing = parts[DOCK].matrix_world @ Vector((0, -4.57, 0))
-    # Keep the independently registered landing on the west lip of the northern inlet.
-    require((landing.xy - Vector((78.25, 351.65))).length < 0.15, "Incorrect bank")
-    require(abs(math.degrees(parts[DOCK].rotation_euler.z) - 143) < .01, "Incorrect pier bearing")
+    # Check the corrected east bank independently of the generator and game constants.
+    require((landing.xy - Vector((89.05, 340.90))).length < 0.15, "Incorrect bank")
+    require(abs(math.degrees(parts[DOCK].rotation_euler.z) - 95) < .01, "Incorrect pier bearing")
+    for x, y in ((79, 341), (80.2, 338.5), (82, 336.5), (84.5, 340.5)):
+        require(water.ray_cast((x, y, level + 1), (0, 0, -1), 2)[0] is not None,
+                f"Missing water inside the corrected inlet at {(x, y)}")
+    require(water.ray_cast((landing.x, landing.y, level + 1), (0, 0, -1), 2)[0] is None,
+            "Foot of the gangway must be on the bank")
     inverse = parts[DOCK].matrix_world.inverted()
     shelter = inverse @ parts[SHELTER].matrix_world.translation
-    require((shelter.xy - Vector((6.5, -5.5))).length < 0.01, "Incorrect shore shelter")
+    require((shelter.xy - Vector((6.5, -12.8))).length < 0.01, "Incorrect shore shelter")
     for number, u, v in ((3, 0.5, 12.85), (2, -0.3, 15.45), (1, -1.1, 18.05)):
         name = f"思源谷 · 龙舟 {number}"
         local = inverse @ parts[name].matrix_world.translation

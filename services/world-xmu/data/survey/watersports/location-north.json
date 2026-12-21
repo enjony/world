@@ -1,0 +1,141 @@
+{
+  "sourceDate": "2026-12-21",
+  "zoom": 19,
+  "anchor": [
+    118.1007446,
+    24.4401419
+  ],
+  "landing": [
+    118.1007718,
+    24.4401749
+  ],
+  "bearing": 217,
+  "projection": {
+    "geographic": "WGS84 [longitude, latitude]",
+    "model": "[x, z] in metres, +x east and +z south",
+    "tileGrid": "Web Mercator XYZ",
+    "origin": [
+      118.1,
+      24.437
+    ],
+    "scale": [
+      101390,
+      -110760
+    ]
+  },
+  "model": {
+    "anchorXZ": [
+      75.5,
+      -348.0
+    ],
+    "landingXZ": [
+      78.2503,
+      -351.6498
+    ],
+    "shelterXZ": [
+      73.6189,
+      -356.3043
+    ],
+    "shelterUV": [
+      6.5,
+      -5.5
+    ],
+    "shelterDeckMetres": [
+      3.8,
+      10.04
+    ]
+  },
+  "previous": {
+    "source": "location-previous.json",
+    "overlay": "location-previous.jpg",
+    "anchor": [
+      118.1007516,
+      24.4400345
+    ],
+    "landing": [
+      118.100785,
+      24.4400621
+    ],
+    "bearing": 228,
+    "anchorXZ": [
+      76.2,
+      -336.1
+    ]
+  },
+  "shiftFromPreviousMetres": {
+    "east": -0.7,
+    "north": 11.9
+  },
+  "candidateB": [
+    118.1008679,
+    24.4394377
+  ],
+  "overlay": {
+    "file": "location.jpg",
+    "upperLeftTileXY": [
+      434139,
+      225418
+    ],
+    "tileSizePx": 256,
+    "cropLTRBpx": [
+      294.733596,
+      206.349209,
+      581.551899,
+      446.340034
+    ],
+    "panelSizePx": [
+      784,
+      656
+    ],
+    "northUp": true,
+    "note": "对照图中标明的新旧桥位均为游戏模型锚点。影像、OSM 岸线和人工判读均可能产生偏差。"
+  },
+  "water": "https://www.openstreetmap.org/way/152570681",
+  "identify": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?f=json&geometry=118.1007718%2C24.4401749&geometryType=esriGeometryPoint&sr=4326&tolerance=1&mapExtent=118.09998%2C24.43907%2C118.10135%2C24.44068&imageDisplay=510%2C650%2C96&returnGeometry=false",
+  "esriMetadata": {
+    "results": [
+      {
+        "layerId": 0,
+        "layerName": "World Imagery",
+        "displayFieldName": "SOURCE_INFO",
+        "value": "Vivid Advanced",
+        "attributes": {
+          "OBJECTID": "5270018",
+          "Shape": "Polygon",
+          "DATE (YYYYMMDD)": "20250320",
+          "RESOLUTION (M)": "0.34",
+          "ACCURACY (M)": "8.47",
+          "DESCRIPTION": "LG04",
+          "SOURCE_INFO": "Vivid Advanced",
+          "SOURCE": "Vantor",
+          "SRC_DATE2": "3/20/2025",
+          "MinMapLevel": "12",
+          "MaxMapLevel": "19",
+          "DrawOrder": "80",
+          "BlockName": "DYNAMIC_ESRI_Xiamen_25Q3",
+          "ReleaseName": "Raster Basemaps 2026.R01"
+        }
+      }
+    ]
+  },
+  "tiles": {
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/225418/434139": "c1d97c1ad3f84dfa8d530f53ba22a54b516613da60b8034eb04db99a64ea0dfd",
+    "https://mt1.google.com/vt/lyrs=s&x=434139&y=225418&z=19": "ac1802e3c5aa5bba76d320a1addf77580de3e20ca2ecc9b39e19830494234cc9",
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/225418/434140": "166c16de0b1f550164cd6c597e082ece5bbe445bcb466858bec355d324ef2401",
+    "https://mt1.google.com/vt/lyrs=s&x=434140&y=225418&z=19": "3efc192b7a2905eaa32569e99f5b7200c1ccd444dd612be47b30f6b186ca70fd",
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/225418/434141": "e7e37f7fc2d9c3714e68a1797d60a4cce6cd7b3d82de38dbedb9e0d25a6026d8",
+    "https://mt1.google.com/vt/lyrs=s&x=434141&y=225418&z=19": "db9e98e210ecbf10ec44564fdbce37e0d306cf1e525f8c8edc7e79a3bf3e2265",
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/225419/434139": "2315bf3fa4e6940c2034462b4757fb1f162a44b864c821f6e52b80ec4583053a",
+    "https://mt1.google.com/vt/lyrs=s&x=434139&y=225419&z=19": "35991f94cd15889b04acc6cfbd08ffd1004b3f1d2bc7dcd31acdaa1620e9555b",
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/225419/434140": "1a49d0e0942b1868cea3435fe09a507231a5f0a3d37c04acc48a1efc1d8d4ed7",
+    "https://mt1.google.com/vt/lyrs=s&x=434140&y=225419&z=19": "2857dff4e0629d381df41778414b97b5c6dbec42d32367d78d596a5f6ce892e7",
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/225419/434141": "35d17a5b75962f895dbde57f73c0f6773f382e80144579db909cf6a1ab19ab61",
+    "https://mt1.google.com/vt/lyrs=s&x=434141&y=225419&z=19": "2555fd4973361f03bb5bfa2b9a20364bc94940e01d7aa9327d53aec5adf31b57",
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/225420/434139": "4bf24b995cec3df24cdd15ebd0aa260f0da7206848d4c3e0dd70313a0f5b8312",
+    "https://mt1.google.com/vt/lyrs=s&x=434139&y=225420&z=19": "b5dc308e085187f42b8929c8531188535bc1159e51042744bfef8cc8f06831dc",
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/225420/434140": "09e7418bebc4eccaadc7e67525c319f89829ffc24f478cd279be97720abb5f6d",
+    "https://mt1.google.com/vt/lyrs=s&x=434140&y=225420&z=19": "566f40b982a884b199d66b0fb166c77781bc6a66290beecc31e389b204cacad1",
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/225420/434141": "44c6bf4601ac72286cfa312c1dc785a3dd936f6ee2b5b36349238aed62f4f88e",
+    "https://mt1.google.com/vt/lyrs=s&x=434141&y=225420&z=19": "1d0ab5e5206edce66cc4efdabb78a956c9681e6ac302b6c745bc40cc7f543c67"
+  }
+}

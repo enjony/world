@@ -81,8 +81,16 @@ test("出生点冲刺、摩托加速与仪表、展开飞翼、换装和时段�
   await page.waitForFunction((y) => window.game.height > y + 16, saved.flightY!);
   await k.up("Space");
   await page.screenshot({ path: info.outputPath("wing-restored.jpg"), quality: 94 });
+  await expect(world).toHaveAttribute("data-canopy", "closed");
+  const altitude = await page.evaluate(() => window.game.height);
   await k.press("f");
-  await expect(world).toHaveAttribute("data-travel", "bike");
+  await expect(world).toHaveAttribute("data-travel", "drop");
+  await expect(world).toHaveAttribute("data-canopy", "opening");
+  await expect(world).toHaveAttribute("data-canopy", "landing");
+  expect(await page.evaluate(() => window.game.height)).toBeGreaterThan(altitude - 14);
+  await page.screenshot({ path: info.outputPath("wing-landing.jpg"), quality: 94 });
+  await expect(world).toHaveAttribute("data-travel", "bike", { timeout: 25000 });
+  await expect(world).toHaveAttribute("data-canopy", "closed");
   await k.press("b");
   await expect(world).toHaveAttribute("data-travel", "walk");
 });

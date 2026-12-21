@@ -7,7 +7,7 @@ export function pages(root: string) {
       return new Response("Method not allowed", { status: 405 });
     const path = new URL(request.url).pathname;
     if (
-      /^\/(?:assets\/(?:materials\/)?[\w.-]+\.(?:js|css|webp|json|glb|bin|ttf|txt)|favicon\.svg|robots\.txt|sitemap\.xml)$/.test(
+      /^\/(?:assets\/(?:materials\/)?[\w.-]+\.(?:js|css|webp|json|glb|bin|ttf|txt)|favicon\.(?:svg|ico)|favicon-192\.png|apple-touch-icon\.png|robots\.txt|sitemap\.xml)$/.test(
         path,
       )
     ) {

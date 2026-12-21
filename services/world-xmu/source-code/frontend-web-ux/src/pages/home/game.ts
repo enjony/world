@@ -1,8 +1,15 @@
 import { railClearance, TramRide } from "./tram-ride";
-import { dockHeight, mooringBlocked, wasOnOldDock, atDockShelter } from "./training-dock";
+import {
+  dockHeading,
+  dockHeight,
+  mooringBlocked,
+  wasOnOldDock,
+  atDockShelter,
+} from "./training-dock";
 import { terrainHeight, inPassage, tunnelZ, slopeAlong } from "./relief";
 import {
   elevation,
+  wasInletSpur,
   edgeDistance,
   furong,
   furongIslands,
@@ -17,7 +24,7 @@ import {
   type Outline,
 } from "./geography";
 import { stops, bounds } from "../../../../backend-service/landmarks";
-import { fallLimit, flightCeiling, type SaveData } from "../../../../backend-service/save";
+import { flightCeiling, type SaveData } from "../../../../backend-service/save";
 export { stops };
 export type Point = { x: number; z: number };
 export type Obstacle = Point & { w: number; d: number; height: number; outline?: Outline };
@@ -51,14 +58,13 @@ export class Game {
     if (this.falling) return "请先重新腾云";
     this.biking = !this.biking;
     this.inflation = 0;
-    this.launchSpeed = undefined;
     this.speed = this.stride = 0;
     if (!this.flying) this.firstPerson = false;
     this.recenter();
     return this.flying
       ? this.biking
         ? "飞翼已展开"
-        : "已切换滑翔伞"
+        : "已切换喷气背包"
       : this.biking
         ? "骑行中 · 腾云展开飞翼"
         : "已收起摩托";
@@ -76,18 +82,17 @@ export class Game {
   private launchSpeed?: number;
   private approachPoint?: Point;
   private inflation = 0;
-  // This opening fraction also lets the chase camera follow the canopy after touchdown.
+  // The canopy is a brake, separate from the two powered flight modes.
+  // Its lines go slack for a moment after touchdown as the fabric folds.
   get canopy() {
     const t = this.inflation;
     return t * t * (3 - 2 * t);
   }
-  get groundedLaunch() {
-    return this.launchSpeed !== undefined && this.inflation < 1;
-  }
   get touchdownClearance() {
-    return this.approachPoint
-      ? Math.max(0, this.height - groundLevel(this.approachPoint.x, this.approachPoint.z))
-      : Infinity;
+    if (!this.falling) return Infinity;
+    const { x, z } = this.approachPoint ?? this.player;
+    const surface = this.approachPoint ? groundLevel(x, z) : waterHeight(x, z);
+    return surface === undefined ? Infinity : Math.max(0, this.height - surface);
   }
   private takeoff = { ...spawn.player };
   firstPerson = false;
@@ -274,69 +279,61 @@ export class Game {
     if (this.driving) return "请先下车再腾云";
     if (this.underground) return "请走出隧道再腾云";
     if (this.falling) {
-      this.fallSpeed = undefined;
+      // Re-engage only the original powered vehicle. Accelerate smoothly even
+      // when a last-second go-around begins below normal flight clearance.
+      this.fallSpeed = this.approachPoint = undefined;
+      this.inflation = 0;
       const floor = this.airFloor(this.player.x, this.player.z);
-      if (this.approachPoint && this.height < floor) {
-        // A go-around close to the ground must not jump back to the flight floor.
+      if (this.height < floor) {
         this.takeoff = { ...this.player };
         this.launchSpeed = 0;
-      } else this.flightY = Math.max(this.height, floor);
-      this.approachPoint = undefined;
+      }
       this.launchTarget = Math.max(this.height, floor) + 4;
+      this.speed = 0;
       this.relocations++;
       return "已重新腾云";
     }
     if (this.flying) {
       if (this.waterBelow() !== undefined) {
-        this.launchSpeed = undefined;
-        this.launchTarget = this.speed = this.fallSpeed = 0;
-        this.relocations++;
+        this.beginLanding();
         return "正在落向水面";
       }
-      if (this.groundedLaunch) {
-        this.cancelFlight(true);
-        this.onOverpass = inPassage(this.player.x, this.player.z);
+      const target = this.landing(this.player, this.view, true, true);
+      if (!target) return "上方有遮挡，请移至空地降落";
+      const offset = distance(this.player, target);
+      if (!offset && this.height <= groundLevel(target.x, target.z) + 0.02) {
+        this.cancelFlight();
+        this.onOverpass = inPassage(target.x, target.z);
         this.pitch = clamp(this.pitch, -0.7, 0.85);
         this.relocations++;
         return "已取消起飞";
       }
-      const target = this.landing(this.player, this.view, true, !this.biking);
-      const offset = target && distance(this.player, target);
-      if (!this.biking) {
-        if (!target) return "上方有遮挡，请移至空地降落";
-        this.launchSpeed = undefined;
-        this.approachPoint = target;
-        this.launchTarget = this.speed = this.fallSpeed = 0;
-        this.relocations++;
-        return offset && offset > 1 ? "滑翔至附近空地降落" : "正在滑翔降落";
-      }
-      if (target && this.teleport(target, this.view)) {
-        this.biking = !this.underground;
-        if (this.biking) this.pitch = 0.16;
-        return this.biking
-          ? "已收翼 · 切换摩托"
-          : offset && offset > 1
-            ? "已在附近空地降落"
-            : "已落地";
-      }
-      if (this.teleport(this.takeoff, this.view)) return "附近没有落点，已返回起飞处";
-      return "请移至陆地上空再降落";
+      this.beginLanding(target);
+      return offset > 1 ? "滑翔至附近空地降落" : "正在滑翔降落";
     }
     this.takeoff = { ...this.player };
-    const onFoot = !this.biking && !this.boating;
     const floor = Math.max(this.height + 1.8, this.airFloor(this.player.x, this.player.z));
-    // Keep both feet on the ground until the canopy has filled and the lines are taut.
-    this.flightY = onFoot ? this.height : floor;
-    if (onFoot) this.launchSpeed = 0;
+    this.flightY = this.height;
+    this.launchSpeed = this.inflation = 0;
     this.boatY = undefined;
     this.launchTarget = floor + 16;
     this.onOverpass = false;
     this.arrivalView = false;
     this.speed = this.stride = 0;
-    if (!onFoot) this.pitch = 0.42;
     this.manualView = 0;
     this.relocations++;
-    return this.biking ? "飞翼已展开 · 松开即可悬停" : "滑翔伞展开 · 松开即可悬停";
+    return this.biking ? "飞翼已展开 · 松开即可悬停" : "喷气背包启动 · 松开即可悬停";
+  }
+
+  private beginLanding(target?: Point) {
+    // Reveal the opening canopy even when the pilot was in the cockpit.
+    // The camera eases back, and the perspective button remains available.
+    this.firstPerson = false;
+    this.launchSpeed = undefined;
+    this.launchTarget = this.speed = this.fallSpeed = this.inflation = 0;
+    this.approachPoint = target;
+    this.boosted = false;
+    this.relocations++;
   }
 
   private waterBelow() {
@@ -353,67 +350,68 @@ export class Game {
     return y;
   }
 
-  private land(dt: number, target: Point) {
+  private descend(dt: number) {
     const p = this.player;
-    const offset = distance(p, target);
+    const target = this.approachPoint;
+    const water = target ? undefined : this.waterBelow();
+    if (!target && water === undefined) {
+      // A new obstruction may invalidate an older approach over water.
+      this.toggleFlight();
+      return -1;
+    }
     p.yaw += angleDiff(this.view, p.yaw) * (1 - Math.exp(-4 * dt));
-    if (offset > 0.001) {
-      // Glide clear of a roof before losing height. Never snap sideways to the landing spot.
-      const step = Math.min(offset, dt * Math.min(16, 1.5 + offset * 3));
-      const x = p.x + (target.x - p.x) * (step / offset);
-      const z = p.z + (target.z - p.z) * (step / offset);
+    const offset = target ? distance(p, target) : 0;
+    let gap = this.touchdownClearance;
+    if (target && offset > 0.001) {
+      // Brake laterally before the final approach. Clear roofs at flying
+      // height so neither the jetpack nor a folding bike cuts through them.
+      this.speed = approach(this.speed, Math.min(16, Math.sqrt(32 * offset)), 18 * dt);
+      const fraction = Math.min(1, (dt * this.speed) / offset);
+      const x = p.x + (target.x - p.x) * fraction;
+      const z = p.z + (target.z - p.z) * fraction;
       const floor = Math.min(flightCeiling, this.airFloor(x, z));
       if (this.height < floor) {
         this.flightY = Math.min(floor, this.height + dt * 15);
         this.speed = 0;
-      } else {
-        p.x = x;
-        p.z = z;
-        this.speed = step / dt;
+        this.fallSpeed = 0;
+        return -1;
       }
-      return -1;
+      p.x = x;
+      p.z = z;
+      gap = Math.min(gap, this.height - floor);
+    } else {
+      if (target) {
+        p.x = target.x;
+        p.z = target.z;
+      }
+      this.speed = 0;
     }
-    p.x = target.x;
-    p.z = target.z;
-    this.speed = 0;
-    const gap = this.touchdownClearance;
-    // Compress long drops, then flare to a walking pace for the last metre.
-    const limit = Math.min(34, 9 + gap * 0.14, Math.sqrt(1.1 + 24 * gap));
+    // Gravity loads the lines, drag checks the initial fall, and braking
+    // distance (v² = vTouch² + 2ad) governs the flare over land and water.
+    // Compress the long middle leg of very high descents only.
+    const cruise = 5.4 + 0.3 * Math.max(0, gap - 10);
+    const limit = Math.min(36, cruise + 9 * (1 - this.canopy), Math.sqrt(0.81 + 8 * gap));
     const v = this.fallSpeed!;
-    this.fallSpeed = approach(v, limit, dt * 16);
-    const step = (dt * (this.fallSpeed + v)) / 2;
+    this.fallSpeed = approach(v, limit, dt * (v > limit ? 14 : 9.81));
+    const step = ((this.fallSpeed + v) / 2) * dt;
     if (gap > step) {
       this.flightY = this.height - step;
       return -1;
     }
-    this.cancelFlight(true);
-    this.onOverpass = inPassage(p.x, p.z) && Math.abs(p.x - 187) < 8;
-    this.pitch = clamp(this.pitch, -0.7, 0.85);
-    this.manualView = 0;
-    this.relocations++;
-    return this.discover();
-  }
-
-  private descend(dt: number) {
-    if (this.approachPoint) return this.land(dt, this.approachPoint);
-    const surface = this.waterBelow();
-    if (surface === undefined) {
-      // A restored save may have acquired a new bridge or obstruction.
-      this.fallSpeed = undefined;
-      this.flightY = Math.max(this.height, this.airFloor(this.player.x, this.player.z));
+    if (offset > 0.001) {
+      // Still crossing an obstruction. Its clearance plane is not a landing.
+      this.flightY = this.height - gap;
+      this.fallSpeed = 0;
       return -1;
     }
-    const v = this.fallSpeed!;
-    // A deployed canopy increases drag. The winged bike brakes with its thrusters.
-    const terminal = this.biking ? 35 : 19;
-    this.fallSpeed = Math.min(fallLimit, Math.max(0, v + dt * 24 * (1 - (v / terminal) ** 2)));
-    this.flightY = this.height - (dt * (v + this.fallSpeed)) / 2;
-    if (this.flightY > surface) return -1;
-    this.cancelFlight();
-    this.biking = false;
-    this.boatY = surface;
-    this.player.yaw = this.view;
-    this.recenter();
+    this.cancelFlight(true);
+    if (water !== undefined) {
+      this.biking = false;
+      this.boatY = water;
+    }
+    this.onOverpass = !!target && inPassage(p.x, p.z) && Math.abs(p.x - 187) < 8;
+    this.pitch = clamp(this.pitch, -0.7, 0.85);
+    this.manualView = 0;
     this.relocations++;
     return this.discover();
   }
@@ -449,9 +447,8 @@ export class Game {
     const p = this.player;
     if (this.launchSpeed !== undefined) {
       if (this.manualView <= 0) this.pitch = approach(this.pitch, 0.42, dt * 1.1);
-      if (this.groundedLaunch) return -1;
       const floor = this.airFloor(p.x, p.z);
-      this.launchSpeed = Math.min(21, this.launchSpeed + 64 * dt);
+      this.launchSpeed = Math.min(21, this.launchSpeed + 42 * dt);
       this.flightY = Math.min(flightCeiling, this.height + dt * this.launchSpeed);
       if (this.height >= floor || this.height >= flightCeiling) this.launchSpeed = undefined;
       return -1;
@@ -489,9 +486,7 @@ export class Game {
       p.x = x;
       p.z = z;
       if (lift < 0 && ascent <= floor && this.waterBelow() !== undefined) {
-        this.fallSpeed = fast ? 60 : 17;
-        this.speed = 0;
-        this.relocations++;
+        this.beginLanding();
       }
     }
     return -1;
@@ -547,7 +542,7 @@ export class Game {
       ...(this.biking ? { biking: true } : {}),
       ...(this.firstPerson ? { firstPerson: true } : {}),
       ...(this.boating ? { boating: true } : {}),
-      ...(this.falling ? { fallSpeed: this.fallSpeed } : {}),
+      ...(this.falling ? { fallSpeed: this.fallSpeed, canopyProgress: this.inflation } : {}),
       ...(this.flightY !== undefined && target > this.flightY && !this.falling
         ? { launchTarget: target }
         : {}),
@@ -593,7 +588,7 @@ export class Game {
       !saved.boating &&
       !saved.driving &&
       saved.flightY === undefined &&
-      wasOnOldDock(saved.player.x, saved.player.z)
+      (wasOnOldDock(saved.player.x, saved.player.z) || wasInletSpur(saved.player.x, saved.player.z))
     ) {
       saved = { ...saved, boating: true, biking: false, firstPerson: false };
     }
@@ -628,15 +623,14 @@ export class Game {
       // the current geometry before resuming, and recompute if it has changed.
       const destination = saved.approachPoint;
       let land: Point | undefined;
-      if (saved.fallSpeed !== undefined && !this.biking) {
+      if (saved.fallSpeed !== undefined) {
         if (destination && this.clearLanding(destination.x, destination.z, saved.view, true, true))
           land = { ...destination };
         else if (water === undefined || destination)
           land = this.landing(this.player, saved.view, true, true);
       }
-      const surface = groundLevel(x, z);
+      const surface = waterHeight(x, z) ?? groundLevel(x, z);
       const starting =
-        !this.biking &&
         saved.fallSpeed === undefined &&
         saved.takeoff?.x === x &&
         saved.takeoff.z === z &&
@@ -649,7 +643,7 @@ export class Game {
       }
       if (starting) this.launchSpeed = 0;
       this.launchTarget = saved.launchTarget ?? (starting ? floor + 16 : 0);
-      this.inflation = this.biking || (starting && this.height === surface) ? 0 : 1;
+      this.inflation = this.falling ? (saved.canopyProgress ?? 1) : 0;
       this.firstPerson = saved.firstPerson === true;
       const start = saved.takeoff;
       this.takeoff = (start &&
@@ -673,12 +667,21 @@ export class Game {
   }
   tick(dt: number, lateral: number, forward: number, sprint: boolean, brake: boolean, lift = 0) {
     this.boosted =
-      !this.groundedLaunch && !this.falling && sprint && Math.hypot(forward, lateral) > 0.1;
-    if (this.driving || this.boating || this.tram.active) this.inflation = 0;
-    if (this.flying && !this.biking) this.inflation = Math.min(1, this.inflation + dt / 0.42);
-    else if (this.inflation > 0) {
-      this.inflation = Math.max(0, this.inflation - dt / 0.62);
-      if (this.manualView <= 0) this.pitch = approach(this.pitch, 0.025, dt * 1.45);
+      this.launchSpeed === undefined &&
+      !this.falling &&
+      sprint &&
+      Math.hypot(forward, lateral) > 0.1;
+    if (this.falling) {
+      this.inflation = Math.min(1, this.inflation + dt / 0.9);
+      // Ease back from a vertical aerial view before switching to the ground camera.
+      this.manualView -= dt;
+      if (this.manualView <= 0 && !this.firstPerson)
+        this.pitch = approach(this.pitch, 0.27, dt * 0.72);
+    } else if (this.inflation > 0) {
+      this.inflation =
+        this.driving || this.tram.active ? 0 : Math.max(0, this.inflation - dt / 0.76);
+      if (this.manualView <= 0)
+        this.pitch = approach(this.pitch, this.biking || this.boating ? 0.16 : 0.025, dt * 0.65);
     }
     if (this.tram.active) return this.tram.tick(this, dt);
     if (this.falling) return this.descend(dt);
@@ -734,7 +737,27 @@ export class Game {
       actor.x += dx;
       actor.z += dz;
     } else if (this.driving) this.speed = 0;
-    else if (!this.blocked(actor.x + dx, actor.z, actor.yaw)) actor.x += dx;
+    else if (mooringBlocked(actor.x + dx, actor.z + dz, 0.34)) {
+      // Slide along the rotated deck axes. Splitting by world X/Z would
+      // push a player sideways when walking straight into a rail or hull.
+      const c = Math.cos(dockHeading),
+        s = Math.sin(dockHeading);
+      const along = dx * c + dz * s,
+        out = dx * s - dz * c;
+      if (
+        Math.abs(along) > 1e-8 &&
+        !this.blocked(actor.x + c * along, actor.z + s * along, actor.yaw)
+      ) {
+        actor.x += c * along;
+        actor.z += s * along;
+      } else if (
+        Math.abs(out) > 1e-8 &&
+        !this.blocked(actor.x + s * out, actor.z - c * out, actor.yaw)
+      ) {
+        actor.x += s * out;
+        actor.z -= c * out;
+      }
+    } else if (!this.blocked(actor.x + dx, actor.z, actor.yaw)) actor.x += dx;
     else if (!this.blocked(actor.x, actor.z + dz, actor.yaw)) actor.z += dz;
     if (!this.driving) {
       const enteredPortal = oldX < -198.4 || oldX > 805.4;

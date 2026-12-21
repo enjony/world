@@ -199,30 +199,39 @@ export function flightKit(parent: T.Group, straps: Harness) {
     speed = 0;
   function open(g: Game, t: number, dt: number) {
     const q = g.canopy;
-    lines.visible = q > 0 && !g.firstPerson && !g.biking && !g.boating;
+    lines.visible = q > 0 && !g.firstPerson;
     const turn = angleDiff(g.player.yaw, lastYaw) / Math.max(dt, 0.001);
     lastYaw = g.player.yaw;
     if (!lines.visible) {
       bank = speed = 0;
       return;
     }
-    const flare = g.falling ? 1 - T.MathUtils.smoothstep(g.touchdownClearance, 0, 4) : 0;
+    const flare = g.falling ? 1 - T.MathUtils.smoothstep(g.touchdownClearance, 0, 4) : q;
     deploy(q, flare);
     bank = T.MathUtils.damp(bank, clamp(-turn * 0.053, -0.26, 0.26), 6, dt);
     speed = T.MathUtils.damp(speed, Math.min(1, g.speed / 28), 4, dt);
+    // The leading edge lifts under braking. The unweighted wing then
+    // spills aft, not straight back through the pilot's head.
+    const slack = g.falling ? 0 : Math.sin(q * Math.PI);
     fabric.rotation.set(
-      q * (0.032 * Math.sin(t * 1.77) - speed * 0.1),
+      q * (0.032 * Math.sin(t * 1.77) - speed * 0.1 + 0.085 * flare) + slack * 0.14,
       0,
       q * (bank + 0.028 * Math.sin(t * 1.41)),
     );
-    fabric.position.z = q * speed * 0.15;
+    fabric.position.z = q * speed * 0.15 + slack * 0.4;
     fabric.updateMatrix();
     mesh.count = 0;
     for (const [i, strap] of straps.entries()) {
       const side = i ? 1 : -1;
       riser.set(side * (0.15 + q * 0.19), 1.34 + 0.55 * q, 0.33 * (1 - q) - 0.08 * q);
-      cord(strap.shoulder, riser, 0.022, ocean);
-      cord(strap.grip, riser, 0.012, orange);
+      if (g.biking || g.boating) {
+        // The rescue bridle loads the chassis while the rider holds the bars.
+        cord(end.set(side * 0.25, 0.87, 0.61), riser, 0.022, ocean);
+        cord(end.set(side * 0.22, 0.84, -0.52), riser, 0.017, orange);
+      } else {
+        cord(strap.shoulder, riser, 0.022, ocean);
+        cord(strap.grip, riser, 0.012, orange);
+      }
       for (const a of anchors) {
         if (a.side !== side) continue;
         end.fromBufferAttribute(position, a.vertex).applyMatrix4(fabric.matrix);

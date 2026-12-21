@@ -2,8 +2,8 @@
   "scene": "Siming photo views",
   "blender": "4.5.18 LTS",
   "input_sha256": {
-    "real-world/sources.json": "60637fbf6608e0a01696f313778acbaf745f97003fb70b8ea38905637d68401e",
-    "source-code/frontend-web-ux/src/pages/home/reference-views.json": "8a48dce1290f4d55728d531f2c931d3a105242d1e6cc382b5ec113d32c182243",
+    "real-world/sources.json": "ba82b849736abc67a0ec1bf941b69c22a8e3ec8207b09034611243d7972ed95c",
+    "source-code/frontend-web-ux/src/pages/home/reference-views.json": "710282d704a44fb4fdd81518988b3f5ea024e231368512840e3495b154176c8f",
     "artifacts/rebuild/astra/blocks.json": "a778f35ee31e7aae02fc22c86e2d96806a45f9e0a9066b0d976378d4fed3738d",
     ".agents/skills/city-sandbox-astra/scripts/shot_budget.py": "d18b4678341f22ee534327411bf4458a46b0399b729c8b9c6afea56c46479ef9"
   },
@@ -68765,819 +68765,938 @@
         {
           "record": 110,
           "id": "560033614",
-          "peak_px": 165.62,
+          "peak_px": 178.33,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 10,
           "id": "154987221",
-          "peak_px": 162.67,
+          "peak_px": 160.13,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 6,
           "id": "154987217",
-          "peak_px": 142.03,
+          "peak_px": 148.85,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 27,
           "id": "156122776",
-          "peak_px": 140.06,
+          "peak_px": 131.7,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 108,
           "id": "560033612",
-          "peak_px": 119.96,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 189,
-          "id": "564921672",
-          "peak_px": 118.66,
+          "peak_px": 124.27,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 109,
           "id": "560033613",
-          "peak_px": 111.46,
+          "peak_px": 119.18,
           "frame": 212,
           "near_crossing": false
         },
         {
-          "record": 188,
-          "id": "564921671",
-          "peak_px": 107.83,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 124,
-          "id": "560033628",
-          "peak_px": 104.87,
+          "record": 189,
+          "id": "564921672",
+          "peak_px": 116.22,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 11,
           "id": "154987222",
-          "peak_px": 103.73,
+          "peak_px": 110.39,
           "frame": 212,
           "near_crossing": false
         },
         {
-          "record": 21,
-          "id": "155906963",
-          "peak_px": 97.75,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 22,
-          "id": "155906967",
-          "peak_px": 96.88,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 56,
-          "id": "409154036",
-          "peak_px": 96.46,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 104,
-          "id": "560033608",
-          "peak_px": 94.19,
+          "record": 188,
+          "id": "564921671",
+          "peak_px": 106.74,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 13,
           "id": "154987226",
-          "peak_px": 93.07,
+          "peak_px": 101.16,
           "frame": 212,
           "near_crossing": false
         },
         {
-          "record": 42,
-          "id": "156167732",
-          "peak_px": 90.55,
+          "record": 124,
+          "id": "560033628",
+          "peak_px": 98.8,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 21,
+          "id": "155906963",
+          "peak_px": 97.76,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 56,
+          "id": "409154036",
+          "peak_px": 87.96,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 17,
           "id": "154987231",
-          "peak_px": 87.66,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 102,
-          "id": "560033606",
-          "peak_px": 86.13,
+          "peak_px": 87.35,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 16,
           "id": "154987230",
-          "peak_px": 83.69,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 31,
-          "id": "156122784",
-          "peak_px": 80.95,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 113,
-          "id": "560033617",
-          "peak_px": 76.92,
+          "peak_px": 86.73,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 8,
           "id": "154987219",
-          "peak_px": 76.84,
+          "peak_px": 78.05,
           "frame": 212,
           "near_crossing": false
         },
         {
-          "record": 101,
-          "id": "560033605",
-          "peak_px": 74.33,
+          "record": 31,
+          "id": "156122784",
+          "peak_px": 76.97,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 113,
+          "id": "560033617",
+          "peak_px": 76.3,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 14,
           "id": "154987227",
-          "peak_px": 73.61,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 39,
-          "id": "156166982",
-          "peak_px": 72.64,
+          "peak_px": 75.31,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 69,
           "id": "560033573",
-          "peak_px": 70.67,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 111,
-          "id": "560033615",
-          "peak_px": 68.4,
+          "peak_px": 74.11,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 70,
           "id": "560033574",
-          "peak_px": 67.68,
+          "peak_px": 72.34,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 3,
           "id": "152570674",
-          "peak_px": 67.23,
+          "peak_px": 70.93,
           "frame": 212,
           "near_crossing": false
         },
         {
-          "record": 38,
-          "id": "156166981",
-          "peak_px": 65.99,
+          "record": 111,
+          "id": "560033615",
+          "peak_px": 70.23,
           "frame": 212,
           "near_crossing": false
         },
         {
-          "record": 55,
-          "id": "409154035",
-          "peak_px": 63.95,
+          "record": 207,
+          "id": "1110997838",
+          "peak_px": 69.05,
           "frame": 212,
           "near_crossing": false
         },
         {
-          "record": 23,
-          "id": "155906972",
-          "peak_px": 62.26,
+          "record": 39,
+          "id": "156166982",
+          "peak_px": 68.83,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 4,
           "id": "152570691",
-          "peak_px": 62.16,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 9,
-          "id": "154987220",
-          "peak_px": 61.86,
+          "peak_px": 67.33,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 2,
           "id": "152570670",
-          "peak_px": 59.12,
+          "peak_px": 65.33,
           "frame": 212,
           "near_crossing": false
         },
         {
-          "record": 120,
-          "id": "560033624",
-          "peak_px": 57.81,
+          "record": 9,
+          "id": "154987220",
+          "peak_px": 65.13,
           "frame": 212,
           "near_crossing": false
         },
         {
-          "record": 155,
-          "id": "560033661",
-          "peak_px": 56.81,
+          "record": 61,
+          "id": "459839527",
+          "peak_px": 64.45,
           "frame": 212,
           "near_crossing": false
         },
         {
-          "record": 103,
-          "id": "560033607",
-          "peak_px": 56.76,
+          "record": 42,
+          "id": "156167732",
+          "peak_px": 61.8,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 38,
+          "id": "156166981",
+          "peak_px": 61.77,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 66,
           "id": "560033570",
-          "peak_px": 55.71,
+          "peak_px": 58.07,
           "frame": 212,
           "near_crossing": false
         },
         {
-          "record": 190,
-          "id": "564921673",
-          "peak_px": 55.39,
+          "record": 55,
+          "id": "409154035",
+          "peak_px": 57.8,
           "frame": 212,
           "near_crossing": false
         },
         {
-          "record": 118,
-          "id": "560033622",
-          "peak_px": 55.37,
+          "record": 120,
+          "id": "560033624",
+          "peak_px": 56.97,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 12,
           "id": "154987224",
-          "peak_px": 54.71,
+          "peak_px": 56.55,
           "frame": 212,
           "near_crossing": false
         },
         {
-          "record": 105,
-          "id": "560033609",
-          "peak_px": 53.65,
+          "record": 103,
+          "id": "560033607",
+          "peak_px": 55.94,
           "frame": 212,
           "near_crossing": false
         },
         {
-          "record": 156,
-          "id": "560033662",
-          "peak_px": 53.59,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 96,
-          "id": "560033600",
-          "peak_px": 53.57,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 15,
-          "id": "154987228",
-          "peak_px": 52.99,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 112,
-          "id": "560033616",
-          "peak_px": 52.97,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 82,
-          "id": "560033586",
-          "peak_px": 52.53,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 123,
-          "id": "560033627",
-          "peak_px": 52.06,
+          "record": 118,
+          "id": "560033622",
+          "peak_px": 55.79,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 0,
           "id": "152570634",
-          "peak_px": 51.73,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 24,
-          "id": "155906983",
-          "peak_px": 51.71,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 130,
-          "id": "560033636",
-          "peak_px": 50.97,
+          "peak_px": 55.74,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 5,
           "id": "152570697",
-          "peak_px": 50.37,
+          "peak_px": 55.08,
           "frame": 212,
           "near_crossing": false
         },
         {
-          "record": 121,
-          "id": "560033625",
-          "peak_px": 49.65,
+          "record": 15,
+          "id": "154987228",
+          "peak_px": 54.0,
           "frame": 212,
           "near_crossing": false
         },
         {
-          "record": 35,
-          "id": "156165997",
-          "peak_px": 49.28,
+          "record": 190,
+          "id": "564921673",
+          "peak_px": 53.73,
           "frame": 212,
           "near_crossing": false
         },
         {
-          "record": 122,
-          "id": "560033626",
-          "peak_px": 48.01,
+          "record": 112,
+          "id": "560033616",
+          "peak_px": 53.42,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 155,
+          "id": "560033661",
+          "peak_px": 51.21,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 123,
+          "id": "560033627",
+          "peak_px": 49.99,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 156,
+          "id": "560033662",
+          "peak_px": 49.66,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 68,
           "id": "560033572",
-          "peak_px": 47.43,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 125,
-          "id": "560033629",
-          "peak_px": 45.82,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 129,
-          "id": "560033635",
-          "peak_px": 44.82,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 117,
-          "id": "560033621",
-          "peak_px": 43.26,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 18,
-          "id": "155906953",
-          "peak_px": 42.06,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 106,
-          "id": "560033610",
-          "peak_px": 41.41,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 64,
-          "id": "486145436",
-          "peak_px": 40.46,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 119,
-          "id": "560033623",
-          "peak_px": 40.17,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 19,
-          "id": "155906955",
-          "peak_px": 39.69,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 1,
-          "id": "152570652",
-          "peak_px": 39.43,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 131,
-          "id": "560033637",
-          "peak_px": 39.22,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 208,
-          "id": "1213243560",
-          "peak_px": 38.42,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 54,
-          "id": "366252361",
-          "peak_px": 37.43,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 154,
-          "id": "560033660",
-          "peak_px": 37.02,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 43,
-          "id": "156412903",
-          "peak_px": 36.78,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 25,
-          "id": "156122773",
-          "peak_px": 35.12,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 107,
-          "id": "560033611",
-          "peak_px": 34.2,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 75,
-          "id": "560033579",
-          "peak_px": 33.65,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 26,
-          "id": "156122775",
-          "peak_px": 33.58,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 30,
-          "id": "156122783",
-          "peak_px": 33.42,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 76,
-          "id": "560033580",
-          "peak_px": 32.96,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 74,
-          "id": "560033578",
-          "peak_px": 32.5,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 28,
-          "id": "156122777",
-          "peak_px": 32.06,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 153,
-          "id": "560033659",
-          "peak_px": 31.84,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 44,
-          "id": "156412908",
-          "peak_px": 31.51,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 127,
-          "id": "560033631",
-          "peak_px": 31.34,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 20,
-          "id": "155906957",
-          "peak_px": 31.2,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 126,
-          "id": "560033630",
-          "peak_px": 31.02,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 7,
-          "id": "154987218",
-          "peak_px": 31.01,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 150,
-          "id": "560033656",
-          "peak_px": 30.74,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 72,
-          "id": "560033576",
-          "peak_px": 29.74,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 73,
-          "id": "560033577",
-          "peak_px": 28.03,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 71,
-          "id": "560033575",
-          "peak_px": 27.9,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 34,
-          "id": "156122801",
-          "peak_px": 27.84,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 132,
-          "id": "560033638",
-          "peak_px": 27.53,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 32,
-          "id": "156122793",
-          "peak_px": 23.76,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 29,
-          "id": "156122782",
-          "peak_px": 23.36,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 41,
-          "id": "156166984",
-          "peak_px": 22.97,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 197,
-          "id": "588107434",
-          "peak_px": 22.63,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 195,
-          "id": "588107426",
-          "peak_px": 22.19,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 65,
-          "id": "552771905",
-          "peak_px": 21.75,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 77,
-          "id": "560033581",
-          "peak_px": 20.99,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 88,
-          "id": "560033592",
-          "peak_px": 20.68,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 194,
-          "id": "588107424",
-          "peak_px": 20.09,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 214,
-          "id": "1345636219",
-          "peak_px": 19.62,
-          "frame": 212,
-          "near_crossing": false
-        },
-        {
-          "record": 67,
-          "id": "560033571",
-          "peak_px": 19.35,
+          "peak_px": 49.12,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 152,
           "id": "560033658",
-          "peak_px": 18.61,
+          "peak_px": 47.79,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 121,
+          "id": "560033625",
+          "peak_px": 46.75,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 128,
+          "id": "560033632",
+          "peak_px": 46.66,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 35,
+          "id": "156165997",
+          "peak_px": 46.35,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 131,
+          "id": "560033637",
+          "peak_px": 46.25,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 130,
+          "id": "560033636",
+          "peak_px": 46.15,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 106,
+          "id": "560033610",
+          "peak_px": 46.04,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 122,
+          "id": "560033626",
+          "peak_px": 45.58,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 19,
+          "id": "155906955",
+          "peak_px": 43.87,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 127,
+          "id": "560033631",
+          "peak_px": 42.86,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 1,
+          "id": "152570652",
+          "peak_px": 42.61,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 125,
+          "id": "560033629",
+          "peak_px": 42.55,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 179,
+          "id": "560035882",
+          "peak_px": 41.26,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 129,
+          "id": "560033635",
+          "peak_px": 41.23,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 117,
+          "id": "560033621",
+          "peak_px": 41.09,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 180,
+          "id": "560035883",
+          "peak_px": 39.75,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 119,
+          "id": "560033623",
+          "peak_px": 39.5,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 148,
+          "id": "560033654",
+          "peak_px": 38.98,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 102,
+          "id": "560033606",
+          "peak_px": 38.41,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 64,
+          "id": "486145436",
+          "peak_px": 38.3,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 18,
+          "id": "155906953",
+          "peak_px": 37.91,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 181,
+          "id": "560035884",
+          "peak_px": 37.89,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 208,
+          "id": "1213243560",
+          "peak_px": 36.94,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 107,
+          "id": "560033611",
+          "peak_px": 36.46,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 54,
+          "id": "366252361",
+          "peak_px": 35.56,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 43,
+          "id": "156412903",
+          "peak_px": 34.26,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 25,
+          "id": "156122773",
+          "peak_px": 33.96,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 154,
+          "id": "560033660",
+          "peak_px": 33.2,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 26,
+          "id": "156122775",
+          "peak_px": 32.8,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 7,
+          "id": "154987218",
+          "peak_px": 32.41,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 23,
+          "id": "155906972",
+          "peak_px": 32.29,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 151,
+          "id": "560033657",
+          "peak_px": 32.01,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 30,
+          "id": "156122783",
+          "peak_px": 31.82,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 105,
+          "id": "560033609",
+          "peak_px": 31.79,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 20,
+          "id": "155906957",
+          "peak_px": 31.77,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 28,
+          "id": "156122777",
+          "peak_px": 30.14,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 44,
+          "id": "156412908",
+          "peak_px": 29.82,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 153,
+          "id": "560033659",
+          "peak_px": 29.38,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 146,
+          "id": "560033652",
+          "peak_px": 29.24,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 126,
+          "id": "560033630",
+          "peak_px": 28.33,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 150,
+          "id": "560033656",
+          "peak_px": 27.97,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 158,
+          "id": "560033664",
+          "peak_px": 27.66,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 57,
+          "id": "409154038",
+          "peak_px": 27.46,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 133,
+          "id": "560033639",
+          "peak_px": 27.41,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 149,
+          "id": "560033655",
+          "peak_px": 27.0,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 134,
+          "id": "560033640",
+          "peak_px": 26.87,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 34,
+          "id": "156122801",
+          "peak_px": 26.48,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 135,
+          "id": "560033641",
+          "peak_px": 26.25,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 132,
+          "id": "560033638",
+          "peak_px": 24.95,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 218,
+          "id": "1520559235",
+          "peak_px": 24.7,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 147,
+          "id": "560033653",
+          "peak_px": 24.27,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 136,
+          "id": "560033642",
+          "peak_px": 24.19,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 161,
+          "id": "560033667",
+          "peak_px": 23.9,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 219,
+          "id": "1520559236",
+          "peak_px": 23.35,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 24,
+          "id": "155906983",
+          "peak_px": 23.09,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 145,
+          "id": "560033651",
+          "peak_px": 22.49,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 32,
+          "id": "156122793",
+          "peak_px": 22.42,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 29,
+          "id": "156122782",
+          "peak_px": 22.08,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 157,
+          "id": "560033663",
+          "peak_px": 21.91,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 41,
+          "id": "156166984",
+          "peak_px": 21.68,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 195,
+          "id": "588107426",
+          "peak_px": 21.41,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 197,
+          "id": "588107434",
+          "peak_px": 21.41,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 160,
+          "id": "560033666",
+          "peak_px": 21.32,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 159,
+          "id": "560033665",
+          "peak_px": 20.82,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 65,
+          "id": "552771905",
+          "peak_px": 20.28,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 67,
+          "id": "560033571",
+          "peak_px": 20.25,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 194,
+          "id": "588107424",
+          "peak_px": 19.84,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 214,
+          "id": "1345636219",
+          "peak_px": 18.98,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 71,
+          "id": "560033575",
+          "peak_px": 17.4,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 63,
           "id": "486145435",
-          "peak_px": 17.18,
+          "peak_px": 16.22,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 196,
           "id": "588107428",
-          "peak_px": 16.56,
+          "peak_px": 15.93,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 48,
+          "id": "164548745",
+          "peak_px": 15.21,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 53,
           "id": "366251843",
-          "peak_px": 16.17,
+          "peak_px": 15.12,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 215,
           "id": "1362798450",
-          "peak_px": 14.81,
+          "peak_px": 14.01,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 212,
           "id": "1345636217",
-          "peak_px": 14.4,
+          "peak_px": 13.92,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 40,
           "id": "156166983",
-          "peak_px": 13.41,
+          "peak_px": 13.0,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 33,
           "id": "156122794",
-          "peak_px": 13.25,
+          "peak_px": 12.55,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 60,
+          "id": "459839526",
+          "peak_px": 12.54,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 36,
           "id": "156165998",
-          "peak_px": 12.87,
+          "peak_px": 12.42,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 220,
+          "id": "1520559242",
+          "peak_px": 12.25,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 193,
           "id": "588107422",
-          "peak_px": 12.39,
+          "peak_px": 12.14,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 178,
+          "id": "560035881",
+          "peak_px": 11.79,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 198,
           "id": "588107436",
-          "peak_px": 11.97,
+          "peak_px": 11.31,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 191,
           "id": "588107416",
-          "peak_px": 10.95,
+          "peak_px": 10.88,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 213,
           "id": "1345636218",
-          "peak_px": 10.91,
+          "peak_px": 10.63,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 37,
           "id": "156165999",
-          "peak_px": 10.53,
+          "peak_px": 10.13,
           "frame": 212,
           "near_crossing": false
         },
         {
           "record": 192,
           "id": "588107419",
-          "peak_px": 8.95,
+          "peak_px": 8.89,
+          "frame": 212,
+          "near_crossing": false
+        },
+        {
+          "record": 62,
+          "id": "474150156",
+          "peak_px": 5.83,
           "frame": 212,
           "near_crossing": false
         }
@@ -69588,12 +69707,12 @@
       "width": 780,
       "height": 389,
       "camera": [
-        82.295,
+        84.88,
         43.6,
-        -342.393,
-        64.495,
+        -331.699,
+        66.38,
         43.7,
-        -337.393,
+        -329.249,
         32,
         1
       ],
@@ -69607,359 +69726,625 @@
       "end": 213,
       "ranked": [
         {
-          "record": 95,
-          "id": "560033599",
-          "peak_px": 182.0,
+          "record": 10,
+          "id": "154987221",
+          "peak_px": 178.99,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 101,
-          "id": "560033605",
-          "peak_px": 148.73,
+          "record": 6,
+          "id": "154987217",
+          "peak_px": 163.53,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 211,
-          "id": "1319648332",
-          "peak_px": 121.34,
+          "record": 27,
+          "id": "156122776",
+          "peak_px": 149.18,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 42,
-          "id": "156167732",
-          "peak_px": 99.54,
-          "frame": 213,
-          "near_crossing": false
-        },
-        {
-          "record": 22,
-          "id": "155906967",
-          "peak_px": 95.4,
-          "frame": 213,
-          "near_crossing": false
-        },
-        {
-          "record": 94,
-          "id": "560033598",
-          "peak_px": 94.75,
-          "frame": 213,
-          "near_crossing": false
-        },
-        {
-          "record": 102,
-          "id": "560033606",
-          "peak_px": 90.79,
-          "frame": 213,
-          "near_crossing": false
-        },
-        {
-          "record": 98,
-          "id": "560033602",
-          "peak_px": 90.69,
-          "frame": 213,
-          "near_crossing": false
-        },
-        {
-          "record": 104,
-          "id": "560033608",
-          "peak_px": 90.11,
-          "frame": 213,
-          "near_crossing": false
-        },
-        {
-          "record": 97,
-          "id": "560033601",
-          "peak_px": 85.82,
-          "frame": 213,
-          "near_crossing": false
-        },
-        {
-          "record": 96,
-          "id": "560033600",
-          "peak_px": 80.12,
-          "frame": 213,
-          "near_crossing": false
-        },
-        {
-          "record": 82,
-          "id": "560033586",
-          "peak_px": 72.77,
-          "frame": 213,
-          "near_crossing": false
-        },
-        {
-          "record": 23,
-          "id": "155906972",
-          "peak_px": 67.44,
-          "frame": 213,
-          "near_crossing": false
-        },
-        {
-          "record": 103,
-          "id": "560033607",
-          "peak_px": 62.53,
-          "frame": 213,
-          "near_crossing": false
-        },
-        {
-          "record": 99,
-          "id": "560033603",
-          "peak_px": 60.62,
-          "frame": 213,
-          "near_crossing": false
-        },
-        {
-          "record": 105,
-          "id": "560033609",
-          "peak_px": 56.35,
-          "frame": 213,
-          "near_crossing": false
-        },
-        {
-          "record": 24,
-          "id": "155906983",
-          "peak_px": 53.69,
-          "frame": 213,
-          "near_crossing": false
-        },
-        {
-          "record": 21,
-          "id": "155906963",
-          "peak_px": 52.79,
-          "frame": 213,
-          "near_crossing": false
-        },
-        {
-          "record": 3,
-          "id": "152570674",
-          "peak_px": 48.52,
+          "record": 108,
+          "id": "560033612",
+          "peak_px": 139.05,
           "frame": 213,
           "near_crossing": false
         },
         {
           "record": 110,
           "id": "560033614",
-          "peak_px": 47.94,
+          "peak_px": 132.51,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 106,
-          "id": "560033610",
-          "peak_px": 47.43,
+          "record": 189,
+          "id": "564921672",
+          "peak_px": 132.21,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 18,
-          "id": "155906953",
-          "peak_px": 46.89,
+          "record": 188,
+          "id": "564921671",
+          "peak_px": 120.82,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 92,
-          "id": "560033596",
-          "peak_px": 41.9,
+          "record": 124,
+          "id": "560033628",
+          "peak_px": 109.34,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 100,
-          "id": "560033604",
-          "peak_px": 41.06,
+          "record": 11,
+          "id": "154987222",
+          "peak_px": 104.29,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 93,
-          "id": "560033597",
-          "peak_px": 40.98,
+          "record": 109,
+          "id": "560033613",
+          "peak_px": 100.39,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 114,
-          "id": "560033618",
-          "peak_px": 38.34,
+          "record": 17,
+          "id": "154987231",
+          "peak_px": 98.42,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 107,
-          "id": "560033611",
-          "peak_px": 37.65,
+          "record": 16,
+          "id": "154987230",
+          "peak_px": 97.71,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 56,
+          "id": "409154036",
+          "peak_px": 96.62,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 8,
+          "id": "154987219",
+          "peak_px": 88.85,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 31,
+          "id": "156122784",
+          "peak_px": 88.5,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 113,
+          "id": "560033617",
+          "peak_px": 87.01,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 14,
+          "id": "154987227",
+          "peak_px": 84.88,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 69,
+          "id": "560033573",
+          "peak_px": 81.67,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 70,
+          "id": "560033574",
+          "peak_px": 79.48,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 111,
+          "id": "560033615",
+          "peak_px": 79.26,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 39,
+          "id": "156166982",
+          "peak_px": 75.45,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 9,
+          "id": "154987220",
+          "peak_px": 72.61,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 4,
+          "id": "152570691",
+          "peak_px": 71.04,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 38,
+          "id": "156166981",
+          "peak_px": 70.08,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 66,
+          "id": "560033570",
+          "peak_px": 64.19,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 12,
+          "id": "154987224",
+          "peak_px": 63.43,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 0,
+          "id": "152570634",
+          "peak_px": 61.23,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 190,
+          "id": "564921673",
+          "peak_px": 60.75,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 112,
+          "id": "560033616",
+          "peak_px": 60.65,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 15,
+          "id": "154987228",
+          "peak_px": 60.37,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 120,
+          "id": "560033624",
+          "peak_px": 60.18,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 55,
+          "id": "409154035",
+          "peak_px": 58.81,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 118,
+          "id": "560033622",
+          "peak_px": 57.22,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 68,
+          "id": "560033572",
+          "peak_px": 54.6,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 123,
+          "id": "560033627",
+          "peak_px": 54.05,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 35,
+          "id": "156165997",
+          "peak_px": 51.58,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 121,
+          "id": "560033625",
+          "peak_px": 51.24,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 122,
+          "id": "560033626",
+          "peak_px": 49.75,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 117,
+          "id": "560033621",
+          "peak_px": 47.04,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 1,
+          "id": "152570652",
+          "peak_px": 46.96,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 125,
+          "id": "560033629",
+          "peak_px": 46.86,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 129,
+          "id": "560033635",
+          "peak_px": 46.2,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 64,
+          "id": "486145436",
+          "peak_px": 43.94,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 119,
+          "id": "560033623",
+          "peak_px": 43.12,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 208,
+          "id": "1213243560",
+          "peak_px": 41.85,
           "frame": 213,
           "near_crossing": false
         },
         {
           "record": 13,
           "id": "154987226",
-          "peak_px": 36.39,
+          "peak_px": 41.73,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 116,
-          "id": "560033620",
-          "peak_px": 35.75,
+          "record": 54,
+          "id": "366252361",
+          "peak_px": 40.51,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 115,
-          "id": "560033619",
-          "peak_px": 35.3,
+          "record": 43,
+          "id": "156412903",
+          "peak_px": 38.85,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 77,
-          "id": "560033581",
-          "peak_px": 33.71,
+          "record": 130,
+          "id": "560033636",
+          "peak_px": 38.72,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 79,
-          "id": "560033583",
-          "peak_px": 32.9,
+          "record": 25,
+          "id": "156122773",
+          "peak_px": 38.72,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 81,
-          "id": "560033585",
-          "peak_px": 32.6,
+          "record": 26,
+          "id": "156122775",
+          "peak_px": 37.18,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 89,
-          "id": "560033593",
-          "peak_px": 32.35,
+          "record": 30,
+          "id": "156122783",
+          "peak_px": 36.58,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 83,
-          "id": "560033587",
-          "peak_px": 32.3,
+          "record": 7,
+          "id": "154987218",
+          "peak_px": 36.21,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 74,
-          "id": "560033578",
-          "peak_px": 31.93,
+          "record": 155,
+          "id": "560033661",
+          "peak_px": 36.19,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 91,
-          "id": "560033595",
-          "peak_px": 31.76,
+          "record": 20,
+          "id": "155906957",
+          "peak_px": 35.82,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 88,
-          "id": "560033592",
-          "peak_px": 31.74,
+          "record": 28,
+          "id": "156122777",
+          "peak_px": 34.81,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 80,
-          "id": "560033584",
-          "peak_px": 31.71,
+          "record": 44,
+          "id": "156412908",
+          "peak_px": 33.45,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 90,
-          "id": "560033594",
-          "peak_px": 31.64,
+          "record": 126,
+          "id": "560033630",
+          "peak_px": 31.85,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 72,
-          "id": "560033576",
-          "peak_px": 31.36,
+          "record": 150,
+          "id": "560033656",
+          "peak_px": 31.75,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 75,
-          "id": "560033579",
-          "peak_px": 31.29,
+          "record": 34,
+          "id": "156122801",
+          "peak_px": 30.46,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 87,
-          "id": "560033591",
-          "peak_px": 30.72,
+          "record": 32,
+          "id": "156122793",
+          "peak_px": 25.69,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 78,
-          "id": "560033582",
-          "peak_px": 30.72,
+          "record": 29,
+          "id": "156122782",
+          "peak_px": 25.08,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 84,
-          "id": "560033588",
-          "peak_px": 30.47,
+          "record": 5,
+          "id": "152570697",
+          "peak_px": 24.99,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 76,
-          "id": "560033580",
-          "peak_px": 30.13,
+          "record": 41,
+          "id": "156166984",
+          "peak_px": 24.63,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 71,
-          "id": "560033575",
-          "peak_px": 30.03,
+          "record": 197,
+          "id": "588107434",
+          "peak_px": 24.56,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 86,
-          "id": "560033590",
-          "peak_px": 29.28,
+          "record": 195,
+          "id": "588107426",
+          "peak_px": 24.39,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 73,
-          "id": "560033577",
-          "peak_px": 27.85,
+          "record": 21,
+          "id": "155906963",
+          "peak_px": 23.69,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 85,
-          "id": "560033589",
-          "peak_px": 27.72,
+          "record": 65,
+          "id": "552771905",
+          "peak_px": 23.09,
           "frame": 213,
           "near_crossing": false
         },
         {
-          "record": 2,
-          "id": "152570670",
-          "peak_px": 25.87,
+          "record": 154,
+          "id": "560033660",
+          "peak_px": 22.8,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 194,
+          "id": "588107424",
+          "peak_px": 22.38,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 67,
+          "id": "560033571",
+          "peak_px": 22.35,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 214,
+          "id": "1345636219",
+          "peak_px": 20.54,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 131,
+          "id": "560033637",
+          "peak_px": 20.08,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 63,
+          "id": "486145435",
+          "peak_px": 18.47,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 196,
+          "id": "588107428",
+          "peak_px": 18.13,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 53,
+          "id": "366251843",
+          "peak_px": 17.17,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 156,
+          "id": "560033662",
+          "peak_px": 16.89,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 215,
+          "id": "1362798450",
+          "peak_px": 15.98,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 212,
+          "id": "1345636217",
+          "peak_px": 15.62,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 19,
+          "id": "155906955",
+          "peak_px": 15.45,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 40,
+          "id": "156166983",
+          "peak_px": 14.55,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 33,
+          "id": "156122794",
+          "peak_px": 14.45,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 36,
+          "id": "156165998",
+          "peak_px": 13.95,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 193,
+          "id": "588107422",
+          "peak_px": 13.68,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 198,
+          "id": "588107436",
+          "peak_px": 12.92,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 191,
+          "id": "588107416",
+          "peak_px": 12.15,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 213,
+          "id": "1345636218",
+          "peak_px": 11.51,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 37,
+          "id": "156165999",
+          "peak_px": 11.21,
+          "frame": 213,
+          "near_crossing": false
+        },
+        {
+          "record": 192,
+          "id": "588107419",
+          "peak_px": 9.93,
           "frame": 213,
           "near_crossing": false
         }
@@ -69970,12 +70355,12 @@
       "width": 609,
       "height": 406,
       "camera": [
-        69.986,
+        82.782,
         42.1,
-        -350.653,
-        66.499,
+        -346.373,
+        76.231,
         41.65,
-        -344.978,
+        -345.167,
         30,
         3
       ],
@@ -69989,660 +70374,1129 @@
       "end": 214,
       "ranked": [
         {
-          "record": 10,
-          "id": "154987221",
-          "peak_px": 189.15,
+          "record": 6,
+          "id": "154987217",
+          "peak_px": 172.95,
           "frame": 214,
           "near_crossing": false
         },
         {
-          "record": 95,
-          "id": "560033599",
-          "peak_px": 159.52,
+          "record": 10,
+          "id": "154987221",
+          "peak_px": 162.18,
           "frame": 214,
           "near_crossing": false
         },
         {
           "record": 110,
           "id": "560033614",
-          "peak_px": 154.25,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 6,
-          "id": "154987217",
-          "peak_px": 149.68,
+          "peak_px": 149.84,
           "frame": 214,
           "near_crossing": false
         },
         {
           "record": 108,
           "id": "560033612",
-          "peak_px": 127.11,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 101,
-          "id": "560033605",
-          "peak_px": 119.75,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 188,
-          "id": "564921671",
-          "peak_px": 115.55,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 189,
-          "id": "564921672",
-          "peak_px": 115.49,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 211,
-          "id": "1319648332",
-          "peak_px": 109.21,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 17,
-          "id": "154987231",
-          "peak_px": 108.67,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 109,
-          "id": "560033613",
-          "peak_px": 104.68,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 11,
-          "id": "154987222",
-          "peak_px": 98.52,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 113,
-          "id": "560033617",
-          "peak_px": 94.13,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 94,
-          "id": "560033598",
-          "peak_px": 89.59,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 16,
-          "id": "154987230",
-          "peak_px": 85.49,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 8,
-          "id": "154987219",
-          "peak_px": 84.35,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 21,
-          "id": "155906963",
-          "peak_px": 83.49,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 13,
-          "id": "154987226",
-          "peak_px": 83.27,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 98,
-          "id": "560033602",
-          "peak_px": 81.16,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 14,
-          "id": "154987227",
-          "peak_px": 80.49,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 69,
-          "id": "560033573",
-          "peak_px": 75.35,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 111,
-          "id": "560033615",
-          "peak_px": 74.97,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 22,
-          "id": "155906967",
-          "peak_px": 74.27,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 42,
-          "id": "156167732",
-          "peak_px": 73.6,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 190,
-          "id": "564921673",
-          "peak_px": 72.99,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 97,
-          "id": "560033601",
-          "peak_px": 71.81,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 104,
-          "id": "560033608",
-          "peak_px": 70.75,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 102,
-          "id": "560033606",
-          "peak_px": 68.28,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 70,
-          "id": "560033574",
-          "peak_px": 66.33,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 31,
-          "id": "156122784",
-          "peak_px": 66.26,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 96,
-          "id": "560033600",
-          "peak_px": 64.19,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 9,
-          "id": "154987220",
-          "peak_px": 62.79,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 15,
-          "id": "154987228",
-          "peak_px": 61.16,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 112,
-          "id": "560033616",
-          "peak_px": 61.05,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 66,
-          "id": "560033570",
-          "peak_px": 60.75,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 12,
-          "id": "154987224",
-          "peak_px": 58.5,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 4,
-          "id": "152570691",
-          "peak_px": 58.47,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 82,
-          "id": "560033586",
-          "peak_px": 58.02,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 3,
-          "id": "152570674",
-          "peak_px": 56.54,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 99,
-          "id": "560033603",
-          "peak_px": 55.68,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 68,
-          "id": "560033572",
-          "peak_px": 52.12,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 2,
-          "id": "152570670",
-          "peak_px": 51.26,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 23,
-          "id": "155906972",
-          "peak_px": 50.49,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 25,
-          "id": "156122773",
-          "peak_px": 50.48,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 0,
-          "id": "152570634",
-          "peak_px": 49.2,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 103,
-          "id": "560033607",
-          "peak_px": 47.04,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 26,
-          "id": "156122775",
-          "peak_px": 46.11,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 5,
-          "id": "152570697",
-          "peak_px": 45.48,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 105,
-          "id": "560033609",
-          "peak_px": 42.56,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 93,
-          "id": "560033597",
-          "peak_px": 40.95,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 24,
-          "id": "155906983",
-          "peak_px": 40.74,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 92,
-          "id": "560033596",
-          "peak_px": 39.24,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 30,
-          "id": "156122783",
-          "peak_px": 38.59,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 100,
-          "id": "560033604",
-          "peak_px": 37.86,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 1,
-          "id": "152570652",
-          "peak_px": 37.12,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 20,
-          "id": "155906957",
-          "peak_px": 37.05,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 114,
-          "id": "560033618",
-          "peak_px": 36.54,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 195,
-          "id": "588107426",
-          "peak_px": 36.42,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 116,
-          "id": "560033620",
-          "peak_px": 36.36,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 19,
-          "id": "155906955",
-          "peak_px": 35.41,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 106,
-          "id": "560033610",
-          "peak_px": 35.04,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 18,
-          "id": "155906953",
-          "peak_px": 34.79,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 115,
-          "id": "560033619",
-          "peak_px": 34.42,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 7,
-          "id": "154987218",
-          "peak_px": 32.84,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 208,
-          "id": "1213243560",
-          "peak_px": 32.4,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 107,
-          "id": "560033611",
-          "peak_px": 30.83,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 87,
-          "id": "560033591",
-          "peak_px": 30.73,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 194,
-          "id": "588107424",
-          "peak_px": 30.2,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 91,
-          "id": "560033595",
-          "peak_px": 28.75,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 90,
-          "id": "560033594",
-          "peak_px": 27.94,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 86,
-          "id": "560033590",
-          "peak_px": 27.67,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 81,
-          "id": "560033585",
-          "peak_px": 27.65,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 79,
-          "id": "560033583",
-          "peak_px": 27.64,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 34,
-          "id": "156122801",
-          "peak_px": 27.63,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 80,
-          "id": "560033584",
-          "peak_px": 27.62,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 83,
-          "id": "560033587",
-          "peak_px": 27.52,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 77,
-          "id": "560033581",
-          "peak_px": 27.51,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 89,
-          "id": "560033593",
-          "peak_px": 27.34,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 84,
-          "id": "560033588",
-          "peak_px": 27.03,
-          "frame": 214,
-          "near_crossing": false
-        },
-        {
-          "record": 88,
-          "id": "560033592",
-          "peak_px": 25.95,
+          "peak_px": 148.29,
           "frame": 214,
           "near_crossing": false
         },
         {
           "record": 27,
           "id": "156122776",
-          "peak_px": 25.88,
+          "peak_px": 122.74,
           "frame": 214,
           "near_crossing": false
         },
         {
-          "record": 78,
-          "id": "560033582",
-          "peak_px": 25.74,
+          "record": 109,
+          "id": "560033613",
+          "peak_px": 119.27,
           "frame": 214,
           "near_crossing": false
         },
         {
-          "record": 85,
-          "id": "560033589",
-          "peak_px": 25.2,
+          "record": 11,
+          "id": "154987222",
+          "peak_px": 115.04,
           "frame": 214,
           "near_crossing": false
         },
         {
-          "record": 75,
-          "id": "560033579",
-          "peak_px": 25.16,
+          "record": 188,
+          "id": "564921671",
+          "peak_px": 112.49,
           "frame": 214,
           "near_crossing": false
         },
         {
-          "record": 74,
-          "id": "560033578",
-          "peak_px": 24.74,
+          "record": 189,
+          "id": "564921672",
+          "peak_px": 111.2,
           "frame": 214,
           "near_crossing": false
         },
         {
-          "record": 76,
-          "id": "560033580",
-          "peak_px": 24.12,
+          "record": 16,
+          "id": "154987230",
+          "peak_px": 103.11,
           "frame": 214,
           "near_crossing": false
         },
         {
-          "record": 72,
-          "id": "560033576",
-          "peak_px": 23.71,
+          "record": 17,
+          "id": "154987231",
+          "peak_px": 93.68,
           "frame": 214,
           "near_crossing": false
         },
         {
-          "record": 71,
-          "id": "560033575",
-          "peak_px": 22.59,
+          "record": 8,
+          "id": "154987219",
+          "peak_px": 90.96,
           "frame": 214,
           "near_crossing": false
         },
         {
-          "record": 73,
-          "id": "560033577",
-          "peak_px": 21.46,
+          "record": 70,
+          "id": "560033574",
+          "peak_px": 88.83,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 69,
+          "id": "560033573",
+          "peak_px": 87.75,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 124,
+          "id": "560033628",
+          "peak_px": 87.64,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 14,
+          "id": "154987227",
+          "peak_px": 86.49,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 185,
+          "id": "560035888",
+          "peak_px": 85.88,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 111,
+          "id": "560033615",
+          "peak_px": 84.66,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 113,
+          "id": "560033617",
+          "peak_px": 84.3,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 187,
+          "id": "560035890",
+          "peak_px": 83.3,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 9,
+          "id": "154987220",
+          "peak_px": 80.93,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 56,
+          "id": "409154036",
+          "peak_px": 76.41,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 31,
+          "id": "156122784",
+          "peak_px": 76.07,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 176,
+          "id": "560035879",
+          "peak_px": 74.48,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 59,
+          "id": "459839525",
+          "peak_px": 71.57,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 0,
+          "id": "152570634",
+          "peak_px": 70.98,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 4,
+          "id": "152570691",
+          "peak_px": 70.74,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 60,
+          "id": "459839526",
+          "peak_px": 70.44,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 66,
+          "id": "560033570",
+          "peak_px": 68.1,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 182,
+          "id": "560035885",
+          "peak_px": 67.07,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 12,
+          "id": "154987224",
+          "peak_px": 66.62,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 61,
+          "id": "459839527",
+          "peak_px": 63.37,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 112,
+          "id": "560033616",
+          "peak_px": 61.32,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 15,
+          "id": "154987228",
+          "peak_px": 61.18,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 39,
+          "id": "156166982",
+          "peak_px": 61.12,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 177,
+          "id": "560035880",
+          "peak_px": 58.53,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 68,
+          "id": "560033572",
+          "peak_px": 57.14,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 38,
+          "id": "156166981",
+          "peak_px": 56.89,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 207,
+          "id": "1110997838",
+          "peak_px": 56.17,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 181,
+          "id": "560035884",
+          "peak_px": 55.66,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 190,
+          "id": "564921673",
+          "peak_px": 54.42,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 174,
+          "id": "560035877",
+          "peak_px": 52.22,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 120,
+          "id": "560033624",
+          "peak_px": 51.9,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 55,
+          "id": "409154035",
+          "peak_px": 49.8,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 118,
+          "id": "560033622",
+          "peak_px": 49.7,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 1,
+          "id": "152570652",
+          "peak_px": 48.57,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 172,
+          "id": "560035875",
+          "peak_px": 47.95,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 13,
+          "id": "154987226",
+          "peak_px": 47.59,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 123,
+          "id": "560033627",
+          "peak_px": 44.62,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 155,
+          "id": "560033661",
+          "peak_px": 43.25,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 184,
+          "id": "560035887",
+          "peak_px": 42.25,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 35,
+          "id": "156165997",
+          "peak_px": 41.75,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 156,
+          "id": "560033662",
+          "peak_px": 41.73,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 45,
+          "id": "164548742",
+          "peak_px": 41.35,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 121,
+          "id": "560033625",
+          "peak_px": 40.7,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 122,
+          "id": "560033626",
+          "peak_px": 40.33,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 7,
+          "id": "154987218",
+          "peak_px": 40.27,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 117,
+          "id": "560033621",
+          "peak_px": 39.98,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 130,
+          "id": "560033636",
+          "peak_px": 39.21,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 152,
+          "id": "560033658",
+          "peak_px": 39.17,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 131,
+          "id": "560033637",
+          "peak_px": 38.43,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 128,
+          "id": "560033632",
+          "peak_px": 38.35,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 20,
+          "id": "155906957",
+          "peak_px": 37.79,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 64,
+          "id": "486145436",
+          "peak_px": 37.72,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 222,
+          "id": "1593601205",
+          "peak_px": 36.93,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 183,
+          "id": "560035886",
+          "peak_px": 36.86,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 208,
+          "id": "1213243560",
+          "peak_px": 36.63,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 119,
+          "id": "560033623",
+          "peak_px": 36.59,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 125,
+          "id": "560033629",
+          "peak_px": 36.3,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 142,
+          "id": "560033648",
+          "peak_px": 36.03,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 127,
+          "id": "560033631",
+          "peak_px": 35.88,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 129,
+          "id": "560033635",
+          "peak_px": 35.52,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 162,
+          "id": "560035865",
+          "peak_px": 35.5,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 186,
+          "id": "560035889",
+          "peak_px": 35.19,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 25,
+          "id": "156122773",
+          "peak_px": 35.07,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 143,
+          "id": "560033649",
+          "peak_px": 34.81,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 54,
+          "id": "366252361",
+          "peak_px": 34.59,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 26,
+          "id": "156122775",
+          "peak_px": 34.21,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 51,
+          "id": "164548750",
+          "peak_px": 33.89,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 179,
+          "id": "560035882",
+          "peak_px": 33.49,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 141,
+          "id": "560033647",
+          "peak_px": 33.48,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 138,
+          "id": "560033644",
+          "peak_px": 33.1,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 164,
+          "id": "560035867",
+          "peak_px": 32.63,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 180,
+          "id": "560035883",
+          "peak_px": 32.61,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 49,
+          "id": "164548747",
+          "peak_px": 32.59,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 168,
+          "id": "560035871",
+          "peak_px": 32.55,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 30,
+          "id": "156122783",
+          "peak_px": 32.17,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 166,
+          "id": "560035869",
+          "peak_px": 32.0,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 148,
+          "id": "560033654",
+          "peak_px": 31.8,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 144,
+          "id": "560033650",
+          "peak_px": 31.49,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 43,
+          "id": "156412903",
+          "peak_px": 31.28,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 146,
+          "id": "560033652",
+          "peak_px": 31.0,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 163,
+          "id": "560035866",
+          "peak_px": 30.86,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 167,
+          "id": "560035870",
+          "peak_px": 30.44,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 145,
+          "id": "560033651",
+          "peak_px": 30.16,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 165,
+          "id": "560035868",
+          "peak_px": 29.83,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 28,
+          "id": "156122777",
+          "peak_px": 29.55,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 178,
+          "id": "560035881",
+          "peak_px": 29.01,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 170,
+          "id": "560035873",
+          "peak_px": 28.93,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 154,
+          "id": "560033660",
+          "peak_px": 28.37,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 44,
+          "id": "156412908",
+          "peak_px": 27.77,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 137,
+          "id": "560033643",
+          "peak_px": 27.69,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 151,
+          "id": "560033657",
+          "peak_px": 26.81,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 34,
+          "id": "156122801",
+          "peak_px": 26.78,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 173,
+          "id": "560035876",
+          "peak_px": 26.43,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 126,
+          "id": "560033630",
+          "peak_px": 26.01,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 139,
+          "id": "560033645",
+          "peak_px": 25.23,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 171,
+          "id": "560035874",
+          "peak_px": 25.15,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 153,
+          "id": "560033659",
+          "peak_px": 24.87,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 48,
+          "id": "164548745",
+          "peak_px": 24.76,
           "frame": 214,
           "near_crossing": false
         },
         {
           "record": 67,
           "id": "560033571",
-          "peak_px": 21.44,
+          "peak_px": 24.53,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 150,
+          "id": "560033656",
+          "peak_px": 24.23,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 133,
+          "id": "560033639",
+          "peak_px": 23.18,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 5,
+          "id": "152570697",
+          "peak_px": 22.97,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 169,
+          "id": "560035872",
+          "peak_px": 22.86,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 158,
+          "id": "560033664",
+          "peak_px": 22.81,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 57,
+          "id": "409154038",
+          "peak_px": 22.78,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 136,
+          "id": "560033642",
+          "peak_px": 22.75,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 194,
+          "id": "588107424",
+          "peak_px": 22.73,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 46,
+          "id": "164548743",
+          "peak_px": 22.73,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 195,
+          "id": "588107426",
+          "peak_px": 22.71,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 47,
+          "id": "164548744",
+          "peak_px": 22.37,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 149,
+          "id": "560033655",
+          "peak_px": 22.1,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 52,
+          "id": "308159966",
+          "peak_px": 22.09,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 134,
+          "id": "560033640",
+          "peak_px": 22.03,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 140,
+          "id": "560033646",
+          "peak_px": 21.7,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 135,
+          "id": "560033641",
+          "peak_px": 21.67,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 32,
+          "id": "156122793",
+          "peak_px": 21.57,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 197,
+          "id": "588107434",
+          "peak_px": 21.31,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 50,
+          "id": "164548749",
+          "peak_px": 21.31,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 29,
+          "id": "156122782",
+          "peak_px": 21.1,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 132,
+          "id": "560033638",
+          "peak_px": 21.04,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 41,
+          "id": "156166984",
+          "peak_px": 20.66,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 218,
+          "id": "1520559235",
+          "peak_px": 20.39,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 147,
+          "id": "560033653",
+          "peak_px": 20.13,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 223,
+          "id": "1593601206",
+          "peak_px": 20.04,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 161,
+          "id": "560033667",
+          "peak_px": 19.97,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 175,
+          "id": "560035878",
+          "peak_px": 19.44,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 219,
+          "id": "1520559236",
+          "peak_px": 19.32,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 65,
+          "id": "552771905",
+          "peak_px": 18.75,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 157,
+          "id": "560033663",
+          "peak_px": 18.73,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 160,
+          "id": "560033666",
+          "peak_px": 18.02,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 159,
+          "id": "560033665",
+          "peak_px": 17.51,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 214,
+          "id": "1345636219",
+          "peak_px": 17.32,
           "frame": 214,
           "near_crossing": false
         },
         {
           "record": 196,
           "id": "588107428",
-          "peak_px": 21.08,
+          "peak_px": 16.61,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 19,
+          "id": "155906955",
+          "peak_px": 16.51,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 63,
+          "id": "486145435",
+          "peak_px": 15.58,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 53,
+          "id": "366251843",
+          "peak_px": 14.02,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 212,
+          "id": "1345636217",
+          "peak_px": 13.8,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 215,
+          "id": "1362798450",
+          "peak_px": 13.5,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 40,
+          "id": "156166983",
+          "peak_px": 12.84,
           "frame": 214,
           "near_crossing": false
         },
         {
           "record": 193,
           "id": "588107422",
-          "peak_px": 17.62,
+          "peak_px": 12.75,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 33,
+          "id": "156122794",
+          "peak_px": 12.66,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 36,
+          "id": "156165998",
+          "peak_px": 12.29,
           "frame": 214,
           "near_crossing": false
         },
         {
           "record": 191,
           "id": "588107416",
-          "peak_px": 16.69,
+          "peak_px": 12.04,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 220,
+          "id": "1520559242",
+          "peak_px": 11.25,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 198,
+          "id": "588107436",
+          "peak_px": 11.02,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 213,
+          "id": "1345636218",
+          "peak_px": 9.96,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 37,
+          "id": "156165999",
+          "peak_px": 9.62,
           "frame": 214,
           "near_crossing": false
         },
         {
           "record": 192,
           "id": "588107419",
-          "peak_px": 10.76,
+          "peak_px": 9.29,
+          "frame": 214,
+          "near_crossing": false
+        },
+        {
+          "record": 62,
+          "id": "474150156",
+          "peak_px": 4.99,
           "frame": 214,
           "near_crossing": false
         }
@@ -70653,12 +71507,12 @@
       "width": 970,
       "height": 646,
       "camera": [
-        77.129,
+        82.258,
         43.15,
-        -343.517,
-        73.703,
+        -336.29,
+        77.697,
         41.42,
-        -340.464,
+        -336.793,
         56,
         3
       ],
@@ -70672,541 +71526,1003 @@
       "end": 215,
       "ranked": [
         {
-          "record": 110,
-          "id": "560033614",
-          "peak_px": 143.0,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 95,
-          "id": "560033599",
-          "peak_px": 137.04,
+          "record": 10,
+          "id": "154987221",
+          "peak_px": 137.84,
           "frame": 215,
           "near_crossing": false
         },
         {
           "record": 6,
           "id": "154987217",
-          "peak_px": 133.99,
+          "peak_px": 131.89,
           "frame": 215,
           "near_crossing": false
         },
         {
           "record": 108,
           "id": "560033612",
-          "peak_px": 119.8,
+          "peak_px": 115.48,
           "frame": 215,
           "near_crossing": false
         },
         {
-          "record": 101,
-          "id": "560033605",
-          "peak_px": 105.85,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 109,
-          "id": "560033613",
-          "peak_px": 97.07,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 211,
-          "id": "1319648332",
-          "peak_px": 92.9,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 11,
-          "id": "154987222",
-          "peak_px": 91.69,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 16,
-          "id": "154987230",
-          "peak_px": 80.59,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 8,
-          "id": "154987219",
-          "peak_px": 80.29,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 13,
-          "id": "154987226",
-          "peak_px": 76.7,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 14,
-          "id": "154987227",
-          "peak_px": 76.64,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 21,
-          "id": "155906963",
-          "peak_px": 75.82,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 94,
-          "id": "560033598",
-          "peak_px": 75.1,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 69,
-          "id": "560033573",
-          "peak_px": 71.02,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 111,
-          "id": "560033615",
-          "peak_px": 70.9,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 98,
-          "id": "560033602",
-          "peak_px": 69.13,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 42,
-          "id": "156167732",
-          "peak_px": 67.08,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 22,
-          "id": "155906967",
-          "peak_px": 66.16,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 104,
-          "id": "560033608",
-          "peak_px": 62.88,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 97,
-          "id": "560033601",
-          "peak_px": 62.39,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 102,
-          "id": "560033606",
-          "peak_px": 61.77,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 70,
-          "id": "560033574",
-          "peak_px": 61.76,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 9,
-          "id": "154987220",
-          "peak_px": 58.77,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 112,
-          "id": "560033616",
-          "peak_px": 58.36,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 66,
-          "id": "560033570",
-          "peak_px": 57.48,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 96,
-          "id": "560033600",
-          "peak_px": 56.63,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 12,
-          "id": "154987224",
-          "peak_px": 55.35,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 4,
-          "id": "152570691",
-          "peak_px": 54.04,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 82,
-          "id": "560033586",
-          "peak_px": 51.27,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 3,
-          "id": "152570674",
-          "peak_px": 51.26,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 68,
-          "id": "560033572",
-          "peak_px": 49.44,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 2,
-          "id": "152570670",
-          "peak_px": 46.9,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 99,
-          "id": "560033603",
-          "peak_px": 46.65,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 23,
-          "id": "155906972",
-          "peak_px": 45.73,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 0,
-          "id": "152570634",
-          "peak_px": 45.57,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 15,
-          "id": "154987228",
-          "peak_px": 45.1,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 103,
-          "id": "560033607",
-          "peak_px": 42.83,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 5,
-          "id": "152570697",
-          "peak_px": 41.82,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 105,
-          "id": "560033609",
-          "peak_px": 38.62,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 24,
-          "id": "155906983",
-          "peak_px": 36.77,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 20,
-          "id": "155906957",
-          "peak_px": 35.27,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 1,
-          "id": "152570652",
-          "peak_px": 34.33,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 113,
-          "id": "560033617",
-          "peak_px": 33.68,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 93,
-          "id": "560033597",
-          "peak_px": 33.49,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 92,
-          "id": "560033596",
-          "peak_px": 32.82,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 19,
-          "id": "155906955",
-          "peak_px": 32.43,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 106,
-          "id": "560033610",
-          "peak_px": 32.05,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 100,
-          "id": "560033604",
-          "peak_px": 31.78,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 18,
-          "id": "155906953",
-          "peak_px": 31.67,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 7,
-          "id": "154987218",
-          "peak_px": 30.85,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 114,
-          "id": "560033618",
-          "peak_px": 30.29,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 116,
-          "id": "560033620",
-          "peak_px": 29.62,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 115,
-          "id": "560033619",
-          "peak_px": 28.43,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 107,
-          "id": "560033611",
-          "peak_px": 27.11,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 87,
-          "id": "560033591",
-          "peak_px": 25.06,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 91,
-          "id": "560033595",
-          "peak_px": 24.23,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 77,
-          "id": "560033581",
-          "peak_px": 23.92,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 79,
-          "id": "560033583",
-          "peak_px": 23.8,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 81,
-          "id": "560033585",
-          "peak_px": 23.61,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 90,
-          "id": "560033594",
-          "peak_px": 23.57,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 80,
-          "id": "560033584",
-          "peak_px": 23.53,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 83,
-          "id": "560033587",
-          "peak_px": 23.51,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 89,
-          "id": "560033593",
-          "peak_px": 23.4,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 86,
-          "id": "560033590",
-          "peak_px": 23.01,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 84,
-          "id": "560033588",
-          "peak_px": 22.78,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 88,
-          "id": "560033592",
-          "peak_px": 22.54,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 74,
-          "id": "560033578",
-          "peak_px": 22.16,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 78,
-          "id": "560033582",
-          "peak_px": 22.07,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 75,
-          "id": "560033579",
-          "peak_px": 22.01,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 72,
-          "id": "560033576",
-          "peak_px": 21.52,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 76,
-          "id": "560033580",
-          "peak_px": 21.19,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 85,
-          "id": "560033589",
-          "peak_px": 21.19,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 71,
-          "id": "560033575",
-          "peak_px": 20.5,
-          "frame": 215,
-          "near_crossing": false
-        },
-        {
-          "record": 67,
-          "id": "560033571",
-          "peak_px": 20.21,
+          "record": 27,
+          "id": "156122776",
+          "peak_px": 107.38,
           "frame": 215,
           "near_crossing": false
         },
         {
           "record": 17,
           "id": "154987231",
-          "peak_px": 19.41,
+          "peak_px": 78.37,
           "frame": 215,
           "near_crossing": false
         },
         {
-          "record": 73,
-          "id": "560033577",
-          "peak_px": 19.28,
+          "record": 16,
+          "id": "154987230",
+          "peak_px": 77.16,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 124,
+          "id": "560033628",
+          "peak_px": 77.08,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 8,
+          "id": "154987219",
+          "peak_px": 74.6,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 14,
+          "id": "154987227",
+          "peak_px": 70.96,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 69,
+          "id": "560033573",
+          "peak_px": 70.52,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 113,
+          "id": "560033617",
+          "peak_px": 70.26,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 188,
+          "id": "564921671",
+          "peak_px": 69.65,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 189,
+          "id": "564921672",
+          "peak_px": 68.63,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 111,
+          "id": "560033615",
+          "peak_px": 68.36,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 56,
+          "id": "409154036",
+          "peak_px": 68.24,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 110,
+          "id": "560033614",
+          "peak_px": 66.27,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 60,
+          "id": "459839526",
+          "peak_px": 66.22,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 31,
+          "id": "156122784",
+          "peak_px": 65.68,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 182,
+          "id": "560035885",
+          "peak_px": 62.97,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 59,
+          "id": "459839525",
+          "peak_px": 62.96,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 176,
+          "id": "560035879",
+          "peak_px": 58.85,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 61,
+          "id": "459839527",
+          "peak_px": 58.7,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 177,
+          "id": "560035880",
+          "peak_px": 55.03,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 66,
+          "id": "560033570",
+          "peak_px": 54.92,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 12,
+          "id": "154987224",
+          "peak_px": 54.07,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 39,
+          "id": "156166982",
+          "peak_px": 53.57,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 9,
+          "id": "154987220",
+          "peak_px": 52.5,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 181,
+          "id": "560035884",
+          "peak_px": 51.7,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 207,
+          "id": "1110997838",
+          "peak_px": 51.6,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 112,
+          "id": "560033616",
+          "peak_px": 50.43,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 15,
+          "id": "154987228",
+          "peak_px": 50.16,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 38,
+          "id": "156166981",
+          "peak_px": 49.88,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 187,
+          "id": "560035890",
+          "peak_px": 47.18,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 68,
+          "id": "560033572",
+          "peak_px": 46.33,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 190,
+          "id": "564921673",
+          "peak_px": 46.23,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 55,
+          "id": "409154035",
+          "peak_px": 44.68,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 120,
+          "id": "560033624",
+          "peak_px": 44.66,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 118,
+          "id": "560033622",
+          "peak_px": 42.35,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 109,
+          "id": "560033613",
+          "peak_px": 40.33,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 184,
+          "id": "560035887",
+          "peak_px": 39.8,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 11,
+          "id": "154987222",
+          "peak_px": 39.68,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 70,
+          "id": "560033574",
+          "peak_px": 39.36,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 123,
+          "id": "560033627",
+          "peak_px": 39.32,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 155,
+          "id": "560033661",
+          "peak_px": 39.01,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 45,
+          "id": "164548742",
+          "peak_px": 38.76,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 156,
+          "id": "560033662",
+          "peak_px": 37.8,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 35,
+          "id": "156165997",
+          "peak_px": 36.6,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 121,
+          "id": "560033625",
+          "peak_px": 36.15,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 152,
+          "id": "560033658",
+          "peak_px": 35.72,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 122,
+          "id": "560033626",
+          "peak_px": 35.64,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 130,
+          "id": "560033636",
+          "peak_px": 35.42,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 128,
+          "id": "560033632",
+          "peak_px": 35.04,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 131,
+          "id": "560033637",
+          "peak_px": 34.9,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 222,
+          "id": "1593601205",
+          "peak_px": 34.53,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 183,
+          "id": "560035886",
+          "peak_px": 34.4,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 142,
+          "id": "560033648",
+          "peak_px": 34.12,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 117,
+          "id": "560033621",
+          "peak_px": 34.0,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 143,
+          "id": "560033649",
+          "peak_px": 32.72,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 125,
+          "id": "560033629",
+          "peak_px": 32.52,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 127,
+          "id": "560033631",
+          "peak_px": 32.49,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 64,
+          "id": "486145436",
+          "peak_px": 32.36,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 7,
+          "id": "154987218",
+          "peak_px": 32.01,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 129,
+          "id": "560033635",
+          "peak_px": 31.87,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 141,
+          "id": "560033647",
+          "peak_px": 31.74,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 208,
+          "id": "1213243560",
+          "peak_px": 31.33,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 119,
+          "id": "560033623",
+          "peak_px": 31.26,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 138,
+          "id": "560033644",
+          "peak_px": 31.07,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 179,
+          "id": "560035882",
+          "peak_px": 31.02,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 49,
+          "id": "164548747",
+          "peak_px": 30.58,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 20,
+          "id": "155906957",
+          "peak_px": 30.47,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 180,
+          "id": "560035883",
+          "peak_px": 29.99,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 54,
+          "id": "366252361",
+          "peak_px": 29.8,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 25,
+          "id": "156122773",
+          "peak_px": 29.67,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 144,
+          "id": "560033650",
+          "peak_px": 29.39,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 148,
+          "id": "560033654",
+          "peak_px": 29.33,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 26,
+          "id": "156122775",
+          "peak_px": 28.85,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 146,
+          "id": "560033652",
+          "peak_px": 28.79,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 145,
+          "id": "560033651",
+          "peak_px": 28.0,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 43,
+          "id": "156412903",
+          "peak_px": 27.47,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 30,
+          "id": "156122783",
+          "peak_px": 27.4,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 178,
+          "id": "560035881",
+          "peak_px": 27.09,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 137,
+          "id": "560033643",
+          "peak_px": 25.85,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 154,
+          "id": "560033660",
+          "peak_px": 25.76,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 28,
+          "id": "156122777",
+          "peak_px": 25.42,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 151,
+          "id": "560033657",
+          "peak_px": 24.6,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 44,
+          "id": "156412908",
+          "peak_px": 24.06,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 139,
+          "id": "560033645",
+          "peak_px": 23.71,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 48,
+          "id": "164548745",
+          "peak_px": 23.03,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 126,
+          "id": "560033630",
+          "peak_px": 22.85,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 34,
+          "id": "156122801",
+          "peak_px": 22.77,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 172,
+          "id": "560035875",
+          "peak_px": 22.74,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 153,
+          "id": "560033659",
+          "peak_px": 22.65,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 150,
+          "id": "560033656",
+          "peak_px": 21.74,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 46,
+          "id": "164548743",
+          "peak_px": 21.6,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 133,
+          "id": "560033639",
+          "peak_px": 21.23,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 47,
+          "id": "164548744",
+          "peak_px": 21.23,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 136,
+          "id": "560033642",
+          "peak_px": 21.09,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 158,
+          "id": "560033664",
+          "peak_px": 20.95,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 57,
+          "id": "409154038",
+          "peak_px": 20.84,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 140,
+          "id": "560033646",
+          "peak_px": 20.44,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 162,
+          "id": "560035865",
+          "peak_px": 20.4,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 149,
+          "id": "560033655",
+          "peak_px": 20.39,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 134,
+          "id": "560033640",
+          "peak_px": 20.26,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 50,
+          "id": "164548749",
+          "peak_px": 20.15,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 135,
+          "id": "560033641",
+          "peak_px": 19.97,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 67,
+          "id": "560033571",
+          "peak_px": 19.52,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 132,
+          "id": "560033638",
+          "peak_px": 19.15,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 195,
+          "id": "588107426",
+          "peak_px": 18.82,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 218,
+          "id": "1520559235",
+          "peak_px": 18.81,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 32,
+          "id": "156122793",
+          "peak_px": 18.59,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 147,
+          "id": "560033653",
+          "peak_px": 18.59,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 194,
+          "id": "588107424",
+          "peak_px": 18.37,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 161,
+          "id": "560033667",
+          "peak_px": 18.29,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 29,
+          "id": "156122782",
+          "peak_px": 18.16,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 197,
+          "id": "588107434",
+          "peak_px": 17.91,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 219,
+          "id": "1520559236",
+          "peak_px": 17.85,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 41,
+          "id": "156166984",
+          "peak_px": 17.72,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 157,
+          "id": "560033663",
+          "peak_px": 17.18,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 160,
+          "id": "560033666",
+          "peak_px": 16.56,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 164,
+          "id": "560035867",
+          "peak_px": 16.49,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 65,
+          "id": "552771905",
+          "peak_px": 16.39,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 159,
+          "id": "560033665",
+          "peak_px": 16.12,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 0,
+          "id": "152570634",
+          "peak_px": 16.01,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 174,
+          "id": "560035877",
+          "peak_px": 15.53,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 214,
+          "id": "1345636219",
+          "peak_px": 14.86,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 4,
+          "id": "152570691",
+          "peak_px": 14.1,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 196,
+          "id": "588107428",
+          "peak_px": 13.83,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 63,
+          "id": "486145435",
+          "peak_px": 13.38,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 53,
+          "id": "366251843",
+          "peak_px": 12.22,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 212,
+          "id": "1345636217",
+          "peak_px": 11.81,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 215,
+          "id": "1362798450",
+          "peak_px": 11.65,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 40,
+          "id": "156166983",
+          "peak_px": 10.96,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 33,
+          "id": "156122794",
+          "peak_px": 10.71,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 193,
+          "id": "588107422",
+          "peak_px": 10.67,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 36,
+          "id": "156165998",
+          "peak_px": 10.53,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 220,
+          "id": "1520559242",
+          "peak_px": 9.87,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 191,
+          "id": "588107416",
+          "peak_px": 9.73,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 51,
+          "id": "164548750",
+          "peak_px": 9.72,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 198,
+          "id": "588107436",
+          "peak_px": 9.36,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 213,
+          "id": "1345636218",
+          "peak_px": 8.56,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 37,
+          "id": "156165999",
+          "peak_px": 8.12,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 192,
+          "id": "588107419",
+          "peak_px": 7.79,
+          "frame": 215,
+          "near_crossing": false
+        },
+        {
+          "record": 62,
+          "id": "474150156",
+          "peak_px": 4.58,
           "frame": 215,
           "near_crossing": false
         }
@@ -71217,12 +72533,12 @@
       "width": 620,
       "height": 411,
       "camera": [
-        73.634,
+        81.411,
         44.9,
-        -345.524,
-        65.435,
+        -340.23,
+        69.444,
         41.59,
-        -336.803,
+        -340.487,
         41,
         0
       ],
@@ -71236,79 +72552,16 @@
       "end": 216,
       "ranked": [
         {
+          "record": 217,
+          "id": "1486350759",
+          "peak_px": 209.26,
+          "frame": 216,
+          "near_crossing": false
+        },
+        {
           "record": 216,
           "id": "1486350758",
-          "peak_px": 92.77,
-          "frame": 216,
-          "near_crossing": false
-        },
-        {
-          "record": 210,
-          "id": "1289670438",
-          "peak_px": 57.07,
-          "frame": 216,
-          "near_crossing": false
-        },
-        {
-          "record": 58,
-          "id": "451482426",
-          "peak_px": 54.24,
-          "frame": 216,
-          "near_crossing": false
-        },
-        {
-          "record": 203,
-          "id": "693346277",
-          "peak_px": 43.37,
-          "frame": 216,
-          "near_crossing": false
-        },
-        {
-          "record": 205,
-          "id": "693346279",
-          "peak_px": 37.05,
-          "frame": 216,
-          "near_crossing": false
-        },
-        {
-          "record": 206,
-          "id": "693346280",
-          "peak_px": 29.42,
-          "frame": 216,
-          "near_crossing": false
-        },
-        {
-          "record": 204,
-          "id": "693346278",
-          "peak_px": 28.76,
-          "frame": 216,
-          "near_crossing": false
-        },
-        {
-          "record": 199,
-          "id": "693346273",
-          "peak_px": 27.45,
-          "frame": 216,
-          "near_crossing": false
-        },
-        {
-          "record": 202,
-          "id": "693346276",
-          "peak_px": 24.82,
-          "frame": 216,
-          "near_crossing": false
-        },
-        {
-          "record": 200,
-          "id": "693346274",
-          "peak_px": 24.51,
-          "frame": 216,
-          "near_crossing": false
-        },
-        {
-          "record": 201,
-          "id": "693346275",
-          "peak_px": 23.47,
+          "peak_px": 37.75,
           "frame": 216,
           "near_crossing": false
         }
@@ -71319,12 +72572,12 @@
       "width": 626,
       "height": 417,
       "camera": [
-        63.89,
+        76.58,
         42.1,
-        -347.796,
-        68.136,
+        -348.991,
+        76.904,
         41.34,
-        -344.409,
+        -343.57,
         31,
         0
       ],
@@ -77401,7 +78654,7 @@
       "record": 31,
       "id": "156122784",
       "name": "群贤楼群",
-      "views": 74,
+      "views": 76,
       "near_crossings": 24,
       "max_fraction": 1.0,
       "peak_key": "west-16",
@@ -77412,7 +78665,7 @@
       "record": 27,
       "id": "156122776",
       "name": "嘉庚楼群",
-      "views": 73,
+      "views": 75,
       "near_crossings": 5,
       "max_fraction": 1.0,
       "peak_key": "core-6",
@@ -77423,7 +78676,7 @@
       "record": 56,
       "id": "409154036",
       "name": "厦门大学图书馆",
-      "views": 67,
+      "views": 70,
       "near_crossings": 4,
       "max_fraction": 1.0,
       "peak_key": "core-43",
@@ -77434,7 +78687,7 @@
       "record": 39,
       "id": "156166982",
       "name": "芙蓉三",
-      "views": 62,
+      "views": 65,
       "near_crossings": 4,
       "max_fraction": 1.0,
       "peak_key": "core-26",
@@ -77445,7 +78698,7 @@
       "record": 28,
       "id": "156122777",
       "name": "群贤二",
-      "views": 60,
+      "views": 63,
       "near_crossings": 1,
       "max_fraction": 1.0,
       "peak_key": "west-20",
@@ -77456,7 +78709,7 @@
       "record": 38,
       "id": "156166981",
       "name": "",
-      "views": 58,
+      "views": 61,
       "near_crossings": 1,
       "max_fraction": 1.0,
       "peak_key": "core-26",
@@ -77464,21 +78717,10 @@
       "non_crossing_key": "west-32"
     },
     {
-      "record": 69,
-      "id": "560033573",
-      "name": "建南大礼堂",
-      "views": 57,
-      "near_crossings": 1,
-      "max_fraction": 1.0,
-      "peak_key": "core-11",
-      "non_crossing_fraction": 1.0,
-      "non_crossing_key": "core-11"
-    },
-    {
       "record": 124,
       "id": "560033628",
       "name": "",
-      "views": 57,
+      "views": 60,
       "near_crossings": 1,
       "max_fraction": 1.0,
       "peak_key": "core-35",
@@ -77489,7 +78731,7 @@
       "record": 10,
       "id": "154987221",
       "name": "芙蓉二",
-      "views": 56,
+      "views": 58,
       "near_crossings": 1,
       "max_fraction": 1.0,
       "peak_key": "core-27",
@@ -77497,10 +78739,21 @@
       "non_crossing_key": "core-28"
     },
     {
+      "record": 69,
+      "id": "560033573",
+      "name": "建南大礼堂",
+      "views": 58,
+      "near_crossings": 1,
+      "max_fraction": 1.0,
+      "peak_key": "core-11",
+      "non_crossing_fraction": 1.0,
+      "non_crossing_key": "core-11"
+    },
+    {
       "record": 17,
       "id": "154987231",
       "name": "科学与艺术中心",
-      "views": 56,
+      "views": 57,
       "near_crossings": 0,
       "max_fraction": 1.0,
       "peak_key": "core-39",
@@ -77522,12 +78775,23 @@
       "record": 6,
       "id": "154987217",
       "name": "芙蓉四",
-      "views": 52,
+      "views": 53,
       "near_crossings": 2,
       "max_fraction": 1.0,
       "peak_key": "core-22",
       "non_crossing_fraction": 0.741043,
       "non_crossing_key": "core-19"
+    },
+    {
+      "record": 15,
+      "id": "154987228",
+      "name": "厦门大学学生活动中心（自钦楼）",
+      "views": 51,
+      "near_crossings": 0,
+      "max_fraction": 1.0,
+      "peak_key": "core-24",
+      "non_crossing_fraction": 1.0,
+      "non_crossing_key": "core-24"
     },
     {
       "record": 216,
@@ -77541,43 +78805,10 @@
       "non_crossing_key": "east-13"
     },
     {
-      "record": 15,
-      "id": "154987228",
-      "name": "厦门大学学生活动中心（自钦楼）",
-      "views": 50,
-      "near_crossings": 0,
-      "max_fraction": 1.0,
-      "peak_key": "core-24",
-      "non_crossing_fraction": 1.0,
-      "non_crossing_key": "core-24"
-    },
-    {
-      "record": 104,
-      "id": "560033608",
-      "name": "",
-      "views": 49,
-      "near_crossings": 1,
-      "max_fraction": 1.0,
-      "peak_key": "east-9",
-      "non_crossing_fraction": 0.554262,
-      "non_crossing_key": "east-2"
-    },
-    {
-      "record": 42,
-      "id": "156167732",
-      "name": "",
-      "views": 47,
-      "near_crossings": 2,
-      "max_fraction": 1.0,
-      "peak_key": "core-31",
-      "non_crossing_fraction": 0.20504,
-      "non_crossing_key": "west-48"
-    },
-    {
       "record": 217,
       "id": "1486350759",
       "name": "厦门大学法学院",
-      "views": 46,
+      "views": 47,
       "near_crossings": 1,
       "max_fraction": 1.0,
       "peak_key": "east-18",
@@ -77585,10 +78816,21 @@
       "non_crossing_key": "east-18"
     },
     {
+      "record": 104,
+      "id": "560033608",
+      "name": "",
+      "views": 45,
+      "near_crossings": 1,
+      "max_fraction": 1.0,
+      "peak_key": "east-9",
+      "non_crossing_fraction": 0.554262,
+      "non_crossing_key": "east-2"
+    },
+    {
       "record": 20,
       "id": "155906957",
       "name": "",
-      "views": 43,
+      "views": 44,
       "near_crossings": 1,
       "max_fraction": 1.0,
       "peak_key": "core-39",
@@ -77596,10 +78838,21 @@
       "non_crossing_key": "core-14"
     },
     {
+      "record": 42,
+      "id": "156167732",
+      "name": "",
+      "views": 44,
+      "near_crossings": 2,
+      "max_fraction": 1.0,
+      "peak_key": "core-31",
+      "non_crossing_fraction": 0.20504,
+      "non_crossing_key": "west-48"
+    },
+    {
       "record": 9,
       "id": "154987220",
       "name": "",
-      "views": 40,
+      "views": 41,
       "near_crossings": 2,
       "max_fraction": 1.0,
       "peak_key": "core-19",
@@ -77607,21 +78860,10 @@
       "non_crossing_key": "west-48"
     },
     {
-      "record": 211,
-      "id": "1319648332",
-      "name": "",
-      "views": 39,
-      "near_crossings": 1,
-      "max_fraction": 1.0,
-      "peak_key": "west-13",
-      "non_crossing_fraction": 0.44097,
-      "non_crossing_key": "west-11"
-    },
-    {
       "record": 70,
       "id": "560033574",
       "name": "",
-      "views": 38,
+      "views": 39,
       "near_crossings": 1,
       "max_fraction": 1.0,
       "peak_key": "core-18",
@@ -77632,7 +78874,7 @@
       "record": 208,
       "id": "1213243560",
       "name": "厦大访客中心",
-      "views": 37,
+      "views": 39,
       "near_crossings": 3,
       "max_fraction": 1.0,
       "peak_key": "gym-1",
@@ -77643,7 +78885,7 @@
       "record": 215,
       "id": "1362798450",
       "name": "群贤校门",
-      "views": 34,
+      "views": 37,
       "near_crossings": 0,
       "max_fraction": 1.0,
       "peak_key": "west-6",
@@ -77651,10 +78893,21 @@
       "non_crossing_key": "west-6"
     },
     {
+      "record": 211,
+      "id": "1319648332",
+      "name": "",
+      "views": 36,
+      "near_crossings": 1,
+      "max_fraction": 1.0,
+      "peak_key": "west-13",
+      "non_crossing_fraction": 0.44097,
+      "non_crossing_key": "west-11"
+    },
+    {
       "record": 14,
       "id": "154987227",
       "name": "芙蓉一",
-      "views": 43,
+      "views": 44,
       "near_crossings": 0,
       "max_fraction": 0.982583,
       "peak_key": "core-3",
@@ -77665,7 +78918,7 @@
       "record": 105,
       "id": "560033609",
       "name": "",
-      "views": 47,
+      "views": 44,
       "near_crossings": 0,
       "max_fraction": 0.794093,
       "peak_key": "east-4",
@@ -77676,7 +78929,7 @@
       "record": 34,
       "id": "156122801",
       "name": "集美二",
-      "views": 58,
+      "views": 60,
       "near_crossings": 0,
       "max_fraction": 0.751939,
       "peak_key": "west-32",
@@ -77687,7 +78940,7 @@
       "record": 7,
       "id": "154987218",
       "name": "",
-      "views": 39,
+      "views": 40,
       "near_crossings": 0,
       "max_fraction": 0.711929,
       "peak_key": "core-19",
@@ -77698,7 +78951,7 @@
       "record": 61,
       "id": "459839527",
       "name": "国光第一",
-      "views": 57,
+      "views": 60,
       "near_crossings": 0,
       "max_fraction": 0.707958,
       "peak_key": "danan-bus-2",
@@ -77709,7 +78962,7 @@
       "record": 188,
       "id": "564921671",
       "name": "B塔",
-      "views": 28,
+      "views": 30,
       "near_crossings": 0,
       "max_fraction": 0.669332,
       "peak_key": "west-50",
@@ -77720,7 +78973,7 @@
       "record": 68,
       "id": "560033572",
       "name": "",
-      "views": 37,
+      "views": 38,
       "near_crossings": 0,
       "max_fraction": 0.666667,
       "peak_key": "lu-3",
@@ -77731,7 +78984,7 @@
       "record": 156,
       "id": "560033662",
       "name": "",
-      "views": 63,
+      "views": 66,
       "near_crossings": 0,
       "max_fraction": 0.623383,
       "peak_key": "west-3",
@@ -77742,7 +78995,7 @@
       "record": 35,
       "id": "156165997",
       "name": "厦门大学化学化工学院",
-      "views": 58,
+      "views": 61,
       "near_crossings": 0,
       "max_fraction": 0.61825,
       "peak_key": "west-30",
@@ -77753,7 +79006,7 @@
       "record": 32,
       "id": "156122793",
       "name": "囊萤楼",
-      "views": 42,
+      "views": 45,
       "near_crossings": 0,
       "max_fraction": 0.605708,
       "peak_key": "west-10",
@@ -77764,7 +79017,7 @@
       "record": 189,
       "id": "564921672",
       "name": "A塔",
-      "views": 25,
+      "views": 27,
       "near_crossings": 0,
       "max_fraction": 0.563796,
       "peak_key": "west-50",
@@ -77775,7 +79028,7 @@
       "record": 214,
       "id": "1345636219",
       "name": "南强二（庄汉水楼）",
-      "views": 58,
+      "views": 61,
       "near_crossings": 0,
       "max_fraction": 0.556797,
       "peak_key": "west-28",
@@ -77786,7 +79039,7 @@
       "record": 36,
       "id": "156165998",
       "name": "",
-      "views": 51,
+      "views": 54,
       "near_crossings": 0,
       "max_fraction": 0.554879,
       "peak_key": "tan-4",
@@ -77797,7 +79050,7 @@
       "record": 180,
       "id": "560035883",
       "name": "",
-      "views": 55,
+      "views": 58,
       "near_crossings": 0,
       "max_fraction": 0.530181,
       "peak_key": "danan-bus-2",
@@ -77808,7 +79061,7 @@
       "record": 107,
       "id": "560033611",
       "name": "",
-      "views": 47,
+      "views": 44,
       "near_crossings": 0,
       "max_fraction": 0.503706,
       "peak_key": "east-2",
@@ -77819,7 +79072,7 @@
       "record": 48,
       "id": "164548745",
       "name": "",
-      "views": 54,
+      "views": 57,
       "near_crossings": 0,
       "max_fraction": 0.493531,
       "peak_key": "west-40",
@@ -77830,7 +79083,7 @@
       "record": 106,
       "id": "560033610",
       "name": "",
-      "views": 47,
+      "views": 44,
       "near_crossings": 0,
       "max_fraction": 0.493219,
       "peak_key": "east-2",
@@ -77841,7 +79094,7 @@
       "record": 109,
       "id": "560033613",
       "name": "",
-      "views": 51,
+      "views": 52,
       "near_crossings": 0,
       "max_fraction": 0.476271,
       "peak_key": "core-32",
@@ -77852,7 +79105,7 @@
       "record": 8,
       "id": "154987219",
       "name": "",
-      "views": 49,
+      "views": 50,
       "near_crossings": 0,
       "max_fraction": 0.467,
       "peak_key": "core-29",
@@ -77863,7 +79116,7 @@
       "record": 111,
       "id": "560033615",
       "name": "",
-      "views": 52,
+      "views": 53,
       "near_crossings": 0,
       "max_fraction": 0.465405,
       "peak_key": "core-33",
@@ -77874,7 +79127,7 @@
       "record": 58,
       "id": "451482426",
       "name": "厦大海韵实验楼",
-      "views": 44,
+      "views": 43,
       "near_crossings": 0,
       "max_fraction": 0.462659,
       "peak_key": "haiyun-14",
@@ -77885,7 +79138,7 @@
       "record": 49,
       "id": "164548747",
       "name": "",
-      "views": 57,
+      "views": 59,
       "near_crossings": 0,
       "max_fraction": 0.455687,
       "peak_key": "west-40",
@@ -77896,7 +79149,7 @@
       "record": 51,
       "id": "164548750",
       "name": "",
-      "views": 52,
+      "views": 54,
       "near_crossings": 0,
       "max_fraction": 0.445194,
       "peak_key": "west-41",
@@ -77907,7 +79160,7 @@
       "record": 129,
       "id": "560033635",
       "name": "",
-      "views": 59,
+      "views": 62,
       "near_crossings": 0,
       "max_fraction": 0.423843,
       "peak_key": "core-36",
@@ -77918,7 +79171,7 @@
       "record": 29,
       "id": "156122782",
       "name": "",
-      "views": 46,
+      "views": 49,
       "near_crossings": 0,
       "max_fraction": 0.422731,
       "peak_key": "west-18",
@@ -77929,7 +79182,7 @@
       "record": 60,
       "id": "459839526",
       "name": "国光第二",
-      "views": 52,
+      "views": 55,
       "near_crossings": 0,
       "max_fraction": 0.405599,
       "peak_key": "danan-bus-3",
@@ -77940,7 +79193,7 @@
       "record": 190,
       "id": "564921673",
       "name": "",
-      "views": 28,
+      "views": 30,
       "near_crossings": 0,
       "max_fraction": 0.397575,
       "peak_key": "west-50",
@@ -77951,7 +79204,7 @@
       "record": 30,
       "id": "156122783",
       "name": "",
-      "views": 57,
+      "views": 59,
       "near_crossings": 0,
       "max_fraction": 0.395062,
       "peak_key": "tan-10",
@@ -77962,7 +79215,7 @@
       "record": 22,
       "id": "155906967",
       "name": "",
-      "views": 38,
+      "views": 34,
       "near_crossings": 0,
       "max_fraction": 0.395,
       "peak_key": "west-15",
@@ -77973,7 +79226,7 @@
       "record": 108,
       "id": "560033612",
       "name": "",
-      "views": 52,
+      "views": 53,
       "near_crossings": 0,
       "max_fraction": 0.385029,
       "peak_key": "core-32",
@@ -77984,7 +79237,7 @@
       "record": 45,
       "id": "164548742",
       "name": "",
-      "views": 55,
+      "views": 57,
       "near_crossings": 0,
       "max_fraction": 0.379921,
       "peak_key": "west-39",
@@ -77995,7 +79248,7 @@
       "record": 82,
       "id": "560033586",
       "name": "",
-      "views": 36,
+      "views": 32,
       "near_crossings": 0,
       "max_fraction": 0.374743,
       "peak_key": "west-15",
@@ -78006,7 +79259,7 @@
       "record": 213,
       "id": "1345636218",
       "name": "",
-      "views": 53,
+      "views": 56,
       "near_crossings": 0,
       "max_fraction": 0.374458,
       "peak_key": "west-28",
@@ -78017,7 +79270,7 @@
       "record": 80,
       "id": "560033584",
       "name": "",
-      "views": 34,
+      "views": 31,
       "near_crossings": 0,
       "max_fraction": 0.37051,
       "peak_key": "west-12",
@@ -78028,7 +79281,7 @@
       "record": 66,
       "id": "560033570",
       "name": "",
-      "views": 29,
+      "views": 30,
       "near_crossings": 0,
       "max_fraction": 0.362356,
       "peak_key": "lu-3",
@@ -78039,7 +79292,7 @@
       "record": 113,
       "id": "560033617",
       "name": "",
-      "views": 52,
+      "views": 53,
       "near_crossings": 0,
       "max_fraction": 0.359008,
       "peak_key": "core-33",
@@ -78050,7 +79303,7 @@
       "record": 12,
       "id": "154987224",
       "name": "南光餐厅",
-      "views": 37,
+      "views": 38,
       "near_crossings": 0,
       "max_fraction": 0.35873,
       "peak_key": "core-30",
@@ -78061,7 +79314,7 @@
       "record": 155,
       "id": "560033661",
       "name": "",
-      "views": 61,
+      "views": 64,
       "near_crossings": 0,
       "max_fraction": 0.354734,
       "peak_key": "west-4",
@@ -78072,7 +79325,7 @@
       "record": 16,
       "id": "154987230",
       "name": "",
-      "views": 47,
+      "views": 48,
       "near_crossings": 0,
       "max_fraction": 0.3547,
       "peak_key": "core-29",
@@ -78083,7 +79336,7 @@
       "record": 11,
       "id": "154987222",
       "name": "",
-      "views": 47,
+      "views": 48,
       "near_crossings": 0,
       "max_fraction": 0.3537,
       "peak_key": "core-29",
@@ -78094,7 +79347,7 @@
       "record": 95,
       "id": "560033599",
       "name": "",
-      "views": 42,
+      "views": 39,
       "near_crossings": 0,
       "max_fraction": 0.351269,
       "peak_key": "west-14",
@@ -78105,7 +79358,7 @@
       "record": 55,
       "id": "409154035",
       "name": "厦门大学经济学院",
-      "views": 50,
+      "views": 53,
       "near_crossings": 0,
       "max_fraction": 0.349463,
       "peak_key": "west-30",
@@ -78116,7 +79369,7 @@
       "record": 212,
       "id": "1345636217",
       "name": "",
-      "views": 57,
+      "views": 60,
       "near_crossings": 0,
       "max_fraction": 0.344807,
       "peak_key": "west-28",
@@ -78127,7 +79380,7 @@
       "record": 130,
       "id": "560033636",
       "name": "",
-      "views": 56,
+      "views": 59,
       "near_crossings": 0,
       "max_fraction": 0.339199,
       "peak_key": "core-36",
@@ -78138,7 +79391,7 @@
       "record": 219,
       "id": "1520559236",
       "name": "南普陀寺万寿塔",
-      "views": 48,
+      "views": 51,
       "near_crossings": 0,
       "max_fraction": 0.337915,
       "peak_key": "west-39",
@@ -78149,7 +79402,7 @@
       "record": 44,
       "id": "156412908",
       "name": "",
-      "views": 41,
+      "views": 44,
       "near_crossings": 0,
       "max_fraction": 0.336925,
       "peak_key": "west-18",
@@ -78160,7 +79413,7 @@
       "record": 81,
       "id": "560033585",
       "name": "",
-      "views": 35,
+      "views": 32,
       "near_crossings": 0,
       "max_fraction": 0.32905,
       "peak_key": "west-11",
@@ -78171,7 +79424,7 @@
       "record": 59,
       "id": "459839525",
       "name": "国光三",
-      "views": 56,
+      "views": 58,
       "near_crossings": 0,
       "max_fraction": 0.322359,
       "peak_key": "danan-bus-3",
@@ -78182,7 +79435,7 @@
       "record": 177,
       "id": "560035880",
       "name": "",
-      "views": 54,
+      "views": 56,
       "near_crossings": 0,
       "max_fraction": 0.318464,
       "peak_key": "danan-bus-3",
@@ -78193,7 +79446,7 @@
       "record": 26,
       "id": "156122775",
       "name": "映雪楼",
-      "views": 45,
+      "views": 47,
       "near_crossings": 0,
       "max_fraction": 0.315359,
       "peak_key": "west-24",
@@ -78204,7 +79457,7 @@
       "record": 33,
       "id": "156122794",
       "name": "",
-      "views": 53,
+      "views": 56,
       "near_crossings": 0,
       "max_fraction": 0.31047,
       "peak_key": "west-32",
@@ -78215,7 +79468,7 @@
       "record": 25,
       "id": "156122773",
       "name": "钟铭选楼",
-      "views": 49,
+      "views": 51,
       "near_crossings": 0,
       "max_fraction": 0.309768,
       "peak_key": "west-27",
@@ -78226,7 +79479,7 @@
       "record": 112,
       "id": "560033616",
       "name": "",
-      "views": 52,
+      "views": 53,
       "near_crossings": 0,
       "max_fraction": 0.307985,
       "peak_key": "core-33",
@@ -78237,7 +79490,7 @@
       "record": 179,
       "id": "560035882",
       "name": "",
-      "views": 53,
+      "views": 56,
       "near_crossings": 0,
       "max_fraction": 0.303734,
       "peak_key": "danan-bus-3",
@@ -78248,7 +79501,7 @@
       "record": 118,
       "id": "560033622",
       "name": "",
-      "views": 54,
+      "views": 57,
       "near_crossings": 0,
       "max_fraction": 0.301924,
       "peak_key": "core-33",
@@ -78259,7 +79512,7 @@
       "record": 21,
       "id": "155906963",
       "name": "",
-      "views": 33,
+      "views": 31,
       "near_crossings": 0,
       "max_fraction": 0.293526,
       "peak_key": "west-56",
@@ -78270,7 +79523,7 @@
       "record": 222,
       "id": "1593601205",
       "name": "",
-      "views": 56,
+      "views": 58,
       "near_crossings": 0,
       "max_fraction": 0.289953,
       "peak_key": "west-40",
@@ -78281,7 +79534,7 @@
       "record": 99,
       "id": "560033603",
       "name": "",
-      "views": 44,
+      "views": 41,
       "near_crossings": 0,
       "max_fraction": 0.289255,
       "peak_key": "east-3",
@@ -78292,7 +79545,7 @@
       "record": 176,
       "id": "560035879",
       "name": "",
-      "views": 55,
+      "views": 57,
       "near_crossings": 0,
       "max_fraction": 0.281813,
       "peak_key": "danan-bus-3",
@@ -78303,7 +79556,7 @@
       "record": 13,
       "id": "154987226",
       "name": "",
-      "views": 46,
+      "views": 45,
       "near_crossings": 0,
       "max_fraction": 0.280477,
       "peak_key": "west-48",
@@ -78314,7 +79567,7 @@
       "record": 64,
       "id": "486145436",
       "name": "",
-      "views": 29,
+      "views": 32,
       "near_crossings": 0,
       "max_fraction": 0.278998,
       "peak_key": "west-50",
@@ -78325,7 +79578,7 @@
       "record": 161,
       "id": "560033667",
       "name": "",
-      "views": 50,
+      "views": 53,
       "near_crossings": 0,
       "max_fraction": 0.277943,
       "peak_key": "danan-bus-3",
@@ -78336,7 +79589,7 @@
       "record": 131,
       "id": "560033637",
       "name": "",
-      "views": 59,
+      "views": 62,
       "near_crossings": 0,
       "max_fraction": 0.266157,
       "peak_key": "core-36",
@@ -78347,7 +79600,7 @@
       "record": 160,
       "id": "560033666",
       "name": "",
-      "views": 53,
+      "views": 56,
       "near_crossings": 0,
       "max_fraction": 0.266125,
       "peak_key": "danan-bus-2",
@@ -78358,7 +79611,7 @@
       "record": 37,
       "id": "156165999",
       "name": "",
-      "views": 45,
+      "views": 48,
       "near_crossings": 0,
       "max_fraction": 0.265175,
       "peak_key": "tan-8",
@@ -78369,7 +79622,7 @@
       "record": 102,
       "id": "560033606",
       "name": "",
-      "views": 45,
+      "views": 42,
       "near_crossings": 0,
       "max_fraction": 0.261771,
       "peak_key": "west-15",
@@ -78380,7 +79633,7 @@
       "record": 79,
       "id": "560033583",
       "name": "",
-      "views": 34,
+      "views": 31,
       "near_crossings": 0,
       "max_fraction": 0.253844,
       "peak_key": "west-12",
@@ -78391,7 +79644,7 @@
       "record": 125,
       "id": "560033629",
       "name": "",
-      "views": 56,
+      "views": 59,
       "near_crossings": 0,
       "max_fraction": 0.244852,
       "peak_key": "core-35",
@@ -78402,18 +79655,18 @@
       "record": 101,
       "id": "560033605",
       "name": "",
-      "views": 42,
+      "views": 38,
       "near_crossings": 0,
-      "max_fraction": 0.24422,
-      "peak_key": "watersports-2",
-      "non_crossing_fraction": 0.24422,
-      "non_crossing_key": "watersports-2"
+      "max_fraction": 0.240969,
+      "peak_key": "west-12",
+      "non_crossing_fraction": 0.240969,
+      "non_crossing_key": "west-12"
     },
     {
       "record": 152,
       "id": "560033658",
       "name": "",
-      "views": 58,
+      "views": 60,
       "near_crossings": 0,
       "max_fraction": 0.237392,
       "peak_key": "tan-3",
@@ -78424,7 +79677,7 @@
       "record": 46,
       "id": "164548743",
       "name": "",
-      "views": 50,
+      "views": 52,
       "near_crossings": 0,
       "max_fraction": 0.235132,
       "peak_key": "west-41",
@@ -78435,7 +79688,7 @@
       "record": 54,
       "id": "366252361",
       "name": "厦门中华儿女美术馆",
-      "views": 24,
+      "views": 27,
       "near_crossings": 0,
       "max_fraction": 0.233937,
       "peak_key": "west-50",
@@ -78446,7 +79699,7 @@
       "record": 43,
       "id": "156412903",
       "name": "",
-      "views": 37,
+      "views": 40,
       "near_crossings": 0,
       "max_fraction": 0.232742,
       "peak_key": "west-18",
@@ -78457,7 +79710,7 @@
       "record": 150,
       "id": "560033656",
       "name": "",
-      "views": 53,
+      "views": 56,
       "near_crossings": 0,
       "max_fraction": 0.231333,
       "peak_key": "core-44",
@@ -78468,7 +79721,7 @@
       "record": 158,
       "id": "560033664",
       "name": "",
-      "views": 51,
+      "views": 54,
       "near_crossings": 0,
       "max_fraction": 0.23055,
       "peak_key": "west-3",
@@ -78479,7 +79732,7 @@
       "record": 132,
       "id": "560033638",
       "name": "",
-      "views": 57,
+      "views": 59,
       "near_crossings": 0,
       "max_fraction": 0.228952,
       "peak_key": "core-36",
@@ -78490,7 +79743,7 @@
       "record": 24,
       "id": "155906983",
       "name": "",
-      "views": 36,
+      "views": 33,
       "near_crossings": 0,
       "max_fraction": 0.224057,
       "peak_key": "west-15",
@@ -78501,7 +79754,7 @@
       "record": 77,
       "id": "560033581",
       "name": "",
-      "views": 35,
+      "views": 31,
       "near_crossings": 0,
       "max_fraction": 0.223676,
       "peak_key": "west-14",
@@ -78512,7 +79765,7 @@
       "record": 4,
       "id": "152570691",
       "name": "",
-      "views": 38,
+      "views": 39,
       "near_crossings": 0,
       "max_fraction": 0.219187,
       "peak_key": "core-16",
@@ -78523,7 +79776,7 @@
       "record": 2,
       "id": "152570670",
       "name": "",
-      "views": 39,
+      "views": 36,
       "near_crossings": 0,
       "max_fraction": 0.218219,
       "peak_key": "west-48",
@@ -78534,7 +79787,7 @@
       "record": 96,
       "id": "560033600",
       "name": "",
-      "views": 43,
+      "views": 39,
       "near_crossings": 0,
       "max_fraction": 0.217504,
       "peak_key": "west-48",
@@ -78545,7 +79798,7 @@
       "record": 117,
       "id": "560033621",
       "name": "",
-      "views": 49,
+      "views": 52,
       "near_crossings": 0,
       "max_fraction": 0.215114,
       "peak_key": "core-28",
@@ -78556,7 +79809,7 @@
       "record": 207,
       "id": "1110997838",
       "name": "华侨博物院",
-      "views": 32,
+      "views": 35,
       "near_crossings": 0,
       "max_fraction": 0.214085,
       "peak_key": "core-5",
@@ -78567,7 +79820,7 @@
       "record": 181,
       "id": "560035884",
       "name": "",
-      "views": 55,
+      "views": 58,
       "near_crossings": 0,
       "max_fraction": 0.210626,
       "peak_key": "core-38",
@@ -78578,7 +79831,7 @@
       "record": 23,
       "id": "155906972",
       "name": "",
-      "views": 36,
+      "views": 33,
       "near_crossings": 0,
       "max_fraction": 0.20725,
       "peak_key": "west-36",
@@ -78589,7 +79842,7 @@
       "record": 50,
       "id": "164548749",
       "name": "",
-      "views": 53,
+      "views": 55,
       "near_crossings": 0,
       "max_fraction": 0.206594,
       "peak_key": "west-40",
@@ -78600,7 +79853,7 @@
       "record": 103,
       "id": "560033607",
       "name": "",
-      "views": 41,
+      "views": 38,
       "near_crossings": 0,
       "max_fraction": 0.203029,
       "peak_key": "core-19",
@@ -78611,7 +79864,7 @@
       "record": 47,
       "id": "164548744",
       "name": "",
-      "views": 52,
+      "views": 54,
       "near_crossings": 0,
       "max_fraction": 0.202285,
       "peak_key": "west-41",
@@ -78622,7 +79875,7 @@
       "record": 143,
       "id": "560033649",
       "name": "",
-      "views": 51,
+      "views": 53,
       "near_crossings": 0,
       "max_fraction": 0.20075,
       "peak_key": "danan-bus-2",
@@ -78633,7 +79886,7 @@
       "record": 78,
       "id": "560033582",
       "name": "",
-      "views": 31,
+      "views": 28,
       "near_crossings": 0,
       "max_fraction": 0.1935,
       "peak_key": "west-36",
@@ -78644,7 +79897,7 @@
       "record": 0,
       "id": "152570634",
       "name": "",
-      "views": 38,
+      "views": 39,
       "near_crossings": 0,
       "max_fraction": 0.19082,
       "peak_key": "core-30",
@@ -78655,7 +79908,7 @@
       "record": 126,
       "id": "560033630",
       "name": "",
-      "views": 55,
+      "views": 58,
       "near_crossings": 0,
       "max_fraction": 0.190133,
       "peak_key": "core-37",
@@ -78666,7 +79919,7 @@
       "record": 159,
       "id": "560033665",
       "name": "",
-      "views": 52,
+      "views": 55,
       "near_crossings": 0,
       "max_fraction": 0.188786,
       "peak_key": "danan-bus-3",
@@ -78688,7 +79941,7 @@
       "record": 157,
       "id": "560033663",
       "name": "",
-      "views": 51,
+      "views": 54,
       "near_crossings": 0,
       "max_fraction": 0.188367,
       "peak_key": "west-3",
@@ -78699,7 +79952,7 @@
       "record": 133,
       "id": "560033639",
       "name": "",
-      "views": 56,
+      "views": 59,
       "near_crossings": 0,
       "max_fraction": 0.187205,
       "peak_key": "core-36",
@@ -78710,7 +79963,7 @@
       "record": 97,
       "id": "560033601",
       "name": "",
-      "views": 42,
+      "views": 39,
       "near_crossings": 0,
       "max_fraction": 0.183042,
       "peak_key": "west-12",
@@ -78721,7 +79974,7 @@
       "record": 153,
       "id": "560033659",
       "name": "",
-      "views": 58,
+      "views": 60,
       "near_crossings": 0,
       "max_fraction": 0.17905,
       "peak_key": "west-3",
@@ -78732,7 +79985,7 @@
       "record": 174,
       "id": "560035877",
       "name": "",
-      "views": 53,
+      "views": 55,
       "near_crossings": 0,
       "max_fraction": 0.178495,
       "peak_key": "danan-bus-3",
@@ -78743,7 +79996,7 @@
       "record": 182,
       "id": "560035885",
       "name": "",
-      "views": 54,
+      "views": 56,
       "near_crossings": 0,
       "max_fraction": 0.178054,
       "peak_key": "core-35",
@@ -78754,7 +80007,7 @@
       "record": 145,
       "id": "560033651",
       "name": "",
-      "views": 53,
+      "views": 56,
       "near_crossings": 0,
       "max_fraction": 0.1773,
       "peak_key": "west-3",
@@ -78765,7 +80018,7 @@
       "record": 195,
       "id": "588107426",
       "name": "5",
-      "views": 27,
+      "views": 29,
       "near_crossings": 0,
       "max_fraction": 0.176643,
       "peak_key": "west-50",
@@ -78776,7 +80029,7 @@
       "record": 94,
       "id": "560033598",
       "name": "",
-      "views": 38,
+      "views": 35,
       "near_crossings": 0,
       "max_fraction": 0.175617,
       "peak_key": "east-36",
@@ -78787,7 +80040,7 @@
       "record": 185,
       "id": "560035888",
       "name": "",
-      "views": 56,
+      "views": 57,
       "near_crossings": 0,
       "max_fraction": 0.173808,
       "peak_key": "core-35",
@@ -78798,7 +80051,7 @@
       "record": 3,
       "id": "152570674",
       "name": "",
-      "views": 35,
+      "views": 32,
       "near_crossings": 0,
       "max_fraction": 0.173253,
       "peak_key": "lu-6",
@@ -78809,7 +80062,7 @@
       "record": 154,
       "id": "560033660",
       "name": "",
-      "views": 56,
+      "views": 59,
       "near_crossings": 0,
       "max_fraction": 0.172933,
       "peak_key": "west-3",
@@ -78820,7 +80073,7 @@
       "record": 151,
       "id": "560033657",
       "name": "",
-      "views": 55,
+      "views": 58,
       "near_crossings": 0,
       "max_fraction": 0.171883,
       "peak_key": "west-3",
@@ -78831,7 +80084,7 @@
       "record": 85,
       "id": "560033589",
       "name": "",
-      "views": 35,
+      "views": 32,
       "near_crossings": 0,
       "max_fraction": 0.169635,
       "peak_key": "west-12",
@@ -78842,7 +80095,7 @@
       "record": 114,
       "id": "560033618",
       "name": "",
-      "views": 35,
+      "views": 32,
       "near_crossings": 0,
       "max_fraction": 0.167565,
       "peak_key": "west-14",
@@ -78853,7 +80106,7 @@
       "record": 18,
       "id": "155906953",
       "name": "",
-      "views": 37,
+      "views": 34,
       "near_crossings": 0,
       "max_fraction": 0.166391,
       "peak_key": "west-48",
@@ -78864,7 +80117,7 @@
       "record": 148,
       "id": "560033654",
       "name": "",
-      "views": 53,
+      "views": 56,
       "near_crossings": 0,
       "max_fraction": 0.164233,
       "peak_key": "west-3",
@@ -78875,7 +80128,7 @@
       "record": 98,
       "id": "560033602",
       "name": "",
-      "views": 38,
+      "views": 35,
       "near_crossings": 0,
       "max_fraction": 0.163979,
       "peak_key": "west-12",
@@ -78886,7 +80139,7 @@
       "record": 92,
       "id": "560033596",
       "name": "",
-      "views": 35,
+      "views": 32,
       "near_crossings": 0,
       "max_fraction": 0.162343,
       "peak_key": "west-14",
@@ -78897,7 +80150,7 @@
       "record": 40,
       "id": "156166983",
       "name": "",
-      "views": 54,
+      "views": 57,
       "near_crossings": 0,
       "max_fraction": 0.160279,
       "peak_key": "core-1",
@@ -78908,7 +80161,7 @@
       "record": 120,
       "id": "560033624",
       "name": "",
-      "views": 48,
+      "views": 51,
       "near_crossings": 0,
       "max_fraction": 0.159046,
       "peak_key": "east-31",
@@ -78919,7 +80172,7 @@
       "record": 142,
       "id": "560033648",
       "name": "",
-      "views": 53,
+      "views": 55,
       "near_crossings": 0,
       "max_fraction": 0.158125,
       "peak_key": "danan-bus-2",
@@ -78930,7 +80183,7 @@
       "record": 86,
       "id": "560033590",
       "name": "",
-      "views": 34,
+      "views": 31,
       "near_crossings": 0,
       "max_fraction": 0.15662,
       "peak_key": "west-14",
@@ -78941,7 +80194,7 @@
       "record": 144,
       "id": "560033650",
       "name": "",
-      "views": 52,
+      "views": 54,
       "near_crossings": 0,
       "max_fraction": 0.155933,
       "peak_key": "west-3",
@@ -78952,7 +80205,7 @@
       "record": 135,
       "id": "560033641",
       "name": "",
-      "views": 55,
+      "views": 58,
       "near_crossings": 0,
       "max_fraction": 0.152511,
       "peak_key": "core-35",
@@ -78963,7 +80216,7 @@
       "record": 172,
       "id": "560035875",
       "name": "",
-      "views": 52,
+      "views": 54,
       "near_crossings": 0,
       "max_fraction": 0.152036,
       "peak_key": "danan-bus-3",
@@ -78974,7 +80227,7 @@
       "record": 76,
       "id": "560033580",
       "name": "",
-      "views": 33,
+      "views": 29,
       "near_crossings": 0,
       "max_fraction": 0.150125,
       "peak_key": "west-36",
@@ -78985,7 +80238,7 @@
       "record": 91,
       "id": "560033595",
       "name": "",
-      "views": 36,
+      "views": 33,
       "near_crossings": 0,
       "max_fraction": 0.14975,
       "peak_key": "west-12",
@@ -78996,7 +80249,7 @@
       "record": 119,
       "id": "560033623",
       "name": "",
-      "views": 51,
+      "views": 54,
       "near_crossings": 0,
       "max_fraction": 0.148121,
       "peak_key": "east-31",
@@ -79007,7 +80260,7 @@
       "record": 84,
       "id": "560033588",
       "name": "",
-      "views": 35,
+      "views": 32,
       "near_crossings": 0,
       "max_fraction": 0.147686,
       "peak_key": "west-15",
@@ -79018,7 +80271,7 @@
       "record": 75,
       "id": "560033579",
       "name": "",
-      "views": 29,
+      "views": 25,
       "near_crossings": 0,
       "max_fraction": 0.147292,
       "peak_key": "west-56",
@@ -79029,7 +80282,7 @@
       "record": 194,
       "id": "588107424",
       "name": "4",
-      "views": 27,
+      "views": 29,
       "near_crossings": 0,
       "max_fraction": 0.146957,
       "peak_key": "west-53",
@@ -79051,7 +80304,7 @@
       "record": 218,
       "id": "1520559235",
       "name": "",
-      "views": 52,
+      "views": 55,
       "near_crossings": 0,
       "max_fraction": 0.1454,
       "peak_key": "west-44",
@@ -79062,7 +80315,7 @@
       "record": 134,
       "id": "560033640",
       "name": "",
-      "views": 52,
+      "views": 55,
       "near_crossings": 0,
       "max_fraction": 0.145219,
       "peak_key": "core-35",
@@ -79073,7 +80326,7 @@
       "record": 187,
       "id": "560035890",
       "name": "",
-      "views": 52,
+      "views": 54,
       "near_crossings": 0,
       "max_fraction": 0.144302,
       "peak_key": "core-35",
@@ -79084,7 +80337,7 @@
       "record": 83,
       "id": "560033587",
       "name": "",
-      "views": 35,
+      "views": 32,
       "near_crossings": 0,
       "max_fraction": 0.141329,
       "peak_key": "west-15",
@@ -79095,7 +80348,7 @@
       "record": 146,
       "id": "560033652",
       "name": "",
-      "views": 53,
+      "views": 56,
       "near_crossings": 0,
       "max_fraction": 0.139796,
       "peak_key": "tan-3",
@@ -79106,7 +80359,7 @@
       "record": 41,
       "id": "156166984",
       "name": "",
-      "views": 53,
+      "views": 56,
       "near_crossings": 0,
       "max_fraction": 0.136508,
       "peak_key": "core-1",
@@ -79117,7 +80370,7 @@
       "record": 128,
       "id": "560033632",
       "name": "",
-      "views": 53,
+      "views": 56,
       "near_crossings": 0,
       "max_fraction": 0.133583,
       "peak_key": "core-35",
@@ -79128,7 +80381,7 @@
       "record": 171,
       "id": "560035874",
       "name": "",
-      "views": 54,
+      "views": 55,
       "near_crossings": 0,
       "max_fraction": 0.132306,
       "peak_key": "danan-bus-2",
@@ -79139,7 +80392,7 @@
       "record": 138,
       "id": "560033644",
       "name": "",
-      "views": 56,
+      "views": 58,
       "near_crossings": 0,
       "max_fraction": 0.1322,
       "peak_key": "core-35",
@@ -79150,7 +80403,7 @@
       "record": 147,
       "id": "560033653",
       "name": "",
-      "views": 51,
+      "views": 54,
       "near_crossings": 0,
       "max_fraction": 0.131583,
       "peak_key": "west-3",
@@ -79161,7 +80414,7 @@
       "record": 121,
       "id": "560033625",
       "name": "",
-      "views": 53,
+      "views": 56,
       "near_crossings": 0,
       "max_fraction": 0.129986,
       "peak_key": "core-28",
@@ -79172,7 +80425,7 @@
       "record": 123,
       "id": "560033627",
       "name": "",
-      "views": 52,
+      "views": 55,
       "near_crossings": 0,
       "max_fraction": 0.127686,
       "peak_key": "core-28",
@@ -79183,7 +80436,7 @@
       "record": 141,
       "id": "560033647",
       "name": "",
-      "views": 55,
+      "views": 57,
       "near_crossings": 0,
       "max_fraction": 0.127556,
       "peak_key": "danan-bus-2",
@@ -79205,7 +80458,7 @@
       "record": 203,
       "id": "693346277",
       "name": "厦门市科技中学高中部",
-      "views": 39,
+      "views": 38,
       "near_crossings": 0,
       "max_fraction": 0.127111,
       "peak_key": "software-park-3",
@@ -79216,7 +80469,7 @@
       "record": 93,
       "id": "560033597",
       "name": "",
-      "views": 34,
+      "views": 31,
       "near_crossings": 0,
       "max_fraction": 0.126157,
       "peak_key": "west-14",
@@ -79227,7 +80480,7 @@
       "record": 197,
       "id": "588107434",
       "name": "",
-      "views": 26,
+      "views": 29,
       "near_crossings": 0,
       "max_fraction": 0.124667,
       "peak_key": "west-53",
@@ -79249,7 +80502,7 @@
       "record": 183,
       "id": "560035886",
       "name": "",
-      "views": 55,
+      "views": 57,
       "near_crossings": 0,
       "max_fraction": 0.123216,
       "peak_key": "core-35",
@@ -79260,7 +80513,7 @@
       "record": 122,
       "id": "560033626",
       "name": "",
-      "views": 52,
+      "views": 55,
       "near_crossings": 0,
       "max_fraction": 0.122057,
       "peak_key": "core-28",
@@ -79271,7 +80524,7 @@
       "record": 137,
       "id": "560033643",
       "name": "",
-      "views": 55,
+      "views": 57,
       "near_crossings": 0,
       "max_fraction": 0.121528,
       "peak_key": "core-36",
@@ -79282,7 +80535,7 @@
       "record": 184,
       "id": "560035887",
       "name": "",
-      "views": 56,
+      "views": 58,
       "near_crossings": 0,
       "max_fraction": 0.120873,
       "peak_key": "core-38",
@@ -79293,7 +80546,7 @@
       "record": 89,
       "id": "560033593",
       "name": "",
-      "views": 39,
+      "views": 36,
       "near_crossings": 0,
       "max_fraction": 0.118671,
       "peak_key": "west-15",
@@ -79304,7 +80557,7 @@
       "record": 88,
       "id": "560033592",
       "name": "",
-      "views": 39,
+      "views": 35,
       "near_crossings": 0,
       "max_fraction": 0.116514,
       "peak_key": "west-15",
@@ -79315,7 +80568,7 @@
       "record": 210,
       "id": "1289670438",
       "name": "小白鹭艺术中心",
-      "views": 30,
+      "views": 29,
       "near_crossings": 0,
       "max_fraction": 0.116391,
       "peak_key": "east-17",
@@ -79326,7 +80579,7 @@
       "record": 127,
       "id": "560033631",
       "name": "",
-      "views": 54,
+      "views": 56,
       "near_crossings": 0,
       "max_fraction": 0.114687,
       "peak_key": "core-38",
@@ -79337,7 +80590,7 @@
       "record": 90,
       "id": "560033594",
       "name": "",
-      "views": 38,
+      "views": 35,
       "near_crossings": 0,
       "max_fraction": 0.113063,
       "peak_key": "west-12",
@@ -79348,7 +80601,7 @@
       "record": 193,
       "id": "588107422",
       "name": "3",
-      "views": 26,
+      "views": 28,
       "near_crossings": 0,
       "max_fraction": 0.112337,
       "peak_key": "west-50",
@@ -79359,7 +80612,7 @@
       "record": 178,
       "id": "560035881",
       "name": "",
-      "views": 51,
+      "views": 54,
       "near_crossings": 0,
       "max_fraction": 0.10975,
       "peak_key": "west-37",
@@ -79370,7 +80623,7 @@
       "record": 63,
       "id": "486145435",
       "name": "",
-      "views": 27,
+      "views": 30,
       "near_crossings": 0,
       "max_fraction": 0.109325,
       "peak_key": "west-53",
@@ -79381,7 +80634,7 @@
       "record": 196,
       "id": "588107428",
       "name": "6",
-      "views": 26,
+      "views": 28,
       "near_crossings": 0,
       "max_fraction": 0.107768,
       "peak_key": "pool-1",
@@ -79392,7 +80645,7 @@
       "record": 65,
       "id": "552771905",
       "name": "沙坡尾吃堡",
-      "views": 27,
+      "views": 30,
       "near_crossings": 0,
       "max_fraction": 0.106257,
       "peak_key": "west-50",
@@ -79403,7 +80656,7 @@
       "record": 168,
       "id": "560035871",
       "name": "",
-      "views": 53,
+      "views": 54,
       "near_crossings": 0,
       "max_fraction": 0.106056,
       "peak_key": "danan-bus-2",
@@ -79414,7 +80667,7 @@
       "record": 72,
       "id": "560033576",
       "name": "",
-      "views": 31,
+      "views": 27,
       "near_crossings": 0,
       "max_fraction": 0.105536,
       "peak_key": "west-56",
@@ -79425,7 +80678,7 @@
       "record": 162,
       "id": "560035865",
       "name": "",
-      "views": 56,
+      "views": 58,
       "near_crossings": 0,
       "max_fraction": 0.103306,
       "peak_key": "danan-bus-2",
@@ -79436,7 +80689,7 @@
       "record": 73,
       "id": "560033577",
       "name": "",
-      "views": 30,
+      "views": 26,
       "near_crossings": 0,
       "max_fraction": 0.103193,
       "peak_key": "west-56",
@@ -79447,7 +80700,7 @@
       "record": 67,
       "id": "560033571",
       "name": "",
-      "views": 24,
+      "views": 25,
       "near_crossings": 0,
       "max_fraction": 0.102874,
       "peak_key": "core-41",
@@ -79458,7 +80711,7 @@
       "record": 149,
       "id": "560033655",
       "name": "",
-      "views": 52,
+      "views": 55,
       "near_crossings": 0,
       "max_fraction": 0.102812,
       "peak_key": "tan-3",
@@ -79469,7 +80722,7 @@
       "record": 71,
       "id": "560033575",
       "name": "",
-      "views": 31,
+      "views": 28,
       "near_crossings": 0,
       "max_fraction": 0.100644,
       "peak_key": "lu-10",
@@ -79480,7 +80733,7 @@
       "record": 116,
       "id": "560033620",
       "name": "",
-      "views": 33,
+      "views": 30,
       "near_crossings": 0,
       "max_fraction": 0.097917,
       "peak_key": "east-36",
@@ -79491,7 +80744,7 @@
       "record": 136,
       "id": "560033642",
       "name": "",
-      "views": 53,
+      "views": 56,
       "near_crossings": 0,
       "max_fraction": 0.094639,
       "peak_key": "core-26",
@@ -79502,7 +80755,7 @@
       "record": 220,
       "id": "1520559242",
       "name": "",
-      "views": 45,
+      "views": 48,
       "near_crossings": 0,
       "max_fraction": 0.093243,
       "peak_key": "west-44",
@@ -79513,7 +80766,7 @@
       "record": 57,
       "id": "409154038",
       "name": "",
-      "views": 29,
+      "views": 32,
       "near_crossings": 0,
       "max_fraction": 0.092158,
       "peak_key": "core-5",
@@ -79524,7 +80777,7 @@
       "record": 53,
       "id": "366251843",
       "name": "Fitness Center",
-      "views": 26,
+      "views": 29,
       "near_crossings": 0,
       "max_fraction": 0.091845,
       "peak_key": "west-50",
@@ -79535,7 +80788,7 @@
       "record": 115,
       "id": "560033619",
       "name": "",
-      "views": 34,
+      "views": 31,
       "near_crossings": 0,
       "max_fraction": 0.088692,
       "peak_key": "east-36",
@@ -79546,7 +80799,7 @@
       "record": 165,
       "id": "560035868",
       "name": "",
-      "views": 56,
+      "views": 57,
       "near_crossings": 0,
       "max_fraction": 0.088042,
       "peak_key": "danan-bus-2",
@@ -79557,7 +80810,7 @@
       "record": 204,
       "id": "693346278",
       "name": "厦门市科技中学行政楼",
-      "views": 36,
+      "views": 35,
       "near_crossings": 0,
       "max_fraction": 0.086194,
       "peak_key": "software-park-3",
@@ -79568,7 +80821,7 @@
       "record": 170,
       "id": "560035873",
       "name": "",
-      "views": 56,
+      "views": 57,
       "near_crossings": 0,
       "max_fraction": 0.085911,
       "peak_key": "danan-bus-3",
@@ -79579,7 +80832,7 @@
       "record": 223,
       "id": "1593601206",
       "name": "",
-      "views": 52,
+      "views": 53,
       "near_crossings": 0,
       "max_fraction": 0.085547,
       "peak_key": "west-40",
@@ -79590,7 +80843,7 @@
       "record": 206,
       "id": "693346280",
       "name": "厦门市科技中学篮球场",
-      "views": 31,
+      "views": 30,
       "near_crossings": 0,
       "max_fraction": 0.085454,
       "peak_key": "software-park-3",
@@ -79601,7 +80854,7 @@
       "record": 163,
       "id": "560035866",
       "name": "",
-      "views": 55,
+      "views": 56,
       "near_crossings": 0,
       "max_fraction": 0.083533,
       "peak_key": "west-3",
@@ -79612,7 +80865,7 @@
       "record": 74,
       "id": "560033578",
       "name": "",
-      "views": 30,
+      "views": 26,
       "near_crossings": 0,
       "max_fraction": 0.082078,
       "peak_key": "west-56",
@@ -79623,7 +80876,7 @@
       "record": 199,
       "id": "693346273",
       "name": "厦门市科技中学宿舍楼",
-      "views": 32,
+      "views": 31,
       "near_crossings": 0,
       "max_fraction": 0.081917,
       "peak_key": "software-park-3",
@@ -79634,7 +80887,7 @@
       "record": 87,
       "id": "560033591",
       "name": "",
-      "views": 31,
+      "views": 28,
       "near_crossings": 0,
       "max_fraction": 0.080675,
       "peak_key": "east-36",
@@ -79645,7 +80898,7 @@
       "record": 205,
       "id": "693346279",
       "name": "厦门市科技中学初中部",
-      "views": 37,
+      "views": 36,
       "near_crossings": 0,
       "max_fraction": 0.080145,
       "peak_key": "east-17",
@@ -79656,7 +80909,7 @@
       "record": 100,
       "id": "560033604",
       "name": "",
-      "views": 39,
+      "views": 36,
       "near_crossings": 0,
       "max_fraction": 0.079167,
       "peak_key": "west-12",
@@ -79667,7 +80920,7 @@
       "record": 175,
       "id": "560035878",
       "name": "",
-      "views": 52,
+      "views": 53,
       "near_crossings": 0,
       "max_fraction": 0.075891,
       "peak_key": "danan-bus-3",
@@ -79678,7 +80931,7 @@
       "record": 139,
       "id": "560033645",
       "name": "",
-      "views": 56,
+      "views": 58,
       "near_crossings": 0,
       "max_fraction": 0.074642,
       "peak_key": "tan-3",
@@ -79689,7 +80942,7 @@
       "record": 164,
       "id": "560035867",
       "name": "",
-      "views": 54,
+      "views": 56,
       "near_crossings": 0,
       "max_fraction": 0.07437,
       "peak_key": "danan-bus-3",
@@ -79700,7 +80953,7 @@
       "record": 191,
       "id": "588107416",
       "name": "1",
-      "views": 24,
+      "views": 26,
       "near_crossings": 0,
       "max_fraction": 0.072872,
       "peak_key": "west-53",
@@ -79711,7 +80964,7 @@
       "record": 140,
       "id": "560033646",
       "name": "",
-      "views": 54,
+      "views": 56,
       "near_crossings": 0,
       "max_fraction": 0.072627,
       "peak_key": "tan-3",
@@ -79722,7 +80975,7 @@
       "record": 200,
       "id": "693346274",
       "name": "厦门市科技中学宿舍楼",
-      "views": 34,
+      "views": 33,
       "near_crossings": 0,
       "max_fraction": 0.071963,
       "peak_key": "software-park-3",
@@ -79733,7 +80986,7 @@
       "record": 166,
       "id": "560035869",
       "name": "",
-      "views": 52,
+      "views": 53,
       "near_crossings": 0,
       "max_fraction": 0.071439,
       "peak_key": "core-35",
@@ -79744,7 +80997,7 @@
       "record": 167,
       "id": "560035870",
       "name": "",
-      "views": 52,
+      "views": 53,
       "near_crossings": 0,
       "max_fraction": 0.07079,
       "peak_key": "core-35",
@@ -79755,7 +81008,7 @@
       "record": 198,
       "id": "588107436",
       "name": "",
-      "views": 26,
+      "views": 29,
       "near_crossings": 0,
       "max_fraction": 0.07059,
       "peak_key": "west-53",
@@ -79766,7 +81019,7 @@
       "record": 169,
       "id": "560035872",
       "name": "",
-      "views": 53,
+      "views": 54,
       "near_crossings": 0,
       "max_fraction": 0.067693,
       "peak_key": "danan-bus-4",
@@ -79777,7 +81030,7 @@
       "record": 202,
       "id": "693346276",
       "name": "厦门市科技中学宿舍楼",
-      "views": 37,
+      "views": 36,
       "near_crossings": 0,
       "max_fraction": 0.067102,
       "peak_key": "software-park-3",
@@ -79788,7 +81041,7 @@
       "record": 186,
       "id": "560035889",
       "name": "",
-      "views": 51,
+      "views": 52,
       "near_crossings": 0,
       "max_fraction": 0.065515,
       "peak_key": "core-35",
@@ -79799,7 +81052,7 @@
       "record": 201,
       "id": "693346275",
       "name": "厦门市科技中学宿舍楼",
-      "views": 34,
+      "views": 33,
       "near_crossings": 0,
       "max_fraction": 0.065222,
       "peak_key": "software-park-3",
@@ -79810,7 +81063,7 @@
       "record": 173,
       "id": "560035876",
       "name": "",
-      "views": 52,
+      "views": 53,
       "near_crossings": 0,
       "max_fraction": 0.065182,
       "peak_key": "danan-bus-3",
@@ -79832,7 +81085,7 @@
       "record": 192,
       "id": "588107419",
       "name": "2",
-      "views": 25,
+      "views": 27,
       "near_crossings": 0,
       "max_fraction": 0.061353,
       "peak_key": "west-50",
@@ -79843,7 +81096,7 @@
       "record": 52,
       "id": "308159966",
       "name": "",
-      "views": 47,
+      "views": 48,
       "near_crossings": 0,
       "max_fraction": 0.053302,
       "peak_key": "west-39",
@@ -79854,7 +81107,7 @@
       "record": 62,
       "id": "474150156",
       "name": "",
-      "views": 23,
+      "views": 26,
       "near_crossings": 0,
       "max_fraction": 0.020351,
       "peak_key": "west-50",
@@ -79864,5 +81117,5 @@
   ],
   "records_in_frusta": 224,
   "near_crossing_pairs": 62,
-  "candidate_pairs": 10209
+  "candidate_pairs": 10388
 }

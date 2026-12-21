@@ -41,7 +41,24 @@ function lighting(scene: T.Scene) {
   scene.add(new T.HemisphereLight(0xd7e7ff, 0xc2b3a9, 1.29), sun, sun.target);
   return sun;
 }
-function follow(game: Game, camera: T.PerspectiveCamera, sun: T.DirectionalLight) {
+type Chase = { air: number; wing: number; chute: number; reveal: number };
+function follow(
+  game: Game,
+  camera: T.PerspectiveCamera,
+  sun: T.DirectionalLight,
+  chase: Chase,
+  dt: number,
+) {
+  // Blend camera offsets rather than smoothing the world position. The camera
+  // follows the actual pilot even during a fast dive or a map teleport.
+  const damp = T.MathUtils.damp;
+  chase.air = damp(chase.air, game.flying ? 1 : 0, 6, dt);
+  chase.wing = damp(chase.wing, game.biking ? 1 : 0, 9, dt);
+  // Pull out with the fabric. Ease in independently if a go-around cuts it short.
+  chase.chute = Math.max(game.canopy, damp(chase.chute, game.canopy, 10, dt));
+  const canopy = game.firstPerson ? 0 : chase.chute;
+  const air = Math.max(canopy, chase.air);
+  const lerp = T.MathUtils.lerp;
   // Keep the foreground and skyline in frame when looking up a tall façade.
   const wide = game.flying ? 0 : T.MathUtils.smoothstep(-game.pitch, 0.22, 0.52);
   const fov =
@@ -60,53 +77,26 @@ function follow(game: Game, camera: T.PerspectiveCamera, sun: T.DirectionalLight
     game.pitch +
     (game.firstPerson && game.boating ? 0.15 : 0) -
     (under || game.flying || game.boating ? 0 : Math.atan(slopeAlong(x, z, game.view)) * 0.82);
-  const canopy = !game.biking && !game.firstPerson && (game.flying || game.canopy > 0);
+  const seated = game.boating || game.biking;
+  const eye = game.biking ? 1.39 : game.boating ? 1.45 : 1.62;
+  const groundFocus = game.driving ? 1.6 : game.boating ? 1.42 : game.biking ? 1.3 : 1.56;
   const focus =
-    game.height +
-    (game.firstPerson
-      ? game.biking
-        ? 1.39
-        : game.boating
-          ? 1.45
-          : 1.62
-      : canopy
-        ? T.MathUtils.lerp(1.56, 1.98, game.canopy)
-        : game.flying
-          ? game.falling
-            ? 1.84
-            : 1.32
-          : game.driving
-            ? 1.6
-            : game.boating
-              ? 1.42
-              : game.biking
-                ? 1.3
-                : 1.56);
-  // Switch from the walking camera's horizontal distance to the pilot's
-  // orbit radius gradually while the lines extend or slacken.
-  const orbit = canopy ? game.canopy : game.flying ? 1 : 0;
-  const horizontal = T.MathUtils.lerp(1, Math.cos(pitch), orbit);
-  const vertical = T.MathUtils.lerp(Math.tan(pitch), Math.sin(pitch), orbit);
-  let dist = canopy
-    ? T.MathUtils.lerp(3.06, 7.62, game.canopy)
-    : game.flying
-      ? game.falling
-        ? 7.9
-        : game.biking
-          ? 6.7
-          : 4.75
-      : game.driving
-        ? 7.3
-        : game.biking || game.boating
-          ? 4.27
-          : 3.06;
+    game.height + (game.firstPerson ? eye : lerp(lerp(groundFocus, 1.32, air), 1.98, canopy));
+  // Preserve the vertical orbit at steep angles where a walking camera's
+  // tangent would put it hundreds of metres away.
+  const orbit = game.flying && Math.abs(pitch) > 0.85 ? 1 : air;
+  const horizontal = lerp(1, Math.cos(pitch), orbit);
+  const vertical = lerp(Math.tan(pitch), Math.sin(pitch), orbit);
+  const groundDistance = game.driving ? 7.3 : seated ? 4.27 : 3.06;
+  const poweredDistance = lerp(4.75, 6.7, chase.wing);
+  let dist = lerp(lerp(groundDistance, poweredDistance, air), 7.62, canopy);
   if (camera.aspect < 0.75) {
     dist += 1.03 / camera.aspect;
     if (canopy) {
       // The horizontal field of view shrinks on portrait screens. Reserve
       // space at both wingtips while the pilot banks into a turn.
       const halfView = camera.aspect * Math.tan(T.MathUtils.degToRad(fov / 2));
-      dist = Math.max(dist, (3.18 * game.canopy) / halfView + 0.65);
+      dist = Math.max(dist, (3.18 * canopy) / halfView + 0.65);
     }
     // Keep the pedestrian and the nearby car in frame on a narrow phone.
     // Fade back to a centred view when turning away or leaving the car.
@@ -117,14 +107,21 @@ function follow(game: Game, camera: T.PerspectiveCamera, sun: T.DirectionalLight
         (1 - T.MathUtils.smoothstep(camera.aspect, 0.46, 0.75)) *
         (1 - T.MathUtils.smoothstep(Math.hypot(dx, dz), 4.95, 7.5)) *
         T.MathUtils.smoothstep(dx * fx + dz * fz, 0, 2.8) *
-        (1 - game.canopy);
+        (1 - air);
       const shift = T.MathUtils.clamp((dz * fx - dx * fz) * 0.53, -1, 1) * amount;
       x -= fz * shift;
       z += fx * shift;
       dist += 0.93 * amount;
     }
   }
-  if (game.firstPerson) dist = 0;
+  // Back out of the cockpit as the lines extend, keeping the camera
+  // behind the helmet from the first frame where the pilot is visible.
+  if (game.firstPerson) {
+    chase.reveal = dist = 0;
+  } else if (game.falling || game.canopy > 0) {
+    chase.reveal = Math.min(1, chase.reveal + dt / 0.72);
+    dist = lerp(0.72, dist, T.MathUtils.smoothstep(chase.reveal, 0, 1));
+  } else chase.reveal = 1;
   for (let i = 0.5; i < dist; i += 0.24) {
     const cx = x - fx * i * horizontal,
       cz = z - fz * i * horizontal;
@@ -163,6 +160,7 @@ function contextEvents(renderer: T.WebGLRenderer, frame: (now: number) => void) 
 async function start(context: WebGL2RenderingContext, tier: Tier) {
   const game = new Game();
   const renderer = createRenderer(context);
+  const chase = { air: 0, wing: 0, chute: 0, reveal: 1 };
   const camera = new T.PerspectiveCamera(60, 1, 0.19, 2400);
   const scene = new T.Scene();
   const buildings = loadBuildings(scene).then((campus) => {
@@ -218,7 +216,7 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
         setLight(scene, sun, skyMode);
         lightOffset.copy(sunVector).multiplyScalar(67);
       }
-      follow(game, camera, sun);
+      follow(game, camera, sun, chase, Math.min(dt / 1000, 0.12));
       if (game.tram.active) railway.follow(camera);
     } else skyMode = -1;
     draw(() => sky(elapsed, camera, renderer));

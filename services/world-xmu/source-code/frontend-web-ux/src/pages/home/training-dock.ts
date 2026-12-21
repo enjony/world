@@ -37,11 +37,13 @@ export function atDockShelter(x: number, z: number, radius: number) {
   );
 }
 
-// Both previous walkways covered today's open water. Keep their original
+// Earlier walkways reached over today's open water. Keep their original
 // transforms independent of the current mooring so old saves retain position.
 const oldAngle = (132 * Math.PI) / 180;
 const length = Math.hypot(8.9, 5.7);
+const northAngle = (143 * Math.PI) / 180;
 const previousDocks = [
+  [75.5, -348, Math.cos(northAngle), Math.sin(northAngle)],
   [76.2, -336.1, Math.cos(oldAngle), Math.sin(oldAngle)],
   [11.5, -365, -8.9 / length, 5.7 / length],
 ] as const;

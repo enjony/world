@@ -119,9 +119,11 @@ class Input {
       el("actions").classList.toggle("flying", flying);
       el("actions").classList.toggle("travel", !mode && !train);
       el("flight").hidden = mode || train;
-      el("flight").querySelector("span")!.textContent = flying && !falling ? "降落" : "腾云";
+      const flightAction = falling ? "复飞" : flying ? "降落" : "腾云";
+      el("flight").querySelector("span")!.textContent = flightAction;
+      el("flight").title = flightAction + " (F)";
       el("bike").hidden = mode || boating || train || falling || this.g.underground;
-      const bikeAction = flying ? (biking ? "滑翔伞" : "飞翼") : biking ? "下摩托" : "摩托";
+      const bikeAction = flying ? (biking ? "背包" : "飞翼") : biking ? "下摩托" : "摩托";
       el("bike").querySelector("span")!.textContent = bikeAction;
       el("bike").title = bikeAction + " (B)";
       el("rise").hidden = el("sink").hidden = !flying || falling;
@@ -146,7 +148,7 @@ class Input {
       const movement = train
         ? "<kbd>E</kbd> 就近下车 · 到站自动下车"
         : falling
-          ? "<kbd>F</kbd> 重新腾云"
+          ? "自动开伞降落 · <kbd>F</kbd> 复飞"
           : flying
             ? "<kbd>W A S D</kbd> 飞行 <kbd>空格</kbd> 上升 <kbd>Q</kbd> 下降 <kbd>Shift</kbd> 加速"
             : mode
@@ -181,7 +183,7 @@ class Input {
           : flying
             ? biking
               ? "飞翼"
-              : "滑翔伞"
+              : "喷气背包"
             : boating
               ? "水上摩托"
               : biking
@@ -351,11 +353,11 @@ class Input {
       }),
     );
     el("instructions").textContent = this.mobile
-      ? "左摇杆移动，滑动环顾。步行时点腾云展开滑翔伞，骑摩托时展开飞翼。按住上升或下降，松开悬停。降落中可再次腾云。近水自动上艇，水面也可腾云。靠近红车可上车，停稳后下车。"
+      ? "左摇杆移动，滑动环顾。点腾云启动喷气背包，骑摩托时展开飞翼。按住上升或下降，松开悬停。点降落自动开伞，落地前可点复飞。近水自动上艇，水面也可腾云。靠近红车可上车，停稳后下车。"
       : (this.canLock
           ? "单击画面锁定鼠标，移动鼠标环顾。按 Esc 释放，再按一次暂停。"
           : "Esc 暂停。") +
-        "拖动环顾，C 回正。WASD 移动，Shift 加速，M 小地图。F 腾云或降落，降落中再按 F 可重新腾云。B 骑摩托，空中切换飞翼和滑翔伞。空格上升，Q 下降，V 切换人称。入水自动上艇。E 上下车，空格刹车。";
+        "拖动环顾，C 回正。WASD 移动，Shift 加速，M 小地图。F 腾云，再按 F 自动开伞降落，落地前可按 F 复飞。B 骑摩托，空中切换飞翼和喷气背包。空格上升，Q 下降，V 切换人称。入水自动上艇。E 上下车，空格刹车。";
     this.refreshOptions();
     this.menu.showModal();
   };
@@ -406,7 +408,7 @@ class Input {
     const flight = () => {
       const wasFlying = this.g.flying;
       const notice = this.g.toggleFlight();
-      if (wasFlying !== this.g.flying) this.clearInput();
+      if (wasFlying !== this.g.flying || this.g.falling) this.clearInput();
       this.notify(notice);
       this.mapTime = -1;
       this.refresh(performance.now() / 1000);

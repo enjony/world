@@ -55,13 +55,13 @@ open -a "Google Chrome" real-world/index.html
 
 ## 游戏版本与复核方法
 
-图册保留多轮拍摄的 [world-xmu 0.1.0](../package.json) 桌面高画质画面。前一轮检查或更新了 91 个机位。水上训练基地移到[北侧凹槽口](../data/survey/watersports/location.md)后，已同步复拍[思源谷的 5 个机位](index.html#watersports-1)，拍摄时已加载全部 217,405 个建筑构件实例。其他画面沿用各自拍摄时的模型，重现时应核对以下文件及每张截图的散列。
+图册保留多轮拍摄的 [world-xmu 0.1.0](../package.json) 桌面高画质画面。前一轮检查或更新了 91 个机位。水上训练基地移到[缺口东岸](../data/survey/watersports/location.md)后，已同步复拍[思源谷的 5 个机位](index.html#watersports-1)，拍摄时已加载全部 217,405 个建筑构件实例。其他画面沿用各自拍摄时的模型，重现时应核对以下文件及每张截图的散列。
 
 | 对照输入                                                                                 | SHA-256                                                            |
 | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | [游戏建筑模型 siming.glb](../source-code/frontend-web-ux/public/assets/siming.glb)       | `fa1a387548590d14babd5893737ce5139f3dea7ebbd319cadceca9a22f97340a` |
-| [水上训练设施 watersports.glb](../source-code/frontend-web-ux/public/assets/watersports.glb) | `7ad7bde6ae1ae3d91ae4a1fb2a8c9860d787e70f0d0e0f0ccf1a3b0fd1d37439` |
-| [复拍后的游戏机位表](../source-code/frontend-web-ux/src/pages/home/reference-views.json) | `8a48dce1290f4d55728d531f2c931d3a105242d1e6cc382b5ec113d32c182243` |
+| [水上训练设施 watersports.glb](../source-code/frontend-web-ux/public/assets/watersports.glb) | `5003015080517a3cd4fcfd2e1feb994d939e1dfa91c9f54d6ad443ab854479cb` |
+| [复拍后的游戏机位表](../source-code/frontend-web-ux/src/pages/home/reference-views.json) | `710282d704a44fb4fdd81518988b3f5ea024e231368512840e3495b154176c8f` |
 
 1. 根据照片中的建筑轮廓、透视、构图和光照估计机位。`camera` 依次记录相机 XYZ、目标 XYZ、垂直视角（度）和光照编号。坐标单位为米，三轴朝东、上、南。光照 0、1、2、3 依次为晴天、日落、夜景、阴天。
 2. [capture.mjs](capture.mjs) 在 Chrome 中等待游戏、建筑材质和雕像就绪，通过游戏摄影界面选择相同场景和机位，隐藏界面后按实拍宽高比截图。季节、天气、行人和器材等条件无法完全重现。

@@ -38,3 +38,31 @@ test("compressed model responses keep their original media type and hide sidecar
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("XMU crests are served with their image types and can be revalidated", async () => {
+  const root = mkdtempSync(join(tmpdir(), "world-xmu-crest-"));
+  const dir = join(root, "dist/client");
+  const handler = pages(root);
+  try {
+    mkdirSync(dir, { recursive: true });
+    for (const [name, type] of [
+      ["favicon.svg", "image/svg+xml"],
+      ["favicon.ico", "image/x-icon"],
+      ["favicon-192.png", "image/png"],
+      ["apple-touch-icon.png", "image/png"],
+    ] as const) {
+      writeFileSync(join(dir, name), "crest");
+      const url = "https://example.org/" + name + "?v=xmu";
+      const icon = await handler(new Request(url));
+      expect(icon.status).toBe(200);
+      expect(icon.headers.get("Content-Type")).toBe(type);
+      expect(icon.headers.get("Cache-Control")).toBe("no-cache");
+      expect(await icon.text()).toBe("crest");
+      expect((await handler(new Request(url, { method: "HEAD" }))).body).toBeNull();
+    }
+    writeFileSync(join(dir, "private.png"), "hidden");
+    expect((await handler(new Request("https://example.org/private.png"))).status).toBe(404);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

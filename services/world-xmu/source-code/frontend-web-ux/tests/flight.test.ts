@@ -36,62 +36,110 @@ test("flight stays above roofs, holds position, respects the ceiling and avoids 
   expect(g.solid(g.player.x, g.player.z, 0.34)).toBe(false);
 });
 
-test("the canopy opens before liftoff, flares on final approach and packs after contact", () => {
+for (const mode of ["jet", "wing"]) {
+  test(mode + " flies under power and deploys the canopy only for a soft landing", () => {
+    const g = new Game();
+    const y = g.height;
+    if (mode === "wing") g.toggleBike();
+    g.toggleFlight();
+    expect(g.height).toBe(y);
+    advance(g, 0.2);
+    expect(g.height).toBeGreaterThan(y);
+    expect(g.height).toBeLessThan(y + 1.2);
+    expect(g.canopy).toBe(0);
+    advance(g, 1.5);
+    const top = g.height;
+    expect(top - y).toBeGreaterThan(16);
+    expect(g.canopy).toBe(0);
+    const hovered = new Game();
+    hovered.restore(g.snapshot());
+    expect(hovered.canopy).toBe(0);
+    g.toggleFlight();
+    expect(g.height).toBe(top);
+    expect(g.falling).toBe(true);
+    expect(g.canopy).toBe(0);
+    advance(g, 0.45);
+    expect(g.canopy).toBeCloseTo(0.5, 2);
+    expect(g.height).toBeCloseTo(top - 0.5 * 9.81 * 0.45 ** 2, 2);
+    const saved = g.snapshot();
+    expect(isSaveData(saved)).toBe(true);
+    const restored = new Game();
+    restored.restore(saved);
+    expect(restored.snapshot()).toEqual(saved);
+    expect(restored.canopy).toBeCloseTo(g.canopy);
+    expect(restored.biking).toBe(mode === "wing");
+    expect(restored.toggleBike()).toContain("重新腾云");
+    const old = new Game();
+    old.restore({ ...saved, canopyProgress: undefined });
+    expect(old.falling && old.canopy === 1).toBe(true);
+    for (const v of [-0.01, 1.1, Infinity, NaN])
+      expect(isSaveData({ ...saved, canopyProgress: v })).toBe(false);
+    expect(isSaveData({ ...hovered.snapshot(), canopyProgress: 1 })).toBe(false);
+
+    let last = restored.height,
+      peak = 0,
+      frames = 0;
+    while (restored.flying && frames < 300) {
+      advance(restored, 1 / 60);
+      frames++;
+      const rate = (last - restored.height) * 60;
+      expect(rate).toBeGreaterThanOrEqual(0);
+      peak = Math.max(peak, rate);
+      if (restored.height - y < 0.15) expect(rate).toBeLessThan(1.7);
+      last = restored.height;
+    }
+    expect(peak).toBeGreaterThan(7);
+    expect(peak).toBeLessThan(8);
+    expect(frames).toBeGreaterThan(150);
+    expect(restored.flying).toBe(false);
+    expect(restored.biking).toBe(mode === "wing");
+    expect(restored.height).toBe(y);
+    expect(restored.canopy).toBe(1);
+    advance(restored, 0.38);
+    expect(restored.canopy).toBeCloseTo(0.5, 1);
+    advance(restored, 0.4);
+    expect(restored.canopy).toBe(0);
+  });
+}
+
+test("switching power, manual descent and aborting a landing never equip a glider", () => {
   const g = new Game();
-  const y = g.height;
-  const start = { ...g.player };
   g.toggleFlight();
-  advance(g, 0.2, 1, 1);
-  expect(g.groundedLaunch).toBe(true);
-  expect(g.canopy).toBeGreaterThan(0.25);
-  expect(g.canopy).toBeLessThan(0.75);
-  expect(g.height).toBe(y);
-  expect(g.player).toEqual(start);
-  advance(g, 0.26);
-  expect(g.canopy).toBe(1);
-  expect(g.height).toBeGreaterThan(y);
-  expect(g.height).toBeLessThan(y + 0.4);
-  advance(g, 1.5);
-  const top = g.height;
-  g.toggleFlight();
-  expect(g.height).toBe(top);
-  expect(g.falling).toBe(true);
-  let last = top,
-    peak = 0;
-  for (let i = 0; i < 300 && g.flying; i++) {
-    g.tick(1 / 60, 0, 0, false, false);
-    expect(g.height).toBeLessThanOrEqual(last);
-    peak = Math.max(peak, (last - g.height) * 60);
-    if (g.height - y < 0.1) expect((last - g.height) * 60).toBeLessThan(2.5);
-    last = g.height;
+  advance(g, 1.8);
+  for (const wing of [true, false, true]) {
+    g.toggleBike();
+    advance(g, 0.12, 0, -1);
+    expect(g.biking).toBe(wing);
+    expect(g.canopy).toBe(0);
   }
-  expect(peak).toBeGreaterThan(7);
-  expect(g.flying).toBe(false);
-  expect(g.height).toBe(y);
-  expect(g.canopy).toBe(1);
-  advance(g, 0.31);
-  expect(g.canopy).toBeCloseTo(0.5, 1);
-  advance(g, 0.4);
+  g.toggleFlight();
+  advance(g, 0.5);
+  expect(g.canopy).toBeGreaterThan(0);
+  g.toggleFlight();
+  expect(g.canopy).toBe(0);
+  expect(g.biking && g.flying && !g.falling).toBe(true);
+  advance(g, 1);
+  expect(g.canopy).toBe(0);
+  g.toggleFlight();
+  advance(g, 0.3);
+  g.reset();
   expect(g.canopy).toBe(0);
 });
 
-test("a second press cancels inflation or arrests a descent below one metre without a snap", () => {
+test("a quick double press cancels launch and a go-around below one metre never snaps", () => {
   const g = new Game();
   const y = g.height;
   g.toggleFlight();
+  g.toggleFlight();
+  expect(g.flying).toBe(false);
+  expect(g.canopy).toBe(0);
+  g.toggleFlight();
   advance(g, 0.21);
-  const opened = g.canopy;
   const saved = g.snapshot();
   expect(isSaveData(saved)).toBe(true);
   const restored = new Game();
   restored.restore(saved);
   expect(restored.snapshot()).toEqual(saved);
-  g.toggleFlight();
-  expect(g.flying).toBe(false);
-  expect(g.canopy).toBe(opened);
-  advance(g, 0.5);
-  expect(g.canopy).toBe(0);
-  expect(g.height).toBe(y);
   advance(restored, 3, 0, 1);
   expect(restored.height).toBeGreaterThan(100);
   restored.toggleFlight();
@@ -186,7 +234,7 @@ test("aerial saves are backward compatible, including above the tunnel and sea",
   restored.player.z = 627;
   restored.toggleFlight();
   expect(restored.falling).toBe(true);
-  // From the hilltop the deployed chute limits descent to 19 m/s.
+  // A long drop begins under gravity and slows again above the waves.
   const drop = restored.height;
   advance(restored, 1);
   expect(drop - restored.height).toBeLessThan(19);

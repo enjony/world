@@ -2,14 +2,14 @@
   "sourceDate": "2026-12-21",
   "zoom": 19,
   "anchor": [
-    118.1007446,
-    24.4401419
+    118.1008334,
+    24.4400742
   ],
   "landing": [
-    118.1007718,
-    24.4401749
+    118.1008783,
+    24.4400778
   ],
-  "bearing": 217,
+  "bearing": 265,
   "projection": {
     "geographic": "WGS84 [longitude, latitude]",
     "model": "[x, z] in metres, +x east and +z south",
@@ -25,20 +25,20 @@
   },
   "model": {
     "anchorXZ": [
-      75.5,
-      -348.0
+      84.5,
+      -340.5
     ],
     "landingXZ": [
-      78.2503,
-      -351.6498
+      89.0526,
+      -340.8983
     ],
     "shelterXZ": [
-      73.6189,
-      -356.3043
+      96.6848,
+      -348.0909
     ],
     "shelterUV": [
       6.5,
-      -5.5
+      -12.8
     ],
     "shelterDeckMetres": [
       3.8,
@@ -46,30 +46,47 @@
     ]
   },
   "previous": {
-    "source": "location-previous.json",
-    "overlay": "location-previous.jpg",
+    "source": "location-north.json",
+    "overlay": "location-north.jpg",
     "anchor": [
-      118.1007516,
-      24.4400345
+      118.1007446,
+      24.4401419
     ],
     "landing": [
-      118.100785,
-      24.4400621
+      118.1007718,
+      24.4401749
     ],
-    "bearing": 228,
+    "bearing": 217,
     "anchorXZ": [
-      76.2,
-      -336.1
+      75.5,
+      -348.0
     ]
   },
   "shiftFromPreviousMetres": {
-    "east": -0.7,
-    "north": 11.9
+    "east": 9.0,
+    "north": -7.5
   },
-  "candidateB": [
-    118.1008679,
-    24.4394377
-  ],
+  "orientation": {
+    "basis": "按缺口东岸与远方地标的方向校正。长度和角度为模型估算。",
+    "landmarkAzimuthDeg": {
+      "twinTowers": 261.925,
+      "songEn": 268.613
+    },
+    "eastBankXZ": [
+      [
+        82.7,
+        -334.7
+      ],
+      [
+        84,
+        -335.35
+      ],
+      [
+        85.1,
+        -336.3
+      ]
+    ]
+  },
   "overlay": {
     "file": "location.jpg",
     "upperLeftTileXY": [
@@ -88,10 +105,10 @@
       656
     ],
     "northUp": true,
-    "note": "对照图中标明的新旧桥位均为游戏模型锚点。影像、OSM 岸线和人工判读均可能产生偏差。"
+    "note": "左图叠加旧址与东岸方案，右图在相同范围内显示修正后的模型岸线。影像、地图和模型均有定位误差。"
   },
   "water": "https://www.openstreetmap.org/way/152570681",
-  "identify": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?f=json&geometry=118.1007718%2C24.4401749&geometryType=esriGeometryPoint&sr=4326&tolerance=1&mapExtent=118.09998%2C24.43907%2C118.10135%2C24.44068&imageDisplay=510%2C650%2C96&returnGeometry=false",
+  "identify": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?f=json&geometry=118.1008783%2C24.4400778&geometryType=esriGeometryPoint&sr=4326&tolerance=1&mapExtent=118.09998%2C24.43907%2C118.10135%2C24.44068&imageDisplay=510%2C650%2C96&returnGeometry=false",
   "esriMetadata": {
     "results": [
       {

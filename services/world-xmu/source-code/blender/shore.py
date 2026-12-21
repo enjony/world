@@ -11,6 +11,14 @@ from relief_solid import ground_tracks
 
 ROOT=Path(__file__).resolve().parents[2]
 OSM=json.loads((ROOT/'data/osm/siming.json').read_bytes())
+# The visual shoreline, stone cap, shallows and the game share the corrected inlet.
+# Preserve the source survey and match both ends despite simplification differences.
+from watersports import FRAME
+inlet = dict(OSM["water"])[152570681]
+bank = FRAME["eastBank"]
+first, last = inlet.index(bank[0]), inlet.index(bank[-1])
+assert first < last
+inlet[first:last + 1] = bank
 STAGE=ROOT/'artifacts/rebuild'
 # Include every building in the extract, but clip roads continuing to other districts.
 W,E,S,N=-2300,1780,-930,1750

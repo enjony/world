@@ -1,19 +1,19 @@
 {
   "blender": "4.5.18 LTS",
   "source": "0bd9b2df5fc77fc7b68b5bf442281a58a6f2c3d86b60ecb02659f72b9f7330be",
-  "blend": "6a8f4fd0d0c0cb292b76e9d035db37bb309ea12d6cd24d3c9ec4625e94dc8514",
-  "glb": "ce342b1fea11d02614aaa93a768661c36cbbaf4fc28ddc2a1759ec00fd43379b",
+  "blend": "b86c951f37aff95629c426cf7cacf114f6eef74dac57d23af1745cb3095e2c2d",
+  "glb": "685162c57efc75ccdb0f4f26223af46aaf084cb8e23f3ae57388254872f9dcf4",
   "waterTraining": {
     "name": "思源谷水库龙舟队水上训练基地",
     "targetGameXYZ": [
-      68.3,
+      73.5,
       41.6,
-      -338.4
+      -339.5
     ],
     "anchorGameXYZ": [
-      75.5,
+      84.5,
       41.055,
-      -348
+      -340.5
     ],
     "waterWay": 152570681,
     "equipment": {
@@ -33,8 +33,8 @@
       "https://archt.xmu.edu.cn/info/1161/12323.htm"
     ],
     "referenceIndex": "data/survey/watersports/sources.json",
-    "assumptions": "厦大体育教学部确认思源谷水库龙舟队基地。校方实拍可见蓝色拼接浮桥、三艘编号龙舟、皮艇、桨板与浮标。龙舟按 valley-14.png 从浮桥向外排列为 3、2、1。两套卫星图与对岸实拍交叉比对，取东南湾北侧凹槽口的西岸，详见 data/survey/watersports/location.md。草棚尺度、存放器材、浮桥布置、踏步、扶手、救生圈、船距、尺寸及常驻器材数量为场景推定。帆船训练另在临海码头。",
-    "gameGLB": "7ad7bde6ae1ae3d91ae4a1fb2a8c9860d787e70f0d0e0f0ccf1a3b0fd1d37439"
+    "assumptions": "厦大体育教学部确认思源谷水库龙舟队基地。校方实拍可见蓝色拼接浮桥、三艘编号龙舟、皮艇、桨板与浮标。龙舟按 valley-14.png 从浮桥向外排列为 3、2、1。按现场方位反馈修正东南湾缺口东岸，浮桥朝双子塔与颂恩楼之间伸出，详见 data/survey/watersports/location.md。草棚尺度、存放器材、浮桥布置、踏步、扶手、救生圈、船距、尺寸及常驻器材数量为场景推定。帆船训练另在临海码头。",
+    "gameGLB": "5003015080517a3cd4fcfd2e1feb994d939e1dfa91c9f54d6ad443ab854479cb"
   },
   "architectureSchool": {
     "name": "厦门大学建筑与土木工程学院 · 曾呈奎楼",
@@ -69,16 +69,16 @@
   "lots": 538,
   "instances": 217405,
   "trees": {
-    "lake": 99,
+    "lake": 100,
     "haiyun": 650,
     "campus": 688,
-    "hill": 1745,
+    "hill": 1744,
     "wulao": 1211,
     "court": 116,
     "east": 275,
     "coast": 127,
     "temple": 176,
-    "bank": 68,
+    "bank": 69,
     "shangxian": 52
   },
   "fields": 44,

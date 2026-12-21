@@ -15,6 +15,7 @@ export interface SaveData {
   outfit?: number;
   daylight?: number;
   fallSpeed?: number;
+  canopyProgress?: number;
   launchTarget?: number;
   approachPoint?: Position;
   onOverpass?: boolean;
@@ -73,9 +74,13 @@ export function isSaveData(input: unknown): input is SaveData {
         Number.isFinite(s.launchTarget) &&
         s.launchTarget > s.flightY &&
         s.launchTarget <= flightCeiling)) &&
+    (s.canopyProgress === undefined ||
+      (s.fallSpeed !== undefined &&
+        Number.isFinite(s.canopyProgress) &&
+        s.canopyProgress >= 0 &&
+        s.canopyProgress <= 1)) &&
     (s.approachPoint === undefined ||
-      (!s.biking &&
-        s.fallSpeed !== undefined &&
+      (s.fallSpeed !== undefined &&
         position(s.approachPoint) &&
         Math.hypot(s.approachPoint.x - s.player.x, s.approachPoint.z - s.player.z) <= 80.001)) &&
     (s.onOverpass === undefined || typeof s.onOverpass === "boolean") &&
@@ -91,7 +96,8 @@ export function isSaveData(input: unknown): input is SaveData {
         (s.takeoff === undefined || pose(s.takeoff)) &&
         (s.firstPerson === undefined || typeof s.firstPerson === "boolean") &&
         Number.isFinite(s.flightY) &&
-        s.flightY >= (s.fallSpeed === undefined ? 0 : -0.15) &&
+        // The sea is 15 cm below the map datum during takeoff and final approach.
+        s.flightY >= (s.fallSpeed === undefined && s.launchTarget === undefined ? 0 : -0.15) &&
         s.flightY <= flightCeiling &&
         Math.abs(s.pitch) <= orbitLimit) &&
     Array.isArray(s.visited) &&
