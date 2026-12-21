@@ -9,7 +9,7 @@ bun run build --service world-xmu
 bun .agents/skills/create-new-world-service/scripts/bench.ts world-xmu all 3
 ```
 
-[脚本](../scripts/bench.ts)的 `all` 模式在随机回环端口提供预压缩资源，退出即停。无需登录或访问线上 API。把 `all` 换成 `desktop`、`cold` 或 `streaming` 可单测，最后一项每版只跑一次。Windows 未启用 Git 符号链接时把 `.agents/` 换成 `services/world-xmu/.agents/`。新服务先适配自己 `source-code/frontend-web-ux/tests/` 下的测试、标记、资源和操作。
+[脚本](../scripts/bench.ts)的 `all` 模式在随机回环端口提供预压缩资源，退出即停。无需登录或访问线上 API。把 `all` 换成 `desktop`、`cold` 或 `streaming` 可单测，最后一项每版只跑一次。Windows 与 macOS 使用同一个仓库根目录入口。新服务先适配自己 `source-code/frontend-web-ux/tests/` 下的测试、标记、资源和操作。
 
 怀疑回退时，在命令末尾加上同服务上一版的静态目录，如 `../previous/dist/client`。两版用相同测试，逐轮交换先后顺序。表中保留失败数据，任一版失败都返回非零。设 `WORLD_BENCH_VERBOSE=1` 可看原始数据。两版同时变慢时，先查本机 GPU 占用，再按网络瀑布和最慢帧时间分清入口、校区切换和新模型首次绘制。
 
@@ -24,7 +24,7 @@ bun .agents/skills/create-new-world-service/scripts/bench.ts world-xmu all 3
 
 ### 公网慢，先定位时间花在哪
 
-明确检查已发布的服务时，运行 `bun .agents/skills/create-new-world-service/scripts/bench.ts world-xmu live 3`。仅 `live` 访问生产清单里的站点。[`live-load.mjs`](../../../../source-code/frontend-web-ux/tests/live-load.mjs) 在默认网络下用 1–5 对全新 Chrome 进程实测键盘和触摸上车，禁用缓存和统计，前后核对提交。可操作或上车超时、页面异常、意外存档或统计请求均报失败。版本变化要重测。
+明确检查已发布的服务时，运行 `bun .agents/skills/create-new-world-service/scripts/bench.ts world-xmu live 3`。仅 `live` 访问生产清单里的站点。[`live-load.mjs`](../../../../services/world-xmu/source-code/frontend-web-ux/tests/live-load.mjs) 在默认网络下用 1–5 对全新 Chrome 进程实测键盘和触摸上车，禁用缓存和统计，前后核对提交。可操作或上车超时、页面异常、意外存档或统计请求均报失败。版本变化要重测。
 
 读表时 `connect` 包含 `tls`，`ttfb` 从请求发出起算。`assets` 从 HTML 收完到可操作前最后一个已完成的站内资源结束，`afterAssets` 是到可操作的余下时间，单位毫秒。下载与执行可能重叠，未完成的请求另查瀑布。勿把连接波动归因于模型。
 

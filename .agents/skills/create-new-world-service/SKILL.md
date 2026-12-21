@@ -15,7 +15,7 @@ description: Create a playable world-* service in this repository or diagnose sl
 | [实景可信，路走得通](references/scene.md) | 先对照照片和剖面，再同改模型、支撑、碰撞 | 同机位对照，双向实走，空中降落后能继续走 |
 | [按场景交付](references/service.md) | 工作站构建，检查目标和回退版本 | 区分本地通过、GitHub 提交、线上实玩和统计入库 |
 
-思明是可运行的范例。新地点沿用方法，独立核实地名、比例、路线、车型和美术。首次安装见 [setup-project](../setup-project/SKILL.md)，翔安另有[校区交接](../handoff-world-xmu-xiangan/SKILL.md)。
+思明是可运行的范例。新地点沿用方法，独立核实地名、比例、路线、车型和美术。首次安装见 [setup-project](../../../services/world-xmu/.agents/skills/setup-project/SKILL.md)，翔安另有[校区交接](../../../services/world-xmu/.agents/skills/handoff-world-xmu-xiangan/SKILL.md)。
 
 逐个复现问题，记录每项改动的效果。保存一行交接记录 `提交与场景 | 设备和网络 | 动作 | 前后数据 | 证据路径 | 尚未验证项和下一步`。只重测改动和共享依赖影响的部分。发布前在工作站运行 `bun run build:dev`，Azure VM 上不检出源码、不安装依赖、不构建或压缩。发布按当前授权执行。
 

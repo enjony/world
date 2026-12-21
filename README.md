@@ -12,11 +12,11 @@ Start at the [water training base in 情人谷](https://world-xmu.leikunx.com/?p
 
 **New contributors** can clone [this repository](https://github.com/leikunx/world) or their fork, open the checkout in Codex and type `$setup-project`. The [setup skill](services/world-xmu/.agents/skills/setup-project/SKILL.md) installs dependencies, verifies the build and checks the local game and API. You can also follow the steps below without Codex. Local development requires no Azure access.
 
-Use [`$create-new-world-service`](services/world-xmu/.agents/skills/create-new-world-service/SKILL.md) to start a separate playable world or diagnose loading, rendering, movement and save traffic. Its [local benchmark](services/world-xmu/.agents/skills/create-new-world-service/references/performance.md) exercises the compressed client with desktop and touch controls.
+Use [`$create-new-world-service`](.agents/skills/create-new-world-service/SKILL.md) to start a separate playable world or diagnose loading, rendering, movement and save traffic. Its [local benchmark](.agents/skills/create-new-world-service/references/performance.md) exercises the compressed client with desktop and touch controls.
 
 For the Xiang’an campus, invoke [`$handoff-world-xmu-xiangan`](services/world-xmu/.agents/skills/handoff-world-xmu-xiangan/SKILL.md) to work from campus sources through Blender and browser verification. The guide covers building a separate service alongside World XMU.
 
-For model work, follow [Blender setup for Windows and macOS](services/world-xmu/.agents/skills/setup-project/references/blender.md). If Git on Windows checks out the root skill link as text, open `services/world-xmu` in Codex to use `$setup-project`.
+For model work, follow [Blender setup for Windows and macOS](services/world-xmu/.agents/skills/setup-project/references/blender.md). If Git on Windows checks out a service shortcut as text, open `services/world-xmu` in Codex to use `$setup-project`.
 
 Use Bun 1.4.2. Each service owns its dependencies and lockfile. Run the following from the repository root.
 

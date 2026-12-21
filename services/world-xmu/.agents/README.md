@@ -2,7 +2,7 @@
 
 在 `world` 或 `services/world-xmu` 目录打开 Codex。首次参与开发时，输入 [`$setup-project`](skills/setup-project/SKILL.md) 即可从仓库根目录安装依赖、验证构建并启动本地游戏。此技能仅在显式调用时运行，无需 Azure 权限。
 
-新建漫游服务或改进现有游戏时，显式调用 [`$create-new-world-service`](skills/create-new-world-service/SKILL.md)。按碰到的问题选择冷启动与帧耗时实测、实景与通行验证或独立发布流程。
+新建漫游服务或改进现有游戏时，显式调用 [`$create-new-world-service`](../../../.agents/skills/create-new-world-service/SKILL.md)。按碰到的问题选择冷启动与帧耗时实测、实景与通行验证或独立发布流程。
 
 开发厦大翔安校区时，显式调用 [`$handoff-world-xmu-xiangan`](skills/handoff-world-xmu-xiangan/SKILL.md)。按交接步骤核对翔安实景、验证 Blender 到 Three.js 的模型流程，再实现和验收独立服务。
 
