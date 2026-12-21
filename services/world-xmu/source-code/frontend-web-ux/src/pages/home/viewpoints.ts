@@ -379,7 +379,7 @@ export function viewpoints(
       camera.fov =
         (place.value.startsWith("college-") ||
           place.value === "scene-kindergarten" ||
-          place.value === "scene-golf") &&
+          guideEntries.get(place.value)?.entry.fitPortrait) &&
         camera.aspect < 1.08
           ? Math.min(
               98,

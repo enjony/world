@@ -19,6 +19,12 @@
 - 旧导入只提取了普通 `leisure=pitch`。高尔夫的 `leisure=golf_course` 标签保留下来，轮廓却丢了。旧目录的步行检查能通过，搜「高尔夫球场」没有结果，鸟瞰只见树冠。现在[运动场地导入](../source-code/osm/siming.py)独立保留其他休闲用地及多边形内孔，避免普通球场找平逻辑抹去山谷。三维草坪沿地形三角面铺开。两档植被、校墙、碰撞、小地图与降落面共用这份位置依据。
 - 在服务目录执行 `python3 source-code/osm/siming.py --check` 和 `bun test source-code/frontend-web-ux/tests/golf.test.ts`。后者检查实际朝上的草地面积、打位、围墙避让、楼下通道和屋顶降落。浏览器用 `bun run test:e2e golf.e2e.ts` 验证整个世界载入后的落点、场景切换和本机存档。
 
+## 东苑球场
+
+- [校图 1441416](https://map.xmu.edu.cn/#/detail/fireBound/1441416)标为东苑球场。[OSM 152570610](https://www.openstreetmap.org/way/152570610)的名称为东苑体育场，提供 L 形外轮廓。两者和「东苑网球场」「东苑排球场」「东苑羽毛球场」都能找到[同一片场地](https://world-xmu.leikunx.com/?scene=dongyuan)。
+- [体育教学部 2021 年图文](https://tyjxb.xmu.edu.cn/info/1050/1517.htm)的最后一张照片标明是 2019 年改造后的鸟瞰图。按场地轮廓和周围道路定向，图左对应北侧。模型将八片网球场安排在较宽的南部，中央留出树荫过道。北部按可见边线估计四片排球场和两片羽毛球场。灯、围网开口、座椅、被树遮住的边线及尺寸均作游戏估算。
+- `dongyuan.test.ts` 从渲染三角形量取三种场地的总面积，检查网带高度、碰撞和步行通道。`siming-sports.e2e.ts` 在完整场景中验证两档画质的搜索、导览、到达与进度恢复。
+
 ## 从坡地到墙脚
 
 1. [对齐脚本](../source-code/terrain/align.mjs)先按实际导出顺序应用地块位移和被替换部件的移除记录。重新生成时须使用当前模型配套的 Blender 实例清单，命令见[地形重建说明](terrain.md)。

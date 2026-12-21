@@ -8,7 +8,7 @@ import { postcardScenes } from "./postcard-scenes";
 import { terrainHeight } from "./relief";
 
 export type GuidedScene = Pick<CollegeScene, "id" | "name" | "area" | "note" | "views"> &
-  Partial<Pick<CollegeScene, "building">> & { aliases?: string[] };
+  Partial<Pick<CollegeScene, "building">> & { aliases?: string[]; fitPortrait?: boolean };
 
 const groups = [
   { prefix: "college", label: "院系导览", list: collegeScenes },

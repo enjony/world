@@ -1,3 +1,4 @@
+import { dongyuan } from "./net-courts";
 import { type Campus, post } from "./campus";
 import { map, span, inside, edgeDistance } from "./geography";
 import { GradedPaving } from "./graded-paving";
@@ -51,33 +52,7 @@ export function athleticGrounds(c: Campus) {
   }
   c.place();
   centre.finish(c);
-  c.place(-407.7, -178, 0.183);
-  surface(38.48, -32.69, 76.91, 65.32, "#51816b");
-  surface(20, -88.76, 39.96, 46.82, "#527f68");
-  for (const [u, v] of [
-    [13, -16.6],
-    [38.5, -16.6],
-    [64, -16.6],
-    [13, -49],
-    [38.5, -49],
-    [64, -49],
-    [10, -88.4],
-    [30, -88.4],
-  ] as const) {
-    surface(u, v, 16, 30, v < -40 ? "#35587e" : "#31517c", 0.025);
-    for (const s of [-1, 1]) {
-      rule(u + 5.486 * s, v, 0.136, 23.89);
-      rule(u + 4.115 * s, v, 0.112, 23.89);
-      rule(u, v + 11.881 * s, 10.98, 0.142);
-      rule(u, v + 6.4 * s, 8.21, 0.115);
-      c.add(post, u + s * 6.41, 0.548, v, 0.069, 1.103, 0.069, "#353c3f");
-    }
-    rule(u, v, 0.125, 12.8);
-    c.solid(u, v, 12.86, 0.12, 1.08);
-    for (let k = 0; k < (c.high ? 7 : 3); k++)
-      c.box(u, ((k + 0.5) * 0.945) / (c.high ? 7 : 3), v, 12.82, 0.026, 0.044, "#2e4245");
-    c.box(u, 0.981, v, 12.82, 0.078, 0.061, "#dfdfd5");
-  }
+  dongyuan(c, paint);
   // The football pitches have different long axes and midfield markings.
   for (const [id, poly] of map.fields) {
     if (id !== 1485932619 && id !== 1485989280) continue;
