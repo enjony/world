@@ -4,7 +4,8 @@ import { tram } from "./tram";
 import { setLight, sunVector } from "./light-study";
 import { streamFinishes } from "./daylight";
 import { loadBuildings, loadWaterTraining } from "./blender-buildings";
-import { detect, resolution, graphics } from "./quality";
+import { resolution, graphics } from "./quality";
+import { contextOptions, detectTier, type Tier } from "../../shared/quality";
 import { terrainHeight, slopeAlong, tunnelZ } from "./relief";
 import { viewpoints } from "./viewpoints";
 import { audio } from "./sound";
@@ -128,14 +129,13 @@ function contextEvents(renderer: T.WebGLRenderer, frame: (now: number) => void) 
   });
   renderer.setAnimationLoop(frame);
 }
-async function start(context: WebGL2RenderingContext) {
+async function start(context: WebGL2RenderingContext, tier: Tier) {
   const { game, autosave } = session();
   const renderer = createRenderer(context);
   const camera = new T.PerspectiveCamera(60, 1, 0.19, 2400);
   const scene = new T.Scene();
   const buildings = loadBuildings(scene);
   const playerModel = protagonist(scene);
-  const tier = detect(context);
   if (tier === "high") void import("./desktop").catch(() => {});
   const sky = atmosphere(scene, tier);
   const sun = lighting(scene);
@@ -233,13 +233,10 @@ async function start(context: WebGL2RenderingContext) {
 export function boot() {
   canvas = document.querySelector<HTMLCanvasElement>("#world")!;
   status = document.querySelector<HTMLElement>("#status")!;
-  const gl = canvas.getContext("webgl2", {
-    antialias: true,
-    alpha: false,
-    powerPreference: "high-performance",
-  });
+  const tier = detectTier();
+  const gl = canvas.getContext("webgl2", contextOptions(tier));
   if (gl)
-    void start(gl).catch((error) => {
+    void start(gl, tier).catch((error) => {
       status.hidden = false;
       status.textContent = "校园加载失败，请刷新重试";
       console.error(error);
@@ -262,7 +259,7 @@ function markPlayable() {
 }
 
 function createRenderer(context: WebGL2RenderingContext) {
-  const renderer = new T.WebGLRenderer({ canvas, context, antialias: true });
+  const renderer = new T.WebGLRenderer({ canvas, context });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   return renderer;

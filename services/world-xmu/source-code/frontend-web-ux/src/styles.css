@@ -981,7 +981,6 @@ body.mobile #actions.travel {
   grid-template-columns: repeat(2, 72px);
   justify-items: stretch;
   gap: 7px;
-  bottom: var(--bottom);
 }
 body.mobile #actions.travel button:not([hidden]) {
   position: static;

@@ -1,42 +1,9 @@
 import type * as T from "three";
-
-export type Tier = "high" | "balanced" | "mobile";
-
-export function qualityTier(
-  agent: string,
-  touches: number,
-  gpu: string,
-  choice: string | null,
-): Tier {
-  // iPadOS desktop mode reports Macintosh and a multi-touch screen.
-  if (/Android|iPhone|iPad|Mobile/i.test(agent) || (/Macintosh/.test(agent) && touches > 1))
-    return "mobile";
-  if (choice === "balanced") return "balanced";
-  if (choice === "high") return "high";
-  const accelerated =
-    /Apple (?:M\d|GPU)|GeForce|Quadro|NVIDIA RTX|Radeon (?:Pro|RX)|Intel.*Arc\(TM\) A\d/i.test(gpu);
-  return accelerated && /Chrome\/|Edg\//.test(agent) ? "high" : "balanced";
-}
-
-export function detect(gl: WebGL2RenderingContext) {
-  const debug = gl.getExtension("WEBGL_debug_renderer_info");
-  const gpu = debug ? String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)) : "";
-  return qualityTier(
-    navigator.userAgent,
-    navigator.maxTouchPoints,
-    gpu,
-    new URLSearchParams(location.search).get("quality"),
-  );
-}
+import { profiles, renderRatio, type Tier } from "../../shared/quality";
 
 export function resolution(renderer: T.WebGLRenderer, camera: T.PerspectiveCamera, grade: Tier) {
   const canvas = renderer.domElement;
-  const [budget, dpr, minimum] =
-    grade === "high"
-      ? ([3686400, 2, 0.58] as const)
-      : grade === "mobile"
-        ? ([820000, 1.34, 0.66] as const)
-        : ([1500000, 1.5, 0.65] as const);
+  const { minimum } = profiles[grade];
   // Optional full-resolution stills. Play keeps its adaptive frame budget.
   const still = new URLSearchParams(location.search).get("still") === "4k" && grade === "high";
   let scale = 1,
@@ -48,7 +15,7 @@ export function resolution(renderer: T.WebGLRenderer, camera: T.PerspectiveCamer
     const ratio =
       still && !document.getElementById("viewfinder")?.hidden
         ? Math.min(devicePixelRatio, 4096 / Math.max(w, h), Math.sqrt(12582912 / (w * h)))
-        : Math.min(devicePixelRatio, dpr, Math.sqrt(budget / (w * h))) * scale;
+        : renderRatio(grade, w, h, devicePixelRatio) * scale;
     renderer.setSize(Math.round(w * ratio), Math.round(h * ratio), false);
     camera.aspect = w / h;
     if (document.getElementById("viewfinder")?.hidden) camera.fov = w < h ? 66 : 61;

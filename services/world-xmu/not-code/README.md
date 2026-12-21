@@ -24,9 +24,11 @@ Open [the built game](http://127.0.0.1:3022/). One Bun process runs with --smol,
 
 ## Rendering and first load
 
-Desktop Chrome and Edge on recognized dedicated GPUs or Apple Silicon select the high tier. This uses three 2048-pixel shadow cascades, screen-space ambient occlusion and reflections, a separate lake reflection, and a dynamic render size capped near 3.69 megapixels. Two WebP atlases totaling 2.53 MB arrive after scene startup, decode as ImageBitmaps and upload on different frames. Three more optional WebPs supply the canopy, flower beds and sky. All five assets together are about 2.76 MB. The base scene also works offline after the initial page loads if these files are unavailable. Desktop overrides are `?quality=high` and `?quality=balanced`. A browser that conceals its GPU can default to balanced.
+The game and campus viewer choose graphics settings before creating the WebGL context. Computers default to high quality, including narrow desktop windows, touch laptops and browsers that conceal their GPU. Desktop links can request `?quality=balanced` for less demanding rendering. Phones and tablets use the mobile profile even when a link includes `?quality=high`. The game pause menu shows the active profile.
 
-Mobile uses a single 768-pixel shadow map, a 256-pixel-wide lake reflection, and at most 820,000 internal pixels before rounding. It skips AO, SSR and all five desktop WebPs. A mobile browser keeps this tier even if a desktop link includes a quality override. The pause menu shows the active profile.
+The desktop game uses three 2048-pixel shadow cascades, screen-space ambient occlusion and reflections, a separate lake reflection and an adaptive render size capped near 3.69 megapixels. Five optional WebPs supply surface detail, vegetation and sky. If desktop effects fail to initialize, the game falls back to balanced rendering. The desktop campus viewer uses a shadow map up to 4096 pixels wide and up to twice the CSS resolution.
+
+On mobile, both views disable multisample antialiasing and cap the internal buffer at 820,000 pixels before rounding. The game uses one 768-pixel shadow map, a 256-pixel-wide lake reflection and no screen-space effects or desktop WebPs. The campus viewer uses a 1024-pixel shadow map and retains the full model, picking and layer controls. The same limits apply in both orientations.
 
 ## Saves and local storage
 

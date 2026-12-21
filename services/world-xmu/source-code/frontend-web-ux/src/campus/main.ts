@@ -1,6 +1,7 @@
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { contextOptions, detectTier, profiles, renderRatio } from "../shared/quality";
 import { academics, residencePlan, staffPlan, type Block } from "../pages/home/east-plan";
 import { gates } from "../pages/home/gates";
 import { terrainHeight } from "../pages/home/relief";
@@ -179,8 +180,9 @@ function setupMarkers(camera: T.OrthographicCamera, choose: (scene: CampusScene)
 }
 
 async function start() {
-  const renderer = new T.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const tier = detectTier();
+  const renderer = new T.WebGLRenderer({ canvas, ...contextOptions(tier) });
+  canvas.dataset.quality = tier;
   renderer.setClearColor(0xd8e6e5);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
@@ -228,11 +230,9 @@ async function start() {
     far: radius * 6,
   });
   sun.shadow.camera.updateProjectionMatrix();
-  const mapSize = Math.min(
-    renderer.capabilities.maxTextureSize,
-    canvas.clientWidth < 720 ? 2048 : 4096,
-  );
+  const mapSize = Math.min(renderer.capabilities.maxTextureSize, profiles[tier].campusShadow);
   sun.shadow.mapSize.set(mapSize, mapSize);
+  canvas.dataset.shadowSize = String(mapSize);
   sun.shadow.normalBias = 0.45;
   sun.shadow.bias = -0.00008;
   scene.add(sun, sun.target, new T.HemisphereLight(0xe8f3ff, 0xffeddb, 1.65));
@@ -319,7 +319,13 @@ async function start() {
   function resize() {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
-    renderer.setSize(w, h, false);
+    if (!w || !h) return;
+    // The on-demand desktop viewer can retain full detail on large displays.
+    const ratio =
+      tier === "high"
+        ? Math.min(devicePixelRatio, profiles.high.dpr)
+        : renderRatio(tier, w, h, devicePixelRatio);
+    renderer.setDrawingBufferSize(w, h, ratio);
     Object.assign(camera, { left: -w / 2, right: w / 2, top: h / 2, bottom: -h / 2 });
     orbit.minZoom = Math.min(w, h) / (radius * 6);
     if (activeScene || activeTopic || activeGate) focus();
