@@ -60,11 +60,18 @@ for (let trial = 0; trial < trials; trial++) {
       () =>
         new Promise((resolve) => {
           const frames = [];
+          const world = document.getElementById("world");
+          let swapFrameMs = null,
+            sampleSwap = world.dataset.buildings === "gate" ? 3 : 0;
           let start = performance.now(),
             last = start;
           function frame() {
             const now = performance.now();
             frames.push(now - last);
+            if (sampleSwap && world.dataset.buildings === "ready") {
+              swapFrameMs = Math.max(swapFrameMs ?? 0, Math.round((now - last) * 10) / 10);
+              sampleSwap--;
+            }
             last = now;
             if (now - start < 3300) return requestAnimationFrame(frame);
             frames.sort((a, b) => a - b);
@@ -80,6 +87,7 @@ for (let trial = 0; trial < trials; trial++) {
               p50: pct(0.5),
               p95: pct(0.95),
               max: pct(1),
+              swapFrameMs,
               over100: frames.filter((ms) => ms > 100).length,
               bytes: network.reduce((n, r) => n + r.transferSize, 0),
               assets: network
@@ -125,7 +133,9 @@ for (const result of results) {
   );
   assert.ok(
     !result.early.some((path) =>
-      /\/(?:siming-v3\.bin|scenery-|ground-|slope-map-|viewpoints-|watersports\.glb)/.test(path),
+      /\/(?:siming-v3\.bin|scenery-|ground-|slope-map-|viewpoints-|watersports\.glb|transit-)/.test(
+        path,
+      ),
     ),
     "Optional assets deferred",
   );

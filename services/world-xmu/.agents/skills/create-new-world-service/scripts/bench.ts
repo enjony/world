@@ -1,5 +1,5 @@
 // Replay the service's real browser tests against precompressed workstation output.
-// No cloud access, development server, database, synthetic save API or fixed ports.
+// The separate live probe runs only when explicitly selected.
 import { existsSync, realpathSync } from "node:fs";
 import { resolve, sep } from "node:path";
 
@@ -8,15 +8,26 @@ const suites = ["desktop", "cold", "streaming"];
 if (
   extra.length ||
   !/^world-[a-z0-9-]+$/.test(name) ||
-  ![...suites, "all"].includes(mode) ||
+  ![...suites, "all", "live"].includes(mode) ||
   !/^[1-9]\d?$/.test(count)
 )
   throw Error(
-    "From repo root: bun .agents/skills/create-new-world-service/scripts/bench.ts world-xmu [all|desktop|cold|streaming] [1..99] [previous-dist/client]",
+    "From repo root: bun .agents/skills/create-new-world-service/scripts/bench.ts world-xmu [all|desktop|cold|streaming|live] [1..99] [previous-dist/client]",
   );
 const service = resolve("services", name);
 if (!existsSync("nginx-routing/production.json") || !existsSync(resolve(service, "package.json")))
   throw Error("Run from world root with an existing service name.");
+const tests = resolve(service, "source-code/frontend-web-ux/tests");
+if (mode === "live") {
+  if (baseline !== undefined || Number(count) > 5)
+    throw Error("Use 1–5 live runs without a local comparison directory.");
+  const file = resolve(tests, "live-load.mjs");
+  if (!existsSync(file)) throw Error("Adapt this service's browser test in " + file);
+  process.exit(
+    await Bun.spawn(["node", file, count], { cwd: service, stdout: "inherit", stderr: "inherit" })
+      .exited,
+  );
+}
 const output = resolve(service, "dist/client");
 if (!existsSync(resolve(output, "index.html")))
   throw Error("No built client. Run bun run build --service " + name + " on the workstation.");
@@ -29,7 +40,6 @@ if (baseline !== undefined) {
   builds.unshift({ label: "previous", root });
 }
 const probes = mode === "all" ? suites : [mode];
-const tests = resolve(service, "source-code/frontend-web-ux/tests");
 const script = (suite: string) =>
   resolve(tests, suite === "streaming" ? "streaming.mjs" : suite + "-load.mjs");
 for (const suite of probes)
@@ -114,8 +124,18 @@ for (const suite of probes) {
       if (process.env.WORLD_BENCH_VERBOSE === "1") console.log(context, log, error);
       // The cold tests write metrics before their assertions. Keep failed
       // trials in the table and propagate the failure to the caller.
-      const { ready, entered, initial, p95, max, peakSpeed, speed, materialTime, saves } =
-        JSON.parse(log);
+      const {
+        ready,
+        entered,
+        initial,
+        p95,
+        max,
+        swapFrameMs,
+        peakSpeed,
+        speed,
+        materialTime,
+        saves,
+      } = JSON.parse(log);
       if (![ready, entered, p95].every(Number.isFinite)) throw Error(context + " missing metrics");
       rows.push({
         suite,
@@ -126,6 +146,7 @@ for (const suite of probes) {
         enteredMs: entered,
         p95Ms: p95,
         maxMs: max,
+        swapFrameMs: swapFrameMs ?? "—",
         ...(suite === "cold"
           ? { initialBytes: initial, saveRequests: saves.length }
           : { materialsMs: materialTime }),

@@ -109,7 +109,7 @@ export function screenPass(renderer: T.WebGLRenderer, camera: T.PerspectiveCamer
   const quad = new T.Mesh(new T.PlaneGeometry(2, 2), material);
   quad.frustumCulled = false;
   screen.add(quad);
-  return (scene: T.Scene) => {
+  function compose(scene: T.Scene) {
     const { width, height } = renderer.domElement;
     aerial.value = T.MathUtils.smoothstep(camera.near, 9, 18);
     target.setSize(width, height);
@@ -118,5 +118,6 @@ export function screenPass(renderer: T.WebGLRenderer, camera: T.PerspectiveCamer
     renderer.render(scene, camera);
     renderer.setRenderTarget(null);
     renderer.render(screen, ortho);
-  };
+  }
+  return { compose, target };
 }

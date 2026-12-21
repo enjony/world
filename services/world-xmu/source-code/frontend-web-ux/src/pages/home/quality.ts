@@ -1,4 +1,5 @@
 import type * as T from "three";
+import { prepareDistrict } from "./district-shaders";
 import { profiles, renderRatio, type Tier } from "../../shared/quality";
 
 export function resolution(renderer: T.WebGLRenderer, camera: T.PerspectiveCamera, grade: Tier) {
@@ -84,6 +85,8 @@ export async function graphics(
       tier = "balanced";
     }
   }
+  if (scene.userData.streamingGate)
+    scene.userData.prepareDistrict = prepareDistrict(scene, camera, renderer);
   announce(canvas, tier);
   return (sky: () => void) => {
     sky();

@@ -60,3 +60,28 @@ test("production keeps static and anonymous telemetry traffic outside the Bun AP
   expect(config).toContain("client_max_body_size 2k;");
   expect(config.match(/location = \/a535fc15ff8fc233661c047ea66cac62\.txt/g)).toHaveLength(2);
 });
+
+test("only the content-hashed transit GLB can outlive a release in the model cache", async () => {
+  const [service] = buildPlan("world-xmu");
+  const site = await Bun.file(
+    join(root, "nginx-routing/nginx/sites-available", service!.hostname),
+  ).text();
+  const map = site.split("map $uri $xmu_cache {")[1]!.split("\n}")[0]!;
+  expect(map).toContain('default "no-cache";');
+  const rules = Array.from(
+    map.matchAll(/^\s*"?~(\^\S+\$)"? "public, max-age=31536000, immutable";/gm),
+    ([, pattern]) => new RegExp(pattern!),
+  );
+  const cached = (file: string) => rules.some((rule) => rule.test("/assets/" + file));
+  for (const ending of ["", ".br", ".gz"]) {
+    expect(cached("transit-0_b-xY80.glb" + ending)).toBe(true);
+    for (const file of [
+      "transit.glb",
+      "transit-1234567.glb",
+      "campus-site.glb",
+      "watersports.glb",
+      "siming-v3.bin",
+    ])
+      expect(cached(file + ending)).toBe(false);
+  }
+});

@@ -25,6 +25,8 @@ map $uri $xmu_cache {
     default "no-cache";
     ~^/(api|_telemetry)/ "";
     ~^/assets/.+-[A-Za-z0-9_-]+\.(js|css)(\.(br|gz))?$ "public, max-age=31536000, immutable";
+    # Only Vite content hashes are immutable. Keep fixed-name models revalidating.
+    "~^/assets/transit-[A-Za-z0-9_-]{8}\.glb(\.(br|gz))?$" "public, max-age=31536000, immutable";
 }
 
 # Relay just the three anonymous Analytics endpoints. Keep the game API,

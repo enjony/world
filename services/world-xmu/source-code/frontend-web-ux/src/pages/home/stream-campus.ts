@@ -13,6 +13,8 @@ export function needsDistrict(state: SaveData) {
   );
 }
 
+const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
 async function assemble(scene: T.Scene, game: Game, high: boolean, background: boolean) {
   // College cameras and landscaping read heights at module evaluation.
   // Install the full grid before the browser evaluates those modules.
@@ -21,7 +23,7 @@ async function assemble(scene: T.Scene, game: Game, high: boolean, background: b
   let last = performance.now();
   for (const _ of worldSections(scene, game, high)) {
     if (background && performance.now() - last > 5) {
-      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      await nextFrame();
       last = performance.now();
     }
   }
@@ -99,11 +101,20 @@ export function streamCampus(
     await assemble(stagedScene, collision, high, true);
     const rest = await loadBuildings(stagedScene, districtTransfer, roofs, canvas);
     stagedScene.add(rest.scene);
-    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    await nextFrame();
     scene.userData.completeGrass?.(stagedScene);
     scene.userData.clearGrass = stagedScene.userData.clearGrass;
     scene.userData.lightAddedMeshes?.(stagedScene);
-    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    await nextFrame();
+    // The gate remains playable while the driver links the district shaders.
+    try {
+      scene.userData.prepareDistrict?.(stagedScene);
+      await nextFrame();
+      await nextFrame();
+    } catch (error) {
+      // A failed warm-up must not turn a successful download into a retry.
+      console.warn("District shaders will compile on demand", error);
+    }
     releaseGate(campus.temporary);
     campus.temporary.length = 0;
     game.obstacles = collision.obstacles;
@@ -111,6 +122,7 @@ export function streamCampus(
     scene.add(...stagedScene.children.slice());
     delete scene.userData.streamingGate;
     delete scene.userData.completeGrass;
+    delete scene.userData.prepareDistrict;
     canvas.dataset.buildingParts = String(campus.count + rest.count);
     canvas.dataset.buildings = "ready";
     canvas.dispatchEvent(new Event("districtready"));

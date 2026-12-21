@@ -71,6 +71,8 @@ function sample() {
       frames = [],
       slow = [];
     const entered = performance.now();
+    let swapFrameMs = null,
+      sampleSwap = c.dataset.buildings === "gate" ? 3 : 0;
     let last = entered,
       materialTime = 0,
       peakSpeed = 0;
@@ -78,6 +80,11 @@ function sample() {
     function tick() {
       const now = performance.now();
       frames.push(now - last);
+      // The first callback can run before or after the game's own rAF.
+      if (sampleSwap && c.dataset.buildings === "ready") {
+        swapFrameMs = Math.max(swapFrameMs ?? 0, Math.round((now - last) * 10) / 10);
+        sampleSwap--;
+      }
       if (now - last > 50) slow.push([Math.round(now), Math.round(now - last)]);
       last = now;
       peakSpeed = Math.max(peakSpeed, Number(document.getElementById("speed").innerText));
@@ -95,6 +102,7 @@ function sample() {
         p95: pct(0.95),
         p99: pct(0.99),
         max: pct(1),
+        swapFrameMs,
         slow,
         peakSpeed,
       });

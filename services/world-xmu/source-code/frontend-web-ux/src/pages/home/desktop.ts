@@ -1,3 +1,4 @@
+import { prepareDistrict } from "./district-shaders";
 import { distanceDetail } from "./distance-detail";
 import { sunVector } from "./light-study";
 import * as T from "three";
@@ -75,9 +76,11 @@ export function desktop(
   sun: T.DirectionalLight,
   renderer: T.WebGLRenderer,
 ) {
-  const compose = screenPass(renderer, camera);
-  if (scene.userData.streamingGate) scene.userData.completeGrass = grass;
-  else grass(scene);
+  const { compose, target } = screenPass(renderer, camera);
+  if (scene.userData.streamingGate) {
+    scene.userData.completeGrass = grass;
+    scene.userData.prepareDistrict = prepareDistrict(scene, camera, renderer, target);
+  } else grass(scene);
   const { csm, detail } = shadows(scene, camera, sun, renderer);
   // Near shadows follow the player every frame. Reuse the two larger
   // maps briefly on a steady view. Turns, teleports, new meshes and sun
