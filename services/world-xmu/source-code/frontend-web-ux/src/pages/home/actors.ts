@@ -44,7 +44,8 @@ function sportsCar(scene: T.Scene) {
 }
 
 function standingHeight(x: number, z: number) {
-  return terrainHeight(x, z) + (elevation(x, z) || surfaceHeight(x, z));
+  const ground = terrainHeight(x, z);
+  return ground + (elevation(x, z, ground) || surfaceHeight(x, z));
 }
 export function actors(scene: T.Scene, updateStudent: Awaited<ReturnType<typeof protagonist>>) {
   const updateCar = sportsCar(scene);
@@ -120,9 +121,9 @@ export function pedestrians(scene: T.Scene) {
         ? path.z + path.dz * along
         : -510 + (lane + 745) * 0.425 + along * 0.38 + (i % 2 ? 5.8 : -5.8);
       node.rotation.y = path ? path.yaw - (phase < 123 ? Math.PI : 0) : phase < 123 ? -1.98 : 1.16;
+      const ground = terrainHeight(x, z);
       const step = Math.sin(phase * 4.9),
-        y =
-          stairSurface(x, z, terrainHeight(x, z) + elevation(x, z)) + 0.77 + Math.abs(step) * 0.038;
+        y = stairSurface(x, z, ground + elevation(x, z, ground)) + 0.77 + Math.abs(step) * 0.038;
       pedestrianPose(segment, x, y, z, step, node.rotation.y);
     }
     for (const p of people) {

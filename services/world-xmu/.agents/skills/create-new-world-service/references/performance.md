@@ -26,5 +26,5 @@ bun .agents/skills/create-new-world-service/scripts/bench.ts world-xmu all 3
 
 - **连接慢、下载多。** 分开读 Navigation Timing 的连接、首字节和下载。按请求起点与 `transferSize` 同时查已完成和未完成请求。核对返回的 `Content-Encoding`、缓存和资源版本。没有变化的 TLS 或服务器排队时间，不能归因于模型大小。
 - **下载完仍不能玩。** 录制主线程的解码、几何创建、编译、首帧上传。按 `development-automation/{split-campus,starting-ground}.ts` 把真实入口、主角、首段地面与碰撞一起切出。`home/{main,stream-campus,daylight}.ts` 在首帧与输入就绪后加载远区、高清材质、地标、图鉴和按需地图。提前准备读档或直达目标，过界前保证碰撞可用。逐字节验证还原，版本化二进制。不要通过提前打点、空画布或隐藏控制掩盖延迟。
-- **开车或切鸟瞰卡顿。** 对比同机位 draw calls、三角形、纹理上传、显存及长帧。分区裁剪，重复物体实例化，批量合并静态几何。`frontend-web-ux/src/shared/quality.ts` 区分手机、伪装桌面的 iPad 和触控电脑，削减像素、阴影、远景实例和材质。`home/aerial-forest.ts` 可参考低成本树冠。iOS 纹理上传卡死时单独计时 `texSubImage2D`，比较直接上传画布与像素数组，检查上下文丢失与恢复。两档保留相同地面、碰撞和可达性。
+- **开车或切鸟瞰卡顿。** 对比同机位 draw calls、三角形、纹理上传、显存及长帧。若调用少而三角形仍多，按材质、距离统计视锥内每批的三角形数乘实例数。实例化能合并调用，每个实例仍要绘制。参照 `home/distance-detail.ts`，按最近边界、屏幕高度和镜头焦距简化远处窗框、树叶，拉开切入与退出距离以防闪烁。锁定机位对照近景、长焦、鸟瞰与移动时的 P95，保留碰撞和屋顶索引。`frontend-web-ux/src/shared/quality.ts` 区分手机、伪装桌面的 iPad 和触控电脑，削减像素、阴影、远景实例和材质。`home/aerial-forest.ts` 可参考低成本树冠。iOS 纹理上传卡死时单独计时 `texSubImage2D`，比较直接上传画布与像素数组，检查上下文丢失与恢复。两档保留相同地面、碰撞和可达性。
 - **请求多或 VM 忙。** 对齐网络发起者、访问日志和 CPU 时间窗。静态入口由 Nginx 发送，Bun 只处理 API。`home/persistence.ts` 用服务专属版本键、本地校验、变化检测与多标签冲突保护。禁止常规启动、移动和退出自动访问 `/api/save`。旧档按玩家选择导入，校验失败、配额不足时提示并保护旧值。运行 `persistence.e2e.ts` 检查重开、离线和冲突，勿上传存档到统计系统。

@@ -2,7 +2,8 @@ import * as T from "three";
 import { Campus, disk, post } from "./campus";
 import { leaf } from "./plants";
 import { fieldLevel } from "./heightmap";
-import { bays, bend, courses, daisLevel, edge, hall, podium, stand, taper } from "./shangxian";
+import { bays, daisLevel, hall, podium, stand, porchSteps, seatPoint, porch } from "./shangxian";
+import { stoneCourses } from "./jiannan-seating";
 
 // Street and elevated views in not-code/references/siming/core/jiannan-*.
 // The 41 m front steps back into wider side bays. Keep the arcade open at
@@ -68,67 +69,27 @@ function dais(c: Campus) {
   c.add(arch, 0, 1.01, front + 0.22, 0.47, 0.47, 0.04, limestone);
 }
 
-// Sweep every course, including the sloping returns at the two ends, through
-// the same arc as the player's foot placement. Reuse each profile down the bay.
+// The upper walk meets the earth behind the rail at the same datum.
 function bleachers(c: Campus) {
-  const { landing, top, approach } = stand;
+  const { landing, top } = stand;
   dais(c);
+  stoneCourses(c);
   for (const { a, b, kind } of bays) {
-    const rows = courses(kind);
-    const aisle = rows.length === stand.steps;
-    const center = (a + b) / 2;
-    const strip = (d: number, back = false) => {
-      const corner = back && kind === "end";
-      const divisions = corner ? 12 : bend(a) || bend(b) ? Math.ceil(b - a) : 1;
-      const g = new T.BoxGeometry(b - a, 1, d, divisions, 1, corner ? 16 : 1);
-      const positions = g.getAttribute("position");
-      for (let j = 0; j < positions.count; j++) {
-        const x = center + positions.getX(j);
-        const z = positions.getZ(j);
-        const slope = back ? 0.5 + z / d : 1;
-        positions.setY(j, (0.5 + positions.getY(j)) * taper(x) * slope - 0.5);
-        positions.setZ(j, z + bend(edge(x)));
-      }
-      g.computeVertexNormals();
-      return g;
-    };
-    const regular = strip(rows[0]!.depth);
-    const walk = strip(rows.find(({ wide }) => wide)!.depth);
-    const lip = strip(0.025);
-    c.add(strip(approach, true), center, top / 2, -approach / 2, 1, top, 1, "#afaa9e");
-    c.add(strip(landing), center, top / 2, landing / 2, 1, top, 1, "#b6ab99");
-    for (const [j, { back, height: h, depth, wide }] of rows.entries()) {
-      if (kind === "podium" && j < podium.steps) continue;
-      const z = back + depth / 2;
-      const tone = aisle ? "#cfc4b2" : j % 4 === 2 ? "#b0a79c" : "#c2b7a7";
-      c.add(wide ? walk : regular, center, h / 2, z, 1, h, 1, tone);
-      if (kind !== "end")
-        c.add(
-          lip,
-          center,
-          h - 0.029,
-          z + depth / 2 + 0.006,
-          1,
-          0.046,
-          1,
-          aisle ? "#e3d8c6" : "#d6cdbb",
-        );
-    }
     if (kind !== "seats") continue;
     const rail = landing - 0.34;
     const n = Math.ceil((b - a) / 3.4);
     for (let i = 0; i <= n; i++) {
-      const x = a + ((b - a) * i) / n;
-      c.box(x, top + 0.46, bend(x) + rail, 0.24, 0.92, 0.24, trim);
+      const { x, z } = seatPoint(a + ((b - a) * i) / n, rail);
+      c.box(x, top + 0.46, z, 0.24, 0.92, 0.24, trim);
       if (i === n) break;
-      const next = x + (b - a) / n;
-      const du = next - x,
-        dv = bend(next) - bend(x);
+      const next = seatPoint(a + ((b - a) * (i + 1)) / n, rail);
+      const du = next.x - x,
+        dv = next.z - z;
       for (const y of [0.29, 0.84])
         c.box(
           x + du / 2,
           top + y,
-          rail + bend(x) + dv / 2,
+          z + dv / 2,
           Math.hypot(du, dv),
           0.108,
           0.14,
@@ -140,11 +101,11 @@ function bleachers(c: Campus) {
     // random stream that controls planting and collisions along saved routes.
     const count = Math.floor((b - a) / 3.52);
     for (let j = 0; j < count; j++) {
-      const x = a + ((b - a) * (j + 0.5)) / count;
-      // Bow the central row towards the rail to clear the portico and
-      // columns. Both the game leaves and the Blender crowns use this stem.
-      const offset = Math.max(0, Math.min(1, (21 - Math.abs(x)) / 6));
-      const z = bend(x) + 3.05 + 1.8 * offset;
+      const station = a + ((b - a) * (j + 0.5)) / count;
+      // Keep the full width of the door landing and the crossing walk free.
+      const side = Math.abs(station);
+      if (side < 10.8 || (side > 15.8 && side < 25.6)) continue;
+      const { x, z } = seatPoint(station, side < 16 ? 2.96 : 4.1);
       const h = 2.9 + 0.62 * Math.sin(x);
       c.add(post, x, top + h / 2, z, 0.165, h, 0.165, "#785c44");
       for (let k = 0; k < 12; k++) {
@@ -300,6 +261,8 @@ function entrance(c: Campus) {
       c.add(arch, x + side * 0.46, 11.77, 2.34, 0.079, 0.079, 0.06, granite);
     }
   }
+  const threshold = (porch.outer + porch.inner) * porch.rise;
+  c.base! += threshold;
   for (const x of [-4.4, 0, 4.4]) {
     const r = x === 0 ? 1.14 : 0.98;
     const spring = 6.44;
@@ -332,6 +295,7 @@ function entrance(c: Campus) {
     c.add(arch, x, 9.64, 0.394, 0.47, 0.47, 0.15, "#395058");
     for (const angle of [-0.72, 0.72]) c.box(x, 9.64, 0.49, 0.064, 0.91, 0.064, bronze, 0, angle);
   }
+  c.base! -= threshold;
   for (let i = 0; i < 4; i++)
     c.box(
       0,
@@ -369,9 +333,14 @@ export function southHall(c: Campus) {
   const { base, lot, rooftop } = c;
   if (!c.scene.userData.recordLot) c.lot = "";
   c.place(hall.x, hall.z, hall.yaw);
-  c.base = base ?? fieldLevel;
+  // The building centre is on the ridge. The stands start at the track.
+  c.base = c.scene.userData.recordLot ? (base ?? fieldLevel) : fieldLevel;
   c.rooftop = false;
   bleachers(c);
+  for (const { height, width, depth } of porchSteps) {
+    c.box(0, stand.top + height / 2, depth / 2, width, height, depth, granite);
+    c.box(0, stand.top + height - 0.022, depth - 0.052, width + 0.02, 0.042, 0.116, trim);
+  }
   c.base += lift;
   c.rooftop = true;
   // Extend walls to grade as the entrance rises, including both stage wings.

@@ -11,8 +11,17 @@ export type Place = Point & {
   view?: string;
   order?: number;
 };
+// IAEC identifies these as the overseas education centre and residences.
+// Keep the map's own names, IDs and coordinates intact.
+const localNames: Record<string, string[]> = {
+  b382446: ["海外教育服务中心", "留学生服务中心"],
+  b382452: ["南光五号楼", "国际学生公寓五号楼", "外国留学生宿舍五号楼", "留学生公寓五号楼"],
+  b382454: ["南光四号楼", "国际学生公寓四号楼", "外国留学生宿舍四号楼", "留学生公寓四号楼"],
+};
 export const campusPlaces: Place[] = [
-  ...records,
+  ...records.map((p: Place) =>
+    localNames[p.key] ? { ...p, aliases: [...(p.aliases ?? []), ...localNames[p.key]!] } : p,
+  ),
   {
     key: "watersports",
     name: "水上运动中心",

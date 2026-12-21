@@ -1,3 +1,4 @@
+import { stepProfile } from "./college-steps";
 import * as T from "three";
 import { Campus, disk } from "./campus";
 import type { CollegeFrame } from "./college-scenes";
@@ -177,15 +178,16 @@ export function steps(
   width: number,
   count: number,
   stoneColor = "#a39c8c",
+  maxRise = 0.175,
 ) {
-  const top = 0.15 * count;
-  const foot = (n: number) => ground(c, x, z + 0.5 + (n - 1) * 0.355) - c.base!;
-  let courses = count;
-  while (courses < count + 8 && top - foot(courses) > courses * 0.175) courses++;
-  const rise = Math.max(0.05, (top - Math.min(0, foot(courses))) / courses);
+  const { top, courses, rise, depth } = stepProfile(
+    count,
+    (d) => ground(c, x, z + d) - c.base!,
+    maxRise,
+  );
   for (let i = 0; i < courses; i++) {
     const h = top - i * rise,
-      d = 0.5 + i * 0.355;
+      d = depth(i);
     const w = width + 0.12 * i;
     plinth(c, x, z + d / 2, w, d, h, stoneColor);
     c.box(x, h - 0.022, z + d, w + 0.09, 0.05, 0.11, "#d9cebd");

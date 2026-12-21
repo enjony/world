@@ -1,7 +1,7 @@
 import { stepsAtDam } from "./reservoir-path";
 import { isFootpath, surfaceRoads } from "./paving";
 import { perimeterLines } from "./perimeter-lines";
-import { inside, type Outline } from "./geography";
+import { elevation, inside, type Outline } from "./geography";
 import { steppedPaths } from "./heightmap";
 import { terrainHeight } from "./relief";
 
@@ -23,7 +23,7 @@ export type Slope = {
 // The mesh spacing is 4 m. A roughly 10 m moving direction reveals short
 // grades without treating the diagonal of a single triangle as a new hill.
 // Keep both ends and spread the remainder instead of creating a tiny final bin.
-export function sampleRoad(path: Outline) {
+export function sampleRoad(path: Outline, upperWalk = false) {
   const lengths = [0];
   for (let i = 1; i < path.length; i++) {
     const [x, z] = path[i]!,
@@ -45,7 +45,9 @@ export function sampleRoad(path: Outline) {
     const t = segment ? (s - lengths[edge - 1]!) / segment : 0;
     const px = x + t * (u - x),
       pz = z + t * (v - z);
-    points.push({ s, x: px, z: pz, y: terrainHeight(px, pz) });
+    const land = terrainHeight(px, pz);
+    // The walkway passes above the soil behind the stands.
+    points.push({ s, x: px, z: pz, y: upperWalk ? land + elevation(px, pz, land) : land });
   }
   return points;
 }
@@ -88,7 +90,7 @@ export function surveySlopes() {
   const slopes: Slope[] = [];
   surfaceRoads.forEach(([id, width, bridge, path], part) => {
     if (bridge || id === 151338217) return;
-    const samples = sampleRoad(path);
+    const samples = sampleRoad(path, id === 425103825);
     // The last part of the west shore walk climbs the eight modelled
     // dam treads. Its OSM footway tag applies to the entire lakeside path.
     const stairSection = (p: Station, q: Station) =>

@@ -1,3 +1,4 @@
+import { hall, stand, sections } from "../frontend-web-ux/src/pages/home/shangxian.ts";
 // Run with Bun. Serialize the resolved campus polygons, including the revised cove and
 // the locally surveyed approaches that are not represented in the OSM extract.
 import mooring from "../frontend-web-ux/src/pages/home/mooring.json";
@@ -17,6 +18,7 @@ import { east, west } from "../frontend-web-ux/src/pages/home/relief.ts";
 console.log(
   JSON.stringify({
     mooring,
+    jiannan: { hall, stand, sections },
     map,
     artsApproach,
     artsWalk,

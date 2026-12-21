@@ -106,6 +106,14 @@ function offset(name, x, z, localHeight) {
     roof.count++;
     return null;
   }
+  // Nanguang Canteen has two storeys at this gable. The runtime entrance
+  // replaces the three generic window rows and the hedge on this face.
+  if (name === "OSM 154987224") {
+    const dx = x + 514.65,
+      dz = z + 80.7;
+    const depth = (dx * 17.4 - dz * 3.7) / Math.hypot(17.4, 3.7);
+    if (depth > -0.05) return null;
+  }
   const staff = name.startsWith("海韵北区教工住宿 · ");
   if (staff || name.startsWith("海韵学生住宿 · ")) {
     const [a, b, angle, w, d] = (staff ? plan.staffPlan : plan.residencePlan)[

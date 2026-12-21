@@ -40,7 +40,7 @@ function groundLevel(x: number, z: number) {
   const deck = dockHeight(x, z);
   if (deck !== undefined) return lakeLevel + 0.018 + deck;
   const ground = kindergartenSurface(x, z, terrainHeight(x, z));
-  const dais = elevation(x, z);
+  const dais = elevation(x, z, ground);
   if (dais > 0) return ground + dais;
   return stairSurface(x, z, pathHeight(x, z, ground, forkLevels));
 }

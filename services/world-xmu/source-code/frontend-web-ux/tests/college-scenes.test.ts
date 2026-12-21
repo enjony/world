@@ -48,7 +48,7 @@ test("Siming departments have distinct cameras and first-party location evidence
     for (const view of scene.views) {
       const [x, y, z, tx, ty, tz, fov, light] = view;
       expect(view.every(Number.isFinite)).toBe(true);
-      expect(y - terrainHeight(x, z) - elevation(x, z)).toBeGreaterThan(1.44);
+      expect(y - terrainHeight(x, z) - elevation(x, z, terrainHeight(x, z))).toBeGreaterThan(1.44);
       expect(Math.hypot(tx - x, ty - y, tz - z)).toBeGreaterThan(2);
       expect(fov > 10 && fov < 100).toBe(true);
       expect([0, 1, 2, 3]).toContain(light);

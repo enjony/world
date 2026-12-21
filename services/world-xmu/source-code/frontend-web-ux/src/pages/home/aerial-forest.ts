@@ -2,6 +2,7 @@ import * as T from "three";
 import type { Game } from "./game";
 import { grid, terrainHeight } from "./relief";
 import { map, type Outline } from "./geography";
+import { sections, stand, standPoint } from "./shangxian";
 import { reservoirLink } from "./reservoir-loop";
 import { surfaceRoads } from "./paving";
 import { overviewShade } from "./terrain";
@@ -52,6 +53,12 @@ function planting(game: Game, high: boolean) {
     ctx.lineWidth = width + (rim ? 20 : width >= 6 ? 11 : 7);
     ctx.stroke();
   }
+  const tierEdge = (depth: number): Outline =>
+    sections.map(([s]) => {
+      const { x, z } = standPoint(s, depth);
+      return [x, z];
+    });
+  clear([...tierEdge(0), ...tierEdge(stand.landing + stand.run).reverse()], 3);
   path(reservoirLink);
   ctx.lineWidth = 15;
   ctx.stroke();

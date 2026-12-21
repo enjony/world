@@ -1,3 +1,4 @@
+import { standHeight, standPoint } from "./shangxian";
 import siming from "./siming.json" with { type: "json" };
 import { baichengCoast, coastalOutlines } from "./baicheng-coast";
 import { shoreline } from "./shoreline";
@@ -18,6 +19,32 @@ type Survey = {
 // Imported from the saved Blender meshes. Streets keep their calibrated
 // grades, bridge widths and cut points to preserve routes and existing saves.
 function campusRoad(id: number, points: Outline): Outline {
+  // A straight line between the two survey nodes cuts through all four
+  // columns. Pass between the first granite step and the balustrade.
+  if (id === 425103825) {
+    const walk = [
+      [-29, 2],
+      [-23, 2.8],
+      [-17, 4.6],
+      [-13, 5.12],
+      [13, 5.12],
+      [17, 4.6],
+      [23, 2.8],
+      [29, 2],
+    ];
+    return [
+      ...points.slice(0, 5),
+      ...walk.map(([s, d]): Pair => {
+        const { x, z } = standPoint(s!, d!);
+        return [x, z];
+      }),
+      ...points.slice(5),
+    ];
+  }
+  // Split the long stair at the cross street (151338203). Each flight
+  // stops at its own kerb. The last one ends on the entrance landing.
+  if (id === 151338236)
+    return [points[0]!, [-485.221657, -10.194973], points[1]!, [-475.48, 44.85]];
   // Take the path around the western headwall to leave the bore clear.
   if (id === 155228882) return [points[0]!, [-206.5, -109], [-206.5, -122], ...points.slice(1)];
   // Stay in the lane between the end wall of 156122782 and the next
@@ -174,11 +201,13 @@ export const spawn = {
   car: { x: -759.92, z: -514.71, yaw: 1.972 },
 };
 
-import { standHeight } from "./shangxian";
+import { fieldLevel } from "./heightmap";
 import { diningHeight, lawHeight } from "./haibin-plan";
 import { artsHeight } from "./arts-plan";
-export function elevation(x: number, z: number) {
+export function elevation(x: number, z: number, ground: number) {
   if (x > 140 && x < 173 && z > 214 && z < 240) return diningHeight(x, z);
   if (x > 241 && x < 249 && z > 241 && z < 253) return lawHeight(x, z);
-  return x > 410 && x < 510 && z > 370 && z < 410 ? artsHeight(x, z) : standHeight(x, z);
+  if (x > 410 && x < 510 && z > 370 && z < 410) return artsHeight(x, z);
+  const y = standHeight(x, z);
+  return y > 0 ? Math.max(0, fieldLevel + y - ground) : 0;
 }

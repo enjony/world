@@ -17,6 +17,8 @@ export function frontage(c: Campus, outline: Outline, height: number, pitch: num
   );
   segments(edges, (x, z, width, a) => {
     if (width < 12) return;
+    // There is a door and ramp here instead of a row of planter boxes.
+    if (c.lot === "OSM 154987224" && Math.hypot(x + 514.65, z + 80.7) < 0.1) return;
     c.place(x, z, winding > 0 ? a + Math.PI : a);
     const entry = width > 14 && width >= length - 0.01;
     const bays = Math.max(1, Math.floor(width / pitch));

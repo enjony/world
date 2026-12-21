@@ -2,13 +2,15 @@ import { expect, test } from "@playwright/test";
 import { writeFile } from "node:fs/promises";
 import { fieldLevel } from "../src/pages/home/heightmap";
 
+import { standPoint } from "../src/pages/home/shangxian";
+
 const rise = 7.92 / 50;
 
 const flights = [
-  ["west", -804.256, 47.347],
-  ["centre-west", -737.687, 53.468],
-  ["centre-east", -729.837, 55.01],
-  ["east", -650.201, 77.614],
+  ["west", -117],
+  ["centre-west", -4],
+  ["centre-east", 4],
+  ["east", 125],
 ] as const;
 
 test("上弦场两翼与中央分流梯可步行往返建南平台", async ({ page }, info) => {
@@ -45,16 +47,20 @@ test("上弦场两翼与中央分流梯可步行往返建南平台", async ({ pa
     expect(shot.length).toBeGreaterThan(30_000);
   };
 
-  for (const [name, x, z] of flights) {
+  for (const [name, station] of flights) {
+    const { x, z } = standPoint(station, 28.85);
+    const top = standPoint(station, 5.35);
+    const yaw = Math.atan2(top.x - x, z - top.z);
+    const target = Math.hypot(top.x - x, top.z - z);
     await test.step(name, async () => {
       // Place the pedestrian one metre outside the bottom riser, then use normal controls.
       const start = await page.evaluate(
-        ({ x, z }) => {
+        ({ x, z, yaw }) => {
           const g = window.game;
-          if (!g.teleport({ x, z }, 0.194, -0.23)) throw Error("No approach");
+          if (!g.teleport({ x, z }, yaw, -0.23)) throw Error("No approach");
           return { x: g.player.x, z: g.player.z, height: g.height };
         },
-        { x, z },
+        { x, z, yaw },
       );
       expect(start).toEqual({ x, z, height: fieldLevel });
       await photograph(name + "-foot");
@@ -64,13 +70,14 @@ test("上弦场两翼与中央分流梯可步行往返建南平台", async ({ pa
           await page.mouse.down();
           await page.mouse.move(541, 474, { steps: 8 });
           await page.mouse.up();
-          expect(await page.evaluate(() => window.game.view)).toBeCloseTo(Math.PI + 0.194, 2);
+          const turn = (await page.evaluate(() => window.game.view)) - yaw;
+          expect(Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn)))).toBeCloseTo(Math.PI, 2);
           await photograph(name + "-track");
         }
         const direction = up ? "up" : "down";
         await page.keyboard.down("w");
         const trace = await page.evaluate(
-          async ({ x, z, up }) => {
+          async ({ x, z, up, yaw, target }) => {
             const g = window.game;
             const trace = [];
             const started = performance.now();
@@ -78,14 +85,14 @@ test("上弦场两翼与中央分流梯可步行往返建南平台", async ({ pa
               await new Promise(requestAnimationFrame);
               const dx = g.player.x - x,
                 dz = g.player.z - z;
-              const progress = dx * Math.sin(0.194) - dz * Math.cos(0.194);
-              const drift = dx * Math.cos(0.194) + dz * Math.sin(0.194);
+              const progress = dx * Math.sin(yaw) - dz * Math.cos(yaw);
+              const drift = dx * Math.cos(yaw) + dz * Math.sin(yaw);
               trace.push({ progress, drift, height: g.height, speed: g.speed });
-              if (up ? progress >= 23.7 : progress <= 0.4) break;
+              if (up ? progress >= target : progress <= 0.4) break;
             }
             return trace;
           },
-          { x, z, up },
+          { x, z, up, yaw, target },
         );
         await page.keyboard.up("w");
         await page.waitForFunction(() => window.game.speed === 0);
@@ -102,7 +109,13 @@ test("上弦场两翼与中央分流梯可步行往返建南平台", async ({ pa
         const steps = levels.slice(1).map((h, i) => (h - levels[i]!) * (up ? 1 : -1));
         console.log(name, direction, { samples: trace.length, observedRises: reached, end });
         expect(Math.max(...trace.map((p) => Math.abs(p.drift)))).toBeLessThan(0.2);
-        expect(Math.max(...trace.map((p) => p.speed))).toBeCloseTo(4.35, 2);
+        const mid = trace
+          .filter(({ progress }) => progress > 3 && progress < target - 3)
+          .map((p) => p.speed);
+        expect(mid.length).toBeGreaterThan(30);
+        expect(Math.min(...mid)).toBeGreaterThan(2);
+        expect(mid.reduce((a, b) => a + b, 0) / mid.length).toBeLessThan(3.8);
+        expect(Math.max(...trace.map((p) => p.speed))).toBeLessThanOrEqual(4.35 * 1.07 + 0.001);
         // A slow frame is capped at 120 ms (0.522 m), just over one tread.
         expect(steps.every((s) => s >= 0 && s <= 2)).toBe(true);
         expect(steps.reduce((total, s) => total + s, 0)).toBe(50);
@@ -112,7 +125,7 @@ test("上弦场两翼与中央分流梯可步行往返建南平台", async ({ pa
         expect(end.blocked).toBe(false);
         expect(end.height).toBeCloseTo(fieldLevel + (up ? 7.92 : 0), 3);
         const distance = Math.hypot(end.x - x, end.z - z);
-        if (up) expect(distance).toBeGreaterThan(23.6);
+        if (up) expect(distance).toBeGreaterThanOrEqual(target - 0.01);
         else expect(distance).toBeLessThan(1);
         await photograph(name + (up ? "-landing" : "-return"));
       }

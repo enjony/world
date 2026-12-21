@@ -1,3 +1,4 @@
+import { portico as entry } from "./college-steps";
 import type { Campus } from "./campus";
 import { collegeFrames } from "./college-scenes";
 import {
@@ -16,7 +17,7 @@ function commemorativeStone(c: Campus) {
   // An open plinth under the white stone block. The 70th anniversary
   // dedication in November 2026 records the institute's former name.
   const limestone = "#e7e1d0";
-  c.box(-5.45, 0.12, 5.9, 4.18, 0.24, 0.64, limestone);
+  c.support(-5.45, 0.12, 5.9, 4.18, 0.24, 0.64, limestone);
   for (const side of [-1, 1]) {
     c.box(-5.45 + side * 1.18, 0.4, 5.9, 0.62, 0.35, 0.5, limestone);
     c.box(-5.45 + side * 1.79, 0.24, 5.9, 0.43, 0.48, 0.52, limestone);
@@ -35,15 +36,15 @@ function portico(c: Campus, nanan: boolean) {
   const top = nanan ? 13 : 12;
   const name = nanan ? "南 安 楼" : "南 光 楼";
   c.rooftop = true;
-  c.box(0, top / 2, 0.51, 49.5, top, 1.34, stone);
+  c.support(0, top / 2, 0.51, 49.5, top, 1.34, stone);
   c.rooftop = false;
-  c.box(0, 2.59, 2.41, 10.4, 5.17, 0.42, "#887059");
+  c.support(0, 2.59, 2.41, 10.4, 5.17, 0.42, "#887059");
   c.solid(0, 1.63, 11, 2, top);
   doors(c, 0, 0.59, 2.66, 3.55, 3.16, true);
   c.box(0, 4.32, 2.71, 4.03, 0.68, 0.16, "#ad8850");
   c.sign(name, 0, 4.31, 2.81, 3.3, 0.56, "transparent", "#43301e");
-  c.box(0, 0.29, 3.42, 11.39, 0.62, 2.53, "#b9ac99");
-  steps(c, 0, 4.64, 11.6, 4);
+  c.support(0, 0.29, 3.42, 11.39, 0.62, 2.53, "#b9ac99");
+  steps(c, 0, entry.start, entry.width, entry.count, undefined, entry.maxRise);
   tripleArch(c, 4.56, 10.5, 5.08);
   c.rooftop = true;
   c.box(0, top / 2 + 2.49, 2.76, 11.51, top - 4.92, 3.45, stone);
@@ -52,8 +53,8 @@ function portico(c: Campus, nanan: boolean) {
   c.rooftop = false;
   for (const side of [-1, 1]) {
     c.support(side * 5.53, top / 2, 2.87, 0.63, top, 3.39, stone);
-    c.box(side * 5.63, top / 2, 4.52, 0.31, top, 0.17, trim);
-    c.box(side * 15.22, 0.37, 1.21, 18.41, 0.74, 0.41, "#a29784");
+    c.support(side * 5.63, top / 2, 4.52, 0.31, top, 0.17, trim);
+    c.support(side * 15.22, 0.37, 1.21, 18.41, 0.74, 0.41, "#a29784");
     c.box(side * 15.22, top - 0.21, 1.28, 18.63, 0.26, 0.47, trim);
     for (let j = 0; j < 3; j++)
       for (let i = 0; i < 6; i++)
@@ -87,7 +88,7 @@ function stadium(c: Campus, nanan: boolean) {
     const dx = nanan ? 14.86 : 15.3;
     const depth = nanan ? -5.07 : -4.33;
     c.rooftop = true;
-    c.box(side * dx, top / 2, depth, 18.71, top, 1.06, stone);
+    c.support(side * dx, top / 2, depth, 18.71, top, 1.06, stone);
     c.rooftop = false;
     for (let i = -2; i <= 2; i++)
       for (let j = 0; j < 3; j++)
@@ -97,7 +98,7 @@ function stadium(c: Campus, nanan: boolean) {
     const x = s * (nanan ? 29.96 : 29.81),
       z = s ? (nanan ? -1.68 : -0.79) : 0.45;
     c.rooftop = true;
-    c.box(x, top / 2, z - 0.37, s ? 10.27 : 11.78, top, 1.97, stone);
+    c.support(x, top / 2, z - 0.37, s ? 10.27 : 11.78, top, 1.97, stone);
     gable(c, x, top, z + 0.71, s ? 10.53 : 11.84, 3.99);
     c.rooftop = false;
     for (const k of [-1, 0, 1])

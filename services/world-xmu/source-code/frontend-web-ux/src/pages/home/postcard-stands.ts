@@ -2,16 +2,21 @@ import { type Campus, post } from "./campus";
 import { map, span } from "./geography";
 import { Paving } from "./postcard-paving";
 import { terrainHeight } from "./relief";
-import { bays, bend, hall, seats, stand } from "./shangxian";
+import { fieldLevel } from "./heightmap";
+import { bays, seatPoint, hall, seats, stand } from "./shangxian";
 
 const fired = ["#996550", "#815648", "#996c5a", "#8b5849", "#af755b", "#925d4a", "#936653"];
 
-// Follow the same 1 m chords as the underlying stone courses. The front
+// Follow the same paired sections as the underlying stone courses. The front
 // edge of every seat is bare limestone. The four stair flights stay clear.
 function seatInlays(c: Campus) {
   const p = new Paving();
   const { top, landing, run } = stand;
   const pitch = c.high ? 0.5 : 1;
+  function tile(s: number, d: number, y: number): [number, number, number] {
+    const { x, z } = seatPoint(s, d);
+    return [x, y, z];
+  }
   for (const { a, b, kind } of bays) {
     if (kind !== "seats") continue;
     for (const [row, { height, back, depth, wide }] of seats.entries()) {
@@ -28,13 +33,7 @@ function seatInlays(c: Campus) {
             ]!;
           const u = x + 0.006,
             v = x + pitch - 0.006;
-          p.quad(
-            [u, y, bend(u) + z0],
-            [u, y, bend(u) + z1],
-            [v, y, bend(v) + z1],
-            [v, y, bend(v) + z0],
-            color,
-          );
+          p.quad(tile(u, z0, y), tile(u, z1, y), tile(v, z1, y), tile(v, z0, y), color);
         }
       }
     }
@@ -46,8 +45,10 @@ function seatInlays(c: Campus) {
         v = u + (b - a) / n;
       for (let j = 1; j < divisions; j++) {
         const t = j / divisions;
-        const x = u + (v - u) * t,
-          z = landing - 0.34 + bend(u) + (bend(v) - bend(u)) * t;
+        const left = seatPoint(u, landing - 0.34),
+          right = seatPoint(v, landing - 0.34);
+        const x = left.x + (right.x - left.x) * t,
+          z = left.z + (right.z - left.z) * t;
         c.box(x, top + 0.565, z, 0.06, 0.49, 0.06, "#344840");
         if (c.high) c.add(post, x, top + 0.55, z, 0.089, 0.17, 0.089, "#466458");
       }
@@ -112,7 +113,7 @@ function finishLine(c: Campus) {
 
 export function shangxianDetails(c: Campus) {
   const old = c.base;
-  c.base = terrainHeight(hall.x, hall.z);
+  c.base = fieldLevel;
   c.place(hall.x, hall.z, hall.yaw);
   seatInlays(c);
   finishLine(c);

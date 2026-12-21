@@ -1,3 +1,4 @@
+import { entrances } from "./college-steps";
 import lots from "../../../../../data/survey/haiyun-neighbors/footprints.json" with { type: "json" };
 import { elevation } from "./geography";
 import { terrainHeight } from "./relief";
@@ -41,9 +42,9 @@ function lotFrame({ x, z, yaw }: (typeof lots.buildings)[number]): CollegeFrame 
 }
 const pi = Math.PI;
 export const collegeFrames = {
-  nanguang: [-628.85, 18.8, 2.8534],
+  nanguang: entrances.nanguang,
   nanguangField: [-636.2, 41.95, -0.2883],
-  nanan: [-820.45, -3.7, -2.9089],
+  nanan: entrances.nanan,
   nananField: [-814.9, 20.05, 0.2326],
   chengzhi: [-541.85, 113.1, -1.1325],
   lianxing: [-566.3, 37.15, -0.3267],
@@ -88,7 +89,7 @@ type Place = keyof typeof collegeFrames;
 function siteView([x, y, z, tx, ty, tz, fov, light]: View, base = terrainHeight(tx, tz)): View {
   const floor = terrainHeight(x, z);
   const eye = y + (y < 5 ? floor : base);
-  const clearance = floor + elevation(x, z) + 1.45;
+  const clearance = floor + elevation(x, z, floor) + 1.45;
   return [x, Math.max(eye, clearance), z, tx, base + ty, tz, fov, light];
 }
 

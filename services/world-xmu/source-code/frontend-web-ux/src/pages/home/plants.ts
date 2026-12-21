@@ -2,7 +2,7 @@ import { streamTexture } from "./daylight";
 import * as T from "three";
 
 // A curved spine with tapered blades. All palms share this one indexed geometry.
-function frond(count: number) {
+export function frond(count: number) {
   const v: number[] = [],
     indices: number[] = [],
     colors: number[] = [];

@@ -1,3 +1,5 @@
+import { porticoSurface } from "./college-steps";
+import { canteenSurface } from "./nanguang-plan";
 import type { Campus } from "./campus";
 import { map, distanceToSegment } from "./geography";
 import { steppedPaths } from "./heightmap";
@@ -5,6 +7,8 @@ import { terrainHeight } from "./relief";
 
 // Trace each mapped flight along its own centreline. Bound the rise in a
 // single step and keep the shallow landing slabs level across the path.
+const ridgeStairs = new Set([301007738, 301007740, 301007743, 301007744, 151338236, 425104201]);
+
 function flights() {
   return map.roads.flatMap(([id, width, , path]) => {
     if (!steppedPaths.has(id)) return [];
@@ -58,7 +62,21 @@ function flights() {
             high = Math.max(high, terrainHeight(x + d * ux - side * uz, z + d * uz + side * ux));
         return high + 0.014;
       });
+      // On the surveyed ridge, join adjacent short paving samples into
+      // stone courses. A shallow section becomes a longer landing. Round
+      // upwards to leave the cut soil below the tread at all six corners.
+      const ridge = ridgeStairs.has(id);
+      if (ridge) {
+        const low = Math.min(...tops),
+          high = Math.max(...tops);
+        if (high - low > 0.13) {
+          const rise = (high - low) / Math.ceil((high - low) / 0.138);
+          for (let i = 0; i < tops.length; i++)
+            tops[i] = low + Math.ceil((tops[i]! - low) / rise - 1e-7) * rise;
+        }
+      }
       return {
+        ridge,
         id,
         x,
         z,
@@ -80,15 +98,20 @@ function flights() {
 export const stairFlights = flights();
 
 export function stairSurface(x: number, z: number, base: number) {
-  let highest = base;
+  let highest = porticoSurface(x, z, canteenSurface(x, z, base), terrainHeight);
   for (const f of stairFlights) {
     if (x < f.minX || x > f.maxX || z < f.minZ || z > f.maxZ) continue;
     const dx = x - f.x,
       dz = z - f.z;
     if (Math.abs(dz * f.ux - dx * f.uz) > f.width / 2) continue;
     const t = dx * f.ux + dz * f.uz;
-    if (t < 0 || t > f.length) continue;
-    highest = Math.max(highest, f.tops[Math.min(f.tops.length - 1, Math.floor(t / f.run))]!);
+    // A restored end node and a foot approaching it must select the
+    // same slab even if the projection is a few ulps outside the span.
+    if (t < -1e-7 || t > f.length + 1e-7) continue;
+    highest = Math.max(
+      highest,
+      f.tops[Math.min(f.tops.length - 1, Math.max(0, Math.floor(t / f.run)))]!,
+    );
   }
   return highest;
 }
@@ -96,11 +119,21 @@ export function stairSurface(x: number, z: number, base: number) {
 export function buildStairs(c: Campus) {
   for (const f of stairFlights) {
     c.place(f.x, f.z, Math.atan2(-f.uz, f.ux));
-    for (const [i, level] of f.tops.entries()) {
+    const uphill = f.tops[0]! < f.tops.at(-1)!;
+    for (let i = 0; i < f.tops.length; ) {
+      let end = i + 1;
+      const level = f.tops[i]!;
+      while (end < f.tops.length && f.tops[end] === level) end++;
       c.base = level;
-      const x = (i + 0.5) * f.run;
-      c.box(x, -0.32, 0, f.run + 0.002, 0.64, f.width, i % 3 === 0 ? "#b6aea2" : "#bfb6a9");
-      c.box(x - f.run / 2 + 0.023, 0.002, 0, 0.044, 0.009, f.width - 0.054, "#e3d7c2");
+      const x = (i + end) * 0.5 * f.run,
+        run = (end - i) * f.run;
+      const edge = uphill ? x - run / 2 + 0.023 : x + run / 2 - 0.023;
+      c.box(x, -0.32, 0, run + 0.002, 0.64, f.width, i % 3 === 0 ? "#b6aea2" : "#bfb6a9");
+      c.box(edge, 0.002, 0, 0.044, 0.009, f.width - 0.054, "#e3d7c2");
+      if (f.ridge)
+        for (const side of [-1, 1])
+          c.box(x, -0.234, side * (f.width / 2 + 0.072), run + 0.002, 0.61, 0.15, "#9b9688");
+      i = end;
     }
   }
   c.base = undefined;

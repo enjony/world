@@ -1,3 +1,4 @@
+import { fieldLevel } from "./heightmap";
 import type { Game, Point } from "./game";
 import { guideEntries, sceneGuide } from "./scene-guide";
 import { framing } from "./framing";
@@ -63,7 +64,8 @@ function surveyShot(name: string, index: number, shot: Readonly<Shot>): Shot {
     eye -= 11;
     target -= 16;
   } else if (name.startsWith("建南大会堂") || name === "上弦场") {
-    eye = target = terrainHeight(-719, 14);
+    // The original lenses count the full stand rise from the track.
+    eye = target = fieldLevel;
   } else if (name.startsWith("艺术学院")) {
     target = terrainHeight(479, 389);
     if (name.endsWith("穿楼通道")) eye = Math.max(eye, target);

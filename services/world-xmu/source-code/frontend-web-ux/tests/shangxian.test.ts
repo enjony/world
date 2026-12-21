@@ -6,7 +6,7 @@ import { terrainHeight } from "../src/pages/home/relief";
 import { roofMap } from "../src/pages/home/blender-buildings";
 import { Game } from "../src/pages/home/game";
 import { southHall } from "../src/pages/home/jiannan";
-import { bend, hall } from "../src/pages/home/shangxian";
+import { hall, standPoint, standFrame, stand, porchSteps } from "../src/pages/home/shangxian";
 
 // Sample the actual surfaces emitted to Blender, without a browser or an export.
 function build() {
@@ -37,9 +37,9 @@ function build() {
   const ray = new T.Raycaster();
   ray.ray.direction.set(0, -1, 0);
   function sample(across: number, along: number, expected: number) {
-    const at = campus.project(across, along + bend(Math.min(111, Math.max(-95, across))));
+    const at = standPoint(across, along);
     Object.assign(game.player, at);
-    expect(game.height - terrainHeight(at.x, at.z)).toBeCloseTo(expected, 6);
+    expect(game.height - fieldLevel).toBeCloseTo(expected, 6);
     ray.ray.origin.set(at.x, fieldLevel + 9.4, at.z);
     const hit = ray.intersectObjects(surfaces, false)[0];
     expect(hit ? hit.point.y - fieldLevel : 0).toBeCloseTo(expected, 4);
@@ -51,7 +51,7 @@ function build() {
 
 test("both wing stairs and both centre routes rise by 50 modeled steps to Jiannan", () => {
   const { sample } = build();
-  for (const x of [-70.5, -4, 4, 86.5]) {
+  for (const x of [-117, -4, 4, 125]) {
     expect(sample(x, 28.85, 0)).toBe(false);
     let z = 27.85;
     for (let i = 1; i <= 50; i++) {
@@ -66,9 +66,9 @@ test("both wing stairs and both centre routes rise by 50 modeled steps to Jianna
   }
 });
 
-test("the 25 seating rows wrap the field, with both ends and the rear ramp meeting grade", () => {
+test("the 25 seating rows wrap the field, above the level track", () => {
   const { sample } = build();
-  for (const x of [-93, -15, 29, 108]) {
+  for (const x of [-144, -93, -15, 29, 108, 167]) {
     let z = 27.85;
     for (let i = 1; i <= 25; i++) {
       const depth = i === 8 || i === 17 ? 1.6 : 0.8;
@@ -77,14 +77,44 @@ test("the 25 seating rows wrap the field, with both ends and the rear ramp meeti
     }
     expect(z).toBeCloseTo(6.25, 6);
   }
-  for (const x of [-98, 114]) {
-    sample(x, 4.5, 3.96);
-    sample(x, 27.4, 0.1584);
-    sample(x, -4, 1.98);
+});
+
+test("the concourse meets the upper street and both wings settle into the bank", () => {
+  const g = new Game();
+  for (let s = -188; s <= 207; s += 0.5) {
+    const at = standPoint(s, 0.01);
+    const rear = standPoint(s, -0.01);
+    const frame = standFrame(at.x, at.z)!;
+    expect(frame.station).toBeCloseTo(s, 5);
+    expect(frame.depth).toBeCloseTo(0.01, 5);
+    g.player.x = at.x;
+    g.player.z = at.z;
+    const ground = terrainHeight(rear.x, rear.z);
+    if (Math.abs(s) > porchSteps[0]!.width / 2)
+      expect(Math.abs(g.height - ground)).toBeLessThan(0.025);
+    if (Math.abs(s) > 10 && s >= -150 && s <= 181)
+      expect(ground).toBeCloseTo(fieldLevel + stand.top, 2);
   }
-  for (const x of [-101.01, 117.01]) sample(x, 5, 0);
-  sample(30, -4, 3.96);
-  sample(30, -8.01, 0);
+  for (const depth of [1, 4, 7, 13, 21, 27]) {
+    for (const edge of [-188, 207]) {
+      const a = standPoint(edge - 0.05, depth),
+        b = standPoint(edge + 0.05, depth);
+      Object.assign(g.player, a);
+      const before = g.height;
+      Object.assign(g.player, b);
+      expect(Math.abs(before - g.height)).toBeLessThan(0.12);
+    }
+  }
+});
+
+test("the five outer and three inner risers reach Jiannan's entrance", () => {
+  const { sample } = build();
+  expect(porchSteps).toHaveLength(8);
+  expect(sample(0, 4.55, 7.92)).toBe(false);
+  for (const [i, depth] of [4.1, 3.75, 3.4, 3.05, 2.7, 1.42, 1.1, 0.8].entries()) {
+    expect(sample(0, depth, 7.92 + 0.14 * (i + 1))).toBe(false);
+  }
+  sample(0, 2.1, 8.62);
 });
 
 test("the raised dais has a closed front, a level top and an open upper stair", () => {
@@ -135,5 +165,8 @@ test("the playable hall has a landable roof and no roof collision on the open te
   };
   expect(roof(0, -6.73)).toBeGreaterThan(fieldLevel + 30);
   expect(roof(0, -36.9)).toBeGreaterThan(fieldLevel + 23);
-  for (const x of [-70.5, -4, 0, 4, 60, 86.5]) expect(roof(x, 16 + bend(x))).toBeUndefined();
+  for (const s of [-117, -4, 0, 4, 60, 125]) {
+    const p = standPoint(s, 16);
+    expect(roofs.surfaces.height(p.x, p.z)).toBeUndefined();
+  }
 });

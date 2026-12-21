@@ -1,3 +1,4 @@
+import { distanceDetail } from "./distance-detail";
 import { sunVector } from "./light-study";
 import * as T from "three";
 import { CSM } from "three/addons/csm/CSM.js";
@@ -33,16 +34,18 @@ function shadows(
     light.shadow.normalBias = [0.015, 0.063, 0.18][i]!;
   }
   scene.remove(sun, sun.target);
-  prepareMaterials(scene, csm, renderer);
-  return csm;
+  const detail = prepareMaterials(scene, csm, renderer);
+  return { csm, detail };
 }
 
 function prepareMaterials(scene: T.Scene, csm: CSM, renderer: T.WebGLRenderer) {
+  const detail = distanceDetail();
   const apply = surfaceMaps(renderer);
   const seen = new Set<T.Material>();
   const register = (root: T.Object3D) =>
     root.traverse((child) => {
       if (!(child instanceof T.Mesh)) return;
+      if (child instanceof T.InstancedMesh) detail.add(child);
       const materials: T.Material[] = Array.isArray(child.material)
         ? child.material
         : [child.material];
@@ -64,6 +67,7 @@ function prepareMaterials(scene: T.Scene, csm: CSM, renderer: T.WebGLRenderer) {
     });
   register(scene);
   scene.userData.lightAddedMeshes = register;
+  return detail;
 }
 export function desktop(
   scene: T.Scene,
@@ -74,7 +78,7 @@ export function desktop(
   const compose = screenPass(renderer, camera);
   if (scene.userData.streamingGate) scene.userData.completeGrass = grass;
   else grass(scene);
-  const csm = shadows(scene, camera, sun, renderer);
+  const { csm, detail } = shadows(scene, camera, sun, renderer);
   // Near shadows follow the player every frame. Reuse the two larger
   // maps briefly on a steady view. Turns, teleports, new meshes and sun
   // changes refresh all three immediately, at their original resolution.
@@ -88,6 +92,7 @@ export function desktop(
   for (const light of distant) light.shadow.autoUpdate = false;
   return (sky: () => void) => {
     camera.updateMatrixWorld();
+    detail.update(camera, renderer.domElement.height);
     const resized = !projection.equals(camera.projectionMatrix);
     if (resized) {
       projection.copy(camera.projectionMatrix);

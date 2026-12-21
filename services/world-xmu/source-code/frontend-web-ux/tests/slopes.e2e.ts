@@ -134,7 +134,7 @@ for (const reverse of [false, true]) {
         },
         { routes, reverse },
       );
-      expect(stats.total).toBe(323);
+      expect(stats.total).toBe(2 * hills.length + hills.filter((s) => !s.walkOnly).length);
       expect(stats.worst).toBeLessThan(0.05);
     },
   );

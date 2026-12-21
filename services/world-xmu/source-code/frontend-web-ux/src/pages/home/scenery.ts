@@ -4,6 +4,7 @@ import { CoastalAsphalt, roadFinish } from "./road-surfaces";
 import { athleticGrounds, onCourt } from "./athletic-grounds";
 import { street } from "./opening";
 import { kindergarten } from "./kindergarten";
+import { nanguang } from "./nanguang";
 import { buildStairs } from "./hillside-steps";
 import { buildDuskDetails } from "./dusk-details";
 import { reservoirGarden } from "./reservoir-garden";
@@ -262,6 +263,7 @@ export function* worldSections(scene: T.Scene, game: Game, high: boolean) {
     reservoirGarden(c);
     yield;
     buildStairs(c);
+    nanguang(c);
     buildDuskDetails(c);
     yield;
     kindergarten(c);

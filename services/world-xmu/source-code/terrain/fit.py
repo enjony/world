@@ -410,7 +410,9 @@ def fit(folder):
     limits, dist = road_masks()
     base, plane, pads, course, cover, off = condition(elev, dist)
     result = solve(base, plane, pads, course, limits, dist, cover, off)
-    return result, ref
+    from jiannan import grade
+
+    return grade(result), ref
 
 
 if __name__ == "__main__":

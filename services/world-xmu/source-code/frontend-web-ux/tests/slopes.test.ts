@@ -43,8 +43,8 @@ test("the map samples every surface part once along its length, including duplic
       [1, 5],
     ]).at(-1)!.s,
   ).toBe(4);
-  expect(hills).toHaveLength(114);
-  expect(hills.filter((s) => !s.walkOnly)).toHaveLength(95);
+  expect(hills).toHaveLength(112);
+  expect(hills.filter((s) => !s.walkOnly)).toHaveLength(94);
   expect(new Set(hills.map((s) => s.area)).size).toBe(5);
   expect(sections.filter((s) => s.id === 152570609).at(-1)!.steps).toBe(true);
 });
@@ -115,6 +115,11 @@ test("the exported GIS register stays synchronized with the survey used for play
   ).text();
   const rows = csv.trimEnd().split("\n").slice(1);
   expect(rows).toHaveLength(sections.length);
+  const listed = rows.map((r) => r.split(",")).filter((r) => r[4] === "small" && r[2] !== "周边");
+  expect(hills).toHaveLength(listed.length);
+  expect(hills.filter((s) => !s.walkOnly)).toHaveLength(
+    listed.filter((r) => r[5] === "drive").length,
+  );
   for (const [i, s] of sections.entries()) {
     const cols = rows[i]!.split(",");
     expect(cols.slice(0, 3)).toEqual([String(s.part), String(s.id), s.area]);
