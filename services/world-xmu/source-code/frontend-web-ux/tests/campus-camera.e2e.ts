@@ -1,3 +1,4 @@
+import { seedSave, stored } from "./local-progress";
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { Game } from "../src/pages/home/game";
@@ -10,10 +11,8 @@ test("landmarks open registered cameras and save a clean photo without moving th
   const state = new Game().snapshot();
   state.player.x += 0.5;
   state.visited = [0];
-  const initial = await (await page.request.get("/api/save")).json();
-  const seed = await page.request.put("/api/save", { data: { revision: initial.revision, state } });
-  expect(seed.ok()).toBe(true);
-  const saved = await (await page.request.get("/api/save")).json();
+  await seedSave(page, state);
+  const saved = { revision: 1, state };
   await page.goto("/campus.html");
   const picker = page.locator("#places");
   await expect(picker).toBeEnabled();
@@ -69,7 +68,7 @@ test("landmarks open registered cameras and save a clean photo without moving th
   await view.keyboard.press("ArrowLeft");
   await view.keyboard.press("f");
   expect(await snapshot()).toEqual(state);
-  expect(await (await view.request.get("/api/save")).json()).toEqual(saved);
+  expect(await stored(view)).toEqual(saved);
   await view.keyboard.press("Escape");
   await expect(view.locator("#hud")).toBeVisible();
   expect(await snapshot()).toEqual(state);

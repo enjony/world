@@ -421,13 +421,29 @@ p {
   color: #c8dde7;
   line-height: 1.6;
 }
+.saveInfo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+#importSave {
+  flex-shrink: 0;
+  padding: 5px 6px;
+  color: #ffdc87;
+  background: transparent;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 #saveStatus {
   text-align: center;
-  margin-bottom: 9px;
   font-size: 12px;
   color: #a7dec9;
 }
-#save:disabled {
+#save:disabled,
+#importSave:disabled {
   opacity: 0.6;
 }
 .buttons button {

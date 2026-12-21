@@ -173,7 +173,6 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
     game.roofSurface = campus.surfaces.height;
     return campus;
   });
-  let autosave: (time: number) => void = () => {};
   let waterTraining: Promise<void> | undefined;
   let retryDock = 0,
     retryMonuments = 0;
@@ -194,12 +193,10 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
     return waterTraining;
   };
   const initialDock = dockRequested() ? loadDock().catch(console.warn) : undefined;
-  void connectSaves(game, async (state) => {
+  const saves = connectSaves(game, async (state) => {
     const { x, z } = state.approachPoint ?? state.player;
     if (state.rooftop && atDockShelter(x, z, 1)) await loadDock();
     else await buildings;
-  }).then((save) => {
-    autosave = save;
   });
   const playerModel = protagonist(scene);
   if (tier === "high") void import("./desktop").catch(() => {});
@@ -208,7 +205,12 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
   if (tier === "mobile") sun.shadow.mapSize.set(768, 768);
   const adapt = resolution(renderer, camera, tier);
   buildWorld(scene, game, tier === "high");
-  const [campus, student] = await Promise.all([buildings, playerModel, initialDock]);
+  const [campus, student, autosave] = await Promise.all([
+    buildings,
+    playerModel,
+    saves,
+    initialDock,
+  ]);
   scene.add(campus.scene);
   canvas.dataset.buildingParts = String(campus.count);
   const updateActors = actors(scene, student);

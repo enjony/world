@@ -1,3 +1,4 @@
+import { stored } from "./local-progress";
 import route from "./route.json" with { type: "json" };
 import { map, spawn } from "../src/pages/home/geography";
 import { stops } from "../src/pages/home/game";
@@ -162,9 +163,7 @@ test("autosave, manual save, and resume in the car and on foot", async ({ page, 
   await page.keyboard.down("Space");
   await page.waitForFunction(() => window.game.speed === 0);
   await page.keyboard.up("Space");
-  await expect
-    .poll(async () => (await (await page.request.get("/api/save")).json()).state?.visited)
-    .toEqual([0]);
+  await expect.poll(async () => (await stored(page))?.state?.visited).toEqual([0]);
   await page.locator("#pause").click();
   const before = await page.evaluate(() => window.game.snapshot());
   await page.locator("#save").click();
@@ -172,46 +171,18 @@ test("autosave, manual save, and resume in the car and on foot", async ({ page, 
   await page.reload();
   await expect(page.locator("#vehicle")).toBeVisible();
   expect(await page.evaluate(() => window.game.snapshot())).toEqual(before);
-  const exitSave = page.waitForResponse(
-    (r) => r.request().method() === "PUT" && r.url().endsWith("/api/save"),
-  );
   await page.keyboard.press("e");
-  expect((await exitSave).ok()).toBe(true);
+  await expect.poll(async () => (await stored(page))?.state?.driving).toBe(false);
   await page.reload();
   await expect(page.locator("#saveStatus")).toContainText("已读取");
   await expect(page.locator("#vehicle")).toBeHidden();
   await expect(page.locator("#count")).toContainText("1 / " + stops.length);
   const other = await browser.newContext();
-  const res = await other.request.get(new URL("/api/save", page.url()).href);
-  expect(await res.json()).toEqual({ revision: 0, state: null });
+  const fresh = await other.newPage();
+  await fresh.goto(new URL("/", page.url()).href);
+  await expect(fresh.locator("#save")).toBeEnabled();
+  expect(await stored(fresh)).toBeNull();
   await other.close();
-});
-
-test("late save never stalls first play or silently overwrites progress", async ({ page }) => {
-  const before = await page.evaluate(() => window.game.snapshot());
-  let release!: () => void;
-  const gate = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  let writes = 0;
-  await page.route("**/api/save", async (r) => {
-    if (r.request().method() !== "GET") {
-      writes++;
-      return r.abort();
-    }
-    await gate;
-    return r.fulfill({ json: { revision: 4, state: { ...before, visited: [2, 5] } } });
-  });
-  await page.reload();
-  await page.waitForFunction(() => performance.getEntriesByName("xmu-playable").length > 0);
-  await page.keyboard.press("e");
-  await expect(page.locator("#vehicle")).toBeVisible();
-  release();
-  await expect(page.locator("#returning")).toBeVisible();
-  await page.locator("#restore").click();
-  await expect(page.locator("#count")).toHaveText("2 / " + stops.length);
-  await expect(page.locator("#vehicle")).toBeHidden();
-  expect(writes).toBe(0);
 });
 
 test("map directions and generated sound controls", async ({ page }) => {

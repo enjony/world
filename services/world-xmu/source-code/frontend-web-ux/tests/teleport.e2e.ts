@@ -1,3 +1,4 @@
+import { stored } from "./local-progress";
 import { expect, test, type Page } from "@playwright/test";
 import { distance, stops, type Point } from "../src/pages/home/game";
 import { centerOfMap, mapScale } from "../src/pages/home/atlas";
@@ -112,11 +113,10 @@ test(`all ${stops.length} landmarks are reachable and revisitable from the trave
     ).toBe(false);
   }
   const end = await page.evaluate(() => window.game.snapshot());
-  await expect
-    .poll(async () => (await (await page.request.get("/api/save")).json()).state)
-    .toEqual(end);
+  await expect.poll(async () => (await stored(page))?.state).toEqual(end);
   await page.reload();
   await expect(page.locator("#saveStatus")).toContainText("已读取");
+  await expect(page.locator("#hud")).toBeVisible();
   expect(await page.evaluate(() => window.game.snapshot())).toEqual(end);
 });
 
@@ -184,9 +184,7 @@ test("compact map stops a moving car, clears held controls, saves it and leaves 
   const state = await page.evaluate(() => window.game.snapshot());
   expect(state.driving).toBe(true);
   expect(distance(state.car, stops[1]!)).toBeLessThan(12);
-  await expect
-    .poll(async () => (await (await page.request.get("/api/save")).json()).state)
-    .toEqual(state);
+  await expect.poll(async () => (await stored(page))?.state).toEqual(state);
   await page.reload();
   await expect(page.locator("#vehicle")).toBeVisible();
   expect(await page.evaluate(() => window.game.snapshot())).toEqual(state);

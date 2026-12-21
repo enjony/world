@@ -54,11 +54,13 @@ On mobile, both views disable multisample antialiasing and cap the internal buff
 
 ## Saves and local storage
 
-The HTTP-only browser cookie associates a profile with an entry in not-code/runtime/game.sqlite. Clearing it or changing browsers or hosts starts a separate profile. The game checks for a save in parallel with startup. Late saves require a choice if the user already moved. It writes changed position, vehicle, camera and discoveries periodically, at transitions and when the page becomes hidden. 保存进度 requests an immediate save. Conflicting revisions protect another tab’s progress. Speed resets to zero on restore.
+Progress stays in this browser’s `localStorage` under `world-xmu:save:v1`. Clearing site data removes it. Other browsers, profiles and hosts have separate saves. Reloading restores the position, vehicle, camera and discoveries once the required surfaces are available. Speed resets to zero. Changed progress saves every three seconds, on key transitions and when the page is hidden. 保存进度 saves immediately, including offline. Storage errors appear in the pause menu. A stale tab stops saving if another tab changes its record.
+
+To bring back a pre-migration save, open the pause menu with Esc or 暂停, select 导入旧存档 in the original browser and confirm the replacement. Only this action requests `GET /api/save`, using the existing HTTP-only profile cookie. The original SQLite record stays intact. Routine saves and reloads contact no save endpoint.
 
 The defaults are HOST=127.0.0.1, PORT=3022 and WORLD_XMU_VITE_PORT=5298. Override WORLD_XMU_DATA_DIRECTORY to set the persistent directory. SERVICE_ROOT locates the service, BUILD_OUTPUT_ROOT selects the build output and BACKEND_VERSION_FILE specifies backend release metadata. WORLD_XMU_ORIGIN optionally sets the canonical URL during build. The server also provides /api/version, /api/health and /api/save.
 
-The [live game](https://world-xmu.leikunx.com/) and [campus sandbox](https://world-xmu.leikunx.com/campus?mode=sandbox) use the same static release. Production saves live outside the release directory. Keep local databases and runtime files out of Git.
+The [live game](https://world-xmu.leikunx.com/) and [campus sandbox](https://world-xmu.leikunx.com/campus?mode=sandbox) use the same static release. Legacy server saves live outside the release directory. Keep local databases and runtime files out of Git.
 
 A failed read retries without blocking play. An interrupted write is acknowledged only when the server advances one revision and returns exactly the submitted state. Changes made offline remain in the current tab until synchronization succeeds.
 

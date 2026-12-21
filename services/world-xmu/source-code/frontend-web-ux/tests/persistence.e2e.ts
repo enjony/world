@@ -1,165 +1,173 @@
 import { expect, test, type Page } from "@playwright/test";
-import type { SaveRecord } from "../../backend-service/save";
+import { saveKey } from "../src/pages/home/persistence";
+import { stored } from "./local-progress";
 
 async function start(page: Page) {
   await page.goto("/");
-  await expect(page.locator("#hud")).toBeVisible();
+  await expect(page.locator("#hud")).toBeVisible({ timeout: 15000 });
   await expect(page.locator("#save")).toBeEnabled();
 }
 
-async function stored(page: Page): Promise<SaveRecord> {
-  return (await page.request.get("/api/save")).json();
+function requests(page: Page) {
+  const calls: string[] = [];
+  page.on("request", (req) => {
+    if (new URL(req.url()).pathname === "/api/save") calls.push(req.method());
+  });
+  return calls;
 }
 
-test("a slow read and write leave the game interactive and keep the newest movement", async ({
+test("fresh, offline, manual, periodic and returning play never request /api/save", async ({
   page,
+  context,
 }) => {
-  test.setTimeout(45_000);
-  let reads = 0,
-    writes = 0;
-  await page.route("**/api/save", async (route) => {
-    // Exercise delays beyond the old 4.5 and 7 second cutoffs.
-    const read = route.request().method() === "GET";
-    if (read ? ++reads === 1 : ++writes === 1)
-      await new Promise((resolve) => setTimeout(resolve, read ? 5300 : 7800));
-    await route.continue();
-  });
-  await page.goto("/");
-  await expect(page.locator("#hud")).toBeVisible();
-  await page.keyboard.press("e");
-  await expect(page.locator("#vehicle")).toBeVisible();
-  await expect.poll(() => writes, { timeout: 12000 }).toBe(1);
-  await page.keyboard.press("e");
-  await expect(page.locator("#vehicle")).toBeHidden();
-  await expect.poll(async () => (await stored(page)).revision, { timeout: 15000 }).toBe(2);
-  expect((await stored(page)).state?.driving).toBe(false);
-  expect([reads, writes]).toEqual([1, 2]);
-  await expect(page.locator("#save")).toBeEnabled();
-});
-
-test("a failed initial read retries, then asks about late progress without writing", async ({
-  page,
-}) => {
+  const calls = requests(page);
   await start(page);
-  const old = await page.evaluate(() => window.game.snapshot());
-  let reads = 0,
-    writes = 0;
-  let resume!: () => void;
-  const gate = new Promise<void>((resolve) => {
-    resume = resolve;
-  });
-  await page.route("**/api/save", async (route) => {
-    if (route.request().method() !== "GET") {
-      writes++;
-      return route.abort();
-    }
-    if (++reads === 1) return route.abort();
-    await gate;
-    await route.fulfill({ json: { revision: 2, state: { ...old, visited: [5, 6] } } });
-  });
-  await page.reload();
-  await expect(page.locator("#hud")).toBeVisible();
-  await page.keyboard.press("e");
-  await expect(page.locator("#vehicle")).toBeVisible();
-  await expect.poll(() => reads).toBe(2);
-  resume();
-  await expect(page.locator("#returning")).toBeVisible();
-  await page.locator("#guest").click();
-  await expect(page.locator("#save")).toBeDisabled();
-  await expect(page.locator("#saveStatus")).toContainText("上次存档保持不变");
-  await expect(page.locator("#vehicle")).toBeVisible();
-  expect(writes).toBe(0);
-});
-
-test("a committed PUT with a lost reply is recognized, including a failed first verification", async ({
-  page,
-}) => {
-  await start(page);
-  let checks = 0;
-  const revisions: number[] = [];
-  await page.route("**/api/save", async (route) => {
-    if (route.request().method() === "GET") {
-      if (++checks === 1) return route.abort();
-    } else {
-      revisions.push(route.request().postDataJSON().revision);
-      if (revisions.length === 1) {
-        expect((await route.fetch()).ok()).toBe(true);
-        return route.abort();
-      }
-    }
-    await route.continue();
-  });
-  await page.keyboard.press("e");
-  await expect.poll(() => checks).toBeGreaterThan(0);
-  expect((await stored(page)).state?.driving).toBe(true);
-  await page.keyboard.press("e");
-  await expect.poll(async () => (await stored(page)).revision, { timeout: 8500 }).toBe(2);
-  expect(revisions).toEqual([0, 1]);
-  expect((await stored(page)).state?.driving).toBe(false);
-  await expect(page.locator("#saveStatus")).toContainText("已保存");
-  await expect(page.locator("#save")).toBeEnabled();
-});
-
-test("a newer save in another page stays intact after a revision conflict", async ({ page }) => {
-  await start(page);
-  const state = await page.evaluate(() => ({ ...window.game.snapshot(), visited: [4] }));
-  expect((await page.request.put("/api/save", { data: { revision: 0, state } })).ok()).toBe(true);
-  await page.keyboard.press("e");
-  await expect(page.locator("#saveStatus")).toContainText("未覆盖");
-  await expect(page.locator("#save")).toBeDisabled();
-  await page.keyboard.press("e");
-  await page.reload();
-  await expect(page.locator("#saveStatus")).toContainText("已读取");
-  expect(await page.evaluate(() => window.game.snapshot().visited)).toEqual([4]);
-  expect(await stored(page)).toEqual({ revision: 1, state });
-});
-
-test("offline driving is saved on reconnect without reloading", async ({ page, context }) => {
-  await start(page);
+  expect(await stored(page)).toBeNull();
   await context.setOffline(true);
   try {
     await page.waitForFunction(() => !navigator.onLine);
     await page.keyboard.press("e");
-    await expect(page.locator("#vehicle")).toBeVisible();
-    await expect(page.locator("#saveStatus")).toContainText("联网后");
-  } finally {
-    await context.setOffline(false);
-  }
-  await expect(page.locator("#saveStatus")).toContainText("已保存");
-  expect((await stored(page)).state?.driving).toBe(true);
-  expect((await stored(page)).revision).toBe(1);
-});
-
-test("offline manual save also works when the player has not moved", async ({ page, context }) => {
-  await start(page);
-  await page.locator("#pause").click();
-  await context.setOffline(true);
-  try {
-    await page.waitForFunction(() => !navigator.onLine);
+    await expect.poll(async () => (await stored(page))?.state?.driving).toBe(true);
+    await page.keyboard.down("w");
+    await page.waitForFunction(() => window.game.visited.has(0));
+    await page.keyboard.up("w");
+    await expect.poll(async () => (await stored(page))?.state?.visited).toContain(0);
+    const before = (await stored(page))!.revision;
+    await expect
+      .poll(async () => (await stored(page))!.revision, { timeout: 6000 })
+      .toBeGreaterThan(before);
+    await page.locator("#pause").click();
     await page.locator("#save").click();
-    await expect(page.locator("#saveStatus")).toContainText("联网后");
+    await expect(page.locator("#saveStatus")).toContainText("已保存到本机");
   } finally {
     await context.setOffline(false);
   }
-  await expect(page.locator("#saveStatus")).toContainText("已保存");
-  expect((await stored(page)).revision).toBe(1);
+  const record = await stored(page);
+  await page.reload();
+  await expect(page.locator("#saveStatus")).toContainText("已读取本机");
+  await expect(page.locator("#vehicle")).toBeVisible();
+  expect(await page.evaluate(() => window.game.snapshot())).toEqual(record!.state);
+  expect(calls).toEqual([]);
 });
 
-test("a lost reply cannot acknowledge a different save at the same next revision", async ({
+test("pagehide saves the final camera change once and skips unchanged frames", async ({ page }) => {
+  await start(page);
+  const snapshot = await page.evaluate(() => {
+    window.game.view += 0.3;
+    window.dispatchEvent(new Event("pagehide"));
+    window.dispatchEvent(new Event("pagehide"));
+    return window.game.snapshot();
+  });
+  expect(await stored(page)).toEqual({ revision: 1, state: snapshot });
+});
+
+test("another tab keeps its newer local progress even after the old tab closes", async ({
   page,
+  context,
 }) => {
   await start(page);
-  const state = await page.evaluate(() => ({ ...window.game.snapshot(), visited: [7] }));
-  let writes = 0;
-  await page.route("**/api/save", async (route) => {
-    if (route.request().method() === "GET") return route.continue();
-    writes++;
-    expect((await page.request.put("/api/save", { data: { revision: 0, state } })).ok()).toBe(true);
-    return route.abort();
-  });
-  await page.keyboard.press("e");
+  const other = await context.newPage();
+  await start(other);
+  await other.keyboard.press("e");
   await expect(page.locator("#saveStatus")).toContainText("未覆盖");
   await expect(page.locator("#save")).toBeDisabled();
-  expect(writes).toBe(1);
-  expect(await stored(page)).toEqual({ revision: 1, state });
+  await page.evaluate(() => {
+    window.game.visited.add(5);
+    window.dispatchEvent(new Event("pagehide"));
+  });
+  await page.close();
+  const record = await stored(other);
+  expect(record?.state?.driving).toBe(true);
+  expect(record?.state?.visited).toEqual([]);
+});
+
+test("invalid or newer data is preserved and does not block play", async ({ page }) => {
+  await page.addInitScript(
+    (key) => localStorage.setItem(key, '{"revision":2,"state":{}}'),
+    saveKey,
+  );
+  await page.goto("/");
+  await expect(page.locator("#hud")).toBeVisible({ timeout: 15000 });
+  await page.keyboard.press("e");
+  await expect(page.locator("#vehicle")).toBeVisible();
+  await expect(page.locator("#saveStatus")).toContainText("原存档保持不变");
+  await expect(page.locator("#save")).toBeDisabled();
+  expect(await stored(page)).toEqual({ revision: 2, state: {} });
+});
+
+test("storage access denied still permits play without a server fallback", async ({ page }) => {
+  const calls = requests(page);
+  await page.addInitScript(() =>
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw new DOMException("blocked", "SecurityError");
+      },
+    }),
+  );
+  await page.goto("/");
+  await expect(page.locator("#hud")).toBeVisible({ timeout: 15000 });
+  await expect(page.locator("#saveStatus")).toContainText("存储不可用");
+  await expect(page.locator("#save")).toBeDisabled();
+  await page.keyboard.press("e");
+  await expect(page.locator("#vehicle")).toBeVisible();
+  expect(calls).toEqual([]);
+});
+
+test("quota errors leave the previous local save intact and allow another attempt", async ({
+  page,
+}) => {
+  const calls = requests(page);
+  await start(page);
+  await page.locator("#pause").click();
+  await page.locator("#save").click();
+  const first = await stored(page);
+  await page.evaluate(() => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function () {
+      Storage.prototype.setItem = write;
+      throw new DOMException("full", "QuotaExceededError");
+    };
+  });
+  await page.locator("#save").click();
+  await expect(page.locator("#saveStatus")).toContainText("未保存");
+  expect(await stored(page)).toEqual(first);
+  await page.locator("#save").click();
+  await expect(page.locator("#saveStatus")).toContainText("已保存");
+  expect((await stored(page))?.revision).toBe(2);
+  expect(calls).toEqual([]);
+});
+
+test("explicit import reads the legacy profile only on demand and requires confirmation", async ({
+  page,
+}) => {
+  const calls = requests(page);
+  await start(page);
+  const state = await page.evaluate(() => ({ ...window.game.snapshot(), visited: [5, 19] }));
+  const previous = await (await page.request.get("/api/save")).json();
+  expect(
+    (await page.request.put("/api/save", { data: { revision: previous.revision, state } })).ok(),
+  ).toBe(true);
+  await page.keyboard.press("e");
+  await expect.poll(async () => (await stored(page))?.state?.driving).toBe(true);
+  await page.locator("#pause").click();
+  const current = await stored(page);
+  expect(calls).toEqual([]);
+  await page.locator("#importSave").click();
+  await page.locator("#guest").click();
+  expect(await stored(page)).toEqual(current);
+  await page.locator("#importSave").click();
+  await page.locator("#restore").click();
+  await expect(page.locator("#menu")).toBeHidden();
+  await expect(page.locator("#count")).toHaveText("2 / 20");
+  expect((await stored(page))?.state).toEqual(state);
+  await page.reload();
+  await expect(page.locator("#saveStatus")).toContainText("已读取本机");
+  await expect(page.locator("#hud")).toBeVisible();
+  await expect(page.locator("#vehicle")).toBeHidden();
+  expect(await page.evaluate(() => window.game.snapshot())).toEqual(state);
+  expect(calls).toEqual(["GET", "GET"]);
+  expect(await (await page.request.get("/api/save")).json()).toEqual({
+    revision: previous.revision + 1,
+    state,
+  });
 });

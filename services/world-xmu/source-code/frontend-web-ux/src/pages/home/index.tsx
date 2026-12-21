@@ -60,9 +60,14 @@ function Menu() {
         <button id="yanwuRail">演武海岸站</button>
       </section>
       <MapCredit />
-      <p id="saveStatus" role="status">
-        正在读取存档…
-      </p>
+      <div className="saveInfo">
+        <p id="saveStatus" role="status">
+          正在读取本机存档…
+        </p>
+        <button id="importSave" disabled>
+          导入旧存档
+        </button>
+      </div>
       <div className="buttons">
         <button id="save" disabled>
           保存进度
@@ -109,11 +114,11 @@ export function Home() {
 function RestoreDialog() {
   return (
     <dialog id="returning">
-      <h2>找到上次的进度</h2>
-      <p>存档在你出发后才到达。读取存档将返回上次的位置。继续本次漫游不会更改原存档。</p>
+      <h2>导入旧版存档？</h2>
+      <p>导入将替换此浏览器中的进度，并返回旧存档的位置。服务器上的旧存档会保留。</p>
       <div className="buttons">
-        <button id="guest">本次不保存</button>
-        <button id="restore">读取存档</button>
+        <button id="guest">取消</button>
+        <button id="restore">确认导入</button>
       </div>
     </dialog>
   );

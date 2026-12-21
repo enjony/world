@@ -1,3 +1,4 @@
+import { saveKey } from "../src/pages/home/persistence";
 import { terrainHeight } from "../src/pages/home/relief";
 import { test, expect } from "@playwright/test";
 test.beforeEach(async ({ page }) => {
@@ -109,28 +110,29 @@ test("建筑载入较慢时，旧存档仍能滑过大南校门再降落", async
   expect(saved.roof).toBeGreaterThan(10);
   expect(saved.state.fallSpeed).toBeLessThan(0.2);
   // Older saves did not store a destination. Their landing must be replanned
-  // using the gate roof even if the save response wins the network race.
+  // using the gate roof even when the local save is available before the buildings.
   delete saved.state.approachPoint;
   delete saved.state.canopyProgress;
-  await page.route("**/api/save", (route) =>
-    route.fulfill({
-      json:
-        route.request().method() === "GET" ? { revision: 3, state: saved.state } : { revision: 4 },
-    }),
+  await page.evaluate(
+    ({ key, state }) => localStorage.setItem(key, JSON.stringify({ revision: 3, state })),
+    { key: saveKey, state: saved.state },
   );
-  const read = page.waitForResponse(
-    (r) => r.url().endsWith("/api/save") && r.request().method() === "GET",
-  );
-  let delayed = false;
+  const campus = Promise.withResolvers<void>();
   await page.route("**/assets/siming.glb", async (route) => {
-    await (await read).finished();
-    delayed = true;
+    await campus.promise;
     await route.continue();
   });
-  await page.reload();
+  const requested = page.waitForRequest("**/assets/siming.glb");
+  const reload = page.reload({ waitUntil: "commit" });
+  try {
+    await requested;
+    await reload;
+    await expect(page.locator("#save")).toBeDisabled();
+  } finally {
+    campus.resolve();
+  }
   await expect(page.locator("#saveStatus")).toContainText("已读取");
   await page.waitForFunction(() => window.game && !window.game.flying && window.game.canopy === 0);
-  expect(delayed).toBe(true);
   const landed = await page.evaluate(() => {
     const g = window.game;
     return { roof: g.roofHeight!(g.player.x, g.player.z), height: g.height, ...g.player };

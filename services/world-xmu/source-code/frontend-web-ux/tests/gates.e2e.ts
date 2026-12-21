@@ -1,3 +1,4 @@
+import { seedSave, stored } from "./local-progress";
 import { expect, test } from "@playwright/test";
 import { writeFile } from "node:fs/promises";
 import { gatePoint, gates } from "../src/pages/home/gates";
@@ -12,11 +13,7 @@ test("每处校门三机位可切换，浏览保留存档并可从门外步行�
   });
   const seed = new Game().snapshot();
   seed.visited = [1];
-  const initial = await (await page.request.get("/api/save")).json();
-  const seeded = await page.request.put("/api/save", {
-    data: { revision: initial.revision, state: seed },
-  });
-  expect(seeded.ok()).toBe(true);
+  await seedSave(page, seed);
   await page.setViewportSize({ width: 1440, height: 900 });
   const first = gates[0]!;
   await page.goto("/?quality=high&gate=" + first.id + "&angle=3");
@@ -62,7 +59,7 @@ test("每处校门三机位可切换，浏览保留存档并可从门外步行�
       await page.locator("#nextView").click();
     }
     expect(await snapshot()).toEqual(start);
-    if (!i) expect((await (await page.request.get("/api/save")).json()).state).toEqual(seed);
+    if (!i) expect((await stored(page))?.state).toEqual(seed);
     await depart.click();
     await expect(page.locator("#hud")).toBeVisible();
     const after = await snapshot();
@@ -101,9 +98,7 @@ test("每处校门三机位可切换，浏览保留存档并可从门外步行�
   }
   await writeFile(info.outputPath("walks.json"), JSON.stringify(walks, null, 2));
   const end = await snapshot();
-  await expect
-    .poll(async () => (await (await page.request.get("/api/save")).json()).state, { timeout: 8500 })
-    .toEqual(end);
+  await expect.poll(async () => (await stored(page))?.state, { timeout: 8500 }).toEqual(end);
   expect(errors).toEqual([]);
 });
 
