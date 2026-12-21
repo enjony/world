@@ -1,0 +1,6 @@
+interface:
+  display_name: "Set up World"
+  short_description: "Run World XMU locally and verify a contributor checkout"
+  default_prompt: "Use $setup-project to prepare my World checkout, run the game locally and verify that I can contribute."
+policy:
+  allow_implicit_invocation: false

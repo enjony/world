@@ -1,6 +1,8 @@
 # World XMU 项目技能
 
-在 `world` 或 `services/world-xmu` 目录打开 Codex。以下命令从 `services/world-xmu` 运行。每个技能的 `agents/openai.yaml` 都显式设置了 `policy.allow_implicit_invocation: true`。Codex 可以按任务描述选用技能，也可以用 `$技能名` 指定。启用技能不等于运行脚本、上传图片或发布游戏。
+在 `world` 或 `services/world-xmu` 目录打开 Codex。首次参与开发时，输入 [`$setup-project`](skills/setup-project/SKILL.md) 即可从仓库根目录安装依赖、验证构建并启动本地游戏。此技能仅在显式调用时运行，无需 Azure 权限。
+
+下方 18 个图形和测试技能可以按任务描述自动选用，也可以用 `$技能名` 指定。它们的示例命令从 `services/world-xmu` 运行。启用技能不等于运行脚本、上传图片或发布游戏。
 
 ## 来源与版本
 
@@ -20,7 +22,7 @@
 
 - 城市沙盘技能用于 Blender 建模与地理、镜头、场景和动作核验。网页交互和游玩验证仍用 Three.js 与 Playwright。
 
-- 项目收录 18 个技能。未收录的上游同级技能仅作扩展参考。保留游戏现有的 Bun、Vite、Three.js r187 和 WebGL 2 环境。r184、r186 或 WebGPU 示例需要先核对 API。技能资源独立于网页构建和运行时。
+- 未收录的上游同级技能仅作扩展参考。保留游戏现有的 Bun、Vite、Three.js r187 和 WebGL 2 环境。r184、r186 或 WebGPU 示例需要先核对 API。技能资源独立于网页构建和运行时。
 - 游戏总控使用项目内的技能表和测试命令。画质与玩法说明按本地资产、现有项目结构调整，省略了检查本机密钥的脚本和远程资产恢复流程。
 - `img2threejs` 保留可编辑的单图程序化建模流程，使用 Python 3.10+ 和 Node.js 18+。未安装跨项目安装器、外部模型服务或可选领域插件。单张照片无法证实背面结构或真实尺寸。
 - 浏览器回放复用项目的 Playwright 依赖。视觉对比工具使用项目内独立的 Python 环境。两者都不增加网页下载量。

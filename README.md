@@ -10,6 +10,10 @@ Start at the [water training base in 情人谷](https://world-xmu.leikunx.com/?p
 
 ## Run locally
 
+**New contributors** can clone [this repository](https://github.com/leikunx/world) or their fork, open the checkout in Codex and type `$setup-project`. The [setup skill](services/world-xmu/.agents/skills/setup-project/SKILL.md) installs dependencies, verifies the build and checks the local game and API. You can also follow the steps below without Codex. Local development requires no Azure access.
+
+For model work, follow [Blender setup for Windows and macOS](services/world-xmu/.agents/skills/setup-project/references/blender.md). If Git on Windows checks out the root skill link as text, open `services/world-xmu` in Codex to use `$setup-project`.
+
 Use Bun 1.4.2. Each service owns its dependencies and lockfile. Run the following from the repository root.
 
 ```sh
