@@ -6,7 +6,7 @@ import json
 import sys
 import numpy as np
 from fit import sample_path
-from survey import DATA, X0, Z0, STEP, COLS, ROWS, ROADS, TAGS, TUNNEL, PONDS, HAIYUN, TRACK
+from survey import SITES, DATA, X0, Z0, STEP, COLS, ROWS, ROADS, TAGS, TUNNEL, PONDS, HAIYUN, TRACK
 
 OUTPUT = DATA / "terrain"
 
@@ -103,8 +103,12 @@ def publish(y):
                 # Reference the separate deck design, not the bathymetry below.
                 kind = "footbridge" if id in (308027982, 300926349) else "viaduct"
                 if id == 308027982:
-                    u = s / s[-1]
-                    arr = (1 - u) * arr[0] + u * arr[-1] + 0.04 + 4 * u * (1 - u) * 8.1
+                    # Continuous stringer grade, excluding vertical riser faces.
+                    bridge = SITES["baicheng"]
+                    rise = np.asarray(bridge["fraction"])
+                    s = np.linspace(0, bridge["length"], len(rise))
+                    base = np.where(s < s[-1] / 2, arr[0], arr[-1]) + bridge["paving"]
+                    arr = base + (bridge["crest"] - base) * rise
                 else:
                     arr[:] = 11.2 if id == 300926349 else 14.2
             diff = np.diff(arr)

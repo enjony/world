@@ -73,7 +73,7 @@ export const gates: Gate[] = [
     yaw: 0.113,
     width: 36,
     height: 14,
-    note: "朝向白城沙滩与白城天桥，沿校内道路可前往上弦场。",
+    note: "出校门后向左沿高架桥下步行，沿红色台阶上白城天桥。过桥可到白城沙滩。",
   },
   {
     id: "haibin",

@@ -19,6 +19,9 @@ type Survey = {
 // Imported from the saved Blender meshes. Streets keep their calibrated
 // grades, bridge widths and cut points to preserve routes and existing saves.
 function campusRoad(id: number, points: Outline): Outline {
+  // Continue the last flight to the paved beach path. Share this endpoint
+  // with the walking surface, aerial clearance test and mini-map.
+  if (id === 308027982) return [...points, [-277.3, 216.8]];
   // A straight line between the two survey nodes cuts through all four
   // columns. Pass between the first granite step and the balustrade.
   if (id === 425103825) {

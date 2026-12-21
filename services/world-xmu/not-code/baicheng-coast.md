@@ -32,3 +32,11 @@
 [地形](terrain.md)、沙地、海面、小地图和下载地图使用相同的海侧边缘。东侧岸线接近南北走向，潮线网格需要按局部岸线角度换算横向距离。[回归测试](../source-code/frontend-web-ux/tests/baicheng-coast.test.ts)检查了两端接缝、沙滩宽度、步行与乘船切换、行人路线及旧存档。旧存档中的人物若因水线变化落在水里，恢复进度时会自动乘船。被水线淹到的车辆会尝试在附近寻找可以安全下车的位置。
 
 Contains modified Copernicus Sentinel data (2025–2026). © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。
+
+## 从白城校门步行过桥
+
+进入[白城校门](https://world-xmu.leikunx.com/?gate=baicheng)，选择「从校门出发」。面朝沙滩，出门后向左转，从高架下方的红色台阶上桥。顺着白色护栏转弯，走下另一侧台阶就到海边步道。桥上可以停下、存档或原路返回。
+
+弯道取自 [OpenStreetMap 308027982](https://www.openstreetmap.org/way/308027982)，结合[白城天桥实景照片](http://www.fj.chinanews.com.cn/news/2023/2023-09-30/533758.html)和原有白城参考图辨认斜拉索与栏杆。游戏把中心线末端延伸到沙滩步道。两端各 72 个踏面、约 57 米的全长及桥顶 15.3 米的游戏标高均为适配场景的设计值，实际级数和高程仍待实测。
+
+[可行走表面](../source-code/frontend-web-ux/src/pages/home/baicheng-walk.ts)、踏面、栏杆与离线坡度表共用沿曲线的距离和高度变化。坡度表记录连续梁面，行人脚下逐级取高。车辆从环岛路穿过时仍按路面取高。沙盘的 [Blender 脚本](../source-code/blender/baicheng.py)使用沙盘自己的相对高程。[双向测试](../source-code/frontend-web-ux/tests/baicheng-walk.e2e.ts)从实际校门入口出发，途经桥顶存档点，返回时再核对下方两幅车道的净空。

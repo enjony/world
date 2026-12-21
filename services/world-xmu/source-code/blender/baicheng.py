@@ -236,7 +236,7 @@ def build(folder, data):
     # True level treads follow the curved edges. A narrow contrasting strip
     # follows each leading edge rather than spanning the straight chord.
     for start, direction in ((0, 1), (N, -1)):
-        for j in range(58):
+        for j in range(72):
             a = start + direction * 4 * j
             b = a + direction * 4
             h = centers[b].z + 0.006
@@ -244,7 +244,7 @@ def build(folder, data):
             step(a, a + direction, h - 0.004, h + 0.009, "踏步")
 
     foundations = []
-    for station in (0.174, 0.85):
+    for station in (0.174, 0.87):
         cap = at(round(station * N), 0, -0.90)
         foot = Vector((cap.x, cap.y, -0.27))
         bridge.post(foot, cap, 0.425, "箱梁", 0.36, 32)
@@ -306,7 +306,7 @@ def build(folder, data):
     obj["photos"] = "west-34, west-35, west-36, west-48"
     obj["length_m"] = length
     obj["notes"] = (
-        "引道延至沙滩步道，南侧梁底局部抬高 0.62 m，南墩移至全长的 85%。道路净空为沙盘模型估计。"
+        "引道延至沙滩步道，南侧梁底局部抬高 0.62 m，南墩移至全长的 87%。道路净空为沙盘模型估计。"
     )
     obj["road_envelopes"] = json.dumps(report)
     print(

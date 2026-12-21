@@ -105,21 +105,24 @@ class Input {
       boating,
       this.g.underground,
       this.g.onRoof,
+      this.g.onFootbridge,
       this.g.approachingRoof,
     ]
       .map(Number)
       .join("");
     if (state !== this.lastMode) {
       const wasBoat = this.world.dataset.travel === "water";
-      this.world.dataset.surface = this.g.onRoof
-        ? "roof"
-        : this.g.underground
-          ? "tunnel"
-          : flying
-            ? "air"
-            : boating
-              ? "water"
-              : "ground";
+      this.world.dataset.surface = this.g.onFootbridge
+        ? "bridge"
+        : this.g.onRoof
+          ? "roof"
+          : this.g.underground
+            ? "tunnel"
+            : flying
+              ? "air"
+              : boating
+                ? "water"
+                : "ground";
       this.lastMode = state;
       this.world.dataset.travel = mode
         ? "car"
@@ -142,7 +145,7 @@ class Input {
       const flightAction = falling ? "复飞" : flying ? "降落" : "腾云";
       el("flight").querySelector("span")!.textContent = flightAction;
       el("flight").title = flightAction + " (F)";
-      el("bike").hidden = mode || boating || falling || this.g.onRoof;
+      el("bike").hidden = mode || boating || falling || this.g.onRoof || this.g.onFootbridge;
       const bikeAction = flying ? (biking ? "背包" : "飞翼") : biking ? "下摩托" : "摩托";
       el("bike").querySelector("span")!.textContent = bikeAction;
       el("bike").title = bikeAction + " (B)";
@@ -188,7 +191,7 @@ class Input {
         action.title = label + " (F)";
       }
     }
-    el("location").textContent = closest.name;
+    el("location").textContent = this.g.onFootbridge ? "白城天桥" : closest.name;
     const roadGrade = Math.round(
       100 * this.g.groundGrade(this.g.subject.yaw) * (this.g.speed < 0 ? -1 : 1),
     );
@@ -209,7 +212,8 @@ class Input {
               : "喷气背包"
             : boating
               ? "水上摩托"
-              : gradeLabel || (biking ? "摩托" : closest.en.toUpperCase())) +
+              : gradeLabel ||
+                (this.g.onFootbridge ? "天桥步行" : biking ? "摩托" : closest.en.toUpperCase())) +
       (this.g.height > 1 ? "  ·  ↑ " + Math.round(this.g.height) + " m" : "");
     el("count").textContent = this.g.visited.size + " / " + stops.length;
     guide(this.g, this.goal, this.waypoint);
@@ -310,7 +314,9 @@ class Input {
       }
       if (this.g.teleport(gatePoint(gate, 0, 4), -gate.yaw)) {
         el("endView").click();
-        this.finishTravel(gate.name + " · 步行出发");
+        this.finishTravel(
+          gate.id === "baicheng" ? "出校门左转，沿红色台阶上白城天桥" : gate.name + " · 步行出发",
+        );
       }
     };
     el("visitDock").onclick = () => {

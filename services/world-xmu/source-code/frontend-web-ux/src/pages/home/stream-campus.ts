@@ -106,6 +106,7 @@ export function streamCampus(
     releaseGate(campus.temporary);
     campus.temporary.length = 0;
     game.obstacles = collision.obstacles;
+    game.footbridge = collision.footbridge;
     scene.add(...stagedScene.children.slice());
     delete scene.userData.streamingGate;
     delete scene.userData.completeGrass;

@@ -1,3 +1,4 @@
+import type { BaichengWalk } from "./baicheng-walk";
 import { stairSurface } from "./hillside-steps";
 import { kindergartenSurface, onEntranceSteps } from "./kindergarten-steps";
 import { pathHeight, trailLevels } from "./reservoir-path";
@@ -58,6 +59,7 @@ export class Game {
     if (this.boating) return "靠岸后可骑摩托";
     if (this.falling) return "请先重新腾云";
     if (this.onRoof) return "屋顶只能步行或腾云";
+    if (this.onFootbridge) return "白城天桥请步行通过";
     this.biking = !this.biking;
     this.inflation = 0;
     this.speed = this.stride = 0;
@@ -141,16 +143,36 @@ export class Game {
       !this.onOverpass
     );
   }
+  // An upper level is serialized as a flag. Re-sample the current geometry
+  // after loading, distinguishing the tunnel crossing and the beach footbridge.
   onOverpass = false;
+  footbridge?: BaichengWalk;
+  get onFootbridge() {
+    return (
+      this.onOverpass && !this.driving && !!this.footbridge?.deck(this.player.x, this.player.z)
+    );
+  }
   get height() {
     const { x, z } = this.subject;
     if (this.flightY !== undefined) return this.flightY;
     if (this.roofY !== undefined) return this.roofY;
     if (this.boatY !== undefined) return this.boatY;
+    if (this.onOverpass && !this.driving) {
+      const deck = this.footbridge?.deck(x, z);
+      if (deck) return deck.y;
+    }
     return this.underground ? tunnelFloor : groundLevel(x, z);
   }
   get canEnter() {
-    if (this.flying || this.onRoof || this.boating || this.underground || this.biking) return false;
+    if (
+      this.flying ||
+      this.onRoof ||
+      this.boating ||
+      this.underground ||
+      this.biking ||
+      this.onFootbridge
+    )
+      return false;
     return distance(this.player, this.car) < 4.95;
   }
 
@@ -180,6 +202,7 @@ export class Game {
   }
   private collides(x: number, z: number, r: number, height: number, allowWater: boolean) {
     if (height === 0) {
+      if (this.footbridge?.obstructs(x, z, r)) return true;
       if (this.driving && onEntranceSteps(x, z, r)) return true;
       if (mooringBlocked(x, z, r) || (this.driving && dockHeight(x, z) !== undefined)) return true;
       if (
@@ -349,6 +372,10 @@ export class Game {
   toggleFlight() {
     if (this.driving) return "请先下车再腾云";
     if (this.underground) return "请走出隧道再腾云";
+    if (!this.flying) {
+      const span = this.footbridge?.deck(this.player.x, this.player.z, 1.67);
+      if (span && (!this.onFootbridge || span.t < 0.24)) return "请先走出桥下再腾云";
+    }
     if (this.falling) {
       // Re-engage only the original powered vehicle. Accelerate smoothly even
       // when a last-second go-around begins below normal flight clearance.
@@ -647,6 +674,7 @@ export class Game {
 
   interact() {
     if (this.onRoof) return "请先从屋顶腾云离开";
+    if (this.onFootbridge) return "请先走下白城天桥";
     if (this.biking) return this.toggleBike();
     if (this.flying) return "请先降落再上车";
     if (this.boating) return "请先靠岸再上车";
@@ -772,6 +800,12 @@ export class Game {
       if (player) saved = { ...saved, player, boating: false, biking: false, firstPerson: false };
     }
     const insideTunnel = inPassage(saved.player.x, saved.player.z) && !saved.onOverpass;
+    const onFootbridge =
+      !!saved.onOverpass &&
+      !saved.biking &&
+      !saved.driving &&
+      saved.flightY === undefined &&
+      !!this.footbridge?.deck(saved.player.x, saved.player.z);
     const surface = waterHeight(saved.player.x, saved.player.z);
     if (
       !saved.driving &&
@@ -800,6 +834,7 @@ export class Game {
       saved.flightY === undefined &&
       !saved.driving &&
       !insideTunnel &&
+      !onFootbridge &&
       ((surface !== undefined) !== !!saved.boating ||
         this.blocked(saved.player.x, saved.player.z, saved.player.yaw))
     ) {
@@ -813,7 +848,8 @@ export class Game {
     this.firstPerson = !!saved.firstPerson;
     this.outfit = saved.outfit ?? 0;
     this.daylight = saved.daylight ?? 0;
-    this.onOverpass = saved.onOverpass === true;
+    this.onOverpass =
+      onFootbridge || (!!saved.onOverpass && inPassage(saved.player.x, saved.player.z));
     if (saved.flightY !== undefined) {
       const water = saved.fallSpeed === undefined ? undefined : this.waterBelow();
       const { x, z } = this.player;
@@ -958,6 +994,7 @@ export class Game {
   groundGrade(heading: number) {
     if (this.flying || this.underground || this.onRoof || this.boating) return 0;
     const { x, z } = this.subject;
+    if (this.onFootbridge) return this.footbridge!.grade(x, z, heading);
     if (dockHeight(x, z) !== undefined) return 0;
     return slopeAlong(x, z, heading);
   }
@@ -995,6 +1032,27 @@ export class Game {
       }
       this.stride += Math.hypot(actor.x - oldX, actor.z - oldZ) * 2.48;
       return -1;
+    }
+    // Walk through an open end, stay between the rails even on the bend,
+    // and hand off to the ground only at the opposite landing or on return.
+    // A car, bike or pedestrian already on the lower road keeps that level.
+    if (!step && this.onFootbridge) {
+      this.stride = 0;
+      return -1;
+    }
+    if (this.footbridge && !this.driving && !this.biking && !this.boating && step) {
+      const move = this.footbridge.step(actor, dx, dz, this.onFootbridge);
+      if (move) {
+        if (!move.above && this.blocked(move.x, move.z, actor.yaw)) {
+          this.speed = 0;
+          return -1;
+        }
+        actor.x = move.x;
+        actor.z = move.z;
+        this.onOverpass = move.above;
+        this.stride += 2.48 * Math.hypot(actor.x - oldX, actor.z - oldZ) * Math.hypot(1, slope);
+        return this.discover();
+      }
     }
     if (!this.blocked(actor.x + dx, actor.z + dz, actor.yaw)) {
       actor.x += dx;

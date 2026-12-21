@@ -1,18 +1,13 @@
 import * as T from "three";
 import { Campus } from "./campus";
-import { road, terrainHeight } from "./relief";
+import { terrainHeight } from "./relief";
 
-// The mapped centre line stops above the last flight. Extend that flight a few
-// metres along the beach path. Widths and heights are estimates from the photos.
+import { BaichengWalk, segments as steps, stairs } from "./baicheng-walk";
+
 export function baichengBridge(c: Campus) {
-  const path = road(308027982);
-  const deck = new T.CatmullRomCurve3([
-    ...path.map(([x, z]) => new T.Vector3(x, 0, z)),
-    new T.Vector3(-277.3, 0, 216.8),
-  ]);
-  const length = deck.getLength();
-  const from = terrainHeight(...path[0]!);
-  const to = terrainHeight(-277.3, 216.8);
+  const walk = new BaichengWalk();
+  c.game.footbridge = walk;
+  const deck = walk.curve;
   const radius = 1.26;
   const white = "#f1f2ed",
     metal = "#9aadb2",
@@ -26,8 +21,7 @@ export function baichengBridge(c: Campus) {
     deck.getTangentAt(t, tangent);
     p.x -= tangent.z * side;
     p.z += tangent.x * side;
-    const u = Math.abs(t - 0.5);
-    p.y = from * (1 - t) + to * t + 0.04 + 8.1 * (1 - 4 * u * u) + offset;
+    p.y = walk.level(t) + offset;
     return p;
   }
   function beam(a: T.Vector3, b: T.Vector3, r: number, color: string, shape = tube) {
@@ -49,7 +43,7 @@ export function baichengBridge(c: Campus) {
   }
   c.place();
   c.base = 0;
-  const steps = 180;
+
   const pos: number[] = [],
     indices: number[] = [],
     colors: number[] = [];
@@ -88,20 +82,48 @@ export function baichengBridge(c: Campus) {
   mesh.receiveShadow = mesh.castShadow = true;
   c.scene.add(mesh);
 
-  // The two flights flatten out into a continuous crown. Horizontal full-depth
-  // treads intersect the inclined slab below, without cutting the balustrade.
+  // Join tread corners on the actual curved cross sections. Overlapping
+  // axis-aligned boxes would poke through the inside of the first bend.
+  const treadVertices: number[] = [],
+    treadColors: number[] = [],
+    treadIndex: number[] = [];
+  const clay = new T.Color("#a75b41"),
+    nose = new T.Color("#d59768"),
+    sideTone = new T.Color("#854b37");
+  function face(a: T.Vector3, b: T.Vector3, d: T.Vector3, e: T.Vector3, tint: T.Color) {
+    const start = treadVertices.length / 3;
+    for (const v of [a, b, d, e]) {
+      treadVertices.push(v.x, v.y, v.z);
+      treadColors.push(tint.r, tint.g, tint.b);
+    }
+    treadIndex.push(start, start + 1, start + 2, start + 2, start + 3, start);
+  }
   for (const direction of [1, -1]) {
     const t = (s: number) => (direction > 0 ? s : 1 - s);
-    for (let i = 0; i < 58; i++) {
-      const u = t((i + 0.5) / steps),
-        p = at(u);
-      const d = deck.getTangentAt(u);
-      c.place(p.x, p.z, Math.atan2(-d.z, d.x));
-      c.box(0, p.y - 0.058, 0, length / steps + 0.077, 0.31, 2.29, "#a75b41");
-      c.box(-direction * 0.14, p.y + 0.105, 0, 0.052, 0.019, 2.28, "#d59768");
+    for (let i = 0; i < stairs; i++) {
+      const a = t(i / steps),
+        b = t((i + 1) / steps);
+      const y = walk.tread(direction === 1 ? i : steps - i - 1);
+      const low = walk.level(a) - 0.014;
+      const left = at(a, -1.14).setY(y),
+        right = at(a, 1.14).setY(y);
+      const leftEnd = at(b, -1.14).setY(y),
+        rightEnd = at(b, 1.14).setY(y);
+      const l = left.clone().lerp(leftEnd, 0.16),
+        r = right.clone().lerp(rightEnd, 0.16);
+      // Keep the upper normals on both flights pointing up.
+      if (direction === 1) face(left, right, r, l, nose);
+      else face(right, left, l, r, nose);
+      if (direction === 1) face(l, r, rightEnd, leftEnd, clay);
+      else face(r, l, leftEnd, rightEnd, clay);
+      const ll = left.clone().setY(low),
+        rr = right.clone().setY(low);
+      face(ll, rr, right, left, sideTone);
+      face(ll, left, leftEnd, leftEnd.clone().setY(low), sideTone);
+      face(rr, right, rightEnd, rightEnd.clone().setY(low), sideTone);
     }
-    c.place();
-    const base = t(0.174),
+    // Keep the seaward support on the verge, beyond the 12 m carriageway.
+    const base = t(direction === 1 ? 0.174 : 0.13),
       support = at(base, 0, -0.89);
     beam(
       support.clone().setY(terrainHeight(support.x, support.z) - 0.24),
@@ -111,11 +133,18 @@ export function baichengBridge(c: Campus) {
       column,
     );
     c.solid(support.x, support.z, 0.82, 0.82, support.y - terrainHeight(support.x, support.z));
-    for (let i = 0; i < 8; i++) {
-      const p = at(t(i / steps));
-      c.solid(p.x, p.z, 2.19, 2.19, 2.35);
-    }
   }
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute("position", new T.Float32BufferAttribute(treadVertices, 3));
+  geometry.setAttribute("color", new T.Float32BufferAttribute(treadColors, 3));
+  geometry.setIndex(treadIndex);
+  geometry.computeVertexNormals();
+  const flights = new T.Mesh(
+    geometry,
+    new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }),
+  );
+  flights.castShadow = flights.receiveShadow = true;
+  c.scene.add(flights);
 
   const highRail = new T.MeshLambertMaterial({ color: rail });
   for (const side of [-1, 1]) {

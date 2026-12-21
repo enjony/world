@@ -15,9 +15,25 @@ import {
 import { artsApproach } from "../frontend-web-ux/src/pages/home/haibin-plan.ts";
 import { artsWalk } from "../frontend-web-ux/src/pages/home/arts-plan.ts";
 import { east, west } from "../frontend-web-ux/src/pages/home/relief.ts";
+import {
+  BaichengWalk,
+  crest,
+  paving,
+  segments,
+} from "../frontend-web-ux/src/pages/home/baicheng-walk.ts";
+// Send a dimensionless rise profile. The fit will sample the new grid at
+// each landing and must not inherit endpoint heights from the previous run.
+const bridge = new BaichengWalk();
+const baicheng = {
+  crest,
+  paving,
+  length: bridge.length,
+  fraction: Array.from({ length: segments + 1 }, (_, i) => bridge.fraction(i / segments)),
+};
 console.log(
   JSON.stringify({
     mooring,
+    baicheng,
     jiannan: { hall, stand, sections },
     map,
     artsApproach,

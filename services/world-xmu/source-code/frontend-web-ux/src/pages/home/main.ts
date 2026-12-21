@@ -143,6 +143,7 @@ function follow(
       under
         ? Math.abs(cz - tunnelZ(cx)) > 3.52 || y > tunnelFloor + 3.94 || y < tunnelFloor + 0.3
         : clearance < 0.28 ||
+          game.footbridge?.cameraBlocked(cx, cz, y) ||
           (game.onRoof || game.approachingRoof
             ? y < (game.roofSurface?.(cx, cz) ?? 0) + 0.25
             : (game.flying && y < (game.roofHeight?.(cx, cz) ?? 0) + 0.35) ||

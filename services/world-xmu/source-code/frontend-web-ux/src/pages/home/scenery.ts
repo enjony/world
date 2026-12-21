@@ -21,7 +21,7 @@ import { sportsHalls } from "./sports-halls";
 import { panorama } from "./panorama";
 import { baichengBridge } from "./baicheng-bridge";
 import { beachZ } from "./beach-profile";
-import { graded } from "./relief";
+import { terrainHeight, graded } from "./relief";
 import { valley } from "./valley";
 import { eastCampus } from "./east-campus";
 import { passages } from "./passages";
@@ -48,7 +48,13 @@ function bridge(c: Campus, w: number, points: Outline, deck: number, id: number)
     for (let i = 0; i < len; i += 35) {
       const support = c.project(i - len / 2, 0);
       if (Math.abs(support.x + 283) < 18) continue;
-      c.add(post, i - len / 2, deck * 0.5, 0, 1.1, deck, 1.1, "#bfbeb2");
+      // Move the pier within its carriageway, clear of the curved stair
+      // and the path that runs underneath the taller span.
+      const entrance = Math.abs(support.x + 259.2) < 0.2 && Math.abs(support.z - 177.6) < 0.2;
+      const offset = entrance ? Math.sign(Math.cos(a)) * 2.31 : 0;
+      c.add(post, i - len / 2, deck * 0.5, offset, 1.1, deck, 1.1, "#bfbeb2");
+      if (entrance)
+        c.solid(i - len / 2, offset, 2.12, 2.12, deck - terrainHeight(support.x, support.z));
     }
     c.place();
   });
