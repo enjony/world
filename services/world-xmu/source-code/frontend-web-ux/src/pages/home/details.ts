@@ -26,32 +26,6 @@ export function contact(root: T.Group, width: number, length: number) {
   root.add(mesh);
 }
 
-export function decal(
-  root: T.Group,
-  word: string,
-  y: number,
-  z: number,
-  w: number,
-  h: number,
-  background: string,
-) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 384;
-  canvas.height = 112;
-  const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = background;
-  ctx.fillRect(0, 0, 384, 112);
-  ctx.fillStyle = "#fff7d8";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.font = "bold 78px sans-serif";
-  ctx.fillText(word, 192, 61, 363);
-  const map = new T.CanvasTexture(canvas);
-  map.colorSpace = T.SRGBColorSpace;
-  const mesh = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map }));
-  mesh.position.set(0, y, z);
-  root.add(mesh);
-}
 export function enamel(mat: T.MeshPhongMaterial, glass: boolean) {
   mat.shininess = 90;
   mat.specular.setHex(0xe7efee);
