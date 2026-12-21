@@ -1,7 +1,9 @@
 import { protagonist } from "./hero";
 import { coachwork } from "./vehicle";
-import { terrainHeight, slopeAlong, tunnelZ, tunnelYaw } from "./relief";
+import { stairSurface } from "./hillside-steps";
+import { terrainHeight, slopeAlong, tunnelZ, tunnelYaw, tunnelFloor } from "./relief";
 import { elevation } from "./geography";
+import { beachZ } from "./beach-profile";
 import { surfaceHeight } from "./paving";
 import { contact } from "./details";
 import { createSportWheels } from "./sport-wheels";
@@ -77,7 +79,15 @@ export function pedestrians(scene: T.Scene) {
     [469, 318, 1.6, 12, 3],
     [-987, -215, 1.13, 38, 6],
   ] as const;
-  const beachEnd = lanes.length * 4 + 126;
+  // Each walk is about 26 m long. Sample its local shoreline heading
+  // once, so the bend by the east end stays clear of the waves.
+  const beachWalks = Array.from({ length: 126 }, (_, i) => {
+    const x = -248 + ((i * 47) % 174);
+    const z = beachZ(x) - 13 - ((i * 31) % 58) * 0.66;
+    const yaw = Math.atan2(24, beachZ(x + 12) - beachZ(x - 12));
+    return { x, z, yaw, dx: 0.21 * Math.sin(yaw), dz: 0.21 * Math.cos(yaw) };
+  });
+  const beachEnd = lanes.length * 4 + beachWalks.length;
   const people = paths.flatMap(([x, z, yaw, span, n], lane) =>
     Array.from({ length: n }, (_, j) => ({
       x,
@@ -103,15 +113,16 @@ export function pedestrians(scene: T.Scene) {
     for (let i = 0; i < beachEnd; i++) {
       const phase = (t * (1.12 + 0.08 * (i % 4)) + i * 147.17) % 246;
       const along = Math.abs(phase - 123) - 60;
-      const x =
-          i >= 24 ? -248 + ((i * 47) % 174) + along * 0.21 : lanes[i % lanes.length]! + along * 0.9,
-        z =
-          i >= 24
-            ? 257 + (x + 230) * 0.46 + ((i * 31) % 58)
-            : -510 + (lanes[i % lanes.length]! + 745) * 0.425 + along * 0.38 + (i % 2 ? 5.8 : -5.8);
-      node.rotation.y = phase < 123 ? -1.98 : 1.16;
+      const path = beachWalks[i - lanes.length * 4];
+      const lane = lanes[i % lanes.length]!;
+      const x = path ? path.x + path.dx * along : lane + along * 0.9;
+      const z = path
+        ? path.z + path.dz * along
+        : -510 + (lane + 745) * 0.425 + along * 0.38 + (i % 2 ? 5.8 : -5.8);
+      node.rotation.y = path ? path.yaw - (phase < 123 ? Math.PI : 0) : phase < 123 ? -1.98 : 1.16;
       const step = Math.sin(phase * 4.9),
-        y = 0.77 + Math.abs(step) * 0.038;
+        y =
+          stairSurface(x, z, terrainHeight(x, z) + elevation(x, z)) + 0.77 + Math.abs(step) * 0.038;
       pedestrianPose(segment, x, y, z, step, node.rotation.y);
     }
     for (const p of people) {
@@ -125,7 +136,7 @@ export function pedestrians(scene: T.Scene) {
       pedestrianPose(
         segment,
         x,
-        photo && p.x === -987 ? -80 : 0.77 + Math.abs(step) * 0.038,
+        photo && p.x === -987 ? -80 : terrainHeight(x, z) + 0.77 + Math.abs(step) * 0.038,
         z,
         step,
         node.rotation.y,
@@ -137,7 +148,14 @@ export function pedestrians(scene: T.Scene) {
       const z = tunnelZ(x) + (i % 2 ? 1 : -1) * (1.51 + 0.87 * Math.sin(3.65 * i));
       node.rotation.y = -Math.PI / 2 - tunnelYaw + (phase < 1028 ? Math.PI : 0);
       const step = Math.sin(phase * 3.98);
-      pedestrianPose(segment, x, 0.79 + Math.abs(step) * 0.04, z, step, node.rotation.y);
+      pedestrianPose(
+        segment,
+        x,
+        tunnelFloor + 0.79 + Math.abs(step) * 0.04,
+        z,
+        step,
+        node.rotation.y,
+      );
     }
     mesh.instanceMatrix.needsUpdate = true;
   };
@@ -189,7 +207,7 @@ function pedestrianPose(
   for (const s of [-1, 1]) {
     segment(
       x + s * (0.046 + step * 0.14),
-      y * 0.5,
+      y - 0.385,
       z + s * (-0.105 + step * 0.06),
       0.162,
       0.777,

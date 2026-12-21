@@ -6,6 +6,7 @@ import {
   blockOutline,
   eastPaths,
 } from "./east-plan";
+import { artsApproach } from "./haibin-plan";
 import { terrainHeight, grid, tunnelYaw, tunnelZ } from "./relief";
 import { map, type Outline } from "./geography";
 import { distance, Game, stops, type Point } from "./game";
@@ -148,7 +149,7 @@ function drawBase(c: CanvasRenderingContext2D) {
   }
   c.lineJoin = "round";
   c.lineCap = "round";
-  for (const [id, w, , p] of map.roads) {
+  for (const [id, w, , p] of [...map.roads, artsApproach]) {
     c.setLineDash(id === 151338217 || id === 152575078 ? [15, 8] : []);
     c.beginPath();
     for (const [x, z] of p) c.lineTo(x, z);

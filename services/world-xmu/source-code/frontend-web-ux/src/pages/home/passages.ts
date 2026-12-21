@@ -1,7 +1,7 @@
 import * as T from "three";
 import { canopy, flowers } from "./plants";
 import { Campus, roof, post } from "./campus";
-import { road, tunnelYaw, tunnelZ, terrainHeight } from "./relief";
+import { road, tunnelYaw, tunnelZ, terrainHeight, tunnelFloor } from "./relief";
 import { segments } from "./terrain";
 import { paintings } from "./furong-art";
 import { noise } from "./noise";
@@ -100,7 +100,10 @@ function equipment(c: Campus, length: number, pitch: number) {
     const x = -length / 2 + (i + 0.5) * pitch;
     c.box(x, 4.31, 0, 1.11, 0.16, 0.33, "#525455");
     const point = c.project(x, 0);
-    emit.setMatrixAt(i, new T.Matrix4().makeRotationY(c.axis).setPosition(point.x, 4.214, point.z));
+    emit.setMatrixAt(
+      i,
+      new T.Matrix4().makeRotationY(c.axis).setPosition(point.x, tunnelFloor + 4.214, point.z),
+    );
     c.box(x + 0.67, 4.415, 0, 0.042, 0.045, 1.6, "#505259");
     for (const side of [-1, 1]) {
       c.box(x + 0.67, 4.553, 0.6 * side, 0.033, 0.27, 0.033, "#48494f");
@@ -332,7 +335,7 @@ function furong(c: Campus) {
     end = 805.4;
   const length = (end - start) / Math.cos(tunnelYaw);
   const middle = (start + end) / 2;
-  c.base = 0;
+  c.base = tunnelFloor;
   c.place(middle, tunnelZ(middle), tunnelYaw);
   const pitch = length / 186;
   shell(c, length, pitch);
@@ -347,7 +350,7 @@ function furong(c: Campus) {
 export function passages(c: Campus) {
   furong(c);
   portalBuilding(c);
-  c.lot = "凌云隧道";
+  c.lot = c.scene.userData.recordLot ? "凌云隧道" : "";
   const path = road(152575078);
   segments(path, (x, z, length, a) => {
     c.place(x, z, a);
@@ -388,7 +391,7 @@ export function passages(c: Campus) {
 // sits above the bore, leaving the pedestrian passage unobstructed below.
 function portalBuilding(c: Campus) {
   c.lot = "芙蓉隧道西口上盖 · 560033609";
-  c.base = 6.55;
+  c.base = tunnelFloor + 6.55;
   c.place(-189.15, -121.95, 0.195);
   c.box(0, 3.62, 0, 14.92, 7.24, 13.25, "#e5decb");
   c.box(0, 7.33, 0, 15.34, 0.28, 13.71, "#e1daca");

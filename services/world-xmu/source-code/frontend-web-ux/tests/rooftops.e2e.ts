@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { tunnelYaw, tunnelZ } from "../src/pages/home/relief";
+import { tunnelYaw, tunnelZ, tunnelFloor } from "../src/pages/home/relief";
 
 for (const mobile of [false, true]) {
   test.describe(mobile ? "touch" : "keyboard", () => {
@@ -80,7 +80,7 @@ for (const mobile of [false, true]) {
       }, start);
       expect(Math.abs(midway.x - 187)).toBeLessThan(1);
       expect(midway.under).toBe(true);
-      expect(midway.y).toBe(0);
+      expect(midway.y).toBe(tunnelFloor);
       await expect(canvas).toHaveAttribute("data-surface", "tunnel");
       await expect(canvas).toHaveAttribute("data-pose", "Bike");
       await expect(page.locator("#flight")).toBeHidden();

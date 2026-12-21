@@ -1,3 +1,5 @@
+import { GradedPaving, footing } from "./graded-paving";
+import { terrainHeight } from "./relief";
 import { Campus, disk } from "./campus";
 
 // Way 565178510 is a land-use polygon. These are roof traces within the
@@ -55,7 +57,10 @@ function block(c: Campus, [x, z, w, d, a, floors]: Wing, modern = false, curve =
     h = pitch * floors;
   c.place(x, z, a);
   c.solid(0, 0, w, d, h + 0.58);
-  if (!c.scene.userData.recordLot) return;
+  if (!c.scene.userData.recordLot) {
+    footing(c, w, d, c.base!, 0.3);
+    return;
+  }
   c.box(0, h / 2 - 0.15, 0, w, h + 0.3, d, modern ? "#52616b" : blue);
   c.box(0, h + 0.14, 0, w + 0.92, 0.32, d + 0.98, coping);
   c.box(0, h + 0.32, 0, w - 1.1, 0.095, d - 1.19, shade);
@@ -107,6 +112,8 @@ function atrium(c: Campus) {
   // Two curved towers around an open arrival court. Recesses divide the crowns.
   for (const sign of [-1, 1]) {
     c.lot = "厦门软件园一期 · " + (sign < 0 ? "弧形西楼" : "弧形东楼");
+    if (!c.scene.userData.recordLot)
+      c.base = sign < 0 ? terrainHeight(1030.033, 315.146) : terrainHeight(1088.214, 315.426);
     for (let j = 0; j < 9; j++) {
       const a = sign * (0.149 + j * 0.172);
       const x = 1059.2 + 43.6 * Math.sin(a),
@@ -139,14 +146,27 @@ function atrium(c: Campus) {
   c.add(disk, 0, 0.33, 0, 6.5, 0.13, 8.88, "#597e7b");
 }
 function approach(c: Campus) {
-  c.lot = "厦门软件园一期 · 西侧入口";
+  const record = c.scene.userData.recordLot;
+  // The gate is a single rigid structure. Its road and curbs follow the
+  // sloping approach independently, with the portal feet set into the bank.
+  c.lot = record ? "厦门软件园一期 · 西侧入口" : "";
+  if (!record) c.base = terrainHeight(987.9, 477.9);
+  const road = new GradedPaving(c);
   c.place(987.9, 477.9, -Math.PI / 2 - 0.11);
-  c.box(0, 0.036, -9, 13.94, 0.14, 41.6, "#807f78");
-  c.box(0, 0.084, -9, 0.14, 0.094, 41.6, "#e1c15e");
-  for (const s of [-1, 1]) {
-    c.box(s * 6.69, 0.134, -9, 0.36, 0.22, 41, white);
-    c.box(s * 5.64, 0.103, -9, 0.115, 0.039, 41, coping);
-    for (let j = 0; j < 3; j++) c.box(s * 4.83, 0.147, -2.51 * j, 0.106, 0.043, 1.32, coping);
+  // Reach the edge of the mapped cross street (way 127162296) at x≈972.
+  // End the wide throat at the first bend, so its curb never crosses a lane.
+  const start = record ? 11.8 : 16.9;
+  const end = record ? -29.8 : -19.8;
+  const middle = (start + end) / 2;
+  const run = start - end;
+  const lift = record ? 0 : -0.075;
+  road.box(0, 0.036 + lift, middle, 13.94, 0.14, run, "#807f78");
+  road.box(0, 0.084 + lift, middle, 0.14, 0.094, run, "#e1c15e");
+  for (const side of [-1, 1]) {
+    road.box(side * 6.69, 0.134 + lift, middle, 0.36, 0.22, run - 0.6, white);
+    road.box(side * 5.64, 0.103 + lift, middle, 0.115, 0.039, run - 0.6, coping);
+    for (let j = 0; j < 3; j++)
+      road.box(side * 4.83, 0.147 + lift, -2.51 * j, 0.106, 0.043, 1.32, coping);
   }
   c.box(8.19, 4.81, 0, 4.84, 9.82, 1.83, white, 0, -0.221);
   c.solid(7.61, 0, 4.56, 1.89, 10.32);
@@ -160,16 +180,30 @@ function approach(c: Campus) {
   c.add(disk, 8.96, 8.45, 0.962, 0.456, 0.085, 0.456, "#af3826", 0, 0, Math.PI / 2);
   c.box(8.96, 8.03, 0.978, 1.16, 0.164, 0.16, "#316489");
   for (const [ax, az, bx, bz] of [
-    [1007, 476, 1058, 463],
+    [1007, record ? 476 : 480, 1058, 463],
     [1058, 463, 1062, 372],
     [1058, 463, 1072, 521],
     [1062, 372, 1059, 354],
   ] as const) {
     c.place((ax + bx) / 2, (az + bz) / 2, Math.atan2(bx - ax, bz - az));
     const L = Math.hypot(bx - ax, bz - az);
-    c.box(0, 0.023, 0, 7.65, 0.11, L + 4, "#888680");
-    for (let j = -1; j <= 1; j += 2) c.box(j * 3.75, 0.097, 0, 0.21, 0.21, L, white);
+    road.box(0, record ? 0.023 : -0.032, 0, 7.65, 0.11, L + 4, "#888680");
+    for (const side of [-1, 1]) {
+      // Keep the west side of the junction open on both through lanes.
+      const skip = !record && ax === 1058 && side * (bz - az) < 0 ? 4.8 : 0;
+      const trim = !record && bx === 1058 ? 4.8 : 0;
+      road.box(
+        side * 3.75,
+        record ? 0.097 : 0.047,
+        (skip - trim) / 2,
+        0.21,
+        0.21,
+        L - trim - skip,
+        white,
+      );
+    }
   }
+  road.finish();
 }
 export function softwarePark(c: Campus) {
   const old = c.base;
@@ -177,15 +211,30 @@ export function softwarePark(c: Campus) {
   atrium(c);
   east.forEach((wing, i) => {
     c.lot = "厦门软件园一期 · 南区 " + (i + 1);
+    if (!c.scene.userData.recordLot) c.base = terrainHeight(wing[0], wing[1]);
     block(c, wing);
   });
+  // Each connected group has one Blender origin (models/manifest.json).
+  // Reuse those levels across every wing to keep the floor slabs aligned.
+  const origins = [
+    [1184.415, 127.976],
+    [1314.843, 119.495],
+    [1291.429, 177.384],
+    [1217.539, 226.743],
+    [1081.532, 209.173],
+  ] as const;
   north.forEach((wings, i) => {
+    if (!c.scene.userData.recordLot) {
+      const [x, z] = origins[i]!;
+      c.base = terrainHeight(x, z);
+    }
     c.lot = "厦门软件园一期 · 北区 " + (i + 1);
     wings.forEach((w) => block(c, w, true));
   });
   approach(c);
   // Preserve the original campus planting sequence outside this garden.
   const seed = c.seed;
+  c.base = undefined;
   c.place();
   for (let k = 0; k < 12; k++) {
     const z = 363 + k * 8.73;

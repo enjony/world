@@ -1,4 +1,6 @@
 import { map, distanceToSegment, inside, type Pair } from "./geography";
+import { eastPaths } from "./east-plan";
+import { artsApproach } from "./haibin-plan";
 import { gatePaths } from "./gate-paving";
 
 type RoadEdge = { a: Pair; b: Pair; width: number; id: number };
@@ -6,8 +8,16 @@ const cells = new Map<number, RoadEdge[]>();
 const cell = (n: number) => Math.floor(n / 32);
 const key = (x: number, z: number) => x * 256 + z;
 
-// The same segments drive surface height and the cutouts at road junctions.
-for (const [id, width, bridge, path] of [...map.roads, ...gatePaths]) {
+// One inventory for the terrain paint, pedestrian contact, vegetation mask
+// and junction cutouts. The synthetic links are not OSM way IDs.
+export const surfaceRoads: typeof map.roads = [
+  ...map.roads,
+  ...gatePaths,
+  artsApproach,
+  ...eastPaths.map((p, i): (typeof map.roads)[number] => [-201 - i, 7.5, 0, p]),
+];
+
+for (const [id, width, bridge, path] of surfaceRoads) {
   if (bridge) continue;
   const margin = width / 2 + 3;
   for (let i = 1; i < path.length; i++) {
@@ -36,7 +46,14 @@ export function crossesRoad(x: number, z: number, except: number, margin: number
 }
 
 export function isFootpath(id: number, width: number) {
-  return width < 4 || (id < 0 && width < 5);
+  return (
+    width < 4 ||
+    (id < 0 && width < 5) ||
+    id === 127162237 ||
+    id === 1319649931 ||
+    id === 1444709496 ||
+    id === 1444709498
+  );
 }
 
 export function surfaceHeight(x: number, z: number) {

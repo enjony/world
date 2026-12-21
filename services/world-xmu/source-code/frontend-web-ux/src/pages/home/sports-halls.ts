@@ -1,3 +1,4 @@
+import { terrainHeight } from "./relief";
 import { type Campus, disk, roof } from "./campus";
 
 // The two halls appear on the illustrated campus plan but have no OSM
@@ -66,6 +67,7 @@ function mingpei(c: Campus) {
 }
 
 function pool(c: Campus) {
+  c.base = terrainHeight(-1240, -150);
   c.lot = "王清明游泳馆";
   // Local +z faces the road and courts. The curved canopy and stairs are
   // along the far side, behind the elevated open-air pool.
@@ -163,7 +165,7 @@ function pool(c: Campus) {
 
 export function sportsHalls(c: Campus) {
   const base = c.base;
-  c.base = 0;
+  c.base = terrainHeight(-1140, -234);
   mingpei(c);
   pool(c);
   c.place();

@@ -1,3 +1,4 @@
+import { guideEntries, walkFromScene } from "./scene-guide";
 import { gameTitle } from "../../shared/site";
 import { artsWalk, artsCourt } from "./arts-plan";
 import { dockOrigin, dockHeading } from "./training-dock";
@@ -275,18 +276,26 @@ class Input {
         厦门软件园一期: [{ x: 979, z: 477 }, 1.66, -0.15],
         大南校门公交场站: [{ x: -774.268, z: -555.198 }, 2.35, -0.09],
       };
-      const point = start[name] ?? start[name.split(" · ")[0]!];
+      const entry = guideEntries.get(name)?.entry;
+      const point = entry
+        ? walkFromScene(entry, Number(el("sceneGuide").dataset.angle))
+        : (start[name] ?? start[name.split(" · ")[0]!]);
       if (!point) return;
       if (this.g.driving) {
         el("endView").click();
         this.notify("请先下车，再步行出发");
         return;
       }
-      if (this.g.teleport(...point)) {
+      if (this.g.teleport(point[0], point[1], point[2])) {
         el("endView").click();
         this.finishTravel(
-          name === "艺术学院 · 穿楼通道" ? "沿通道直走，出楼右转去东区校门" : name + " · 步行出发",
+          name === "艺术学院 · 穿楼通道"
+            ? "沿通道直走，出楼右转去东区校门"
+            : (entry?.name ?? name) + " · 步行出发",
         );
+      } else {
+        el("endView").click();
+        this.notify("附近没有步行落点，请换一个视角");
       }
     };
     const visitGate = el("visitGate");
@@ -393,6 +402,7 @@ class Input {
         "拖动环顾，C 回正。WASD 移动，Shift 加速，M 小地图。F 腾云，再按 F 自动开伞降落，落地前可按 F 复飞。B 骑摩托，空中切换飞翼和喷气背包。空格上升，Q 下降，V 切换人称。入水自动上艇。E 上下车，空格刹车。";
     this.refreshOptions();
     this.menu.showModal();
+    this.menu.scrollTop = 0;
   };
   moveStick = (e: PointerEvent) => {
     if (this.pointer !== e.pointerId) return;

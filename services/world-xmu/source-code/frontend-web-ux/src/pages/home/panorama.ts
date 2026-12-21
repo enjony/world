@@ -1,10 +1,14 @@
 import * as T from "three";
 import { Campus, disk, post, roof, round, ridge } from "./campus";
 import { canopy } from "./plants";
+import { terrainHeight } from "./relief";
+import { waterLevels } from "./heightmap";
 import { studyLight } from "./light-study";
 import { span, map, distanceToSegment, type Outline } from "./geography";
 import { segments } from "./terrain";
 import { inGateApproach } from "./gate-clearance";
+import { GradedPaving } from "./graded-paving";
+import { markedLane } from "./kindergarten-bank";
 
 // Additional scenery outside the campus. These background elements are purely
 // visual and do not alter the saved routes or collision layer.
@@ -12,6 +16,7 @@ export function panorama(c: Campus) {
   c.place();
   c.base = 0;
   sanctuary(c);
+  c.base = 0;
   mountain(c);
   waterfront(c);
   skyline(c);
@@ -49,6 +54,7 @@ function pavilion(c: Campus, y: number, r: number) {
 }
 function sanctuary(c: Campus) {
   // Keep the real pond footprint. Low granite parapets have a recessed rail.
+  c.base = waterLevels[164548746];
   const shore = map.water.find(([id]) => id === 164548746)![1];
   segments([...shore, shore[0]!], (x, z, len, a) => {
     c.place(x, z, a);
@@ -64,6 +70,7 @@ function sanctuary(c: Campus) {
     c.place(-853, -703, -0.37);
     const foot = c.project(s * 23, 13);
     c.place(foot.x, foot.z, -0.37);
+    c.base = terrainHeight(foot.x, foot.z);
     for (let i = 0; i < 3; i++) c.box(0, 0.24 + i * 0.48, 0, 7 - i, 0.48, 7 - i, "#b0a693");
     for (let i = 0; i < 9; i++) {
       const y = 1.4 + 2.21 * i,
@@ -96,6 +103,7 @@ function sanctuary(c: Campus) {
     if (id < 164548742 || id > 164548750) continue;
     const { x, z, w, d } = span(p);
     c.place(x, z, -0.37);
+    c.base = terrainHeight(x, z);
     const r = Math.max(w, d) * 0.52;
     pavilion(c, h + 1, r);
     if (id === 164548747 || id === 164548750) {
@@ -115,6 +123,7 @@ function sanctuary(c: Campus) {
       )
     )
       continue;
+    c.base = terrainHeight(x, z);
     tree(c, x, z, 5 + 8 * c.rnd());
   }
 }
@@ -125,11 +134,16 @@ function mountain(c: Campus) {
     const rise = Math.max(0, -z - 929);
     const profile = Math.max(0, 1 - ((x + 817) / 522) ** 2);
     const peak = 0.87 + 0.082 * Math.sin(x / 32 + z / 67) + 0.043 * Math.sin(x / 14 - z / 32);
-    return profile * Math.min(rise * 0.78, 227, Math.max(0, (610 - rise) * 0.93)) * peak;
+    const distant = profile * Math.min(rise * 0.78, 227, Math.max(0, (610 - rise) * 0.93)) * peak;
+    // The inner hillside now belongs to the same height field as the paths.
+    return Math.max(terrainHeight(x, z), distant * T.MathUtils.smoothstep(rise, 185, 360));
   };
   const g = new T.PlaneGeometry(1044, 620, 86, 60).rotateX(-Math.PI / 2).translate(-817, 0, -1237);
   const pos = g.getAttribute("position");
   for (let i = 0; i < pos.count; i++) pos.setY(i, height(pos.getX(i), pos.getZ(i)) - 1);
+  // The canopy and steps use the actual height field within its extent.
+  // Suppress the old coarse surface there so it cannot cover the new mesh.
+  for (let i = 0; i < pos.count; i++) if (pos.getZ(i) > -1240) pos.setY(i, -4);
   g.computeVertexNormals();
   c.scene.add(new T.Mesh(g, new T.MeshLambertMaterial({ color: "#436139" })));
   for (let i = 0; i < 1900; i++) {
@@ -205,7 +219,7 @@ function waterfront(c: Campus) {
   for (const [id, w, raised, p] of map.roads) {
     if (!raised || id === 152446094 || id === 152446096 || p[0]![0] > -350 || p[0]![1] < -300)
       continue;
-    const y = 7.61;
+    const y = id === 300926349 ? 11.2 : 14.2;
     segments(p, (x, z, len, a) => {
       c.place(x, z, a);
       for (const s of [-1, 1]) {
@@ -273,6 +287,7 @@ function waterfront(c: Campus) {
   const lightsMesh = new T.InstancedMesh(new T.BoxGeometry(), material, lights.length);
   lights.forEach((m, i) => lightsMesh.setMatrixAt(i, m));
   c.scene.add(lightsMesh);
+  const paint = new GradedPaving(c);
   for (const [id, w, , p] of map.roads) {
     if (id !== 1329802045 && id !== 1329802046) continue;
     segments(p, (x, z, len, a) => {
@@ -284,6 +299,9 @@ function waterfront(c: Campus) {
         const at = c.project(u, v);
         if (at.x < -230) continue;
         const h = 6 + c.rnd() * 3;
+        // The exposed retaining wall directly borders the north lanes.
+        // Preserve the flanking trees and the palms across the boulevard.
+        if (id === 1329802045 && at.x > -197 && at.x < -130) continue;
         if (!inGateApproach(at, 2)) tree(c, u, v, h, id === 1329802046);
         if (id === 1329802045)
           for (let j = 0; j < 4; j++) {
@@ -293,11 +311,19 @@ function waterfront(c: Campus) {
               c.add(canopy, x, 1, z, 5, 2.5, 1, "#6d893e", j);
           }
       }
+      if (markedLane(id, x)) {
+        // The divided road below the kindergarten has three lanes each way.
+        for (const side of [-1, 1])
+          for (let i = 2.5; i < len - 1.5; i += 8)
+            paint.box(i - len / 2, -0.01, (side * w) / 6, 3, 0.013, 0.15, "#f3eee2");
+        return;
+      }
       for (let j = -1; j <= 1; j++)
         for (let i = 0; i < len - 3; i += 7)
           c.box(i - len / 2, 0.018, j * 3, 2.75, 0.013, 0.125, "#f3eee2");
     });
   }
+  paint.finish();
   c.place();
 }
 function skyline(c: Campus) {
@@ -313,6 +339,7 @@ function skyline(c: Campus) {
     if (id !== 564921671 && id !== 564921672) continue;
     const { x, z } = span(p);
     c.place(x, z, 1.17);
+    c.base = terrainHeight(x, z);
     c.add(disk, 0, 6.8, 0, 52, 13.6, 39, "#a4a8a4");
     for (let j = 0; j < 4; j++) c.add(disk, 0, 3 + j * 3.58, 0, 52.35, 1.48, 39.4, "#4a6f89");
     // Tapering steel ribs follow each elliptical floor of the curtain wall.

@@ -1,7 +1,6 @@
 import { expect, test } from "bun:test";
 import { gates, gatePoint } from "../src/pages/home/gates";
 import { inGateApproach } from "../src/pages/home/gate-clearance";
-import { haibinApproach } from "../src/pages/home/gate-paving";
 import { distanceToSegment, map } from "../src/pages/home/geography";
 import { grid, terrainHeight } from "../src/pages/home/relief";
 import { surfaceHeight } from "../src/pages/home/paving";
@@ -34,13 +33,14 @@ test("clear the seafront hedge and roadside trunks while retaining the flanking 
   expect(inGateApproach({ x: -1108.1, z: -17.2 }, 2)).toBe(false);
 });
 
-test("the flat Haibin approach joins the hill texture and crosses the gate", () => {
+test("the entire sloped Haibin approach crosses the gate on the terrain grid", () => {
   const [, width, , route] = map.roads.find(([id]) => id === 166300027)!;
-  const [start, edge] = haibinApproach(route, width);
+  const [start, edge] = route;
   const { x, z } = gates.find((g) => g.id === "haibin")!;
   expect(start).toEqual(route[0]);
   expect(edge![1] + width / 2).toBeLessThanOrEqual(grid.z + grid.step * grid.rows);
-  expect(terrainHeight(...edge!)).toBeLessThan(0.001);
+  expect(terrainHeight(x, z)).toBeCloseTo(11.8, 1);
+  expect(terrainHeight(...edge!)).toBeGreaterThan(terrainHeight(...start!) + 6);
   expect(distanceToSegment(x, z, start!, edge!)).toBeLessThan(0.4);
 });
 

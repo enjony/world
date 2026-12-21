@@ -1,4 +1,5 @@
 import siming from "./siming.json" with { type: "json" };
+import { baichengCoast, coastalOutlines } from "./baicheng-coast";
 import { shoreline } from "./shoreline";
 import { dockHeight } from "./training-dock";
 import layout from "../../../../../data/osm/white-layout.json" with { type: "json" };
@@ -19,8 +20,26 @@ type Survey = {
 export const map = {
   ...siming,
   ...layout,
+  ...coastalOutlines(siming.land as Outline, siming.sand as Outline[]),
+  // At the west portal the surveyed line crosses a vertical cut. Take the
+  // pavement around the front of the headwall, leaving the bore clear.
+  roads: (siming.roads as Survey["roads"]).map(([id, w, b, points]) => [
+    id,
+    w,
+    b,
+    id === 155228882 ? [points[0]!, [-206.5, -109], [-206.5, -122], ...points.slice(1)] : points,
+  ]),
   water: (siming.water as Survey["water"]).map(shoreline),
 } as unknown as Survey;
+// A saved position may have changed from beach to water or vice versa.
+// Compare the actual rings so unrelated invalid positions still fail validation.
+export function changedBeach(x: number, z: number) {
+  return (
+    x >= baichengCoast[0]![0] &&
+    x <= baichengCoast.at(-1)![0] &&
+    inside(siming.land as Outline, x, z) !== inside(map.land, x, z)
+  );
+}
 export const furong = map.water.find(([id]) => id === 177695044)![1];
 export const reservoir = map.water.find(([id]) => id === 152570681)![1];
 // Foot saves on the former grassy point now belong on the water. Keep
@@ -29,7 +48,8 @@ const formerBank = (siming.water as Survey["water"]).find(([id]) => id === 15257
 export function wasInletSpur(x: number, z: number) {
   return inside(reservoir, x, z) && !inside(formerBank, x, z);
 }
-export const lakeLevel = 41;
+import { lakeLevel, furongLevel } from "./heightmap";
+export { lakeLevel, furongLevel };
 // Ground, picking and flight keep references to the same outer rings.
 const islands = new Map<Outline, Outline[]>();
 for (const [id, ring] of map.water) {
@@ -91,7 +111,7 @@ export function edgeDistance(points: Outline, x: number, z: number) {
 // Match the three rendered water planes in atmosphere.ts. Ornamental ponds
 // keep their original solid banks. Never treat the map's edge as a shore.
 const waters = [
-  { outline: furong, level: 0.013, ...span(furong) },
+  { outline: furong, level: furongLevel + 0.013, ...span(furong) },
   { outline: reservoir, level: lakeLevel + 0.018, ...span(reservoir) },
 ];
 export function waterHeight(x: number, z: number) {
@@ -141,7 +161,10 @@ export const spawn = {
 };
 
 import { standHeight } from "./shangxian";
+import { diningHeight, lawHeight } from "./haibin-plan";
 import { artsHeight } from "./arts-plan";
 export function elevation(x: number, z: number) {
+  if (x > 140 && x < 173 && z > 214 && z < 240) return diningHeight(x, z);
+  if (x > 241 && x < 249 && z > 241 && z < 253) return lawHeight(x, z);
   return x > 410 && x < 510 && z > 370 && z < 410 ? artsHeight(x, z) : standHeight(x, z);
 }

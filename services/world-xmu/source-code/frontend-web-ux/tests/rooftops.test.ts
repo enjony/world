@@ -1,3 +1,7 @@
+import { gradeBuildings } from "../src/pages/home/building-grades";
+import { Campus } from "../src/pages/home/campus";
+import { southHall } from "../src/pages/home/jiannan";
+import { fieldLevel } from "../src/pages/home/heightmap";
 import { expect, test } from "bun:test";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -20,6 +24,22 @@ test("parachutes land and relaunch on every modeled building footprint in the re
   const file = Bun.file(new URL("../public/assets/siming.glb", import.meta.url));
   const { scene } = await new GLTFLoader().parseAsync(await file.arrayBuffer(), "");
   const roofs = roofMap();
+  const count = gradeBuildings(scene);
+  expect(count).toBeGreaterThan(190000);
+  // The terrain-dependent Jiannan entrance and stands share the new stair mesh.
+  const hall = new Campus(new T.Scene(), new Game());
+  hall.base = fieldLevel;
+  hall.lot = "OSM 560033573";
+  hall.sign = () => {};
+  southHall(hall);
+  const material = new T.MeshBasicMaterial();
+  for (const [geometry, items] of hall.bins) {
+    const selected = items.filter((item) => item.rooftop);
+    if (!selected.length) continue;
+    const mesh = new T.InstancedMesh(geometry, material, selected.length);
+    selected.forEach(({ matrix }, i) => mesh.setMatrixAt(i, matrix));
+    roofs.index(mesh);
+  }
   scene.traverse((node) => {
     if (node instanceof T.InstancedMesh) roofs.index(node);
   });
@@ -129,7 +149,7 @@ test("walk on pitched tiles, stop before the edge, and return to the street by m
   g.roofHeight = () => 0;
   g.restore(roof);
   expect(g.onRoof).toBe(false);
-  expect(g.height).toBe(0);
+  expect(g.height).toBe(terrainHeight(g.player.x, g.player.z));
 });
 
 test("an aborted approach releases the roof and a changed model cannot leave a floating pilot", () => {
@@ -148,5 +168,5 @@ test("an aborted approach releases the roof and a changed model cannot leave a f
   g.restore(glide);
   advance(g, 540);
   expect(g.onRoof || g.biking || g.flying).toBe(false);
-  expect(g.height).toBe(0);
+  expect(g.height).toBe(terrainHeight(g.player.x, g.player.z));
 });

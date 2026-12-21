@@ -1,9 +1,10 @@
 import * as T from "three";
 import { map, type Outline } from "./geography";
-import { gatePaths } from "./gate-paving";
+import { surfaceRoads } from "./paving";
+import { gridHeights, grid } from "./heightmap";
 
 // One pixel per two metres. This stays on the GPU, independent of the HUD.
-function plantingMask() {
+function plantingMask(scene: T.Scene) {
   const canvas = document.createElement("canvas");
   canvas.width = 1620;
   canvas.height = 855;
@@ -21,6 +22,7 @@ function plantingMask() {
   ctx.lineJoin = ctx.lineCap = "round";
   ctx.lineWidth = 2;
   for (const polygon of [
+    ...(scene.userData.pavedAreas ?? []),
     ...map.sand,
     ...map.water.map((w) => w[1]),
     ...map.fields.map((f) => f[1]),
@@ -37,7 +39,7 @@ function plantingMask() {
       path(island);
       ctx.fill();
     }
-  for (const [, width, bridge, road] of [...map.roads, ...gatePaths]) {
+  for (const [, width, bridge, road] of surfaceRoads) {
     if (bridge) continue;
     path(road);
     ctx.lineWidth = width + 2.3;
@@ -97,7 +99,17 @@ const plant = `
   float wind=sin(dot(root,vec2(.94,.52))+seconds*2.3);
   transformed.xz=mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*position.xz;
   transformed.xz=root+(transformed.xz+vec2(.18*wind,.09*wind)*position.y)*grow;
-  transformed.y=position.y*(.52+.48*h.z)*grow-.064;
+  // The terrain grid is split along the NE-SW diagonal. Use the same
+  // barycentric weights as the CPU rather than filtering across the ridge.
+  vec2 address=clamp((root-groundGrid.xy)*groundGrid.z,vec2(0.),vec2(textureSize(terrainGrid,0)-2));
+  ivec2 ij=ivec2(address);
+  vec2 f=fract(address);
+  float ne=texelFetch(terrainGrid,ij+ivec2(1,0),0).r;
+  float sw=texelFetch(terrainGrid,ij+ivec2(0,1),0).r;
+  float floorY=f.x+f.y<=1.
+    ? dot(vec3(1.-f.x-f.y,f.x,f.y),vec3(texelFetch(terrainGrid,ij,0).r,ne,sw))
+    : dot(vec3(f.x+f.y-1.,1.-f.y,1.-f.x),vec3(texelFetch(terrainGrid,ij+ivec2(1,1),0).r,ne,sw));
+  transformed.y=floorY+position.y*(.52+.48*h.z)*grow-.064;
   vColor.rgb*=.65+.46*h.y+.15*sin(root.x*1.7+root.y);
 `;
 
@@ -107,12 +119,22 @@ export function grass(scene: T.Scene) {
     vertexColors: true,
     side: T.DoubleSide,
   });
+  const groundTexture = new T.DataTexture(
+    gridHeights,
+    grid.cols + 1,
+    grid.rows + 1,
+    T.RedFormat,
+    T.FloatType,
+  );
+  groundTexture.needsUpdate = true;
+  const terrainGrid = { value: groundTexture },
+    groundGrid = { value: new T.Vector3(grid.x, grid.z, 1 / grid.step) };
   const seconds = { value: 0 },
-    plantable = { value: plantingMask() };
+    plantable = { value: plantingMask(scene) };
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, { seconds, plantable });
+    Object.assign(shader.uniforms, { seconds, plantable, terrainGrid, groundGrid });
     shader.vertexShader =
-      "uniform float seconds; uniform sampler2D plantable;\n" +
+      "uniform float seconds; uniform sampler2D plantable; uniform highp sampler2D terrainGrid; uniform vec3 groundGrid;\n" +
       shader.vertexShader.replace("#include <begin_vertex>", plant);
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <normal_fragment_begin>",

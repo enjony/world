@@ -94,17 +94,18 @@ function pediment(c: Campus, dir: number) {
       c.box(s * (3.6 + j * 0.31), 10.94, dir * 0.84, 0.16, 0.7, 0.13, stone);
   }
   c.box(0, 11.1, dir * 0.843, 6.16, 1.6, 0.14, "#b09f91");
-  c.sign(
-    "厦 门 大 学",
-    0,
-    11.13,
-    dir * 1.005,
-    4.77,
-    1.01,
-    "#00000000",
-    brass,
-    dir > 0 ? 0 : Math.PI,
-  );
+  if (dir > 0)
+    c.sign(
+      "厦 门 大 学",
+      0,
+      11.13,
+      dir * 1.005,
+      4.77,
+      1.01,
+      "#00000000",
+      brass,
+      dir > 0 ? 0 : Math.PI,
+    );
 }
 function columns(c: Campus) {
   for (const s of [-1, 1]) {

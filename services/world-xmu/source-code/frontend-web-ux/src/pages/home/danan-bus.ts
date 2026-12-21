@@ -1,3 +1,4 @@
+import { terrainHeight } from "./relief";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { Campus, disk } from "./campus";
 
@@ -217,9 +218,10 @@ export function dananBus(c: Campus) {
   c.lot = "大南校门公交场站";
   c.finishKey = "";
   c.place(-757, -542, yaw);
-  c.base = 0;
+  const floor = terrainHeight(-757, -542);
+  c.base = floor;
   c.box(-2.35, 0.001, -0.419, 39.3, 0.076, 38.92, "#717678");
-  c.base = 0.04;
+  c.base = floor + 0.04;
   function markings(lines: number[], u: number) {
     for (const x of lines) {
       c.box(x, 0.009, -0.886, 0.11, 0.016, 11.89, "#e2c071");
@@ -249,7 +251,7 @@ export function dananBus(c: Campus) {
     c.place(p.x, p.z, yaw + a);
     bus(c, color, label);
   }
-  c.base = 0.002;
+  c.base = terrainHeight(-915, -582.44) + 0.002;
   c.place(-915.0, -582.44, -1.997);
   bus(c, "#67b649", "厦大（南普陀）");
   c.place(...previous);

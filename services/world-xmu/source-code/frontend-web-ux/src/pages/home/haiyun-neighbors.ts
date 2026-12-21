@@ -1,3 +1,4 @@
+import { footing } from "./graded-paving";
 import survey from "../../../../../data/survey/haiyun-neighbors/footprints.json" with { type: "json" };
 import { type Campus, roof } from "./campus";
 import { terrainHeight } from "./relief";
@@ -23,14 +24,17 @@ function wing(c: Campus, b: Building, u: number, v: number, w: number, d: number
   const level = hall ? 4.8 : campus ? 3.72 : 3.18;
   const h = b.floors * level;
   const rise = tiled ? Math.min(3.5, Math.min(w, d) * 0.21) : hall ? 1.4 : 2.2;
+  c.solid(0, 0, w, d, h + rise + 0.4);
+  if (!c.scene.userData.recordLot) {
+    footing(c, w + 0.18, d + 0.18, c.base!, 0.665);
+    return;
+  }
   let bottom = 0;
   for (const i of [-0.5, 0, 0.5])
     for (const j of [-0.5, 0, 0.5]) {
       const at = c.project(i * w, j * d);
       bottom = Math.min(bottom, terrainHeight(at.x, at.z) - c.base!);
     }
-  c.solid(0, 0, w, d, h + rise + 0.4);
-  if (!c.scene.userData.recordLot) return;
   const wall = campus ? (b.form === "lab" ? "#e2e0d8" : "#e9dbc9") : masonry[index % 4]!;
   const brick = tiles[index % 4]!;
   c.box(0, (bottom - 0.41) / 2, 0, w + 0.18, 0.92 - bottom, d + 0.18, concrete);

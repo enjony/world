@@ -1,3 +1,5 @@
+import { lawApproach } from "./law-approach";
+import { lawSteps } from "./haibin-plan";
 import { coveredHall } from "./arts-passage";
 import { artsSeafront } from "./sea-front";
 import { artsCourt, artsSteps, artsPassage } from "./arts-plan";
@@ -71,7 +73,7 @@ function entranceGlass(
   });
   const pane = new T.Mesh(new T.PlaneGeometry(w, h), material);
   const point = c.project(x, z);
-  pane.position.set(point.x, y, point.z);
+  pane.position.set(point.x, (c.base ?? terrainHeight(point.x, point.z)) + y, point.z);
   pane.rotation.y = c.axis;
   c.scene.add(pane);
 }
@@ -83,7 +85,7 @@ function steps(c: Campus, x: number, z: number, w: number, count: number) {
   }
 }
 function law(c: Campus) {
-  c.place(245, 254, Math.PI);
+  c.place(lawSteps.x, lawSteps.z, Math.PI);
   c.box(0, 10.4, -16, 57, 20.8, 32, plaster);
   c.box(0, 10.2, 0.11, 33, 20.4, 0.42, "#d5b7a7");
   c.box(-15.67, 11.94, -2.9, 10.17, 23.88, 8.6, plaster);
@@ -168,8 +170,11 @@ function law(c: Campus) {
   c.box(0, 7.44, 2.34, 6.47, 0.34, 3.89, plaster);
   c.add(disk, 0, 7.75, 4.33, 0.49, 0.15, 0.49, "#bc9954", 0, 0, Math.PI / 2);
   c.box(0, 1.89, 2.94, 7.32, 3.78, 5.14, plaster);
-  steps(c, 0, 12.31, 7.52, 23);
-  c.solid(0, 6, 7.62, 12, 4);
+  steps(c, 0, lawSteps.first, lawSteps.width, lawSteps.count);
+  // The side strings and closed doors bound the flight. Leave the centre
+  // and the landing open in both directions.
+  for (const sign of [-1, 1]) c.solid(sign * (lawSteps.width / 2 - 0.16), 7.25, 0.32, 10.45, 4.26);
+  c.solid(0, 1.1, lawSteps.width, 2.2, 7.44);
   c.box(0, 0.002, 15.65, 14, 0.048, 31, "#c2b9ad");
   for (const s of [-1, 1])
     for (let j = 0; j < 12; j++) {
@@ -425,11 +430,11 @@ function arts(c: Campus) {
         );
       }
     c.box(x, 5.29, 7.48, 10.88, 0.226, 8.91, plaster);
-    c.base = 5.4;
+    c.base = terrainHeight(479, 389) + 5.4;
     c.tree(x, 8.03, false, side === 1 ? 1.12 : 0.8);
     for (let j = 0; j < 6; j++)
       c.add(canopy, x - 3.93 + 1.6 * j, 0.654, 10.41, 2.58, 1.76, 1, "#637e36", j * 0.85);
-    c.base = undefined;
+    c.base = terrainHeight(479, 389);
     for (let j = 0; j < 10; j++)
       c.add(canopy, x - 4.16 + j, 0.619, 12.321, 1.82, 1.524, 1, "#608243", j * 0.613, 0, 0.37);
   }
@@ -489,8 +494,11 @@ function arts(c: Campus) {
   c.place();
 }
 export function faculties(c: Campus) {
+  c.base = terrainHeight(266, 294);
   c.lot = "法学院 · 1486350759";
   law(c);
+  lawApproach(c);
+  c.base = terrainHeight(479, 389);
   c.lot = "艺术学院 · 1486350758";
   arts(c);
   let block = 0;

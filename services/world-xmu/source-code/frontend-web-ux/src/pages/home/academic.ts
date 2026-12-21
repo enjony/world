@@ -120,7 +120,7 @@ function libraryReturns(c: Campus) {
 
 const garland = new T.SphereGeometry(1, 10, 8);
 const oculus = new T.CylinderGeometry(1, 1, 1, 32).rotateX(Math.PI / 2);
-const houses = [
+export const furongHouses = [
   // First and third halls present their arcades to opposite sides of the lake.
   [-570.5, -90.6, Math.PI + 0.19, 117.6, 12.6],
   [-467.6, -251.4, -1.391, 127.4, 13.6],
@@ -129,7 +129,7 @@ const houses = [
 ] as const;
 
 export function furongHalls(c: Campus, number: number) {
-  const [x, z, a, w, d] = houses[number - 1]!;
+  const [x, z, a, w, d] = furongHouses[number - 1]!;
   c.place(x, z, a);
   const fourth = number === 4;
   const face = fourth ? "#b9ac91" : brick;
@@ -204,7 +204,7 @@ export function furongHalls(c: Campus, number: number) {
     "芙 蓉 第 " + ["一", "二", "三", "四"][number - 1],
     0,
     4.79,
-    front + 0.84,
+    front + 1.02,
     3.52,
     0.69,
     "#534631",

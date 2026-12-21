@@ -1,0 +1,123 @@
+// The static Blender viewer preserves the original survey. Bake vertical offsets
+// for the game only, one level per building, in the verified GLB node order.
+import { terrainHeight as original } from "../blender/master-relief.ts";
+import { resolve } from "node:path";
+import { terrainHeight, lakeLevel, tunnelFloor } from "../frontend-web-ux/src/pages/home/relief.ts";
+import { map, span } from "../frontend-web-ux/src/pages/home/geography.ts";
+import { gates } from "../frontend-web-ux/src/pages/home/gates.ts";
+import * as plan from "../frontend-web-ux/src/pages/home/east-plan.ts";
+import east from "../../data/survey/east-neighbors/footprints.json";
+import haiyun from "../../data/survey/haiyun-neighbors/footprints.json";
+import manifest from "../../models/manifest.json";
+
+const groups = await Bun.file(process.argv[2]).json();
+const levels = new Map();
+function lot(name, x, z) {
+  levels.set(name, terrainHeight(x, z) - original(x, z));
+}
+for (const [id, , poly] of map.buildings) {
+  const { x, z } = span(poly);
+  lot(manifest.mapping[id], x, z);
+}
+for (const { name, x, z } of gates) lot(name, x, z);
+for (const [label, group] of [
+  ["海韵学生住宿", plan.residencePlan],
+  ["海韵北区教工住宿", plan.staffPlan],
+  ["海滨东区教工住宅", plan.coastalHousing],
+  ["海韵教学实验楼", plan.academics],
+])
+  group.forEach(([x, z], i) => lot(label + " · " + (i + 1), x, z));
+for (const b of haiyun.buildings) lot("海韵周边 · " + b.id, b.x, b.z);
+for (const b of east.buildings)
+  lot(
+    (b.name ?? "海滨周边住宅") + " · " + b.id,
+    b.x - (Math.sin(b.yaw) * b.depth) / 2,
+    b.z - (Math.cos(b.yaw) * b.depth) / 2,
+  );
+for (const [name, x, z] of [
+  ["大南校门公交场站", -757, -542],
+  ["南普陀寺", -853, -703],
+  ["演武场看台", -974.7, -92.8],
+  ["学生公寓第一餐厅", 803, -330],
+  ["学生公寓第二餐厅", 1154, -342],
+  ["海韵图书馆", 884, -115],
+  ["海滨餐厅", 156.8, 228.5],
+  ["勤业餐厅", -461, -409],
+  ["明培体育馆", -1140, -234],
+  ["王清明游泳馆", -1240, -150],
+  ["公交候车亭", -1278.4, -115],
+  ["群贤楼群 · 156122784", -975, -252],
+  ["艺术学院 · 1486350758", 479, 389],
+  ["法学院 · 1486350759", 266, 294],
+])
+  lot(name, x, z);
+levels.set("芙蓉隧道", tunnelFloor);
+levels.set("芙蓉隧道西口上盖 · 560033609", tunnelFloor);
+levels.set("情人谷亭廊", lakeLevel - 41);
+for (const [
+  name,
+  {
+    origin: [x, z],
+  },
+] of Object.entries(manifest.entries))
+  if (name.startsWith("厦门软件园一期")) lot(name, x, -z);
+
+// Courtyard plants and hardscape are regenerated from the current ground.
+// Match the surveyed local centres, including lots on the old hillside.
+let aprons = 0;
+function offset(name, x, z) {
+  const staff = name.startsWith("海韵北区教工住宿 · ");
+  if (staff || name.startsWith("海韵学生住宿 · ")) {
+    const [a, b, angle, w, d] = (staff ? plan.staffPlan : plan.residencePlan)[
+      Number(name.split(" · ")[1]) - 1
+    ];
+    const u = (x - a) * Math.cos(angle) - (z - b) * Math.sin(angle);
+    const v = (x - a) * Math.sin(angle) + (z - b) * Math.cos(angle) - d / 2;
+    if (
+      Math.hypot(u, v - 4) < 0.05 ||
+      (!staff && Math.hypot(Math.abs(u) - w * 0.26, v - 2.4) < 0.05)
+    ) {
+      aprons++;
+      return null;
+    }
+  }
+  // Runtime steps, walls and the upper bore are remeshed along their full length.
+  if (name === "OSM 560033573" || name === "凌云隧道" || name.startsWith("外围墙 · ")) return null;
+  // Long entrance aprons and OSM walks formerly crossed the new surface
+  // at head height. Repaint these footprints directly on the grade.
+  if (name === "海韵园") return null;
+  if (name === "海韵园塔楼与门廊" && Math.hypot(x - 845.921, z - 427.951) < 0.05) return null;
+  if (name === "学生公寓主入口" && Math.hypot(x - 1103.689, z + 131.178) < 0.05) return null;
+  if (name === "厦门软件园一期 · 西侧入口") return null;
+  if (name === "艺术学院 · 1486350758" && x > 526 && z > 433) return null;
+  if (name === "大南校门公交场站" && x < -880) return terrainHeight(-915, -582.44);
+  if (levels.has(name)) return levels.get(name);
+  if (name === "海韵园塔楼与门廊") {
+    for (const [a, b] of [
+      [929, 446],
+      [867, 414],
+    ])
+      if (Math.hypot(x - a, z - b) < 6) return terrainHeight(a, b);
+  } else if (name !== "三家村及校门附属") throw Error("Unregistered lot " + name);
+  return terrainHeight(x, z) - original(x, z);
+}
+const shifts = groups.map((group) => {
+  const runs = [];
+  for (const [name, [x, , z]] of group) {
+    const dy = offset(name, x, z);
+    if (dy !== null && !Number.isFinite(dy)) throw Error(name);
+    const mm = dy === null ? null : Math.round(dy * 1000);
+    if (runs.length && runs.at(-1) === mm) runs[runs.length - 2]++;
+    else runs.push(1, mm);
+  }
+  return runs;
+});
+console.log("Terrain aprons", aprons);
+const count = groups.reduce((n, b) => n + b.length, 0);
+if (shifts.length !== manifest.drawGroups || count !== manifest.instances)
+  throw Error("Batch mismatch");
+await Bun.write(
+  resolve(import.meta.dir, "../../data/survey/terrain/buildings.json"),
+  JSON.stringify({ glb: manifest.glbSHA256, shifts }) + "\n",
+);
+console.log("Registered", count, shifts.length, shifts.flat().length / 2);

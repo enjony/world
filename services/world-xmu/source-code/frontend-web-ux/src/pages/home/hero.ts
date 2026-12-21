@@ -1,4 +1,5 @@
 import { heroFile, modelBytes } from "./model-transfer";
+import { slopeAlong } from "./relief";
 import { cockpit } from "./cockpit";
 import { flightKit } from "./flight-kit";
 import * as T from "three";
@@ -290,7 +291,11 @@ export async function protagonist(scene: T.Scene) {
     // Rotate the whole assembly about the rider's hips. Keep the optical
     // axis level in the cockpit and the lines attached throughout the flare.
     const tilt = g.flightTilt * (seatedView ? 0.35 : 1);
-    root.rotation.set(tilt, -g.player.yaw, 0, "YXZ");
+    const { x, z, yaw } = g.player;
+    const ridingSlope = wings && !g.flying && !g.underground && !g.onRoof;
+    const pitch = ridingSlope ? Math.atan(slopeAlong(x, z, yaw)) : 0;
+    const roll = ridingSlope ? Math.atan(slopeAlong(x, z, yaw + Math.PI / 2)) : 0;
+    root.rotation.set(tilt + pitch, -yaw, roll, "YXZ");
     const shift = 0.96 * Math.sin(tilt);
     root.position.x += Math.sin(g.player.yaw) * shift;
     root.position.z -= Math.cos(g.player.yaw) * shift;

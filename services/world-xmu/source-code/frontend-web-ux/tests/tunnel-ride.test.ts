@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { Game } from "../src/pages/home/game";
-import { tunnelYaw, tunnelZ } from "../src/pages/home/relief";
+import { tunnelYaw, tunnelZ, tunnelFloor } from "../src/pages/home/relief";
 import { isSaveData } from "../../backend-service/save";
 
 for (const direction of [1, -1]) {
@@ -24,7 +24,7 @@ for (const direction of [1, -1]) {
           g.restore(save);
           expect(g.snapshot()).toEqual(save);
           expect(g.biking && g.firstPerson && g.underground).toBe(true);
-          expect(g.height).toBe(0);
+          expect(g.height).toBe(tunnelFloor);
           g.toggleBike();
           expect(g.snapshot().biking || g.snapshot().firstPerson).toBeFalsy();
           g.toggleBike();

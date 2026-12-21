@@ -169,6 +169,9 @@ export class Campus {
   }
   tree(x: number, z: number, palm = false, scale = 1) {
     const lot = this.lot;
+    const base = this.base;
+    const root = this.project(x, z);
+    this.base = base ?? terrainHeight(root.x, root.z);
     this.lot = "";
     const s = scale * (0.85 + this.rnd() * 0.38),
       h = (palm ? 6 : 3.3) * s;
@@ -180,6 +183,7 @@ export class Campus {
       this.crown(x, z, s, h);
     }
     this.lot = lot;
+    this.base = base;
   }
   crown(x: number, z: number, s: number, h: number) {
     const phase = x * 0.674 + z * 0.347;

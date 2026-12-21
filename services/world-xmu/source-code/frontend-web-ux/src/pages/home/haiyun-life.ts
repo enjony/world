@@ -1,3 +1,4 @@
+import { terrainHeight } from "./relief";
 import * as T from "three";
 import { Campus, cube, disk, ridge, roof } from "./campus";
 import { noise } from "./noise";
@@ -107,7 +108,7 @@ class Room extends Campus {
   ) {
     super(new T.Scene(), outside.game, outside.high);
     outside.place(x, z);
-    outside.base = 0;
+    outside.base = terrainHeight(x, z);
     this.base = 0;
     this.frame();
   }
@@ -169,7 +170,7 @@ class Room extends Campus {
       details.add(mesh);
     }
     details.add(...this.scene.children);
-    lod.position.set(this.x, 0, this.z);
+    lod.position.set(this.x, terrainHeight(this.x, this.z), this.z);
     details.position.set(-this.x, 0, -this.z);
     lod.addLevel(details, 0);
     lod.addLevel(new T.Group(), 70, 0.1);

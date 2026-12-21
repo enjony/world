@@ -1,6 +1,8 @@
+import { inscriptionStones } from "./reservoir-stones";
+import { timberLevel, watersideWalk, stepsAtDam } from "./reservoir-path";
 import { dockPoint, nearBoatYard } from "./training-dock";
 import * as T from "three";
-import { Campus, disk, post, ridge } from "./campus";
+import { Campus, disk, post } from "./campus";
 import { flowers, canopy } from "./plants";
 import { distanceToSegment, inside, map } from "./geography";
 import { west, east, road, reservoir, terrainHeight, lakeLevel } from "./relief";
@@ -8,7 +10,7 @@ import { segments } from "./terrain";
 
 function plaza(c: Campus) {
   c.place(-101, -329);
-  c.base = 39.6;
+  c.base = lakeLevel - 1.4;
   c.add(disk, 0, -0.08, 0, 10, 0.2, 10, "#c2bbaa");
   for (let i = 0; i < 3; i++)
     c.add(
@@ -21,31 +23,19 @@ function plaza(c: Campus) {
       4 - i * 0.39,
       i === 1 ? "#82746b" : "#b5a28c",
     );
-  c.add(ridge, 0, 0.89, 0, 1.6, 1.22, 1.17, "#695e50", 0.12, 0.17);
+  inscriptionStones(c);
   c.solid(0, 0, 2.8, 2, 2.1);
-  for (let i = -3; i <= 3; i++) {
-    c.sign(
-      "厦大水库题记石".charAt(i + 3),
-      i * 0.249,
-      1.15,
-      1.24 - 0.11 * Math.abs(i / 3),
-      0.2,
-      0.25,
-      "transparent",
-      "#ba6245",
-    );
-  }
   // Curved granite tiers face the circular forecourt.
-  for (let j = 0; j < 8; j++) {
-    const r = 7.8 + j * 0.87;
+  for (let j = 0; j < stepsAtDam.count; j++) {
+    const r = stepsAtDam.first + j * stepsAtDam.run;
     for (let i = -12; i <= 12; i++) {
       const a = i * 0.066;
       c.box(
         Math.sin(a) * r,
-        0.09 + j * 0.175,
+        (j + 1) * stepsAtDam.rise - 0.34,
         -Math.cos(a) * r,
         r * 0.068,
-        0.21,
+        0.68,
         0.9,
         j % 2 ? "#c4c3b9" : "#b6b4a9",
         -a,
@@ -53,20 +43,12 @@ function plaza(c: Campus) {
     }
   }
   c.base = lakeLevel;
-  c.box(0, -0.05, -21, 23, 0.16, 14, "#cabca5");
-  c.add(ridge, 2.05, 1.32, -20.4, 1.07, 1.83, 0.83, "#9a9280", 0.23, 0.12);
-  c.solid(2.05, -20.4, 2, 1.52, 3);
-  for (let i = 0; i < 3; i++)
-    c.sign(
-      "思源谷"[i]!,
-      2.05,
-      2.2 - i * 0.67,
-      -19.46 - (i === 1 ? 0 : 0.038),
-      0.55,
-      0.6,
-      "transparent",
-      "#ac301e",
-    );
+  for (let i = -12; i <= 12; i++) {
+    const a = i * 0.066;
+    c.box(Math.sin(a) * 15.65, -0.18, -Math.cos(a) * 15.65, 1.2, 0.36, 2.75, "#c5bdac", -a);
+  }
+  c.box(0, -0.067, -21, 23, 0.16, 14, "#cabca5");
+  c.solid(2.05, -20.4, 2.15, 1.52, 2.85);
   for (let j = -9; j <= 9; j++) {
     c.add(post, j * 1.6, 0.54, -31, 0.098, 1.1, 0.098, "#ebe6db");
     if (j !== 9)
@@ -101,27 +83,37 @@ function pavilion(c: Campus) {
   c.base = undefined;
 }
 function boardwalk(c: Campus) {
-  const path = road(152570609);
-  c.base = lakeLevel;
-  segments(path, (x, z, len, a) => {
-    if (z < -524 || z > -374) return;
+  c.base = timberLevel;
+  segments(watersideWalk, (x, z, len, a) => {
     c.place(x, z, a);
-    c.box(0, 0.022, 0, len + 0.5, 0.16, 2.58, "#936548");
-    const steps = Math.ceil(len / 2.5);
-    for (let i = 0; i < steps; i++)
-      c.box((i * len) / steps - len / 2, 0.62, 1.22, 0.11, 1.24, 0.11, "#734d38");
-    for (const y of [0.47, 1.17]) c.box(0, y, 1.22, len + 0.36, 0.1, 0.124, "#8e6545");
-  });
-  c.place(-57, -489, -1.34);
-  for (let i = -10; i <= 10; i++) {
-    const u = i * 0.86,
-      y = 0.06 + 1.25 * (1 - (i / 10) ** 2);
-    c.box(u, y, 0, 0.9, 0.23, 2.85, "#ad6940", 0, -i * 0.028);
-    for (const s of [-1, 1]) {
-      c.box(u, y + 0.54, s * 1.27, 0.135, 1.17, 0.12, "#9e4e27");
-      c.box(u, y + 1.09, s * 1.27, 0.95, 0.154, 0.2, "#b65e2c", 0, -i * 0.028);
+    c.box(0, -0.104, 0, len + 0.42, 0.19, 2.58, "#886950");
+    const planks = Math.ceil(len / (c.high ? 0.2 : 0.34));
+    const width = len / planks;
+    for (let k = 0; k < planks; k++) {
+      const u = (k + 0.5) * width - len / 2;
+      c.box(
+        u,
+        -0.021,
+        0,
+        width - 0.009,
+        0.042,
+        2.56,
+        ["#b6997b", "#ad9075", "#b1977c", "#baa289"][k % 4]!,
+      );
     }
-  }
+    // The water is on the left of this southbound traverse. The low
+    // continuous seat has two slats, open square legs and a timber fascia.
+    const posts = Math.ceil(len / 1.65);
+    for (let i = 0; i < posts; i++) {
+      const u = (i * len) / posts - len / 2;
+      c.box(u, 0.203, -1.05, 0.092, 0.41, 0.185, "#796c55");
+      c.box(u, 0.394, -1.05, 0.092, 0.072, 0.403, "#977756");
+      c.box(u, -0.35, -1.12, 0.172, 0.62, 0.184, "#726a5e");
+    }
+    for (const offset of [-0.094, 0.094])
+      c.box(0, 0.46, -1.05 + offset, len + 0.18, 0.063, 0.174, "#bc9976");
+    c.box(0, -0.094, -1.285, len + 0.28, 0.195, 0.07, "#a18567");
+  });
   c.place();
   c.base = undefined;
 }

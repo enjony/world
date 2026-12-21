@@ -1,3 +1,4 @@
+import { furongLevel } from "../src/pages/home/heightmap";
 import { expect, test } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
@@ -52,7 +53,7 @@ test("芙蓉湖 · 步行入水、存读档、腾云落水和靠岸", async ({ p
   );
   await page.screenshot({ path: info.outputPath("drop.jpg"), quality: 94 });
   await page.waitForFunction(() => window.game.boating && !window.game.flying);
-  expect(await page.evaluate(() => window.game.height)).toBeCloseTo(0.013, 3);
+  expect(await page.evaluate(() => window.game.height)).toBeCloseTo(furongLevel + 0.013, 3);
 
   await k.press("f");
   await page.waitForFunction(() => window.game.height > 12);

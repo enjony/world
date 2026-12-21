@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { east, west, tunnel, tunnelZ } from "../src/pages/home/relief";
+import { east, west, tunnel, tunnelZ, tunnelFloor, terrainHeight } from "../src/pages/home/relief";
 import type { Outline } from "../src/pages/home/geography";
 
 for (const [name, path] of [
@@ -54,8 +54,9 @@ for (const [name, path] of [
           { path, driving },
         );
         console.log(name, { driving, ...result });
-        expect(result.start).toBeLessThan(0.25);
-        expect(result.top).toBeGreaterThan(39);
+        expect(result.start).toBeCloseTo(terrainHeight(...path[0]!), 1);
+        expect(result.top).toBeGreaterThan(50.2);
+        expect(result.top - result.start).toBeGreaterThan(26);
         expect(result.step).toBeLessThan(0.045);
         expect(result.stamps).toContain(13);
       },
@@ -69,7 +70,7 @@ test("Furong pedestrian passage traverses under Lingyun and restores on the corr
     () => window.game && performance.getEntriesByName("xmu-playable").length,
   );
   const result = await page.evaluate(
-    ({ line, x, z }) => {
+    ({ line, x, z, floor }) => {
       const g = window.game;
       g.teleport({ x, z });
       g.view = 0;
@@ -86,14 +87,20 @@ test("Furong pedestrian passage traverses under Lingyun and restores on the corr
             saved = true;
             if (!g.underground) throw Error("level changed");
           }
-          if (g.height > 0.1) throw Error("tunnel height jumped " + JSON.stringify(g.player));
+          if (Math.abs(g.height - floor) > 0.1)
+            throw Error("tunnel height jumped " + JSON.stringify(g.player));
         }
         if (Math.hypot(a - g.player.x, b - g.player.z) > 1)
           throw Error("blocked " + JSON.stringify(g.player));
       }
       return { saved, x: g.player.x, under: g.underground };
     },
-    { line: [...tunnel, [817, tunnelZ(817)]] as Outline, x: -210, z: tunnelZ(-210) },
+    {
+      line: [...tunnel, [817, tunnelZ(817)]] as Outline,
+      x: -210,
+      z: tunnelZ(-210),
+      floor: tunnelFloor,
+    },
   );
   expect(result.saved).toBe(true);
   expect(result.x).toBeGreaterThan(816);
@@ -120,7 +127,9 @@ test("both climb shortcuts place the player at the foot of the selected road fac
     expect(start.z).toBeCloseTo(point[1], 1);
     await page.keyboard.down("Shift");
     await page.keyboard.down("w");
-    await page.waitForFunction(() => window.game.height > 0.2, null, { timeout: 5000 });
+    await page.waitForFunction((base) => window.game.height > base + 0.2, terrainHeight(...point), {
+      timeout: 7000,
+    });
     await page.keyboard.up("w");
     await page.keyboard.up("Shift");
   }

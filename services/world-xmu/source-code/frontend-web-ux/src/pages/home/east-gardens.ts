@@ -1,9 +1,17 @@
+import { terrainHeight } from "./relief";
+import { GradedPaving, footing } from "./graded-paving";
 import { Campus, post, disk } from "./campus";
-import { teachingGate, coastalHousing, eastPaths, residencePlan, staffPlan } from "./east-plan";
+import {
+  academics,
+  teachingGate,
+  coastalHousing,
+  eastPaths,
+  residencePlan,
+  staffPlan,
+} from "./east-plan";
 import { distanceToSegment, type Outline } from "./geography";
 import { crossesRoad } from "./paving";
 import { canopy, flowers } from "./plants";
-import { terrainHeight } from "./relief";
 import { segments } from "./terrain";
 
 const paving = "#c2b8a4",
@@ -51,9 +59,9 @@ function plant(c: Campus, x: number, z: number, scale: number, palm = false) {
   }
 }
 
-function bed(c: Campus, x: number, z: number, w: number, bloom = false) {
-  c.box(x, 0.112, z, w, 0.24, 1.62, curb);
-  c.box(x, 0.234, z, w - 0.17, 0.044, 1.44, "#5b5e39");
+function bed(c: Campus, paths: GradedPaving, x: number, z: number, w: number, bloom = false) {
+  paths.box(x, 0.112, z, w, 0.24, 1.62, curb);
+  paths.box(x, 0.234, z, w - 0.17, 0.044, 1.44, "#5b5e39");
   const n = Math.ceil(w / 1.01);
   for (let i = 0; i < n; i++) {
     const u = x + w * ((i + 0.5) / n - 0.5),
@@ -128,12 +136,13 @@ function parked(c: Campus, x: number, z: number, color: string, van = false) {
 // Way 127162296 runs north-south just east of the actual gate.
 // Avoid a second entrance and a fictitious avenue across the southern lawn.
 function promenade(c: Campus) {
+  const paths = new GradedPaving(c);
   c.place(teachingGate.x, teachingGate.z, teachingGate.yaw);
   for (const s of sides) {
     for (let i = 0; i < 3; i++) {
       const x = s * (14 + i * 10);
       light(c, x, 6, s, true);
-      bed(c, x, 2.2, 8, true);
+      bed(c, paths, x, 2.2, 8, true);
       plant(c, x, 4.4, 0.84, true);
     }
   }
@@ -146,42 +155,44 @@ function promenade(c: Campus) {
   for (let x = 717; x < 950; x += 13) plant(c, x, 360 + Math.sin(x) * 6, 1.15);
   for (let z = 391; z < 462; z += 13) plant(c, 946, z, 0.96, z % 3 === 1);
   for (const x of [741, 747, 753]) parked(c, x, 442, "#e0e3e7");
+  paths.finish();
 }
 
 function dormitoryGate(c: Campus) {
+  const road = new GradedPaving(c);
   segments(tunnelWalk, (x, z, length, a) => {
     c.place(x, z, a);
-    c.box(0, 0.013, 0, length + 1.18, 0.083, 8.1, "#908c80");
+    road.box(0, 0.013, 0, length + 1.18, 0.083, 8.1, "#908c80");
     if (length < 80) return;
     for (const side of sides) {
-      c.box(0, 0.045, side * 4.16, length, 0.115, 0.32, curb);
-      c.box(0, 0.023, side * 9.04, length, 0.102, 9.43, clay);
-      c.box(0, 0.076, side * 5.19, length, 0.013, 0.37, "#debc95");
+      road.box(0, 0.045, side * 4.16, length, 0.115, 0.32, curb);
+      road.box(0, 0.023, side * 9.04, length, 0.102, 9.43, clay);
+      road.box(0, 0.076, side * 5.19, length, 0.013, 0.37, "#debc95");
       for (let i = -67; i <= 67; i += 3.42)
-        c.box(i, 0.077, side * 9.04, 0.021, 0.011, 9.34, "#82584c");
+        road.box(i, 0.077, side * 9.04, 0.021, 0.011, 9.34, "#82584c");
       for (let i = 0; i < 19; i++) {
         // The existing avenue plants one tree per bay. Frame each root well.
         const u = -66.53 + i * 7.56;
-        c.box(u, 0.114, side * 6.78, 2.43, 0.198, 2.43, paving);
-        c.box(u, 0.216, side * 6.78, 2.17, 0.036, 2.17, "#6e6345");
+        road.box(u, 0.114, side * 6.78, 2.43, 0.198, 2.43, paving);
+        road.box(u, 0.216, side * 6.78, 2.17, 0.036, 2.17, "#6e6345");
         for (let j = 0; j < 3; j++)
           c.add(canopy, u - 0.65 + j * 0.66, 0.42, side * 6.78, 1.25, 0.99, 1, "#809950", j * 0.78);
         if (i % 3 === 0) light(c, u + 3.6, side * 5.85, -side);
-        if (i % 3 === 2) bed(c, u + 3.6, side * 7, 4.54, true);
+        if (i % 3 === 2) bed(c, road, u + 3.6, side * 7, 4.54, true);
       }
       for (let j = 0; j < 7; j++) {
         const u = -53 + 18.6 * j;
-        c.box(u, 0.084, side * 10.5, 5.85, 0.012, 2.75, "#e2cfba");
-        c.box(u, 0.092, side * 10.5, 5.61, 0.011, 2.52, "#968579");
+        road.box(u, 0.084, side * 10.5, 5.85, 0.012, 2.75, "#e2cfba");
+        road.box(u, 0.092, side * 10.5, 5.61, 0.011, 2.52, "#968579");
         if ((j + (side > 0 ? 1 : 0)) % 3 !== 1)
           parked(c, u, side * 10.5, ["#232d32", "#a3adaf", "#dfdad0", "#8e3932"][j % 4]!, j === 0);
       }
     }
   });
   c.place(856, -197, 0.644);
-  c.box(-7, 0.012, 0, 15, 0.068, 23, "#a39d94");
+  road.box(-7, 0.012, 0, 15, 0.068, 23, "#a39d94");
   for (const s of sides) {
-    bed(c, -8, s * 9.36, 7.57, true);
+    bed(c, road, -8, s * 9.36, 7.57, true);
     plant(c, -8, s * 10.43, 0.87);
     for (let i = 0; i < 3; i++) {
       const u = -2.85 - i * 1.86;
@@ -196,77 +207,126 @@ function dormitoryGate(c: Campus) {
     plant(c, x, -199, 1.08);
     plant(c, x, -178, 1.03);
   }
+  road.finish();
 }
 
 function courts(c: Campus) {
+  const paths = new GradedPaving(c);
+  // east-campus supplies the foliage. These are the masonry edges and soil
+  // removed from the level Blender aprons in the game only.
+  function planter(u: number, v: number, w: number, d: number) {
+    paths.box(u, 0.11, v, w, 0.22, d, "#ada89f");
+    paths.box(u, 0.25, v, w - 0.25, 0.09, d - 0.25, "#70904c");
+  }
   residencePlan.forEach(([x, z, a, w, d], i) => {
     c.place(x, z, a);
-    c.base = terrainHeight(x, z);
-    c.box(0, 0.016, d / 2 + 10.2, w + 3, 0.057, 6.49, "#b7ab97");
-    c.box(0, 0.038, d / 2 + 7.49, w + 3, 0.048, 0.14, curb);
-    c.box(0, 0.044, d / 2 + 3.72, 6.22, 0.069, 5.48, "#cfc8be");
+    if (!c.scene.userData.recordLot) {
+      footing(c, w, d, terrainHeight(x, z));
+      paths.box(0, 0.015, d / 2 + 4, w + 4, 0.06, 7, "#ac8874");
+      for (const side of sides) planter(side * w * 0.26, d / 2 + 2.4, w * 0.28, 1.6);
+    }
+    paths.box(0, 0.009, d / 2 + 10.2, w + 3, 0.057, 6.49, "#b7ab97");
+    paths.box(0, 0.038, d / 2 + 7.49, w + 3, 0.048, 0.14, curb);
+    paths.box(0, 0.044, d / 2 + 3.72, 6.22, 0.069, 5.48, "#cfc8be");
     for (const s of sides) {
       const u = s * (w / 2 - 3);
       plant(c, u, d / 2 + 5.05, 0.81);
       plant(c, u * 0.76, -d / 2 - 5.43, 1.02);
       plant(c, u * 0.39, d / 2 + 11.92, 0.71, i % 4 === 0);
       if (i % 2 === 0) light(c, u * 0.52, d / 2 + 6.4, 1);
-      if (free(c, u, -d / 2 - 2.85, 1)) bed(c, u * 0.76, -d / 2 - 2.85, 8, true);
+      if (free(c, u, -d / 2 - 2.85, 1)) bed(c, paths, u * 0.76, -d / 2 - 2.85, 8, true);
     }
-    c.base = undefined;
   });
   for (const [x, z, a, w, d] of staffPlan) {
     c.place(x, z, a);
+    footing(c, w, d, terrainHeight(x, z));
+    if (!c.scene.userData.recordLot) planter(0, d / 2 + 4, w - 4, 2.7);
     for (const s of sides) {
       const v = s * (d / 2 + 10.63);
-      c.box(0, 0.005, v, w + 5, 0.065, 4.56, clay);
-      c.box(0, 0.047, v - 2.24 * s, w + 5, 0.067, 0.18, paving);
+      paths.box(0, 0.005, v, w + 5, 0.065, 4.56, clay);
+      paths.box(0, 0.047, v - 2.24 * s, w + 5, 0.067, 0.18, paving);
       for (const side of sides) {
         const u = side * w * 0.273;
-        bed(c, u, v + 3.4 * s, w * 0.381);
+        bed(c, paths, u, v + 3.4 * s, w * 0.381);
         plant(c, u, v - 4.46 * s, 0.81, true);
         plant(c, u * 1.71, v + 4.34 * s, 0.97);
       }
-      c.box(s * (w / 2 + 5.2), 0.006, 0, 3.36, 0.074, d + 25, clay);
+      paths.box(s * (w / 2 + 5.2), 0.006, 0, 3.36, 0.074, d + 25, clay);
       light(c, s * (w / 2 + 3), -3.8, s);
     }
   }
   c.place();
-  c.box(1111, 0.005, -497, 72, 0.068, 3.5, clay);
+  paths.box(1111, 0.005, -497, 72, 0.068, 3.5, clay);
   for (const s of sides) {
-    bed(c, 1112, -497 + s * 3, 37);
+    bed(c, paths, 1112, -497 + s * 3, 37);
     for (let j = 0; j < 4; j++) plant(c, 1096 + j * 11, -497 + s * 7.9, 0.98, j % 2 === 1);
   }
+  paths.finish();
 }
 
 function seaside(c: Campus) {
+  const paths = new GradedPaving(c);
   for (const [x, z, a, w, d] of coastalHousing) {
     c.place(x, z, a);
+    footing(c, w, d, terrainHeight(x, z), 0.3);
     for (const s of sides) {
-      c.box(0, 0.003, s * (d / 2 + 3), w + 1, 0.049, 2.97, paving);
+      paths.box(0, 0.003, s * (d / 2 + 3), w + 1, 0.049, 2.97, paving);
       plant(c, s * w * 0.34, d / 2 + 5.45, 0.77, true);
       plant(c, s * w * 0.31, -d / 2 - 6.22, 0.88);
-      if (free(c, s * w * 0.21, d / 2 + 5.31, 1.31)) bed(c, s * w * 0.21, d / 2 + 5.31, 9.6, true);
+      if (free(c, s * w * 0.21, d / 2 + 5.31, 1.31))
+        bed(c, paths, s * w * 0.21, d / 2 + 5.31, 9.6, true);
     }
   }
   c.place();
-  c.box(67, 0.009, 167, 139, 0.048, 3.37, "#bfa484");
+  paths.box(67, 0.009, 167, 139, 0.048, 3.37, "#bfa484");
   for (const x of [4, 19, 52, 67, 83, 103, 137]) {
     const z = 167 + (x % 2 ? 1 : -1) * 4.9;
     plant(c, x, z, 1.08);
     if (x % 2) light(c, x + 4.03, z, -1);
   }
   for (const x of [38, 97]) {
-    c.box(x, 0.001, 176, 2.77, 0.068, 48, paving);
+    paths.box(x, 0.001, 176, 2.77, 0.068, 48, paving);
     plant(c, x, 183, 1.06);
   }
   for (const x of [59, 72, 95, 115, 134]) plant(c, x, 204, 0.65, true);
+  paths.finish();
 }
 
 export function eastGardens(c: Campus) {
   const seed = c.seed;
   c.place();
   c.base = undefined;
+  // The original Blender schedule still contains these two flat landings.
+  // In the game they are replaced with tessellated surfaces at the same sites.
+  if (!c.scene.userData.recordLot) {
+    for (const [x, z, yaw, w, d] of academics) {
+      c.place(x, z, yaw);
+      const floor = terrainHeight(x, z);
+      footing(c, w, d, floor);
+      // The white corner piers project past the rectangular shell on both
+      // faces. Carry each one down to its own local grade, clear of the doors.
+      for (const u of sides)
+        for (const v of sides) {
+          for (const face of [true, false]) {
+            c.place(x, z, yaw);
+            const p = c.project(
+              u * (w / 2 + (face ? -1.15 : 0.84)),
+              v * (d / 2 + (face ? 0.84 : -1.15)),
+            );
+            c.place(p.x, p.z, yaw);
+            footing(c, face ? 2.42 : 2.01, face ? 2.01 : 2.42, floor);
+          }
+        }
+    }
+    c.place(847, 416, -0.09);
+    const lab = new GradedPaving(c);
+    lab.box(0, 0.01, 12, 38, 0.05, 25, "#c2b8a8");
+    lab.finish();
+    c.place(1111, -138, -0.82);
+    const gate = new GradedPaving(c);
+    gate.box(0, 0.03, 10, 47, 0.05, 20, "#bdb7ae");
+    gate.finish();
+  }
   promenade(c);
   dormitoryGate(c);
   courts(c);

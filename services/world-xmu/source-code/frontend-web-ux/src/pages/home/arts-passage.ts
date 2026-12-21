@@ -1,3 +1,5 @@
+import { artsApproach } from "./haibin-plan";
+import { GradedPaving } from "./graded-paving";
 import { artsPassage as passage, artsWalk } from "./arts-plan";
 import { Campus, disk } from "./campus";
 const plaster = "#ebe9de",
@@ -60,13 +62,41 @@ export function coveredHall(c: Campus) {
     c.box(u, height - 0.057, v, 0.38, 0.094, 1.23, "#f8f2da");
     c.box(u, 0.059, v, width - 0.24, 0.008, 0.034, "#8f918d");
   }
+  const path = new GradedPaving(c);
   // The outer leg is a footpath beside the drive, not another road.
   for (let i = 1; i < 3; i++) {
     const a = artsWalk[i]!,
       b = artsWalk[i + 1]!;
     const d = Math.hypot(b.x - a.x, b.z - a.z);
     c.place((a.x + b.x) / 2, (a.z + b.z) / 2, Math.atan2(b.x - a.x, b.z - a.z));
-    c.box(0, 0.018, 0, 3.89, 0.067, d + 1.85, "#bcb5a6");
-    for (const side of [-1, 1]) c.box(side * 1.81, 0.075, 0, 0.19, 0.12, d - 0.22, sill);
+    path.box(0, 0.018, 0, 3.89, 0.067, d + 1.85, "#bcb5a6");
+    for (const side of [-1, 1]) path.box(side * 1.81, 0.075, 0, 0.19, 0.12, d - 0.22, sill);
   }
+  if (!c.scene.userData.recordLot) westApproach(c, path);
+  path.finish();
+}
+
+// Continue the drive through the trees, stopping the kerbs before the open
+// forecourt. The road itself shares the ground paint and grass mask.
+function westApproach(c: Campus, path: GradedPaving) {
+  const [, width, , points] = artsApproach;
+  const { seed, base } = c;
+  c.base = undefined;
+  for (let j = 1; j < points.length - 1; j++) {
+    const [x, z] = points[j - 1]!,
+      [u, v] = points[j]!;
+    const d = Math.hypot(u - x, v - z);
+    c.place((x + u) / 2, (z + v) / 2, Math.atan2(u - x, v - z));
+    for (const side of [-1, 1]) {
+      const inset = j === 1 ? 5.5 : 0;
+      path.box(side * (width / 2 + 0.17), 0.05, inset / 2, 0.25, 0.15, d - inset + 0.19, "#b8b09e");
+      // Offset the two rows and leave the Arts stairs in view.
+      const t = side * (width / 2 + 2.24 + c.rnd());
+      const at = c.project(t, side * d * 0.21);
+      if (at.x < 434 && !c.game.solid(at.x, at.z, 1.4))
+        c.tree(t, side * d * 0.21, false, 1.17 + c.rnd() * 0.39);
+    }
+  }
+  c.base = base;
+  c.seed = seed;
 }

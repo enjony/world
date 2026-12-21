@@ -215,14 +215,28 @@ function founder(c: Campus) {
   c.add(disk, 0, 0.12, 0, 4.9, 0.24, 4.88, "#8e887e");
   c.add(disk, 0, 0.266, 0, 4.7, 0.24, 4.7, "#425430");
   // The four-sided inscribed base and bronze share a separate Blender model.
+  // A dark clipped border surrounds the scarlet planting at the bronze.
   for (let j = 0; j < 410; j++) {
     const a = j * 2.39996,
-      r = 1.61 + 2.82 * Math.sqrt(j / 410);
+      r = Math.sqrt(1.64 ** 2 + ((4.19 ** 2 - 1.64 ** 2) * j) / 410);
     const x = r * Math.cos(a),
       z = r * Math.sin(a);
-    const h = 0.6 + 0.28 * Math.sin((Math.PI * (r - 1.5)) / 3) + 0.06 * Math.sin(32 * a);
-    c.add(canopy, x, h * 0.53, z, 1.12, h, 1, j % 2 ? "#3b6634" : "#548036", a * 3.4);
-    c.add(flowers, x, h - 0.11, z, 0.67, 0.37, 1, j % 3 ? "#b334cc" : "#fa71c0", a * 3, 0.17, 0.38);
+    const h = 0.82 - 0.16 * Math.max(0, r - 3.55) + 0.012 * Math.sin(32 * a);
+    c.add(canopy, x, h * 0.65, z, 0.94, 0.78 * h, 1, j % 3 ? "#476639" : "#50773e", a * 3.4);
+    if (r < 2.91)
+      c.add(
+        flowers,
+        x,
+        h + 0.067,
+        z,
+        0.84,
+        0.44,
+        1,
+        j % 3 ? "#ed5631" : "#f18352",
+        a * 3,
+        0.17,
+        0.38,
+      );
   }
 }
 

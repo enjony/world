@@ -1,7 +1,7 @@
 import * as T from "three";
 import { Campus, post, disk } from "./campus";
 import { canopy } from "./plants";
-import { map, furong, furongIslands, type Outline } from "./geography";
+import { map, span, furong, furongIslands, type Outline } from "./geography";
 import { segments } from "./terrain";
 import { graded } from "./relief";
 import { crossesRoad } from "./paving";
@@ -52,17 +52,14 @@ function verge(c: Campus, length: number, w: number, road: number) {
 }
 
 function athletics(c: Campus) {
-  for (const north of [true, false]) {
-    const entry = map.fields.find(([id]) => id === (north ? 1485932619 : 1485989280));
-    if (!entry) continue;
-    const xs = entry[1].map((v) => v[0]),
-      zs = entry[1].map((v) => v[1]);
-    c.place(
-      (Math.min(...xs) + Math.max(...xs)) * 0.5,
-      (Math.min(...zs) + Math.max(...zs)) * 0.5,
-      north ? 1.12 : -0.19,
-    );
-    const w = north ? 39 : 51;
+  // Match scenery.track for each outline. Using the other field's angle
+  // put the goal nets across the sidelines and a floodlight in lane three.
+  for (const [id, outline] of map.fields) {
+    if (id !== 1485932619 && id !== 1485989280) continue;
+    const { x, z } = span(outline);
+    const north = x < -900;
+    c.place(x, z, north ? 1.12 : -0.19);
+    const w = north ? 40 : 51;
     for (let j = 0; j < 52; j++) {
       const a = (j * Math.PI) / 26;
       c.box(Math.sin(a) * 9.14, 0.052, Math.cos(a) * 9.14, 1.133, 0.019, 0.113, "#f6f3df", a);
@@ -74,31 +71,35 @@ function athletics(c: Campus) {
         c.box(s * (w - 8.19), 0.052, side * 20.13, 16.55, 0.016, 0.12, "#f1ead6");
         c.box(s * (w - 2.75), 0.052, side * 9.153, 5.55, 0.016, 0.11, "#f1ead6");
       }
-      net(c, s * w, s);
+      if (north) c.box(s * w, 0.052, 0, 0.12, 0.016, 61, "#f1ead6");
+      net(c, s * w, s, north);
       bleachers(c, s, north);
     }
   }
   c.place();
 }
-function net(c: Campus, x: number, s: number) {
+// On Shangxian the goal frame is already part of scenery.pitch.
+function net(c: Campus, x: number, s: number, north: boolean) {
   for (const side of [-1, 1]) {
-    c.add(post, x, 1.243, side * 3.7, 0.062, 2.46, 0.062, "#fffde2");
+    if (north) c.add(post, x, 1.243, side * 3.7, 0.062, 2.46, 0.062, "#fffde2");
     c.box(x + s * 0.98, 1.23, side * 3.71, 0.072, 3.1, 0.072, "#ede9dc", 0, s * 0.675);
   }
-  c.box(x, 2.45, 0, 0.116, 0.122, 7.51, "#fffde2");
+  if (north) c.box(x, 2.45, 0, 0.116, 0.122, 7.51, "#fffde2");
   for (let i = -17; i <= 17; i++)
     c.box(x + s * 0.96, 1.22, i * 0.213, 0.014, 3.09, 0.014, "#d4d3bb", 0, s * 0.675);
   for (let i = 0; i <= 12; i++)
     c.box(x + s * (1.94 - i * 0.16), 0.051 + 0.2 * i, 0, 0.017, 0.017, 7.32, "#bdbca6");
 }
 function bleachers(c: Campus, s: number, north: boolean) {
-  const z = s * (north ? 38.88 : 42.45);
+  // Stay between the home straight and the first row as it starts to bend.
+  const homeStraight = !north && s < 0;
+  const z = s * (north ? 38.88 : homeStraight ? 41.64 : 42.45);
   if (north || s > 0) {
     for (let j = -12; j <= 12; j++) c.add(post, j * 3.6, 1.16, z, 0.038, 2.32, 0.038, "#3d685c");
     for (const h of [0.43, 1.22, 2.23]) c.box(0, h, z, 86.5, 0.04, 0.047, "#40594e");
   }
   for (const end of [-1, 1]) {
-    const x = end * (north ? 49 : 64);
+    const x = end * (north ? 49 : homeStraight ? 56 : 64);
     c.add(post, x, 9.5, z, 0.139, 19, 0.139, "#737b80");
     for (let i = 0; i < 5; i++) {
       for (let j = 0; j < 2; j++) {

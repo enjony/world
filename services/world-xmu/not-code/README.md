@@ -2,6 +2,12 @@
 
 Explore the Siming campus and nearby Xiamen waterfront on foot or by car. The 19 stops include Danan, Qunxian and Baicheng gates, Furong Lake, Song’en Tower, Jiannan Hall, Shangxian Field, Yanwu Field, Qunxian Complex, Sanjia Village, Nanputuo Temple, Baicheng Beach, the Shimao towers, Siyuan Valley, the College of Arts, the School of Law, Furong Tunnel, the student apartments and Haiyun Campus. The scene is an original interpretation of the site with approximate elevations, building heights, façades, vegetation, traffic and interiors. It is unsuitable for real-world navigation.
 
+## Explore the guided scenes
+
+Open **院系导览** or **厦园风景** from the pause menu. Use the arrows to change views and choose **在此步行** to explore from a nearby street. The [college guide](siming-colleges.md) identifies 34 entries with 71 views, including shared buildings and teaching sites. The scenery guide has 34 entries with 92 views. The [photograph index](scenic-references.md) links 100 dated references to in-game viewpoints and explains which details informed each scene.
+
+Start at [Baicheng Beach](https://world-xmu.leikunx.com/?scene=baicheng-beach) or the [kindergarten bend](https://world-xmu.leikunx.com/?scene=kindergarten&angle=4). Follow the [upper road past Haibin Dining Hall](haibin-route.md) to [Law](https://world-xmu.leikunx.com/?college=law) and [Arts](https://world-xmu.leikunx.com/?college=art). The [shoreline](baicheng-coast.md), [retaining wall](kindergarten.md) and [road profiles](terrain.md) explain the evidence and the limits of these estimates.
+
 ## Run locally
 
 Run these commands from `services/world-xmu` with Bun 1.4.2. Keep the repository layout intact so Bun can install the local package in `../../services-libraries/development-automation`.

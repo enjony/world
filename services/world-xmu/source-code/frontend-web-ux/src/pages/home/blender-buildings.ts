@@ -1,3 +1,4 @@
+import { gradeBuildings } from "./building-grades";
 import { roofSurfaces } from "./roof-surfaces";
 import mooring from "./mooring.json" with { type: "json" };
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -46,6 +47,7 @@ async function loadCampus() {
 // loaded from the Blender master, including the per-instance paint and tint.
 export async function loadBuildings(world: T.Scene) {
   const { scene } = await loadCampus();
+  gradeBuildings(scene);
   const roofs = roofMap();
   // Runtime additions share draw batches with paths and plants. Only opt in
   // the roof pieces so foliage and pavement never catch a parachute.

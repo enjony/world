@@ -1,3 +1,4 @@
+import { lakeLevel, furongLevel } from "../src/pages/home/heightmap";
 import { expect, test } from "bun:test";
 import { Mesh, Raycaster, Vector3 } from "three";
 import { surface } from "../src/pages/home/terrain";
@@ -34,8 +35,8 @@ function roundTrip(g: Game) {
 }
 
 for (const [label, x, z, yaw, level] of [
-  ["芙蓉湖", -541, -241, -Math.PI / 2, 0.013],
-  ["情人谷", -101, -362, 0, 41.018],
+  ["芙蓉湖", -541, -241, -Math.PI / 2, furongLevel + 0.013],
+  ["情人谷", -101, -362, 0, lakeLevel + 0.018],
   ["白城海面", -276, 306, Math.PI, -0.15],
 ] as const) {
   test(label + " switches between walking and boating in both directions", () => {
@@ -75,14 +76,14 @@ test("flight can resume during a drop, restore in midair and launch from water",
   expect(g.falling && g.canopy === 1).toBe(true);
   frames(g, 420);
   expect(g.boating && !g.falling && !g.flying).toBe(true);
-  expect(g.height).toBeCloseTo(41.018);
+  expect(g.height).toBeCloseTo(lakeLevel + 0.018);
   g.toggleFlight();
   expect(g.flying && !g.boating).toBe(true);
   frames(g, 60);
   const airborne = roundTrip(g);
   frames(airborne, 150, 0, -1);
   expect(airborne.boating && !airborne.falling && !airborne.flying).toBe(true);
-  expect(airborne.height).toBeCloseTo(41.018);
+  expect(airborne.height).toBeCloseTo(lakeLevel + 0.018);
 });
 
 test("water travel still respects obstacles, bridge decks, map travel and mode validation", () => {
@@ -92,7 +93,8 @@ test("water travel still respects obstacles, bridge decks, map travel and mode v
   g.toggleFlight();
   Object.assign(g.player, open);
   g.toggleFlight();
-  frames(g, 60);
+  // The beach is below the game spawn, so wait for the full descent.
+  for (let i = 0; i < 240 && g.flying; i++) frames(g, 1);
   expect(g.boating).toBe(true);
   g.view = 0;
   g.obstacles.push({ x: open.x, z: open.z - 4, w: 12, d: 1, height: 6 });
@@ -151,7 +153,7 @@ test("Furong water triangles and shoreline clearance exclude the surveyed island
     [eastWater.x, eastWater.z, false],
   ] as const) {
     expect(hitsWater(x, z)).toBe(!dry);
-    expect(waterHeight(x, z)).toBe(dry ? undefined : 0.013);
+    expect(waterHeight(x, z)).toBe(dry ? undefined : furongLevel + 0.013);
     expect(g.solid(x, z, 0)).toBe(!dry);
   }
   expect(g.solid(-654, -232, 0.34)).toBe(true);
@@ -170,7 +172,7 @@ test("Furong island supports walking, reboarding and loaded saves", () => {
   expect(walk.boating || walk.firstPerson).toBe(false);
   frames(walk, 24, 1);
   expect(walk.boating).toBe(true);
-  expect(walk.height).toBeCloseTo(0.013);
+  expect(walk.height).toBeCloseTo(furongLevel + 0.013);
   const boat = roundTrip(walk);
   frames(boat, 23, -1);
   expect(boat.boating).toBe(false);

@@ -1,11 +1,11 @@
+import { diningFrame, diningSteps } from "./haibin-plan";
+import { terrainHeight } from "./relief";
 import { Campus, disk, post, ridge } from "./campus";
 import { canopy, flowers } from "./plants";
 
 // OSM node 3196499328. The long elevation follows the service road. Its
 // setback leaves room for the steps and avoids the bend on the west side.
-const x = 156.8,
-  z = 228.5;
-const heading = Math.PI - Math.atan2(7.3, 58.2);
+const { x, z, heading } = diningFrame;
 const ivory = "#f4f0de",
   aluminium = "#8b949c",
   steel = "#626968",
@@ -116,10 +116,14 @@ function porch(c: Campus) {
   c.solid(-4.942, 8.585, 1.073, 0.445, 2.89);
   // Stepped paving narrows downhill. Keep the threshold close to the character's floor.
   c.box(-0.44, 0.09, 8.896, 10.79, 0.176, 2.07, "#b48472");
-  for (let j = 0; j < 5; j++) {
-    const w = 10.79 - j * 1.16;
-    c.box(4.956 - w * 0.5, 0.103 - j * 0.029, 10.107 + j * 0.332, w, 0.114, 0.332, "#995b4b");
-    c.box(4.956 - w * 0.5, 0.139 - j * 0.029, 10.266 + j * 0.332, w, 0.031, 0.036, "#d9bbaa");
+  const { count, first, run, top, drop, right, width, taper } = diningSteps;
+  for (let j = 0; j < count; j++) {
+    const w = width - j * taper,
+      u = right - w * 0.5,
+      v = first + j * run,
+      y = top - j * drop;
+    c.box(u, y - 0.057, v, w, 0.114, run, "#995b4b");
+    c.box(u, y - 0.021, v + 0.159, w, 0.031, 0.036, "#d9bbaa");
   }
   for (let j = 0; j < 4; j++)
     c.add(post, 3.118, 0.621 - j * 0.035, 9.027 + j * 0.792, 0.028, 0.91, 0.028, aluminium);
@@ -209,7 +213,7 @@ function diningRoom(c: Campus) {
 export function haibinDining(c: Campus) {
   c.place(x, z, heading);
   c.lot = "海滨餐厅";
-  c.base = 0.014;
+  c.base = terrainHeight(x, z) + diningFrame.base;
   shell(c);
   porch(c);
   diningRoom(c);

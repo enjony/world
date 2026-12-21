@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { writeFile } from "node:fs/promises";
+import { fieldLevel } from "../src/pages/home/heightmap";
+
+const rise = 7.92 / 50;
 
 const flights = [
   ["west", -804.256, 47.347],
@@ -53,7 +56,7 @@ test("上弦场两翼与中央分流梯可步行往返建南平台", async ({ pa
         },
         { x, z },
       );
-      expect(start).toEqual({ x, z, height: 0 });
+      expect(start).toEqual({ x, z, height: fieldLevel });
       await photograph(name + "-foot");
       for (const up of [true, false]) {
         if (!up) {
@@ -94,7 +97,7 @@ test("上弦场两翼与中央分流梯可步行往返建南平台", async ({ pa
           info.outputPath(name + "-" + direction + ".json"),
           JSON.stringify({ origin: start, trace, end }),
         );
-        const levels = trace.map(({ height }) => Math.round(height / 0.165));
+        const levels = trace.map(({ height }) => Math.round((height - fieldLevel) / rise));
         const reached = new Set(levels).size - 1;
         const steps = levels.slice(1).map((h, i) => (h - levels[i]!) * (up ? 1 : -1));
         console.log(name, direction, { samples: trace.length, observedRises: reached, end });
@@ -102,12 +105,12 @@ test("上弦场两翼与中央分流梯可步行往返建南平台", async ({ pa
         expect(Math.max(...trace.map((p) => p.speed))).toBeCloseTo(4.35, 2);
         // A slow frame is capped at 120 ms (0.522 m), just over one tread.
         expect(steps.every((s) => s >= 0 && s <= 2)).toBe(true);
-        expect(steps.reduce((total, s) => total + s, 0)).toBe(48);
-        expect(trace.every(({ height }, i) => Math.abs(height - levels[i]! * 0.165) < 1e-6)).toBe(
-          true,
-        );
+        expect(steps.reduce((total, s) => total + s, 0)).toBe(50);
+        expect(
+          trace.every(({ height }, i) => Math.abs(height - fieldLevel - levels[i]! * rise) < 1e-6),
+        ).toBe(true);
         expect(end.blocked).toBe(false);
-        expect(end.height).toBeCloseTo(up ? 7.92 : 0, 3);
+        expect(end.height).toBeCloseTo(fieldLevel + (up ? 7.92 : 0), 3);
         const distance = Math.hypot(end.x - x, end.z - z);
         if (up) expect(distance).toBeGreaterThan(23.6);
         else expect(distance).toBeLessThan(1);

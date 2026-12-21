@@ -1,13 +1,15 @@
+import { beachLimits, oceanSurface, seaLevel, tideTime } from "./beach-profile";
 import { studyLight } from "./light-study";
 import { daylight, streamSky, surroundings } from "./daylight";
 import { lakeBirds } from "./swans";
 import { noise } from "./noise";
 import * as T from "three";
+import { furongLevel } from "./heightmap";
 import { reservoir, lakeLevel } from "./relief";
 import { furong, furongIslands } from "./geography";
 import { surface } from "./terrain";
 
-const uniforms = { ...studyLight, grain: { value: noise }, time: { value: 0 } };
+const uniforms = { ...studyLight, grain: { value: noise }, time: tideTime };
 const common = `
 uniform sampler2D grain;
 uniform float time;
@@ -21,9 +23,11 @@ float fbm(vec2 p) {
 `;
 const vertexShader = `
  varying vec3 pos;
+ varying vec2 coast;
  void main(){
  vec4 w=modelMatrix*vec4(position,1.);
  pos=w.xyz;
+ coast=uv;
  gl_Position=projectionMatrix*viewMatrix*w;
  }`;
 const output = `
@@ -48,7 +52,7 @@ void main(){
  col=skyColor(dir,col);
  col+=vec3(1.,.71,.37)*(.34*pow(glare,6.)+.8*pow(glare,75.)+2.*smoothstep(.9991,.9995,glare));
  vec3 dusk=mix(vec3(1.14,.51,.233),vec3(.135,.174,.35),smoothstep(-.035,.52,up));
- dusk+=vec3(.63,.32,.19)*smoothstep(.53,.7,field)*(1.-up);
+ dusk+=vec3(.63,.32,.19)*smoothstep(.53,.7,field)*(1.-up)*smoothstep(-.015,.026,dir.y);
  dusk+=vec3(1.,.61,.24)*(.95*pow(glare,28.)+4.*smoothstep(.9997,.99991,glare));
  col=mix(col,dusk,amberWeight);
  col=mix(col,vec3(.67,.699,.733)+.25*(field-.4),cloudWeight);
@@ -59,6 +63,8 @@ const ripples =
   common +
   `
 uniform bool inland;
+uniform vec2 beachLimits;
+varying vec2 coast;
 uniform sampler2D mirror;
 uniform mat4 mirrorView;
 
@@ -68,16 +74,21 @@ void main(){
  vec2 uv=p*vec2(2.62,8.75);
  float f=fbm(uv+vec2(time*.29,time*.54));
  float g=fbm(uv*1.68-vec2(time*.19,time*.49));
- float line=296.4+max(0.,p.x+321.6)*.253+min(0.,p.x+321.6)*.068;
- line+=max(0.,p.x+256.5)*.076+max(0.,p.x+195.5)*.139+max(0.,p.x+146.9)*.304;
- float d=p.y-line;
+ float d=(p.y-coast.x)*coast.y;
+ float sandy=smoothstep(beachLimits.x-6.,beachLimits.x+9.,p.x)
+           *(1.-smoothstep(beachLimits.y-12.,beachLimits.y+2.,p.x));
  float chop=d+sin(p.x*.42+time)*.28+sin(time*1.7)*.32+f*.85;
  vec3 col=mix(vec3(.098,.212,.197),vec3(.027,.126,.172),smoothstep(0.,57.,chop));
  float fresnel=pow(1.-abs(dir.y),4.);
- float wave=sin(d*.92+time*1.78+fbm(vec2(p.x*.146,d*.08))*3.2+g);
- col+=vec3(.34,.58,.63)*(fresnel*.39+f*.48+g*.28-.37+wave*.034);
- float foam=(1.-smoothstep(.85,2.36,chop+g*1.14))*smoothstep(-3.,.2,d);
- col=mix(col,vec3(.91,1.,.98),foam+smoothstep(.69,1.,wave)*.63*(1.-smoothstep(3.,31.,abs(d))));
+ // Long swells turn into separate patches of whitewater in the shallows.
+ float patchiness=fbm(vec2(p.x*.135,d*.25+time*.25));
+ float wave=sin(d*.75+time*1.48+sin(p.x*.064+d*.13)*1.06+patchiness*3.3+g);
+ float swell=mix(wave*.034,(patchiness-.5)*.086,smoothstep(6.,40.,abs(d)));
+ col+=vec3(.34,.58,.63)*(fresnel*.39+f*.48+g*.28-.37+swell);
+ float shore=(1.-smoothstep(.4,2.4,chop+g*.66))*smoothstep(-1.,.32,d);
+ float breaking=smoothstep(.70,.99,wave)*smoothstep(.40,.68,patchiness*.76+g*.24);
+ float foam=shore*(.46+.48*f)+breaking*.68*(1.-smoothstep(2.,23.,abs(d)));
+ col=mix(col,vec3(.87,.96,.95),sandy*min(foam,1.));
  col+=vec3(1.,.95,.76)*smoothstep(.65,.77,(f+g)*.5);
  col=mix(col,col*.56+vec3(.27,.086,.036)*(1.-abs(dir.y)),amberWeight);
 
@@ -101,21 +112,20 @@ void main(){
   output;
 
 function water(scene: T.Scene, inland: boolean, target: T.WebGLRenderTarget, view: T.Matrix4) {
-  const shape = inland
-    ? surface(furong, furongIslands)
-    : new T.PlaneGeometry(9200, 9200).rotateX(-Math.PI / 2);
+  const shape = inland ? surface(furong, furongIslands) : oceanSurface();
   const mat = new T.ShaderMaterial({
     vertexShader,
     fragmentShader: ripples.replace("vec4(col,1.)", "vec4(col,.49)"),
     uniforms: {
       ...uniforms,
       inland: { value: inland },
+      beachLimits: { value: beachLimits },
       mirror: { value: inland ? target.texture : null },
       mirrorView: { value: view },
     },
   });
   const mesh = new T.Mesh(shape, mat);
-  mesh.position.y = inland ? 0.013 : -0.15;
+  mesh.position.y = inland ? furongLevel + 0.013 : seaLevel;
   scene.add(mesh);
   return mesh;
 }
@@ -141,7 +151,7 @@ function reflection(scene: T.Scene, tier: string) {
     )
       return;
     last = t;
-    mirror.position.set(x, (upper ? 2 * valley.position.y : 0) - y, z);
+    mirror.position.set(x, 2 * (upper ? valley.position.y : lake.position.y) - y, z);
     const forward = camera.getWorldDirection(new T.Vector3());
     forward.y *= -1;
     mirror.lookAt(forward.add(mirror.position));

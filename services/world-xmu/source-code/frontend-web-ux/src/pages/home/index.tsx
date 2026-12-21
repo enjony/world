@@ -25,6 +25,10 @@ function Menu() {
     <dialog id="menu">
       <div className="title">
         <h1>{gameTitle}</h1>
+        <div className="sceneShortcuts">
+          <button id="collegeTour">院系导览</button>
+          <button id="sceneTour">厦园风景</button>
+        </div>
         <small id="quality"></small>
         <button id="close" aria-label="关闭">
           ×
@@ -150,6 +154,22 @@ function Tools() {
 function Viewfinder() {
   return (
     <nav id="viewfinder" hidden aria-label="校园取景">
+      <section id="sceneGuide" hidden aria-label="场景导览">
+        <div className="sceneHead">
+          <span id="sceneIndex" />
+          <button id="prevScene" aria-label="上一处场景">
+            ‹
+          </button>
+          <button id="nextScene" aria-label="下一处场景">
+            ›
+          </button>
+        </div>
+        <div aria-live="polite">
+          <strong id="sceneName" />
+          <span id="sceneBuilding" />
+          <p id="sceneNote" />
+        </div>
+      </section>
       <div id="photoTools">
         <span>拖动环视</span>
         <input

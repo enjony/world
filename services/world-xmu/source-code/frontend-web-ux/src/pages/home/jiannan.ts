@@ -1,7 +1,8 @@
 import * as T from "three";
 import { Campus, disk, post } from "./campus";
 import { leaf } from "./plants";
-import { bays, bend, courses, edge, hall, podium, stand, taper } from "./shangxian";
+import { fieldLevel } from "./heightmap";
+import { bays, bend, courses, daisLevel, edge, hall, podium, stand, taper } from "./shangxian";
 
 // Street and elevated views in not-code/references/siming/core/jiannan-*.
 // The 41 m front steps back into wider side bays. Keep the arcade open at
@@ -20,10 +21,9 @@ const shaft = new T.CylinderGeometry(0.85, 1, 1, 24);
 // The facing in 上弦场/02 projects between the two lower flights. The top
 // joins the centre stairs, with curbs on the three exposed edges.
 function dais(c: Campus) {
-  const { landing, run, top, steps } = stand;
+  const { landing, run, top } = stand;
   const w = podium.halfWidth * 2;
-  const depth = (run * podium.steps) / steps;
-  const h = (top * podium.steps) / steps;
+  const { distance: depth, height: h } = daisLevel;
   const front = landing + run;
   const mid = front - depth / 2;
   c.box(0, (h - 0.14) / 2, mid, w, h - 0.14, depth, limestone);
@@ -71,12 +71,11 @@ function dais(c: Campus) {
 // Sweep every course, including the sloping returns at the two ends, through
 // the same arc as the player's foot placement. Reuse each profile down the bay.
 function bleachers(c: Campus) {
-  const { landing, top, run, approach } = stand;
+  const { landing, top, approach } = stand;
   dais(c);
   for (const { a, b, kind } of bays) {
     const rows = courses(kind);
-    const aisle = rows === stand.steps;
-    const depth = run / rows;
+    const aisle = rows.length === stand.steps;
     const center = (a + b) / 2;
     const strip = (d: number, back = false) => {
       const corner = back && kind === "end";
@@ -93,16 +92,16 @@ function bleachers(c: Campus) {
       g.computeVertexNormals();
       return g;
     };
-    const row = strip(depth);
+    const regular = strip(rows[0]!.depth);
+    const walk = strip(rows.find(({ wide }) => wide)!.depth);
     const lip = strip(0.025);
     c.add(strip(approach, true), center, top / 2, -approach / 2, 1, top, 1, "#afaa9e");
     c.add(strip(landing), center, top / 2, landing / 2, 1, top, 1, "#b6ab99");
-    const visible = kind === "podium" ? rows - podium.steps : rows;
-    for (let j = 0; j < visible; j++) {
-      const h = (top * (rows - j)) / rows;
-      const z = landing + depth * (j + 0.5);
+    for (const [j, { back, height: h, depth, wide }] of rows.entries()) {
+      if (kind === "podium" && j < podium.steps) continue;
+      const z = back + depth / 2;
       const tone = aisle ? "#cfc4b2" : j % 4 === 2 ? "#b0a79c" : "#c2b7a7";
-      c.add(row, center, h / 2, z, 1, h, 1, tone);
+      c.add(wide ? walk : regular, center, h / 2, z, 1, h, 1, tone);
       if (kind !== "end")
         c.add(
           lip,
@@ -364,10 +363,17 @@ function gallery(c: Campus) {
 }
 
 export function southHall(c: Campus) {
+  // The original sandbox GLB retains its old seats. In the playable
+  // world build both the hall and the new tiers here, at one field datum.
+  // Keep the named lot for the independent Blender exporter.
+  const { base, lot, rooftop } = c;
+  if (!c.scene.userData.recordLot) c.lot = "";
   c.place(hall.x, hall.z, hall.yaw);
+  c.base = base ?? fieldLevel;
+  c.rooftop = false;
   bleachers(c);
-  const base = c.base;
-  c.base = (base ?? 0) + lift;
+  c.base += lift;
+  c.rooftop = true;
   // Extend walls to grade as the entrance rises, including both stage wings.
   function foundation(x: number, z: number, w: number, h: number, d: number, color: string) {
     c.box(x, (h - lift) / 2, z, w, h + lift, d, color);
@@ -424,5 +430,7 @@ export function southHall(c: Campus) {
   roof(c, 0, 22.11, -7.05, 28.96, 19.29, 3.31, tile);
   roof(c, 0, 23.88, -6.73, 15.2, 19.62, 3.87, "#346657");
   c.base = base;
+  c.rooftop = rooftop;
+  c.lot = lot;
   c.place();
 }

@@ -1,6 +1,6 @@
 import * as T from "three";
 import { Campus } from "./campus";
-import { road } from "./relief";
+import { road, terrainHeight } from "./relief";
 
 // The mapped centre line stops above the last flight. Extend that flight a few
 // metres along the beach path. Widths and heights are estimates from the photos.
@@ -11,6 +11,8 @@ export function baichengBridge(c: Campus) {
     new T.Vector3(-277.3, 0, 216.8),
   ]);
   const length = deck.getLength();
+  const from = terrainHeight(...path[0]!);
+  const to = terrainHeight(-277.3, 216.8);
   const radius = 1.26;
   const white = "#f1f2ed",
     metal = "#9aadb2",
@@ -25,7 +27,7 @@ export function baichengBridge(c: Campus) {
     p.x -= tangent.z * side;
     p.z += tangent.x * side;
     const u = Math.abs(t - 0.5);
-    p.y = 0.04 + 8.1 * (1 - 4 * u * u) + offset;
+    p.y = from * (1 - t) + to * t + 0.04 + 8.1 * (1 - 4 * u * u) + offset;
     return p;
   }
   function beam(a: T.Vector3, b: T.Vector3, r: number, color: string, shape = tube) {
@@ -101,8 +103,14 @@ export function baichengBridge(c: Campus) {
     c.place();
     const base = t(0.174),
       support = at(base, 0, -0.89);
-    beam(support.clone().setY(-0.04), support, 0.41, white, column);
-    c.solid(support.x, support.z, 0.82, 0.82, support.y);
+    beam(
+      support.clone().setY(terrainHeight(support.x, support.z) - 0.24),
+      support,
+      0.41,
+      white,
+      column,
+    );
+    c.solid(support.x, support.z, 0.82, 0.82, support.y - terrainHeight(support.x, support.z));
     for (let i = 0; i < 8; i++) {
       const p = at(t(i / steps));
       c.solid(p.x, p.z, 2.19, 2.19, 2.35);
@@ -139,8 +147,8 @@ export function baichengBridge(c: Campus) {
       if (strong) c.box(foot.x, foot.y + 0.077, foot.z, 0.163, 0.146, 0.135, white);
     }
   }
-  const root = new T.Vector3(-268.4, 0, 198.96);
-  const tip = new T.Vector3(-269.83, 26.8, 200.81);
+  const root = new T.Vector3(-268.4, terrainHeight(-268.4, 198.96) - 0.25, 198.96);
+  const tip = new T.Vector3(-269.83, root.y + 26.8, 200.81);
   beam(root, tip, 1.26, white, mast);
   c.solid(root.x, root.z, 2.5, 2.5, 26.8);
   for (const t of [0.11, 0.34, 0.57, 0.8, 0.947]) {

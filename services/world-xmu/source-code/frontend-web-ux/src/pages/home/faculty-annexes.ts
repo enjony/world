@@ -1,3 +1,5 @@
+import { footing } from "./graded-paving";
+import { terrainHeight } from "./relief";
 import { ExtrudeGeometry, Shape, Vector2 } from "three";
 import type { Campus } from "./campus";
 import { map, type Outline } from "./geography";
@@ -13,13 +15,16 @@ type Return = [
   yaw: number,
   floors: number,
   exposed: string,
+  onCut?: boolean,
 ];
 
 const law: Return[] = [
   // Old teaching block to the west and its narrower seminar wing.
   [245.1, 298.95, 58.7, 26.04, 0.015, 5, "WE"],
   [250.54, 322.52, 63.2, 24.95, 0.008, 4, "WS"],
-  [201.99, 320.68, 34.04, 15.71, 0.008, 3, "WSN"],
+  // Where the lower west drive meets the end wing the grade falls below
+  // the slab. Keep this footing inside the wing, behind the garage opening.
+  [201.99, 320.68, 34.04, 15.71, 0.008, 3, "WSN", true],
   [278.04, 291.32, 8.65, 37.88, 0.016, 4, "E"],
   [284.04, 313.73, 5.16, 16.31, 0, 3, "N"],
   // The new red-brick block wraps the south edge of the old building.
@@ -114,7 +119,7 @@ function lawCourtyard(c: Campus) {
 
 function build(
   c: Campus,
-  [x, z, w, d, a, levels, exposed]: Return,
+  [x, z, w, d, a, levels, exposed, onCut]: Return,
   studio: boolean,
   brick: boolean,
 ) {
@@ -122,6 +127,7 @@ function build(
   const h = floor * levels;
   const wall = brick ? tile : studio ? "#ded8cd" : "#e0cdc2";
   c.place(x, z, a);
+  if (onCut) footing(c, w, d, c.base!);
   if (studio) c.solid(0, 0, w, d, h);
   c.box(0, h / 2, 0, w, h, d, wall);
   c.box(0, h + 0.08, 0, w + 0.46, 0.28, d + 0.46, trim);
@@ -158,10 +164,11 @@ function build(
 
 export function facultyAnnexes(c: Campus) {
   const base = c.base;
-  c.base = 0;
+  c.base = terrainHeight(266, 294);
   c.lot = "法学院 · 1486350759";
   law.forEach((block, i) => build(c, block, false, i >= 5));
   lawCourtyard(c);
+  c.base = terrainHeight(479, 389);
   c.lot = "艺术学院 · 1486350758";
   arts.forEach((block) => build(c, block, true, false));
   c.place();

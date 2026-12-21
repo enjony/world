@@ -1050,3 +1050,148 @@ body.mobile #actions.travel #enter:not([hidden]) {
     height: 39px;
   }
 }
+
+.sceneShortcuts {
+  display: flex;
+  gap: 7px;
+}
+.sceneShortcuts button {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 20px;
+  background: #ffffff12;
+  border: 1px solid #acd9e55c;
+  white-space: nowrap;
+}
+.sceneShortcuts button:hover,
+#sceneGuide button:hover {
+  background: #ffffff29;
+  color: var(--gold);
+}
+#sceneGuide {
+  position: fixed;
+  top: var(--top);
+  left: var(--left);
+  width: min(352px, 43vw);
+  padding: 10px 17px 16px;
+  white-space: normal;
+  background: linear-gradient(120deg, #092538f2, #0b3045d9);
+  border: 1px solid #fff2;
+  border-radius: 18px;
+  box-shadow: 0 6px 26px #11273730;
+}
+.sceneHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+#sceneIndex {
+  color: #89e3d5;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  margin-right: auto;
+  font-variant-numeric: tabular-nums;
+}
+#sceneGuide button {
+  width: 34px;
+  height: 34px;
+  background: #ffffff17;
+  border-radius: 50%;
+  line-height: 28px;
+}
+#sceneName {
+  display: block;
+  font-size: 20px;
+  letter-spacing: 0.025em;
+}
+#sceneBuilding:not(:empty) {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--gold);
+}
+#sceneNote {
+  color: #d9eef6;
+  margin: 7px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+#viewfinder {
+  max-width: calc(100vw - 16px);
+}
+#caption {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#viewfinder > button {
+  flex-shrink: 0;
+}
+#lenses {
+  max-width: calc(100vw - 16px);
+}
+#placeStudy {
+  min-width: 0;
+}
+@media (max-width: 660px) {
+  #sceneGuide {
+    top: calc(var(--top) + 52px);
+    width: auto;
+    right: var(--right);
+    padding: 12px 14px;
+  }
+  .sceneHead {
+    margin: 0;
+    float: right;
+  }
+  #sceneIndex {
+    display: none;
+  }
+  #sceneName {
+    font-size: 16px;
+    margin-right: 78px;
+  }
+  #sceneNote {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .title {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .sceneShortcuts {
+    order: 1;
+    width: 100%;
+  }
+  .sceneShortcuts button {
+    flex: 1;
+  }
+}
+@media (max-height: 500px) {
+  #sceneNote,
+  #sceneIndex {
+    display: none;
+  }
+  #sceneGuide {
+    padding: 10px 12px;
+  }
+  #sceneName {
+    font-size: 15px;
+    margin-right: 80px;
+  }
+  .sceneHead {
+    float: right;
+    margin: 0;
+  }
+}
+@media (max-width: 400px) {
+  #viewfinder #visitSite,
+  #viewfinder #visitGate,
+  #viewfinder #visitDock,
+  #viewfinder #endView {
+    padding-inline: 10px;
+  }
+}

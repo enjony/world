@@ -1,6 +1,7 @@
+import { guideEntries, sceneGuide } from "./scene-guide";
 import { framing } from "./framing";
 import { gates, gatePoint, type Gate } from "./gates";
-import { lakeLevel, terrainHeight } from "./relief";
+import { terrainHeight, tunnelFloor, lakeLevel } from "./relief";
 import { dockHeading, dockPoint } from "./training-dock";
 import registry from "./reference-views.json" with { type: "json" };
 import { setLight, sunVector } from "./light-study";
@@ -35,6 +36,49 @@ export const lenses: [string, number, number, number, number, number, number, nu
 ];
 const el = (id: string) => document.getElementById(id)!;
 type Shot = [number, number, number, number, number, number, number, number];
+
+// Legacy atlas elevations were measured from the old plain, reservoir or
+// road. Rebase each eye and target once. The new guided tours and gate
+// cameras are already absolute. A tunnel lens belongs to the road below.
+function surveyShot(name: string, index: number, shot: Readonly<Shot>): Shot {
+  const [x, y, z, tx, ty, tz, fov, light] = shot;
+  let eye = terrainHeight(x, z),
+    target = terrainHeight(tx, tz);
+  if (name.startsWith("芙蓉隧道")) {
+    eye = target = tunnelFloor;
+  } else if (name.startsWith("情人谷") || name.startsWith("思源谷")) {
+    eye = target = lakeLevel - 41;
+  } else if (name === "凌云隧道") {
+    const [a, b] = [
+      [24.3, 25.1],
+      [31.1, 30],
+      [29.9, 31.6],
+      [22, 26],
+    ][index]!;
+    eye -= a!;
+    target -= b!;
+  } else if (name === "凌云路 · 回头弯") {
+    eye -= 11;
+    target -= 16;
+  } else if (name.startsWith("建南大会堂") || name === "上弦场") {
+    eye = target = terrainHeight(-719, 14);
+  } else if (name.startsWith("艺术学院")) {
+    target = terrainHeight(479, 389);
+    if (name.endsWith("穿楼通道")) eye = Math.max(eye, target);
+  } else if (name === "法学院") {
+    target = terrainHeight(266, 294);
+  } else if (name.startsWith("陈嘉庚铜像") && y > 3) {
+    eye = target = terrainHeight(-986.057, -230.611);
+  } else if (name.startsWith("鲁迅石雕")) {
+    eye = target = terrainHeight(-752, -71);
+  } else if (name === "海韵学生公寓餐厅") {
+    eye = target = terrainHeight(x < 1000 ? 803 : 1154, x < 1000 ? -330 : -342);
+  } else if (name === "海韵学生公寓图书馆") {
+    eye = target = terrainHeight(884, -115);
+  }
+  return [x, eye + y, z, tx, target + ty, tz, fov, light];
+}
+const surveyLenses = lenses.map(([name, ...view]) => surveyShot(name, 3, [...view, 0]));
 
 // The campaign cameras look along the real float, across the western
 // training lanes to the skyline, and vertically through the inlet.
@@ -107,7 +151,7 @@ export function viewpoints(camera: T.PerspectiveCamera, sun: T.DirectionalLight,
   const place = el("placeStudy") as HTMLSelectElement;
   const lighting = el("lightStudy") as HTMLSelectElement;
   // Supplemental inspection cameras are independent of the paired photo atlas.
-  const library: Record<string, Shot[]> = {
+  const library: Record<string, readonly Readonly<Shot>[]> = {
     ...(registry as unknown as Record<string, Shot[]>),
     "厦门软件园一期 · 园区漫游": [
       [936, 76, 549, 1056, 23, 363, 52, 0],
@@ -126,11 +170,21 @@ export function viewpoints(camera: T.PerspectiveCamera, sun: T.DirectionalLight,
       [488, 1.72, 425, 523.5, 1.72, 426.9, 68, 0],
       [549, 81, 496, 490, 6, 411, 55, 0],
     ],
-    情人谷水上训练基地: dockCameras(),
     "鲁迅石雕 · 面部": [[-752.86, 4.117, -73.8, -752.143, 4.29, -71.108, 15.5, 0]],
     "陈嘉庚铜像 · 面部": [[-987.62, 6.135, -228.53, -986.11, 6.347, -230.48, 15.42, 0]],
   };
-  for (const name of Object.keys(library)) place.add(new Option(name, name));
+  const guide = sceneGuide(
+    place,
+    () => el("photos").click(),
+    (angle) => select(angle),
+  );
+  for (const name of Object.keys(library)) {
+    library[name] = library[name]!.map((shot, i) => surveyShot(name, i, shot));
+    place.add(new Option(name, name));
+  }
+  library["情人谷水上训练基地"] = dockCameras();
+  place.add(new Option("情人谷水上训练基地", "情人谷水上训练基地"));
+  for (const [name, { entry }] of guideEntries) library[name] = entry.views;
   const gateOptions = document.createElement("optgroup");
   gateOptions.label = "校门漫游";
   const routes = new Map<string, Gate>();
@@ -186,15 +240,16 @@ export function viewpoints(camera: T.PerspectiveCamera, sun: T.DirectionalLight,
     visitGate.hidden = !gate;
     visitGate.dataset.gate = gate?.id ?? "";
     const group = library[place.value];
+    index = group ? (n + group.length) % group.length : (n + lenses.length) % lenses.length;
+    const scene = guide.display(index);
+    if (scene) site.hidden = false;
     if (group) {
-      index = (n + group.length) % group.length;
       changeLight(group[index]![7]);
       el("caption").textContent =
-        index + 1 + " / " + group.length + "   " + (gate?.name ?? place.value);
+        index + 1 + " / " + group.length + "   " + (gate?.name ?? scene?.name ?? place.value);
       return;
     }
     changeLight(0);
-    index = (n + lenses.length) % lenses.length;
     el("caption").textContent = index + 1 + " / " + lenses.length + "   " + lenses[index]![0];
   };
   el("photos").onclick = () => {
@@ -205,7 +260,7 @@ export function viewpoints(camera: T.PerspectiveCamera, sun: T.DirectionalLight,
   };
   const search = new URLSearchParams(location.search);
   const key = "gate-" + search.get("gate");
-  const requested = routes.has(key) ? key : search.get("place");
+  const requested = routes.has(key) ? key : (guide.requested(search) ?? search.get("place"));
   if (requested && Object.hasOwn(library, requested)) {
     place.value = requested;
     el("photos").click();
@@ -264,8 +319,21 @@ export function viewpoints(camera: T.PerspectiveCamera, sun: T.DirectionalLight,
         if (range > distance) camera.position.sub(target).setLength(range).add(target);
       }
       camera.lookAt(target);
-      camera.near = y > 120 ? 15 : y > 25 ? 0.72 : 0.13;
-      camera.fov = fov;
+      const above = y - terrainHeight(x, z);
+      const distance = camera.position.distanceTo(target);
+      camera.near = Math.min(distance * 0.09, above > 120 ? 12 : above > 25 ? 0.72 : 0.12);
+      // Widen the vertical angle on portrait screens without moving the
+      // viewpoint behind trees or a neighbouring façade.
+      camera.fov =
+        (place.value.startsWith("college-") || place.value === "scene-kindergarten") &&
+        camera.aspect < 1.08
+          ? Math.min(
+              98,
+              T.MathUtils.radToDeg(
+                2 * Math.atan((Math.tan(T.MathUtils.degToRad(fov / 2)) * 1.08) / camera.aspect),
+              ),
+            )
+          : fov;
       camera.updateProjectionMatrix();
       const extent = T.MathUtils.clamp(camera.position.distanceTo(target) * 0.93, 22, 750);
       sunlight(sun, extent);
@@ -279,9 +347,10 @@ export function viewpoints(camera: T.PerspectiveCamera, sun: T.DirectionalLight,
 }
 
 function compose(camera: T.PerspectiveCamera, sun: T.DirectionalLight, index: number) {
-  const [, x, y, z, tx, ty, tz, fov] = lenses[index]!;
+  const [x, y, z, tx, ty, tz, fov] = surveyLenses[index]!;
   camera.position.set(x, y, z);
-  camera.near = y > 100 ? 30 : y > 9 ? 1.5 : 0.19;
+  const above = y - terrainHeight(x, z);
+  camera.near = above > 100 ? 15 : above > 9 ? 0.72 : 0.16;
   camera.lookAt(tx, ty, tz);
   camera.fov = Math.min(94, fov * Math.max(1, 0.92 / camera.aspect));
   camera.updateProjectionMatrix();

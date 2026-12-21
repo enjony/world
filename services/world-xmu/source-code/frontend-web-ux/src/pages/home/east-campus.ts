@@ -20,7 +20,6 @@ import {
   type Block,
 } from "./east-plan";
 import { faculties } from "./faculties";
-import { segments } from "./terrain";
 const white = "#eceee9",
   glazing = "#385769",
   concrete = "#ada89f",
@@ -30,11 +29,15 @@ const white = "#eceee9",
 function garden(c: Campus, x: number, z: number, w: number, d: number) {
   c.box(x, 0.11, z, w, 0.22, d, concrete);
   c.box(x, 0.25, z, w - 0.25, 0.09, d - 0.25, "#70904c");
+  // The paving and planter now follow the slope in east-gardens.
+  const base = c.base;
+  c.base = undefined;
   for (let i = 0; i < Math.ceil(w / 1.45); i++) {
     const px = x - w / 2 + 0.8 + i * 1.4;
     c.add(canopy, px, 0.5, z, 2.1, 1.64, 1, "#809932", i * 0.7);
     if (i % 3 === 0) c.add(flowers, px, 0.89, z, 1.84, 1.02, 1, "#e16a83", i * 0.43);
   }
+  c.base = base;
 }
 function entrance(c: Campus) {
   c.lot = "学生公寓主入口";
@@ -422,19 +425,12 @@ function teachingGrounds(c: Campus) {
   c.place(847, 416, -0.09);
   c.box(0, 2.6, 0, 13, 5.2, 1.47, glazing);
   c.box(0, 5.54, 0.98, 18, 0.74, 4.23, white);
-  c.sign("海 韵 教 学 楼", 0, 5.5, 3.13, 7.51, 0.68, "transparent", "#916542");
+  c.sign("海 韵 实 验 楼", 0, 5.5, 3.13, 7.51, 0.68, "transparent", "#916542");
   c.box(0, 0.01, 12, 38, 0.05, 25, "#c2b8a8");
   for (let i = -4; i <= 4; i++) c.box(i * 1.55, 2.58, 0.85, 0.12, 5.11, 0.18, steel);
   c.place();
 }
 export function eastCampus(c: Campus) {
-  for (const path of eastPaths)
-    segments(path, (x, z, len, a) => {
-      c.place(x, z, a);
-      c.box(0, 0.014, 0, len + 2, 0.052, 7.5, "#88857e");
-      for (const side of [-1, 1]) c.box(0, 0.066, side * 4.08, len + 0.09, 0.11, 0.73, "#c6beb0");
-      c.place();
-    });
   teachingGrounds(c);
   residencePlan.forEach((b, i) => residence(c, b, i + 1));
   staffPlan.forEach((b, i) => staff(c, b, i));

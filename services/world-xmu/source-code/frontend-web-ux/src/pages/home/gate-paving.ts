@@ -1,6 +1,5 @@
 import { gatePoint, gates } from "./gates";
 import type { Outline, map } from "./geography";
-import { grid } from "./relief";
 
 // Estimated connections in gate-local metres, shared by the road surface,
 // grass mask and curb cutouts. Negative IDs keep them separate from OSM.
@@ -43,16 +42,3 @@ export const gatePaths: (typeof map.roads)[number][] = [
     ]),
   ],
 ];
-
-// The Haibin road descends on the hill mesh, then runs another 100 m
-// across the flat part of campus outside the road texture. Overlap the
-// terrain edge by a half-width so the oblique seam also covers the verges.
-export function haibinApproach(road: Outline, width: number): Outline {
-  const [x, z] = road[0]!,
-    [nx, nz] = road[1]!;
-  const edge = grid.z + grid.step * grid.rows - width * 0.5;
-  return [
-    [x, z],
-    [x + ((edge - z) * (nx - x)) / (nz - z), edge],
-  ];
-}

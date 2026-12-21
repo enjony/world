@@ -1,3 +1,4 @@
+import { terrainHeight } from "../src/pages/home/relief";
 import { test, expect } from "@playwright/test";
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -132,10 +133,10 @@ test("建筑载入较慢时，旧存档仍能滑过大南校门再降落", async
   expect(delayed).toBe(true);
   const landed = await page.evaluate(() => {
     const g = window.game;
-    return { roof: g.roofHeight!(g.player.x, g.player.z), height: g.height };
+    return { roof: g.roofHeight!(g.player.x, g.player.z), height: g.height, ...g.player };
   });
-  expect(landed.roof).toBeLessThanOrEqual(1.2);
-  expect(landed.height).toBeCloseTo(0);
+  expect(landed.roof).toBeLessThanOrEqual(landed.height + 1.2);
+  expect(landed.height).toBeCloseTo(terrainHeight(landed.x, landed.z));
 });
 
 test.describe("mobile", () => {

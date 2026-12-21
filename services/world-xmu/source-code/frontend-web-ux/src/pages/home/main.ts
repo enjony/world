@@ -7,7 +7,7 @@ import { streamFinishes } from "./daylight";
 import { loadBuildings, loadWaterTraining } from "./blender-buildings";
 import { resolution, graphics } from "./quality";
 import { contextOptions, detectTier, type Tier } from "../../shared/quality";
-import { terrainHeight, slopeAlong, tunnelZ } from "./relief";
+import { terrainHeight, slopeAlong, tunnelZ, tunnelFloor } from "./relief";
 import { viewpoints } from "./viewpoints";
 import { audio } from "./sound";
 import { drifting } from "./details";
@@ -132,7 +132,7 @@ function follow(
     const clearance = y - terrainHeight(cx, cz);
     if (
       under
-        ? Math.abs(cz - tunnelZ(cx)) > 3.52 || y > 3.94 || y < 0.3
+        ? Math.abs(cz - tunnelZ(cx)) > 3.52 || y > tunnelFloor + 3.94 || y < tunnelFloor + 0.3
         : clearance < 0.28 ||
           (game.onRoof || game.approachingRoof
             ? y < (game.roofSurface?.(cx, cz) ?? 0) + 0.25

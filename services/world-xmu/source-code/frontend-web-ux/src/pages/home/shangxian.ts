@@ -1,14 +1,15 @@
 // Jiannan's entrance is the local origin. The pitch centre lies 8 m to its right.
-// Estimated from 上弦场/02: each seating course spans two stair treads.
+// 厦门大学基建处《建南楼群（上篇）》 records 25 seating tiers.
+// https://jjc.xmu.edu.cn/info/1018/53831.htm
+// Two treads per tier, widths and total rise are estimates from photographs.
 export const hall = { x: -728.2, z: 25.93, yaw: -0.194 };
-const rows = 24;
-const rise = 0.33;
+const rows = 25;
 export const stand = {
   left: -95,
   right: 111,
   rows,
   steps: rows * 2,
-  top: rows * rise,
+  top: 7.92,
   landing: 6.25,
   run: 21.6,
   approach: 8,
@@ -34,8 +35,31 @@ export const bays = [
   { a: stand.right, b: stand.right + stand.endRun, kind: "end" },
 ] as const;
 type Kind = (typeof bays)[number]["kind"];
-export const courses = (kind: Kind) =>
-  kind === "stairs" || kind === "podium" ? stand.steps : stand.rows;
+// The two brick walks break the seat rows into three groups. Each walk
+// widens one tier and its corresponding tread, preserving the total run.
+// Distances count up from the track, including the base of the dais.
+function profile(perRow: 1 | 2) {
+  const pitch = stand.run / (stand.rows + 2);
+  const count = stand.rows * perRow;
+  let distance = 0;
+  return Array.from({ length: count }, (_, i) => {
+    const tier = (i + 1) / perRow;
+    const wide = tier === 8 || tier === 17;
+    const depth = pitch / perRow + (wide ? pitch : 0);
+    distance += depth;
+    return {
+      distance,
+      depth,
+      wide,
+      back: stand.landing + stand.run - distance,
+      height: (stand.top * (i + 1)) / count,
+    };
+  });
+}
+export const seats = profile(1);
+const stairs = profile(2);
+export const courses = (kind: Kind) => (kind === "stairs" || kind === "podium" ? stairs : seats);
+export const daisLevel = stairs[podium.steps - 1]!;
 export const edge = (across: number) => Math.max(stand.left, Math.min(stand.right, across));
 export const taper = (across: number) =>
   Math.max(0, 1 - Math.abs(across - edge(across)) / stand.endRun);
@@ -51,9 +75,7 @@ export function standHeight(x: number, z: number) {
   if (distance <= 1e-9 || along <= -stand.approach) return 0;
   if (along <= stand.landing) return stand.top * scale * Math.min(1, 1 + along / stand.approach);
   const { kind } = bays.find(({ b }) => across <= b)!;
-  const count = courses(kind);
   // Choose the lower tread on a riser, allowing for the world rotation's roundoff.
-  const tread = Math.ceil((distance * count) / stand.run - 1e-9);
-  const level = kind === "podium" ? Math.max(tread, podium.steps) : tread;
-  return (stand.top * level * scale) / count;
+  const tread = courses(kind).find((item) => distance <= item.distance + 1e-9)!;
+  return scale * (kind === "podium" ? Math.max(tread.height, daisLevel.height) : tread.height);
 }

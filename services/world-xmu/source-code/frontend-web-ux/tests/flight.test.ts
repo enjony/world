@@ -1,3 +1,4 @@
+import { terrainHeight } from "../src/pages/home/relief";
 import { test, expect } from "bun:test";
 import { Game, distance } from "../src/pages/home/game";
 import { flightCeiling, isSaveData, orbitLimit } from "../../backend-service/save";
@@ -210,13 +211,14 @@ test("a landing above an overhang first glides to clear ground", () => {
   g.toggleFlight();
   advance(g, 2);
   const above = { ...g.player };
-  g.roofHeight = (x, z) => (distance(above, { x, z }) <= 3 ? 8 : 0);
+  const roof = terrainHeight(above.x, above.z) + 8;
+  g.roofHeight = (x, z) => (distance(above, { x, z }) <= 3 ? roof : 0);
   g.toggleFlight();
   expect(g.player).toEqual(above);
   advance(g, 0.1);
   expect(distance(g.player, above)).toBeGreaterThan(0);
   expect(distance(g.player, above)).toBeLessThan(2);
-  expect(g.height).toBeGreaterThan(8);
+  expect(g.height).toBeGreaterThan(roof);
   advance(g, 5);
   expect(g.flying).toBe(false);
   expect(distance(g.player, above)).toBeGreaterThan(3);

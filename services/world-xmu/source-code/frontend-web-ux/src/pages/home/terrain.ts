@@ -1,5 +1,5 @@
 import { grades } from "./grades";
-import { grid } from "./relief";
+import { waterLevels } from "./heightmap";
 import { noise } from "./noise";
 import * as T from "three";
 import { map, span, type Outline, type Pair } from "./geography";
@@ -43,31 +43,21 @@ export function ground(scene: T.Scene, game: Game, high: boolean) {
   ];
   const shoreline = [...map.land.slice(0, -4), ...horizon];
   const land = new T.Shape(shoreline.map(([x, z]) => new T.Vector2(x, -z)));
-  const { x, z, step, cols, rows } = grid;
-  const east = x + cols * step,
-    south = z + rows * step;
-  land.holes.push(
-    new T.Path([
-      new T.Vector2(x, -z),
-      new T.Vector2(x, -south),
-      new T.Vector2(east, -south),
-      new T.Vector2(east, -z),
-    ]),
-  );
   const grass = terrainMaterial("#839b52");
-  const plain = new T.Mesh(new T.ShapeGeometry(land).rotateX(-Math.PI / 2), grass);
-  plain.position.y = -0.062;
+  const plain = new T.Mesh(
+    new T.ShapeGeometry(land).rotateX(-Math.PI / 2),
+    terrainMaterial("#839b52"),
+  );
+  plain.position.y = -0.11;
   plain.receiveShadow = plain.userData.ground = true;
   scene.add(plain);
   grades(scene, grass, high);
-  for (const p of map.sand) add(p, -0.04, "#cfb487");
   for (const [id, p] of map.water) {
     const islands = map.waterHoles[id] ?? [];
-    if (id !== 177695044 && id !== 152570681) add(p, -0.02, "#378481", islands);
-    for (const island of islands) add(island, 0, "#839b52");
+    if (id !== 177695044 && id !== 152570681) add(p, waterLevels[id]! + 0.032, "#378481", islands);
+    for (const island of islands) add(island, waterLevels[id]! + 0.025, "#839b52");
     walls(game, p, 0.01);
   }
-  for (const [, p] of map.fields) add(p, 0.012, "#49783b");
 }
 export function segments(
   p: Outline,
@@ -88,26 +78,28 @@ function terrainMaterial(color: string) {
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.grain = { value: noise };
     shader.vertexShader =
-      "varying vec2 lawn;\n" +
+      "varying vec3 lawnWorld; varying vec2 lawn;\n" +
       shader.vertexShader.replace(
         "#include <begin_vertex>",
         `
  #include <begin_vertex>
- lawn=position.xz;
+ lawnWorld=position; lawn=position.xz+position.y*vec2(.18,.27);
  `,
       );
     shader.fragmentShader =
-      "varying vec2 lawn; uniform sampler2D grain;\n" +
+      "varying vec3 lawnWorld; varying vec2 lawn; uniform sampler2D grain;\n" +
       shader.fragmentShader.replace(
         "#include <color_fragment>",
         `
  #include <color_fragment>
+ float slope=1.-abs(normalize(cross(dFdx(lawnWorld),dFdy(lawnWorld))).y);
  float shade=texture2D(grain,lawn*.00065).r;
  float blades=texture2D(grain,lawn*.17).r;
  float variation=texture2D(grain,lawn*.006).r;
  float loam=texture2D(grain,lawn*.00023).r;
  float dry=smoothstep(.53,.85,loam*.37+shade*.26+variation*.37);
  diffuseColor.rgb*=.27+.47*shade+.46*blades+.36*variation;
+ if(diffuseColor.g>1.23*diffuseColor.r)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.21,.174,.123)*(.6+.65*variation+.28*blades),smoothstep(.12,.47,slope));
  if(diffuseColor.g>1.23*diffuseColor.r)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.28,.196,.083),dry*.68);
  if(diffuseColor.g>1.8*diffuseColor.r)diffuseColor.rgb*=.9+.1*step(0.,cos((lawn.x*.981+lawn.y*.193)*.58));
  `,

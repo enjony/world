@@ -5,6 +5,8 @@ import { distance, Game } from "../src/pages/home/game";
 test("sprint caps at 10 m/s on straight and diagonal input, walking remains 4.35 m/s", () => {
   for (const lateral of [0, 1]) {
     const g = new Game();
+    // Test flat-ground speed on the level running track.
+    Object.assign(g.player, { x: -734, z: 116 });
     g.view = 0;
     for (let i = 0; i < 60; i++) g.tick(1 / 60, lateral, 1, false, false);
     expect(g.speed).toBe(4.35);

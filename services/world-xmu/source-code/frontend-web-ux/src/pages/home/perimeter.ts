@@ -1,3 +1,4 @@
+import { retainingEdge } from "./kindergarten-bank";
 import { BoxGeometry } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { Campus } from "./campus";
@@ -68,9 +69,15 @@ export interface WallRun {
   length: number;
   yaw: number;
 }
-export function wallRuns() {
+export function wallRuns(web = true) {
   const result: WallRun[] = [];
-  for (const { points, name } of perimeterLines)
+  for (const line of perimeterLines) {
+    const { name } = line;
+    const seam =
+      web && name === "思明西南段"
+        ? line.points.findIndex(([x, z]) => x === -192 && z === 185)
+        : -1;
+    const points = seam < 0 ? line.points : [...line.points.slice(0, seam + 1), ...retainingEdge];
     for (let k = 1; k < points.length; k++) {
       const [x, z] = points[k - 1]!,
         [u, v] = points[k]!,
@@ -88,14 +95,18 @@ export function wallRuns() {
         });
       }
     }
+  }
   return result;
 }
 export function perimeter(c: Campus) {
   const base = c.base,
     finish = c.finishKey;
   c.finishKey = "perimeter";
-  for (const { x, z, length, yaw, name } of wallRuns()) {
-    c.lot = "外围墙 · " + name;
+  const web = !c.scene.userData.recordLot;
+  for (const { x, z, length, yaw, name } of wallRuns(web)) {
+    // The web scene builds a single continuous wall and rail along this edge.
+    if (web && name === "思明西南段" && z > 211.9) continue;
+    c.lot = c.scene.userData.recordLot ? "外围墙 · " + name : "";
     c.place(x, z, yaw);
     const at = (u: number) => terrainHeight(x + u * Math.cos(yaw), z - u * Math.sin(yaw));
     const red = /海韵|公寓/.test(name);
@@ -117,7 +128,6 @@ export function perimeter(c: Campus) {
       }
       c.base = high;
       c.solid(mid, 0, width + 0.045, 0.43, 2.34);
-      if (!c.scene.userData.recordLot) return;
       const foot = low - high - 0.32;
       c.box(mid, (foot + 0.66) * 0.5, 0, width + 0.028, 0.66 - foot, 0.38, stone);
       c.box(mid, 0.69, 0, width + 0.036, 0.114, 0.46, coping);
@@ -132,7 +142,7 @@ export function perimeter(c: Campus) {
     for (let j = 0; j < count; j++)
       panel((j / count - 0.5) * length, ((j + 1) / count - 0.5) * length, !j);
   }
-  c.lot = "外围墙 · 支路门禁";
+  c.lot = c.scene.userData.recordLot ? "外围墙 · 支路门禁" : "";
   for (const g of perimeterAccess) {
     c.place(g.x, g.z, g.yaw);
     for (const s of [-1, 1]) {

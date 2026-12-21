@@ -1,13 +1,20 @@
+import { kindergarten } from "./kindergarten";
+import { buildStairs } from "./hillside-steps";
+import { buildDuskDetails } from "./dusk-details";
+import { reservoirGarden } from "./reservoir-garden";
+import { streetDetails } from "./street-details";
+import { buildNatureDetails } from "./nature-details";
+import { buildCollegeDetails } from "./college-details";
+import { buildPostcardDetails } from "./postcard-details";
 import { dananBus } from "./danan-bus";
 import { softwarePark } from "./software-park";
 import { perimeter } from "./perimeter";
 import { haiyunNeighbors } from "./haiyun-neighbors";
 import { campusGates } from "./campus-gates";
-import { gatePaths, haibinApproach } from "./gate-paving";
-import { isFootpath } from "./paving";
 import { sportsHalls } from "./sports-halls";
 import { panorama } from "./panorama";
 import { baichengBridge } from "./baicheng-bridge";
+import { beachZ } from "./beach-profile";
 import { graded } from "./relief";
 import { valley } from "./valley";
 import { eastCampus } from "./east-campus";
@@ -25,6 +32,7 @@ import type { Game } from "./game";
 import { ground, segments } from "./terrain";
 
 function bridge(c: Campus, w: number, points: Outline, deck: number) {
+  c.base = 0;
   segments(points, (x, z, len, a) => {
     c.place(x, z, a);
     c.box(0, deck, 0, len + 2, 1.36, w, "#bbbdb6");
@@ -36,32 +44,12 @@ function bridge(c: Campus, w: number, points: Outline, deck: number) {
     }
     c.place();
   });
+  c.base = undefined;
 }
 function street(c: Campus, id: number, w: number, p: Outline) {
-  const path = isFootpath(id, w),
-    avenue = [167145465, 155906971, 151338226, 152570698, 152570699, 167145464].includes(id);
+  const avenue = [167145465, 155906971, 151338226, 152570698, 152570699, 167145464].includes(id);
   segments(p, (x, z, len, a) => {
     c.place(x, z, a);
-    c.box(
-      0,
-      -0.24,
-      0,
-      len + (path ? 0.4 : 1.9),
-      path ? 0.42 : 0.45,
-      w + 2,
-      path ? "#e2dab9" : "#c6b79d",
-    );
-    if (path) {
-      c.place();
-      return;
-    }
-    c.box(0, -0.103, 0, len + 1.22, 0.21, w, avenue ? "#73767a" : "#696d70");
-    if (w > 7 && id > 0) {
-      for (let j = 3; j < len - 2; j += 6)
-        c.box(j - len / 2, 0.011, 0, 2.58, 0.009, 0.116, "#f7e1a9");
-      for (const side of [-1, 1])
-        c.box(0, 0.009, side * (w * 0.5 - 0.31), len, 0.006, 0.08, "#ebe4d0");
-    }
     if (avenue)
       for (let i = 7; i < len - 6; i += 14) {
         for (const side of [-1, 1]) {
@@ -74,12 +62,9 @@ function street(c: Campus, id: number, w: number, p: Outline) {
             c.game.solid(at.x, at.z, 1)
           )
             continue;
-          c.tree(
-            id === 151338226 && Math.hypot(at.x + 987.92, at.z + 220.89) < 8 ? px + 8 : px,
-            pz,
-            id !== 167145464 && i % 3 !== 1,
-            1.46,
-          );
+          const byChengfeng = id === 152570699 && Math.hypot(at.x + 704.41, at.z + 368.21) < 1;
+          const moved = id === 151338226 && Math.hypot(at.x + 987.92, at.z + 220.89) < 8;
+          c.tree(px + (byChengfeng ? 5 : moved ? 8 : 0), pz, id !== 167145464 && i % 3 !== 1, 1.46);
         }
       }
     c.place();
@@ -181,8 +166,9 @@ function promenade(c: Campus) {
     const z = 244 + (x + 315) * 0.39;
     c.tree(x, z + 1, true, 1.72);
     c.tree(x + 17, z + 9, true, 1.44);
-    c.add(post, x, 1.56, z + 25, 0.09, 3.12, 0.09, "#be7a4c");
-    c.add(disk, x, 2.96, z + 25, 2.22, 0.34, 2.22, "#e96141");
+    const shadeZ = Math.min(z + 25, beachZ(x, 18));
+    c.add(post, x, 1.56, shadeZ, 0.09, 3.12, 0.09, "#be7a4c");
+    c.add(disk, x, 2.96, shadeZ, 2.22, 0.34, 2.22, "#e96141");
   }
   for (let i = 0; i < 11; i++) {
     const x = -1626 + i * 199,
@@ -219,7 +205,7 @@ export function buildWorld(scene: T.Scene, game: Game, high = false) {
   campusGates(c);
   dananBus(c);
   c.lot = "";
-  for (const [id, w, elevated, path] of [...map.roads, ...gatePaths])
+  for (const [id, w, elevated, path] of map.roads)
     if (id === 308027982) baichengBridge(c);
     else if (elevated) {
       const seaside = id === 152446094 || id === 152446096;
@@ -229,9 +215,8 @@ export function buildWorld(scene: T.Scene, game: Game, high = false) {
             z + 12 * Math.max(0, Math.min(1, (x + 350) / 38, (-248 - x) / 24)),
           ])
         : path;
-      bridge(c, w, deck, 7.61);
-    } else if (id === 166300027) street(c, id, w, haibinApproach(path, w));
-    else if (!graded.has(id) && id !== 151338217) street(c, id, w, path);
+      bridge(c, w, deck, id === 300926349 ? 11.2 : 14.2);
+    } else if (!graded.has(id) && id !== 151338217) street(c, id, w, path);
   for (const [id, p] of map.fields) if (id === 1485932619 || id === 1485989280) track(c, p);
   promenade(c);
   greenery(c);
@@ -250,6 +235,16 @@ export function buildWorld(scene: T.Scene, game: Game, high = false) {
   passages(c);
   c.lot = "";
   panorama(c);
+  if (!scene.userData.recordLot) {
+    buildPostcardDetails(c);
+    buildCollegeDetails(c);
+    buildNatureDetails(c);
+    streetDetails(c);
+    reservoirGarden(c);
+    buildStairs(c);
+    buildDuskDetails(c);
+    kindergarten(c);
+  }
   c.flush();
 }
 

@@ -1,3 +1,6 @@
+import { stairSurface } from "./hillside-steps";
+import { kindergartenSurface, onEntranceSteps } from "./kindergarten-steps";
+import { pathHeight, trailLevels } from "./reservoir-path";
 import { railClearance, TramRide } from "./tram-ride";
 import {
   platformHeading,
@@ -6,10 +9,11 @@ import {
   wasOnOldDock,
   atDockShelter,
 } from "./training-dock";
-import { terrainHeight, inPassage, tunnelZ, slopeAlong } from "./relief";
+import { terrainHeight, tunnelFloor, inPassage, tunnelZ, slopeAlong } from "./relief";
 import {
   elevation,
   wasInletSpur,
+  changedBeach,
   edgeDistance,
   furong,
   furongIslands,
@@ -32,9 +36,14 @@ export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z)
 export const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
 export const angleDiff = (a: number, b: number) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const approach = (a: number, b: number, delta: number) => a + clamp(b - a, -delta, delta);
+const forkLevels = trailLevels(terrainHeight);
 function groundLevel(x: number, z: number) {
   const deck = dockHeight(x, z);
-  return deck === undefined ? terrainHeight(x, z) + elevation(x, z) : lakeLevel + 0.018 + deck;
+  if (deck !== undefined) return lakeLevel + 0.018 + deck;
+  const ground = kindergartenSurface(x, z, terrainHeight(x, z));
+  const dais = elevation(x, z);
+  if (dais > 0) return ground + dais;
+  return stairSurface(x, z, pathHeight(x, z, ground, forkLevels));
 }
 
 export class Game {
@@ -148,7 +157,7 @@ export class Game {
     if (this.flightY !== undefined) return this.flightY;
     if (this.roofY !== undefined) return this.roofY;
     if (this.boatY !== undefined) return this.boatY;
-    return this.underground ? 0 : groundLevel(x, z);
+    return this.underground ? tunnelFloor : groundLevel(x, z);
   }
   get canEnter() {
     if (
@@ -189,6 +198,7 @@ export class Game {
   }
   private collides(x: number, z: number, r: number, height: number, allowWater: boolean) {
     if (height === 0) {
+      if (this.driving && onEntranceSteps(x, z, r)) return true;
       if (mooringBlocked(x, z, r) || (this.driving && dockHeight(x, z) !== undefined)) return true;
       if (
         x < bounds.west + r ||
@@ -307,7 +317,7 @@ export class Game {
     return !this.driving || !!this.exitPoint({ x, z }, yaw);
   }
 
-  private landing(point: Point, yaw: number, surfaceOnly = false, fromAir = false) {
+  private landing(point: Point, yaw: number, surfaceOnly = false, fromAir = false, avoid?: Point) {
     if (!Number.isFinite(point.x) || !Number.isFinite(point.z) || !Number.isFinite(yaw)) return;
     // Try the exact position first, then sample concentric rings. Cap the
     // search so a click far out at sea cannot redirect across the campus.
@@ -317,6 +327,8 @@ export class Game {
         const a = (i / steps) * Math.PI * 2 + radius;
         const x = point.x + radius * Math.cos(a);
         const z = point.z + radius * Math.sin(a);
+        // Leave room for the pedestrian when relocating a parked car.
+        if (avoid && Math.hypot(x - avoid.x, z - avoid.z) < 3) continue;
         if (this.clearLanding(x, z, yaw, surfaceOnly, fromAir)) return { x, z, yaw };
       }
     }
@@ -556,7 +568,7 @@ export class Game {
     const land = terrainHeight(x, z);
     let top = Math.max(
       atDockShelter(x, z, 1.4) ? 4.6 : 0,
-      elevation(x, z),
+      groundLevel(x, z) - land,
       this.touchesCar(x, z) ? 1.6 : 0,
     );
     for (const b of this.obstacles) {
@@ -573,7 +585,7 @@ export class Game {
     return Math.max(
       land + top + (top > 4 ? 4.5 : 1.8),
       (this.roofHeight?.(x, z) ?? 0) + 1.4,
-      underBridge(x, z) ? 11 : 0,
+      underBridge(x, z) ? 18 : 0,
       railClearance(x, z),
     );
   }
@@ -724,8 +736,26 @@ export class Game {
     this.visited = new Set(saved.visited);
     this.driving = true;
     if (this.blocked(saved.car.x, saved.car.z, saved.car.yaw)) {
-      this.reset();
-      return;
+      // The new tide line can cover the nose of a car whose centre is dry.
+      // Move only a previously dry, otherwise unobstructed car back onto sand.
+      const { x, z, yaw } = saved.car;
+      let flooded = false;
+      const clear = [-1.18, 0, 1.18].every((offset) => {
+        const u = x + Math.sin(yaw) * offset;
+        const v = z - Math.cos(yaw) * offset;
+        const wet = !inside(map.land, u, v);
+        // Each disc must be either newly flooded or still on dry land.
+        if (wet !== changedBeach(u, v)) return false;
+        flooded ||= wet;
+        return !this.collides(u, v, 1.05, 0, true);
+      });
+      const avoid = saved.driving || saved.flightY !== undefined ? undefined : saved.player;
+      const parked = flooded && clear && this.landing(saved.car, yaw, true, false, avoid);
+      if (!parked) {
+        this.reset();
+        return;
+      }
+      saved = { ...saved, car: parked };
     }
     this.car = { ...saved.car };
     this.driving = saved.driving;
@@ -759,6 +789,14 @@ export class Game {
     }
     const insideTunnel = inPassage(saved.player.x, saved.player.z) && !saved.onOverpass;
     const surface = waterHeight(saved.player.x, saved.player.z);
+    if (
+      !saved.driving &&
+      saved.flightY === undefined &&
+      (surface !== undefined) !== !!saved.boating &&
+      changedBeach(saved.player.x, saved.player.z)
+    ) {
+      saved = { ...saved, boating: surface !== undefined, biking: false, firstPerson: false };
+    }
     if (
       surface !== undefined &&
       !saved.boating &&
