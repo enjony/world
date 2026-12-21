@@ -55,6 +55,9 @@ async function serveAsset(request: Request, client: string, path: string, resour
       );
       if (await compressed.exists()) {
         resource.headers.set("Content-Encoding", encoding);
+        // Bun otherwise advertises the .gz or .br sidecar as the filename.
+        // WebKit may then return compressed bytes to the binary model loaders.
+        resource.headers.set("Content-Disposition", "inline");
         resource.headers.set(
           "Content-Type",
           path.endsWith(".bin")
