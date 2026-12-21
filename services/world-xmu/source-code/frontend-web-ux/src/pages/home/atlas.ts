@@ -6,7 +6,7 @@ import {
   blockOutline,
   eastPaths,
 } from "./east-plan";
-import { terrainHeight, grid } from "./relief";
+import { terrainHeight, grid, tunnelYaw, tunnelZ } from "./relief";
 import { map, type Outline } from "./geography";
 import { distance, Game, stops, type Point } from "./game";
 export const centerOfMap = { x: -280, z: -135 };
@@ -84,7 +84,7 @@ const approaches: [number, number, number, number][] = [
   [-102.5, -319.3, 0.07, -0.06],
   [488, 466, -0.04, -0.325],
   [245, 230, 3.17, -0.21],
-  [-210, -114, 1.43, -0.08],
+  [-210, tunnelZ(-210), Math.PI / 2 - tunnelYaw, -0.08],
   [891, -226, 0.92, -0.06],
   [854, 449, -0.16, -0.19],
 ];
@@ -201,7 +201,7 @@ export function mapContext(g: Game, full: boolean, compact = false) {
     ctx.font = "15px sans-serif";
     ctx.fillText("沿橙色路线从凌云路或法学院路口上山", canvas.width / 2, 80);
     if (!compact) {
-      ctx.fillText("虚线为隧道  ·  芙蓉隧道请步行穿过", canvas.width / 2, 458);
+      ctx.fillText("虚线为隧道  ·  芙蓉隧道可步行或骑摩托", canvas.width / 2, 458);
       ctx.fillText("游戏内高差约 40 米", canvas.width / 2, 483);
     }
   }

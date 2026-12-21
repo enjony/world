@@ -1,3 +1,4 @@
+import { gameTitle } from "../../shared/site";
 import { artsWalk, artsCourt } from "./arts-plan";
 import { dockOrigin, dockHeading } from "./training-dock";
 import { gatePoint, gates } from "./gates";
@@ -93,11 +94,31 @@ class Input {
     const flying = this.g.flying;
     const { biking, boating, falling, atStation, tram } = this.g;
     const train = tram.active;
-    const state = [mode, train, flying, falling, biking, boating, atStation, this.g.underground]
+    const state = [
+      mode,
+      train,
+      flying,
+      falling,
+      biking,
+      boating,
+      atStation,
+      this.g.underground,
+      this.g.onRoof,
+      this.g.approachingRoof,
+    ]
       .map(Number)
       .join("");
     if (state !== this.lastMode) {
       const wasBoat = this.world.dataset.travel === "water";
+      this.world.dataset.surface = this.g.onRoof
+        ? "roof"
+        : this.g.underground
+          ? "tunnel"
+          : flying
+            ? "air"
+            : boating
+              ? "water"
+              : "ground";
       this.lastMode = state;
       this.world.dataset.travel = train
         ? "rail"
@@ -118,11 +139,11 @@ class Input {
       else if (wasBoat && !flying && !mode && !train) this.notify("已靠岸 · 恢复步行");
       el("actions").classList.toggle("flying", flying);
       el("actions").classList.toggle("travel", !mode && !train);
-      el("flight").hidden = mode || train;
+      el("flight").hidden = mode || train || this.g.underground;
       const flightAction = falling ? "复飞" : flying ? "降落" : "腾云";
       el("flight").querySelector("span")!.textContent = flightAction;
       el("flight").title = flightAction + " (F)";
-      el("bike").hidden = mode || boating || train || falling || this.g.underground;
+      el("bike").hidden = mode || boating || train || falling || this.g.onRoof;
       const bikeAction = flying ? (biking ? "背包" : "飞翼") : biking ? "下摩托" : "摩托";
       el("bike").querySelector("span")!.textContent = bikeAction;
       el("bike").title = bikeAction + " (B)";
@@ -170,6 +191,14 @@ class Input {
     if (time - this.mapTime < 0.08) return;
     this.mapTime = time;
     const closest = stops[this.g.underground ? 16 : this.g.nearest()]!;
+    if (flying && !falling) {
+      const label = this.g.overRoof ? "屋顶降落" : "降落";
+      const action = el("flight");
+      if (action.querySelector("span")!.textContent !== label) {
+        action.querySelector("span")!.textContent = label;
+        action.title = label + " (F)";
+      }
+    }
     el("location").textContent = train
       ? "开往" + tram.destination
       : atStation
@@ -179,16 +208,20 @@ class Input {
       (train
         ? "滨海线 " + Math.round(100 * tram.progress) + "%"
         : falling
-          ? "降落中"
-          : flying
-            ? biking
-              ? "飞翼"
-              : "喷气背包"
-            : boating
-              ? "水上摩托"
-              : biking
-                ? "摩托"
-                : closest.en.toUpperCase()) +
+          ? this.g.approachingRoof
+            ? "屋顶降落中"
+            : "降落中"
+          : this.g.onRoof
+            ? "屋顶步行"
+            : flying
+              ? biking
+                ? "飞翼"
+                : "喷气背包"
+              : boating
+                ? "水上摩托"
+                : biking
+                  ? "摩托"
+                  : closest.en.toUpperCase()) +
       (this.g.height > 1 ? "  ·  ↑ " + Math.round(this.g.height) + " m" : "");
     el("count").textContent = this.g.visited.size + " / " + stops.length;
     guide(this.g, this.goal);
@@ -565,7 +598,7 @@ class Input {
         if (i !== -1)
           this.notify(
             this.g.visited.size === stops.length
-              ? "全部打卡完成 · 鹭岛漫游"
+              ? `全部打卡完成 · ${gameTitle}`
               : "已打卡 · " + stops[i]!.name,
           );
         dt -= step;

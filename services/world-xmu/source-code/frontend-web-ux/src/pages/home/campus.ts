@@ -24,8 +24,12 @@ export class Campus {
   // geometry for those lots comes exclusively from the exported campus GLB.
   lot = "";
   finishKey = "";
+  rooftop = false;
   seed = 41;
-  readonly bins = new Map<T.BufferGeometry, { matrix: T.Matrix4; color: T.Color }[]>();
+  readonly bins = new Map<
+    T.BufferGeometry,
+    { matrix: T.Matrix4; color: T.Color; rooftop?: boolean }[]
+  >();
   readonly obj = new T.Object3D();
   rnd() {
     this.seed = (Math.imul(1664525, this.seed) + 1013904223) >>> 0;
@@ -72,7 +76,9 @@ export class Campus {
     }
     this.obj.updateMatrix();
     if (!this.bins.has(shape)) this.bins.set(shape, []);
-    this.bins.get(shape)!.push({ matrix: this.obj.matrix.clone(), color: new T.Color(c) });
+    this.bins
+      .get(shape)!
+      .push({ matrix: this.obj.matrix.clone(), color: new T.Color(c), rooftop: this.rooftop });
   }
   box(
     x: number,
@@ -273,7 +279,8 @@ export class Campus {
                 : matte,
           chunk.length,
         );
-        chunk.forEach(({ matrix, color }, i) => {
+        chunk.forEach(({ matrix, color, rooftop }, i) => {
+          if (rooftop) (mesh.userData.roofs ??= []).push(i);
           mesh.setMatrixAt(i, matrix);
           mesh.setColorAt(i, color);
         });

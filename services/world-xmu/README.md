@@ -1,6 +1,6 @@
 # world-xmu
 
-[进入鹭岛漫游](https://world-xmu.leikunx.com/) · [打开全景沙盘](https://world-xmu.leikunx.com/campus.html?mode=sandbox) · [返回 World](../../README.md)
+[进入厦大漫游](https://world-xmu.leikunx.com/) · [打开全景沙盘](https://world-xmu.leikunx.com/campus.html?mode=sandbox) · [返回 World](../../README.md)
 
 在情人谷，可以[从水上训练基地的浮桥出发](https://world-xmu.leikunx.com/?place=情人谷水上训练基地&angle=1)、[沿浮桥远望双子塔与颂恩楼](https://world-xmu.leikunx.com/?place=情人谷水上训练基地&angle=2)，或[俯视缺口东岸](https://world-xmu.leikunx.com/?place=情人谷水上训练基地&angle=4)。[岸位复核记录](data/survey/watersports/location.md)包含新旧桥位对照和定位误差。游戏和沙盘在电脑上默认使用高画质，在手机和平板上自动使用低画质。
 
@@ -14,6 +14,8 @@ bun run dev
 打开 [本地游戏](http://127.0.0.1:5298/)。正式构建后可用单个 Bun 进程启动。详见[操作、存档、验证及地图来源](not-code/README.md)。
 
 在大南校门旁按 **E** 上车，驾驶挂着绿牌「闽D·168888」的红色电动跑车。按 **空格** 刹车，停稳后再按 **E** 下车。按 **F** 使用喷气背包起飞，骑摩托时起飞展开飞翼。空中按 **B** 切换两种动力飞行方式。上升时略微抬头，下降时轻轻前倾。在开阔地带升降会略向前滑，悬停时保持原位。按 **F** 降落会脱离载具并自动开伞。接近地面时减速，着陆后收伞步行。落地前再按一次 **F** 可恢复原来的动力飞行方式。
+
+飞到建筑上方，看到「屋顶降落」时按 **F** 或点按钮开伞。落地后可以在屋顶行走，走到檐边会停下，再按 **F** 起飞。芙蓉隧道两端都能骑摩托进出，按 **B** 上下车，洞内不能起飞。
 
 电脑上单击游戏画面即可锁定鼠标，移动鼠标环顾。按 **Esc** 释放鼠标。浏览器不支持锁定时可以按住鼠标拖动。手机上仍用左侧摇杆移动、滑动屏幕环顾，点「腾云」起飞、点「降落」开伞，落地前可以点「复飞」。
 

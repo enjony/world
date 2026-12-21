@@ -16,7 +16,7 @@ export async function startBackend() {
     maxRequestBodySize: 8192,
     fetch: createApp(store, root, version),
   });
-  console.log("Xiamen Drive · Bun " + Bun.version + " · " + server.url);
+  console.log("world-xmu · Bun " + Bun.version + " · " + server.url);
   return async () => {
     await server.stop(true);
     store.close();

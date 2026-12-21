@@ -1,3 +1,4 @@
+import { gameTitle } from "../../shared/site";
 import { stops } from "../../../../backend-service/landmarks";
 function Header() {
   return (
@@ -22,7 +23,7 @@ function Menu() {
   return (
     <dialog id="menu">
       <div className="title">
-        <h1>鹭岛漫游</h1>
+        <h1>{gameTitle}</h1>
         <small id="quality"></small>
         <button id="close" aria-label="关闭">
           ×
@@ -73,8 +74,8 @@ export function Home() {
     <>
       <canvas id="world" aria-label="厦门大学第三人称探索游戏"></canvas>
       <div id="status" role="status">
-        <strong>鹭岛漫游</strong>
-        <small>XIAMEN DRIVE</small>
+        <strong>{gameTitle}</strong>
+        <small>XIAMEN UNIVERSITY</small>
         <i />
       </div>
       <main id="hud" hidden>

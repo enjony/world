@@ -1,4 +1,4 @@
-import { isSaveData, type SaveRecord } from "../../../../backend-service/save";
+import { isSaveData, type SaveData, type SaveRecord } from "../../../../backend-service/save";
 import type { Game } from "./game";
 
 class Writer {
@@ -65,7 +65,7 @@ function restorePrompt() {
   });
 }
 
-export async function connectSaves(game: Game, buildings: Promise<unknown>) {
+export async function connectSaves(game: Game, prepare: (save: SaveData) => Promise<void>) {
   const button = document.querySelector<HTMLButtonElement>("#save")!;
   const status = document.querySelector<HTMLElement>("#saveStatus")!;
   const snapshot = () => JSON.stringify(game.snapshot());
@@ -81,7 +81,7 @@ export async function connectSaves(game: Game, buildings: Promise<unknown>) {
       if (!isSaveData(record.state)) throw Error("data");
       // Read in parallel with the scene, but choose a safe landing only after
       // roof clearances are known. A slow save must never delay first play.
-      await buildings;
+      await prepare(record.state);
       if (initial !== snapshot() && !(await restorePrompt())) {
         status.textContent = "本次游玩不保存 · 上次存档保持不变";
         return () => {};

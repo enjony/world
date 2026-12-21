@@ -48,14 +48,19 @@ export class Game {
   tram = new TramRide();
   get atStation() {
     return (
-      !this.driving && !this.flying && !this.boating && !this.biking && this.tram.near(this.player)
+      !this.driving &&
+      !this.flying &&
+      !this.onRoof &&
+      !this.boating &&
+      !this.biking &&
+      this.tram.near(this.player)
     );
   }
   toggleBike() {
     if (this.driving || this.tram.active) return "请先下车";
     if (this.boating) return "靠岸后可骑摩托";
-    if (this.underground) return "请走出步行隧道再骑车";
     if (this.falling) return "请先重新腾云";
+    if (this.onRoof) return "屋顶只能步行或腾云";
     this.biking = !this.biking;
     this.inflation = 0;
     this.speed = this.stride = 0;
@@ -94,12 +99,22 @@ export class Game {
   get touchdownClearance() {
     if (!this.falling) return Infinity;
     const { x, z } = this.approachPoint ?? this.player;
-    const surface = this.approachPoint ? groundLevel(x, z) : waterHeight(x, z);
+    const surface = this.roofY ?? (this.approachPoint ? groundLevel(x, z) : waterHeight(x, z));
     return surface === undefined ? Infinity : Math.max(0, this.height - surface);
   }
   private takeoff = { ...spawn.player };
   firstPerson = false;
   roofHeight?: (x: number, z: number) => number;
+  // Only the roof flag is serialized. The surface is re-sampled from the
+  // current building mesh both during a saved glide and after touchdown.
+  roofSurface?: (x: number, z: number, requireClearance?: boolean) => number | undefined;
+  private roofY?: number;
+  get onRoof() {
+    return this.roofY !== undefined && !this.flying;
+  }
+  get approachingRoof() {
+    return this.roofY !== undefined && this.falling;
+  }
   get flying() {
     return this.flightY !== undefined;
   }
@@ -119,7 +134,11 @@ export class Game {
   }
   get underground() {
     return (
-      !this.flying && !this.driving && inPassage(this.player.x, this.player.z) && !this.onOverpass
+      !this.flying &&
+      !this.onRoof &&
+      !this.driving &&
+      inPassage(this.player.x, this.player.z) &&
+      !this.onOverpass
     );
   }
   onOverpass = false;
@@ -127,11 +146,19 @@ export class Game {
     if (this.tram.active) return this.tram.height;
     const { x, z } = this.subject;
     if (this.flightY !== undefined) return this.flightY;
+    if (this.roofY !== undefined) return this.roofY;
     if (this.boatY !== undefined) return this.boatY;
     return this.underground ? 0 : groundLevel(x, z);
   }
   get canEnter() {
-    if (this.flying || this.boating || this.underground || this.biking || this.tram.active)
+    if (
+      this.flying ||
+      this.onRoof ||
+      this.boating ||
+      this.underground ||
+      this.biking ||
+      this.tram.active
+    )
       return false;
     return distance(this.player, this.car) < 4.95;
   }
@@ -198,8 +225,7 @@ export class Game {
     if (relocating && !this.driving && inPassage(x, z) && Math.abs(x - 187) >= 8)
       return Math.abs(z - tunnelZ(x)) > 3.54;
     if (inPassage(x, z, 1.1) && (x < -195 || x > 802)) {
-      if (this.driving || (this.biking && !relocating) || Math.abs(z - tunnelZ(x)) > 3.55)
-        return true;
+      if (this.driving || Math.abs(z - tunnelZ(x)) > 3.55) return true;
     }
     if (!this.driving) return this.collides(x, z, 0.34, 0, !relocating) || this.touchesCar(x, z);
     // Cover the front, center, and rear with overlapping collision discs.
@@ -219,6 +245,50 @@ export class Game {
       const px = x + Math.sin(yaw + turn) * step;
       const pz = z - Math.cos(yaw + turn) * step;
       if (!this.solid(px, pz, 0.4)) return { x: px, z: pz };
+    }
+  }
+
+  // A single centre hit could be the tip of a spire. Require support under
+  // both feet, allowing pitched tile faces but excluding unsupported edges.
+  private roofSupport(x: number, z: number) {
+    const surface = this.roofSurface;
+    if (!surface || x < bounds.west || x > bounds.east || z < bounds.north || z > bounds.south)
+      return;
+    const y = surface(x, z, true);
+    if (y === undefined || y <= groundLevel(x, z) + 1.8 || y >= flightCeiling - 2) return;
+    for (const d of [-0.22, 0.22]) {
+      const a = surface(x + d, z);
+      const b = surface(x, z + d);
+      if (a === undefined || b === undefined || Math.abs(y - a) > 0.34 || Math.abs(y - b) > 0.34)
+        return;
+    }
+    return y;
+  }
+
+  get overRoof() {
+    if (!this.flying || this.falling) return false;
+    return !!this.roofLanding();
+  }
+
+  private roofLanding() {
+    const p = this.player;
+    const top = this.roofSurface?.(p.x, p.z);
+    // Do not pull a street landing sideways onto a neighbouring building.
+    if (top === undefined || top > this.height || top <= groundLevel(p.x, p.z) + 1.8) return;
+    for (let ring = 0; ring <= 10; ring++) {
+      const steps = ring ? 12 : 1;
+      for (let i = 0; i < steps; i++) {
+        const a = this.view + (2 * Math.PI * i) / steps;
+        const x = p.x + ring * 0.35 * Math.cos(a);
+        const z = p.z + ring * 0.35 * Math.sin(a);
+        const y = this.roofSupport(x, z);
+        if (
+          y !== undefined &&
+          y <= this.height &&
+          (ring === 0 || this.airFloor(x, z) <= this.height)
+        )
+          return { point: { x, z }, y };
+      }
     }
   }
 
@@ -269,7 +339,7 @@ export class Game {
     return true;
   }
   private cancelFlight(pack = false) {
-    this.flightY = undefined;
+    this.flightY = this.roofY = undefined;
     this.resumeWing = false;
     this.flightTilt = 0;
     this.fallSpeed = undefined;
@@ -286,7 +356,7 @@ export class Game {
     if (this.falling) {
       // Re-engage only the original powered vehicle. Accelerate smoothly even
       // when a last-second go-around begins below normal flight clearance.
-      this.fallSpeed = this.approachPoint = undefined;
+      this.fallSpeed = this.approachPoint = this.roofY = undefined;
       this.biking = this.resumeWing;
       this.resumeWing = false;
       this.inflation = 0;
@@ -301,6 +371,19 @@ export class Game {
       return "已重新腾云";
     }
     if (this.flying) {
+      const roof = this.roofLanding();
+      if (roof) {
+        if (this.height <= roof.y + 0.02) {
+          this.cancelFlight();
+          this.roofY = roof.y;
+          this.pitch = clamp(this.pitch, -0.7, 0.85);
+          this.relocations++;
+          return "已取消起飞";
+        }
+        this.roofY = roof.y;
+        this.beginLanding(roof.point);
+        return "正在滑翔至屋顶";
+      }
       if (this.waterBelow() !== undefined) {
         this.beginLanding();
         return "正在落向水面";
@@ -344,6 +427,7 @@ export class Game {
     this.takeoff = { ...this.player };
     const floor = Math.max(this.height + 1.8, this.airFloor(this.player.x, this.player.z));
     this.flightY = this.height;
+    this.roofY = undefined;
     this.launchSpeed = this.inflation = 0;
     this.boatY = undefined;
     this.launchTarget = floor + 16;
@@ -447,7 +531,16 @@ export class Game {
       this.fallSpeed = 0;
       return -1;
     }
+    const roof = this.roofY;
     this.cancelFlight(water === undefined);
+    if (roof !== undefined) {
+      this.roofY = roof;
+      this.onOverpass = false;
+      this.pitch = clamp(this.pitch, -0.7, 0.85);
+      this.manualView = 0;
+      this.relocations++;
+      return -1;
+    }
     if (water !== undefined) {
       this.boatY = water;
     }
@@ -556,6 +649,7 @@ export class Game {
 
   interact() {
     if (this.tram.active || this.atStation) return this.tram.toggle(this);
+    if (this.onRoof) return "请先从屋顶腾云离开";
     if (this.biking) return this.toggleBike();
     if (this.flying) return "请先降落再上车";
     if (this.boating) return "请先靠岸再上车";
@@ -605,6 +699,7 @@ export class Game {
       ...(this.falling && this.resumeWing ? { resumeWing: true } : {}),
       ...(this.firstPerson ? { firstPerson: true } : {}),
       ...(this.boating ? { boating: true } : {}),
+      ...(this.roofY !== undefined ? { rooftop: true } : {}),
       ...(this.falling ? { fallSpeed: this.fallSpeed, canopyProgress: this.inflation } : {}),
       ...(this.flightY !== undefined && target > this.flightY && !this.falling
         ? { launchTarget: target }
@@ -634,6 +729,24 @@ export class Game {
     }
     this.car = { ...saved.car };
     this.driving = saved.driving;
+    if (saved.rooftop && saved.flightY === undefined) {
+      const { x, z, yaw } = saved.player;
+      const roof = this.roofSupport(x, z);
+      if (roof !== undefined) {
+        this.player = { ...saved.player };
+        this.roofY = roof;
+        this.view = saved.view;
+        this.pitch = saved.pitch;
+        this.outfit = saved.outfit ?? 0;
+        this.daylight = saved.daylight ?? 0;
+        return;
+      }
+      // A replaced model can remove a roof. Keep progress and choose a safe
+      // street nearby instead of keeping a stale airborne elevation.
+      const player = this.landing(saved.player, yaw, true, true);
+      if (player) saved = { ...saved, player, rooftop: undefined };
+      else return;
+    }
     // A moved hull, rail or shelter may occupy a previously valid save.
     // Put the player on the nearest walkable surface and keep their progress.
     if (
@@ -674,10 +787,7 @@ export class Game {
     this.player = { ...saved.player };
     this.boatY = saved.boating ? surface : undefined;
     // Older saves kept the motorcycle equipped throughout the descent.
-    this.biking =
-      !!saved.biking &&
-      saved.fallSpeed === undefined &&
-      (!insideTunnel || saved.flightY !== undefined);
+    this.biking = !!saved.biking && saved.fallSpeed === undefined;
     this.firstPerson = !!saved.firstPerson;
     this.outfit = saved.outfit ?? 0;
     this.daylight = saved.daylight ?? 0;
@@ -691,7 +801,15 @@ export class Game {
       const destination = saved.approachPoint;
       let land: Point | undefined;
       if (saved.fallSpeed !== undefined) {
-        if (destination && this.clearLanding(destination.x, destination.z, saved.view, true, true))
+        const roof =
+          saved.rooftop && destination ? this.roofSupport(destination.x, destination.z) : undefined;
+        if (destination && roof !== undefined && saved.flightY >= roof) {
+          this.roofY = roof;
+          land = { ...destination };
+        } else if (
+          destination &&
+          this.clearLanding(destination.x, destination.z, saved.view, true, true)
+        )
           land = { ...destination };
         else if (water === undefined || destination)
           land = this.landing(this.player, saved.view, true, true);
@@ -715,7 +833,8 @@ export class Game {
       this.firstPerson = saved.firstPerson === true;
       const start = saved.takeoff;
       this.takeoff = (start &&
-        (waterHeight(start.x, start.z) !== undefined && !this.blocked(start.x, start.z, start.yaw)
+        (this.roofSupport(start.x, start.z) !== undefined ||
+        (waterHeight(start.x, start.z) !== undefined && !this.blocked(start.x, start.z, start.yaw))
           ? { ...start }
           : this.landing(start, start.yaw, true))) ??
         this.landing(this.player, this.player.yaw, true) ?? { ...spawn.player };
@@ -807,17 +926,45 @@ export class Game {
   private travel(dt: number, heading: number) {
     const actor = this.subject;
     const below = this.underground;
-    const slope = below || this.boating ? 0 : slopeAlong(actor.x, actor.z, heading);
+    const slope = below || this.boating || this.onRoof ? 0 : slopeAlong(actor.x, actor.z, heading);
     const step = (this.speed * dt) / Math.hypot(1, slope);
     const dx = Math.sin(heading) * step,
       dz = -Math.cos(heading) * step;
     const oldX = actor.x,
       oldZ = actor.z;
+    if (this.onRoof) {
+      if (!step) {
+        this.stride = 0;
+        return -1;
+      }
+      // Small substeps keep a sprint from jumping across an eave or gap.
+      const n = Math.ceil(Math.abs(step) / 0.16);
+      for (let i = 0; i < n; i++) {
+        const x = actor.x + dx / n,
+          z = actor.z + dz / n;
+        const y = this.roofSupport(x, z);
+        if (y === undefined || Math.abs(y - this.roofY!) > 0.3) {
+          this.speed = 0;
+          break;
+        }
+        actor.x = x;
+        actor.z = z;
+        this.roofY = y;
+      }
+      this.stride += Math.hypot(actor.x - oldX, actor.z - oldZ) * 2.48;
+      return -1;
+    }
     if (!this.blocked(actor.x + dx, actor.z + dz, actor.yaw)) {
       actor.x += dx;
       actor.z += dz;
     } else if (this.driving) this.speed = 0;
-    else if (mooringBlocked(actor.x + dx, actor.z + dz, 0.34)) {
+    else if (below && inPassage(actor.x + dx, tunnelZ(actor.x + dx))) {
+      // Follow the diagonal passage wall without stepping through the vault.
+      // This also lets a rider steer away after grazing the side at speed.
+      const z = tunnelZ(actor.x + dx);
+      actor.x += dx;
+      actor.z = clamp(actor.z + dz, z - 3.54, z + 3.54);
+    } else if (mooringBlocked(actor.x + dx, actor.z + dz, 0.34)) {
       // Slide along the rotated deck axes. Splitting by world X/Z would
       // push a player sideways when walking straight into a rail or hull.
       const c = Math.cos(dockHeading),

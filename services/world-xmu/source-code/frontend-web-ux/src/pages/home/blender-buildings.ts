@@ -1,3 +1,4 @@
+import { roofSurfaces } from "./roof-surfaces";
 import mooring from "./mooring.json" with { type: "json" };
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import * as T from "three";
@@ -7,11 +8,15 @@ import { gateFinish } from "./gate-stone";
 import { simingTransfer, unpackSiming } from "./siming-transfer";
 import { lakeLevel } from "./geography";
 
-export async function loadWaterTraining(world: T.Scene) {
+export async function loadWaterTraining(world: T.Scene, surfaces: ReturnType<typeof roofSurfaces>) {
   const { scene } = await new GLTFLoader().loadAsync("/assets/watersports.glb");
   scene.position.y = lakeLevel + 0.018 - mooring.blenderLake;
+  scene.updateMatrixWorld(true);
   scene.traverse((node) => {
-    if (node instanceof T.Mesh) node.castShadow = node.receiveShadow = true;
+    if (!(node instanceof T.Mesh)) return;
+    node.castShadow = node.receiveShadow = true;
+    const box = new T.Box3().setFromObject(node);
+    if (box.max.y > lakeLevel + 2.5) surfaces.add(node, 0, box);
   });
   world.add(scene);
 }
@@ -31,6 +36,12 @@ async function loadCampus() {
 export async function loadBuildings(world: T.Scene) {
   const { scene } = await loadCampus();
   const roofs = roofMap();
+  // Runtime additions share draw batches with paths and plants. Only opt in
+  // the roof pieces so foliage and pavement never catch a parachute.
+  world.traverse((child) => {
+    if (child instanceof T.InstancedMesh && child.userData.roofs)
+      roofs.index(child, child.userData.roofs);
+  });
   const materials = new Map<string, T.MeshLambertMaterial | T.MeshPhongMaterial>();
   let count = 0;
   const tunnel: T.Mesh[] = [];
@@ -77,25 +88,40 @@ export async function loadBuildings(world: T.Scene) {
   scene.add(...tunnel);
   if (tunnel.length !== 5) throw new Error("芙蓉隧道模型不完整");
   if (!count) throw new Error("校园模型没有可加载的建筑");
-  return { scene, count, roofHeight: roofs.height };
+  return { scene, count, roofHeight: roofs.height, surfaces: roofs.surfaces };
 }
 
 // The ground map records walkable gate openings and building walls. For flight,
 // also consider overhanging cornices, tall roofs, arcades and sloped canopies.
-function roofMap() {
+export function roofMap() {
+  const surfaces = roofSurfaces();
   const grid = new Map<number, number>();
   const key = (u: number, v: number) => u * 8192 + v;
   const bounds = new T.Box3();
   const mat = new T.Matrix4();
-  function index(mesh: T.InstancedMesh) {
-    if (mesh.userData.finish === "vault" || mesh.userData.kind?.startsWith("OSM ")) return;
+  function index(mesh: T.InstancedMesh, selected?: readonly number[]) {
+    const { kind, finish } = mesh.userData;
+    if (finish === "vault") return;
+    const footprint = kind?.startsWith("OSM ");
+    const structure =
+      kind !== "window" &&
+      kind !== "post" &&
+      finish !== "vehicle" &&
+      finish !== "bus-glass" &&
+      !finish?.endsWith("-portal") &&
+      !finish?.endsWith("-trim");
     const geo = mesh.geometry;
     if (!geo.boundingBox) geo.computeBoundingBox();
-    for (let i = 0; i < mesh.count; i++) {
+    for (let k = 0; k < (selected?.length ?? mesh.count); k++) {
+      const i = selected?.[k] ?? k;
       mesh.getMatrixAt(i, mat);
       bounds.copy(geo.boundingBox!).applyMatrix4(mat);
       const { min, max } = bounds;
-      if (max.y < 4 || max.x - min.x < 0.58 || max.z - min.z < 0.58) continue;
+      if (structure) surfaces.add(mesh, i, bounds);
+      const post = kind === "post" && max.y > 2 && max.y - min.y > 0.4;
+      if (post) surfaces.addPost(bounds);
+      if (footprint || max.y < 4 || (!post && (max.x - min.x < 0.58 || max.z - min.z < 0.58)))
+        continue;
       for (let u = Math.floor((min.x - 0.6) / 2); u <= Math.floor((max.x + 0.6) / 2); u++)
         for (let v = Math.floor((min.z - 0.6) / 2); v <= Math.floor((max.z + 0.6) / 2); v++) {
           const cell = key(u, v);
@@ -105,6 +131,7 @@ function roofMap() {
   }
   return {
     index,
+    surfaces,
     height: (x: number, z: number) => grid.get(key(Math.floor(x / 2), Math.floor(z / 2))) ?? 0,
   };
 }

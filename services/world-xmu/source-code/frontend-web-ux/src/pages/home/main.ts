@@ -1,4 +1,4 @@
-import { dockOrigin } from "./training-dock";
+import { dockOrigin, atDockShelter } from "./training-dock";
 import { protagonist } from "./hero";
 import { tram } from "./tram";
 import { setLight, sunVector } from "./light-study";
@@ -76,7 +76,9 @@ function follow(
   const pitch =
     game.pitch +
     (game.firstPerson && game.boating ? 0.15 : 0) -
-    (under || game.flying || game.boating ? 0 : Math.atan(slopeAlong(x, z, game.view)) * 0.82);
+    (under || game.flying || game.onRoof || game.boating
+      ? 0
+      : Math.atan(slopeAlong(x, z, game.view)) * 0.82);
   const seated = game.boating || game.biking;
   const eye = game.biking ? 1.39 : game.boating ? 1.45 : 1.62;
   const groundFocus = game.driving ? 1.6 : game.boating ? 1.42 : game.biking ? 1.3 : 1.56;
@@ -131,8 +133,10 @@ function follow(
       under
         ? Math.abs(cz - tunnelZ(cx)) > 3.52 || y > 3.94 || y < 0.3
         : clearance < 0.28 ||
-          (game.flying && y < (game.roofHeight?.(cx, cz) ?? 0) + 0.35) ||
-          game.solid(cx, cz, 0.16, clearance)
+          (game.onRoof || game.approachingRoof
+            ? y < (game.roofSurface?.(cx, cz) ?? 0) + 0.25
+            : (game.flying && y < (game.roofHeight?.(cx, cz) ?? 0) + 0.35) ||
+              game.solid(cx, cz, 0.16, clearance))
     ) {
       dist = Math.max(0.48, i - 0.22);
       break;
@@ -165,10 +169,31 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
   const scene = new T.Scene();
   const buildings = loadBuildings(scene).then((campus) => {
     game.roofHeight = campus.roofHeight;
+    game.roofSurface = campus.surfaces.height;
     return campus;
   });
   let autosave: (time: number) => void = () => {};
-  void connectSaves(game, buildings).then((save) => {
+  let waterTraining: Promise<void> | undefined;
+  const loadDock = () => {
+    if (!waterTraining) {
+      canvas.dataset.watersports = "loading";
+      waterTraining = buildings
+        .then(({ surfaces }) => loadWaterTraining(scene, surfaces))
+        .then(() => {
+          canvas.dataset.watersports = "ready";
+        })
+        .catch((error) => {
+          canvas.dataset.watersports = "error";
+          throw error;
+        });
+    }
+    return waterTraining;
+  };
+  void connectSaves(game, async (state) => {
+    await buildings;
+    const { x, z } = state.approachPoint ?? state.player;
+    if (state.rooftop && atDockShelter(x, z, 1)) await loadDock();
+  }).then((save) => {
     autosave = save;
   });
   const playerModel = protagonist(scene);
@@ -229,15 +254,7 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
       !canvas.dataset.watersports &&
       Math.hypot(camera.position.x - dockOrigin.x, camera.position.z - dockOrigin.z) < 680
     ) {
-      canvas.dataset.watersports = "loading";
-      void loadWaterTraining(scene)
-        .then(() => {
-          canvas.dataset.watersports = "ready";
-        })
-        .catch((error) => {
-          canvas.dataset.watersports = "error";
-          console.error(error);
-        });
+      void loadDock().catch(console.error);
     }
     // Leave initial bandwidth to the campus textures, unless the visitor
     // is already viewing the monuments. Balanced mode has no detail atlases.

@@ -20,4 +20,5 @@ export const stops = [
   { x: 891, z: -226, name: "厦大学生公寓", en: "Student Apartments" },
   { x: 854, z: 449, name: "厦大海韵校区", en: "Haiyun Campus" },
 ];
-export const bounds = { west: -1840, east: 1390, north: -930, south: 660 };
+// Include the outermost modeled buildings and enough room to approach their eaves.
+export const bounds = { west: -2250, east: 1650, north: -1120, south: 715 };

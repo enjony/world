@@ -1,8 +1,8 @@
-import { pages, site, type PageState } from "./shared/site";
+import { gameTitle, pages, site, type PageState } from "./shared/site";
 export function Metadata({ path }: Pick<PageState, "path">) {
   const { title, description } = path
     ? pages[path]
-    : { title: "页面未找到 · 鹭岛漫游", description: "请返回游戏首页。" };
+    : { title: `页面未找到 · ${gameTitle}`, description: "请返回游戏首页。" };
   const url = site.origin + "/";
   const details = {
     "@context": "https://schema.org",

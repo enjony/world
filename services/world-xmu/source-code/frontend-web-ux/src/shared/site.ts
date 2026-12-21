@@ -1,6 +1,7 @@
+export const gameTitle = "厦大漫游";
 export const pages = {
   "/": {
-    title: "鹭岛漫游 · Xiamen Drive",
+    title: gameTitle,
     description: "自由奔跑，驾车漫游厦门大学与周边海岸，探索校园地标。",
   },
 } as const;
