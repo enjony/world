@@ -118,7 +118,9 @@ export function desktop(
     }
     for (let i = 0; i < distant.length; i++) {
       const shadow = distant[i]!.shadow;
-      shadow.needsUpdate = refresh || !shadow.map || frame % 2 === i;
+      // Stagger the 18–92 m and 92–430 m ranges. Three keeps each
+      // depth map paired with its shadow.matrix until the next render.
+      shadow.needsUpdate = refresh || !shadow.map || (i === 0 ? frame % 3 === 1 : frame % 6 === 3);
     }
     frame++;
     csm.update();

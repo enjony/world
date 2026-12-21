@@ -55,7 +55,7 @@ export function actors(scene: T.Scene, updateStudent: Awaited<ReturnType<typeof 
   };
 }
 
-// Distant sidewalk pedestrians share a single draw call.
+// Keep the animation and identity of each walker as they change detail.
 export function pedestrians(scene: T.Scene) {
   const lanes = [-721, -698, -674, -650, -621, -604];
   // Public approaches, shaded walkways and the pedestrian tunnel each get
@@ -100,16 +100,36 @@ export function pedestrians(scene: T.Scene) {
     })),
   );
   const count = beachEnd + people.length + 49;
-  const mesh = crowd(scene, count),
-    node = new T.Object3D();
-  return (t: number, photo: boolean) => {
-    let slot = 0;
+  const near = crowd(scene, count, true),
+    far = crowd(scene, count, false);
+  const wardrobe = near.instanceColor!.clone();
+  const distant = new Uint8Array(count);
+  const node = new T.Object3D();
+  return (t: number, photo: boolean, camera?: T.PerspectiveCamera, height = 0) => {
+    // Do not submit every beach and tunnel walker to all three shadow maps.
+    // At distance the bevels on a moving arm occupy less than a pixel.
+    const range = Math.max(135, height * (camera?.projectionMatrix.elements[5] ?? 0) * 0.087);
+    near.count = far.count = 0;
+    let id = 0,
+      mesh = near;
+    function pose(x: number, y: number, z: number, step: number) {
+      const limit = distant[id] ? range * 0.85 : range;
+      const eye = camera?.position;
+      const useFar = eye && (x - eye.x) ** 2 + (y - eye.y) ** 2 + (z - eye.z) ** 2 > limit * limit;
+      distant[id] = useFar ? 1 : 0;
+      mesh = useFar ? far : near;
+      // Only the shirt and bag vary by walker.
+      mesh.instanceColor!.copyAt(mesh.count, wardrobe, id * 8);
+      mesh.instanceColor!.copyAt(mesh.count + 3, wardrobe, id * 8 + 3);
+      id++;
+      pedestrianPose(segment, x, y, z, step, node.rotation.y);
+    }
     function segment(x: number, y: number, z: number, w: number, h: number, d: number, swing = 0) {
       node.position.set(x, y, z);
       node.scale.set(w, h, d);
       node.rotation.x = swing;
       node.updateMatrix();
-      mesh.setMatrixAt(slot++, node.matrix);
+      mesh.setMatrixAt(mesh.count++, node.matrix);
     }
     for (let i = 0; i < beachEnd; i++) {
       const phase = (t * (1.12 + 0.08 * (i % 4)) + i * 147.17) % 246;
@@ -124,7 +144,7 @@ export function pedestrians(scene: T.Scene) {
       const ground = terrainHeight(x, z);
       const step = Math.sin(phase * 4.9),
         y = stairSurface(x, z, ground + elevation(x, z, ground)) + 0.77 + Math.abs(step) * 0.038;
-      pedestrianPose(segment, x, y, z, step, node.rotation.y);
+      pose(x, y, z, step);
     }
     for (const p of people) {
       const phase = (p.phase + t * 1.12 + 4 * p.span) % (2 * p.span);
@@ -134,13 +154,11 @@ export function pedestrians(scene: T.Scene) {
       node.rotation.y = -p.yaw + (phase < p.span ? Math.PI : 0);
       const step = Math.sin(phase * 4.2);
       // Keep the Qunxian plinth in view for long-lens architectural studies.
-      pedestrianPose(
-        segment,
+      pose(
         x,
         photo && p.x === -987 ? -80 : terrainHeight(x, z) + 0.77 + Math.abs(step) * 0.038,
         z,
         step,
-        node.rotation.y,
       );
     }
     for (let i = 0; i < 49; i++) {
@@ -149,16 +167,17 @@ export function pedestrians(scene: T.Scene) {
       const z = tunnelZ(x) + (i % 2 ? 1 : -1) * (1.51 + 0.87 * Math.sin(3.65 * i));
       node.rotation.y = -Math.PI / 2 - tunnelYaw + (phase < 1028 ? Math.PI : 0);
       const step = Math.sin(phase * 3.98);
-      pedestrianPose(
-        segment,
-        x,
-        tunnelFloor + 0.79 + Math.abs(step) * 0.04,
-        z,
-        step,
-        node.rotation.y,
-      );
+      pose(x, tunnelFloor + 0.79 + Math.abs(step) * 0.04, z, step);
     }
-    mesh.instanceMatrix.needsUpdate = true;
+    for (const batch of [near, far]) {
+      batch.visible = !!batch.count;
+      if (!batch.visible) continue;
+      for (const attribute of [batch.instanceMatrix, batch.instanceColor!]) {
+        attribute.clearUpdateRanges();
+        attribute.addUpdateRange(0, batch.count * attribute.itemSize);
+        attribute.needsUpdate = true;
+      }
+    }
   };
 }
 
@@ -172,16 +191,18 @@ function dressWalkers(mesh: T.InstancedMesh, count: number) {
   }
 }
 
-function crowd(scene: T.Scene, count: number) {
+function crowd(scene: T.Scene, count: number, detailed: boolean) {
   const mesh = new T.InstancedMesh(
-    new RoundedBoxGeometry(1, 1, 1, 1, 0.38),
+    detailed ? new RoundedBoxGeometry(1, 1, 1, 1, 0.38) : new T.BoxGeometry(),
     new T.MeshLambertMaterial(),
     count * 8,
   );
-  mesh.castShadow = true;
+  mesh.castShadow = detailed;
   mesh.frustumCulled = false;
   scene.add(mesh);
   dressWalkers(mesh, count);
+  mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  mesh.instanceColor!.setUsage(T.DynamicDrawUsage);
   return mesh;
 }
 

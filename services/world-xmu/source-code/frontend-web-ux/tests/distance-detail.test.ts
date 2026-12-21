@@ -64,3 +64,75 @@ test("only static distant palm batches change and the closest trunk sets the dis
   controller.update(camera, 900);
   expect(distant.geometry).toBe(fineLeaf);
 });
+
+test("distant trim retains walls and colour without editing the architectural index", () => {
+  const scene = new T.Scene(),
+    camera = new T.PerspectiveCamera(60, 1, 0.2, 2400);
+  const batch = new T.InstancedMesh(new T.BoxGeometry(), new T.MeshLambertMaterial(), 50);
+  batch.userData.kind = "block";
+  const green = new T.Color("#22945f");
+  for (let i = 0; i < batch.count; i++) {
+    batch.setMatrixAt(
+      i,
+      new T.Matrix4().makeScale(i === 12 ? 18 : 0.11, 0.13, 0.15).setPosition(i, 4, 0),
+    );
+    batch.setColorAt(i, i === 12 ? green : new T.Color("red"));
+  }
+  batch.position.z = -650;
+  scene.add(batch);
+  const saved = batch.instanceMatrix.array.slice();
+  const detail = distanceDetail();
+  detail.add(batch);
+  detail.update(camera, 900);
+  expect(scene.children).toHaveLength(2);
+  const proxy = scene.children[1] as T.InstancedMesh;
+  expect([proxy.visible, proxy.count, batch.visible, batch.count]).toEqual([true, 1, false, 50]);
+  const tint = new T.Color();
+  proxy.getColorAt(0, tint);
+  expect(tint.getHex()).toBe(green.getHex());
+  camera.zoom = 4;
+  camera.updateProjectionMatrix();
+  detail.update(camera, 900);
+  expect([proxy.visible, batch.visible]).toEqual([false, true]);
+  expect(batch.instanceMatrix.array).toEqual(saved);
+  camera.zoom = 1;
+  camera.updateProjectionMatrix();
+  detail.update(camera, 900);
+  expect(proxy.visible).toBe(true);
+  scene.remove(batch);
+  detail.update(camera, 900);
+  expect(scene.children.length).toBe(0);
+});
+
+test("walkers keep their colours and poses on either side of the shadow range", async () => {
+  const { pedestrians } = await import("../src/pages/home/actors");
+  const scene = new T.Scene(),
+    update = pedestrians(scene),
+    camera = new T.PerspectiveCamera(61, 1.6, 0.19, 2000);
+  const [near, far] = scene.children as T.InstancedMesh[];
+  function walkers() {
+    const m = new T.Matrix4(),
+      tint = new T.Color(),
+      records: string[] = [];
+    for (const batch of [near!, far!]) {
+      for (let i = 0; i < batch.count; i++) {
+        batch.getMatrixAt(i, m);
+        batch.getColorAt(i, tint);
+        records.push(m.elements.join(",") + " " + tint.getHex());
+      }
+    }
+    return records.sort();
+  }
+  update(153, false);
+  const initial = walkers();
+  camera.position.set(-764, 13, -519);
+  update(153, false, camera, 900);
+  expect(near!.count).toBeGreaterThan(0);
+  expect(near!.count).toBeLessThan(far!.count);
+  expect(far!.castShadow).toBe(false);
+  expect(walkers()).toEqual(initial);
+  camera.position.set(-155, 12, 283);
+  update(153, false, camera, 1518);
+  expect(near!.count).toBeGreaterThanOrEqual(8 * 126);
+  expect(walkers()).toEqual(initial);
+});

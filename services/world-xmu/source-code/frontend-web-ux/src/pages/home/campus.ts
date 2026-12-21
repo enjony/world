@@ -1,3 +1,4 @@
+import { distantShapes } from "./detail-shapes";
 import { footingLevel } from "./foundation";
 import { terrainHeight } from "./relief";
 import { masonry } from "./atmosphere";
@@ -10,6 +11,8 @@ export const cube = new T.BoxGeometry();
 export const ridge = new T.IcosahedronGeometry(1, 2);
 export const round = new T.IcosahedronGeometry(1, 0);
 export const post = new T.CylinderGeometry(0.85, 1, 1, 8);
+distantShapes.set(post, new T.CylinderGeometry(0.85, 1, 1, 5));
+distantShapes.set(ridge, round);
 export const disk = new T.CylinderGeometry(1, 1, 1, 48);
 export const roof = new T.CylinderGeometry(0.32, 1, 1, 4)
   .rotateY(Math.PI / 4)
@@ -321,6 +324,7 @@ export class Campus {
           mesh.setMatrixAt(i, matrix);
           mesh.setColorAt(i, color);
         });
+        if (shape === cube || shape === post) mesh.userData.trim = true;
         mesh.receiveShadow = true;
         mesh.castShadow = shape !== disk;
         this.scene.add(mesh);

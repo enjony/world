@@ -1,3 +1,4 @@
+import { distantShapes } from "./detail-shapes";
 import * as T from "three";
 import { type Campus, post, round } from "./campus";
 import { canopy, leaf, fineLeaf } from "./plants";
@@ -133,6 +134,7 @@ function fanPalm(c: Campus, x: number, z: number, h: number) {
 
 export function beachTrees(c: Campus) {
   const needles = spray(c.high);
+  if (c.high) distantShapes.set(needles, spray(false));
   for (const [x, z, s] of [
     [-261.4, 238.5, 1.07],
     [-275.8, 236.2, 0.93],

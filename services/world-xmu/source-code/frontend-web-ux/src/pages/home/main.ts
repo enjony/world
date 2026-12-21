@@ -345,7 +345,7 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
     adapt(t, dt);
     elapsed += Math.min(dt / 1000, 0.12);
     updateActors(game, elapsed, photo);
-    walk(elapsed, photo);
+    walk(elapsed, photo, camera, canvas.height);
     petals(elapsed, game);
     if (!photo) {
       if (skyMode !== game.daylight) {

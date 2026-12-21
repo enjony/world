@@ -1,3 +1,4 @@
+import { distantShapes } from "./detail-shapes";
 import * as T from "three";
 import { Campus, post, disk } from "./campus";
 import { canopy } from "./plants";
@@ -21,6 +22,21 @@ for (let j = 0; j < 52; j++) {
 }
 tuft.setAttribute("position", new T.Float32BufferAttribute(blades, 3));
 tuft.computeVertexNormals();
+// Preserve the verge silhouette with a few wider blades at distance.
+const clump = new T.BufferGeometry();
+const tips: number[] = [];
+for (let i = 0; i < 8; i++) {
+  const a = i * 2.4,
+    x = Math.cos(a) * 0.4,
+    z = Math.sin(a) * 0.4;
+  const u = [x - 0.095, 0, z + 0.054],
+    v = [x + 0.095, 0, z - 0.054];
+  const w = [x + z * 0.19, 0.21, z + x * 0.19];
+  tips.push(...u, ...v, ...w, ...v, ...u, ...w);
+}
+clump.setAttribute("position", new T.Float32BufferAttribute(tips, 3));
+clump.computeVertexNormals();
+distantShapes.set(tuft, clump);
 
 function verge(c: Campus, length: number, w: number, road: number) {
   for (const s of [-1, 1]) {

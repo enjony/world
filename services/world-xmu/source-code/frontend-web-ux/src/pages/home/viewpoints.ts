@@ -270,7 +270,16 @@ export function viewpoints(
   };
   const search = new URLSearchParams(location.search);
   const key = "gate-" + search.get("gate");
-  const requested = routes.has(key) ? key : (guide.requested(search) ?? viewpointName(search));
+  let requested = routes.has(key) ? key : (guide.requested(search) ?? viewpointName(search));
+  // Prefer the original photo library when a tour shares a place name.
+  if (requested && !Object.hasOwn(library, requested)) {
+    for (const [id, { entry }] of guideEntries) {
+      if (entry.name === requested) {
+        requested = id;
+        break;
+      }
+    }
+  }
   if (requested && Object.hasOwn(library, requested)) {
     place.value = requested;
     el("photos").click();

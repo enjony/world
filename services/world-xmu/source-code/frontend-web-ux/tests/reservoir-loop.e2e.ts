@@ -165,3 +165,13 @@ for (const mobile of [false, true])
       expect(errors).toEqual([]);
     });
   });
+
+test("木栈道的中文地点链接打开对应的导览镜头和步行点", async ({ page }) => {
+  await page.goto("/?place=思源谷木栈道&angle=2");
+  await expect(page.locator("#caption")).toContainText("2 / 2");
+  await expect(page.locator("#sceneName")).toHaveText("思源谷木栈道");
+  await page.getByRole("button", { name: "在此步行" }).click();
+  await expect(page.locator("#hud")).toBeVisible();
+  const player = await page.evaluate(() => window.game.player);
+  expect(Math.hypot(player.x + 130.46, player.z + 389.36)).toBeLessThan(5);
+});

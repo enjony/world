@@ -1,3 +1,4 @@
+import { distantShapes } from "./detail-shapes";
 import { retainingEdge } from "./kindergarten-bank";
 import { BoxGeometry } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -14,6 +15,12 @@ const rails = mergeGeometries([
   ),
   ...[-0.53, 0.37, 0.56].map((y) => new BoxGeometry(1, 0.06, 0.079).translate(0, y, 0)),
 ]);
+// The two horizontal courses keep the boundary readable after the thin
+// vertical balusters subtend a fraction of a pixel.
+distantShapes.set(
+  rails,
+  mergeGeometries([-0.53, 0.53].map((y) => new BoxGeometry(1, 0.115, 0.079).translate(0, y, 0))),
+);
 type Interval = [number, number];
 // Distances from the gate centre to the outside faces of the built jambs,
 // booths or wing walls, in the gate's local -u and +u directions. The map's
