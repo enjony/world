@@ -28,7 +28,7 @@ test("sprint, enter, drive, steer, brake, exit, and continue running", async ({ 
   await k.press("e");
   await expect(page.locator("#vehicle")).toBeVisible();
   await k.down("w");
-  await expect(page.locator("#count")).toContainText("1 / 19");
+  await expect(page.locator("#count")).toContainText("1 / " + stops.length);
   await k.press("e");
   await expect(page.locator("#notice")).toHaveText("请先刹车停稳");
   await k.down("a");
@@ -103,7 +103,7 @@ test("continuous campus tour on foot through the original 13 landmarks", async (
     route as [number, number][],
   );
   expect(visited).toEqual([0, 3, 6, 1, 12, 10, 5, 7, 2, 11, 9, 8, 4]);
-  await expect(page.locator("#count")).toHaveText("13 / 19");
+  await expect(page.locator("#count")).toHaveText("13 / " + stops.length);
 });
 
 test("solid architecture and both shorelines stop movement", async ({ page }) => {
@@ -180,7 +180,7 @@ test("autosave, manual save, and resume in the car and on foot", async ({ page, 
   await page.reload();
   await expect(page.locator("#saveStatus")).toContainText("已读取");
   await expect(page.locator("#vehicle")).toBeHidden();
-  await expect(page.locator("#count")).toContainText("1 / 19");
+  await expect(page.locator("#count")).toContainText("1 / " + stops.length);
   const other = await browser.newContext();
   const res = await other.request.get(new URL("/api/save", page.url()).href);
   expect(await res.json()).toEqual({ revision: 0, state: null });
@@ -209,7 +209,7 @@ test("late save never stalls first play or silently overwrites progress", async 
   release();
   await expect(page.locator("#returning")).toBeVisible();
   await page.locator("#restore").click();
-  await expect(page.locator("#count")).toHaveText("2 / 19");
+  await expect(page.locator("#count")).toHaveText("2 / " + stops.length);
   await expect(page.locator("#vehicle")).toBeHidden();
   expect(writes).toBe(0);
 });

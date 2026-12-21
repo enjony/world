@@ -1,7 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { distance, stops, type Point } from "../src/pages/home/game";
 import { centerOfMap, mapScale } from "../src/pages/home/atlas";
-import { spawn } from "../src/pages/home/geography";
+import { spawn, waterHeight } from "../src/pages/home/geography";
+import { dockOrigin, dockHeading, dockHeight } from "../src/pages/home/training-dock";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -78,12 +79,28 @@ test("a scaled map moves to arbitrary land, skips solid interiors and rejects op
   await expect(page.locator("#enter")).toBeVisible();
 });
 
-test("all 19 landmarks are reachable and revisitable from the travel list", async ({ page }) => {
+const center = "水上运动中心";
+
+async function checkPontoon(page: Page) {
+  const world = page.locator("#world");
+  await expect(world).toHaveAttribute("data-watersports", "ready", { timeout: 15000 });
+  await expect(world).toHaveAttribute("data-travel", "walk");
+  const state = await page.evaluate(() => window.game.snapshot());
+  expect(state.player).toEqual({ ...dockOrigin, yaw: dockHeading });
+  expect(state.view).toBe(dockHeading);
+  await page.screenshot({ path: test.info().outputPath("pontoon.jpg"), quality: 94 });
+  return state;
+}
+
+test(`all ${stops.length} landmarks are reachable and revisitable from the travel list`, async ({
+  page,
+}) => {
   for (const [i, place] of [...stops, stops[1]!].entries()) {
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "传送到" + place.name, exact: true }).click();
     await expect(page.locator("#menu")).toBeHidden();
     await expect(page.locator("#location")).toHaveText(place.name);
+    if (place.name === center) await checkPontoon(page);
     await expect(page.locator("#count")).toHaveText(
       Math.min(i + 1, stops.length) + " / " + stops.length,
     );
@@ -101,6 +118,54 @@ test("all 19 landmarks are reachable and revisitable from the travel list", asyn
   await page.reload();
   await expect(page.locator("#saveStatus")).toContainText("已读取");
   expect(await page.evaluate(() => window.game.snapshot())).toEqual(end);
+});
+
+test.describe("mobile", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test("the twentieth stop loads the pontoon on demand and restores the walk", async ({ page }) => {
+    const world = page.locator("#world");
+    await expect(world).toHaveAttribute("data-quality", "mobile");
+    await page.locator("#pause").tap();
+    const entry = page.locator("#places li").nth(19);
+    await expect(entry).toContainText("20 " + center);
+    expect(await world.getAttribute("data-watersports")).toBeNull();
+    const loading = page.waitForResponse("**/assets/watersports.glb");
+    await entry.getByRole("button", { name: "传送到" + center }).tap();
+    expect((await loading).ok()).toBe(true);
+    await expect(page.locator("#location")).toHaveText(center);
+    const state = await checkPontoon(page);
+    expect(state.visited).toEqual([19]);
+    await page.locator("#pause").tap();
+    await page.locator("#save").tap();
+    await expect(page.locator("#saveStatus")).toContainText("已保存");
+    await page.reload();
+    await expect(page.locator("#saveStatus")).toContainText("已读取");
+    await expect(world).toHaveAttribute("data-watersports", "ready", { timeout: 15000 });
+    expect(await page.evaluate(() => window.game.snapshot())).toEqual(state);
+  });
+});
+
+test("the water sports map pin parks the car on the bank with a dry exit", async ({ page }) => {
+  await page.keyboard.press("e");
+  await page.keyboard.press("Escape");
+  await pick(page, "atlas", dockOrigin, "传送到" + center);
+  await expect(page.locator("#location")).toHaveText(center);
+  await expect(page.locator("#world")).toHaveAttribute("data-watersports", "ready", {
+    timeout: 15000,
+  });
+  const { car, driving, visited } = await page.evaluate(() => window.game.snapshot());
+  expect(driving).toBe(true);
+  expect(visited).toEqual([19]);
+  expect(distance(car, dockOrigin)).toBeLessThan(21);
+  expect(dockHeight(car.x, car.z)).toBeUndefined();
+  expect(waterHeight(car.x, car.z)).toBeUndefined();
+  await page.screenshot({ path: test.info().outputPath("bank.jpg"), quality: 94 });
+  await page.keyboard.press("e");
+  await expect(page.locator("#enter")).toBeVisible();
+  const { x, z } = await page.evaluate(() => window.game.player);
+  expect(waterHeight(x, z)).toBeUndefined();
+  expect(dockHeight(x, z)).toBeUndefined();
 });
 
 test("compact map stops a moving car, clears held controls, saves it and leaves space to exit", async ({

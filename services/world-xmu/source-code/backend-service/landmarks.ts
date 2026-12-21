@@ -1,4 +1,11 @@
 // Local metres, east and south of 118.100° E, 24.437° N. Markers sit on public-facing approaches.
+// The API ships without the scene files. The pin follows dockOrigin in training-dock.ts.
+export const waterSportsCenter = {
+  x: 83.69332,
+  z: -339.62314,
+  name: "水上运动中心",
+  en: "Water Sports Center",
+};
 export const stops = [
   { x: -745.8, z: -510, name: "大南校门", en: "Danan Gate" },
   { x: -541, z: -241, name: "芙蓉湖", en: "Furong Lake" },
@@ -19,6 +26,7 @@ export const stops = [
   { x: -210, z: -114, name: "芙蓉隧道", en: "Furong Tunnel" },
   { x: 891, z: -226, name: "厦大学生公寓", en: "Student Apartments" },
   { x: 854, z: 449, name: "厦大海韵校区", en: "Haiyun Campus" },
+  waterSportsCenter,
 ];
 // Include the outermost modeled buildings and enough room to approach their eaves.
 export const bounds = { west: -2250, east: 1650, north: -1120, south: 715 };

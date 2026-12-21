@@ -2,9 +2,9 @@
 
 ## What the current data establishes
 
-OpenStreetMap supplies a street network and building footprints. The plaza uses [node 3196515465](https://www.openstreetmap.org/node/3196515465). The first 13 saved stop IDs stay in their original order. Six new stops follow them. See [slope sources and uncertainties](slopes.md). The tree belt, roadside furniture, weather, surface finishes, elevations inside the playable boundary, people and vehicles are artistic reconstructions. Many smaller buildings share façade details. The city beyond the campus, interior rooms and exact vegetation distribution lack full source coverage.
+OpenStreetMap supplies a street network and building footprints. The plaza uses [node 3196515465](https://www.openstreetmap.org/node/3196515465). The first 19 stops retain their saved IDs. The Water Sports Center follows Haiyun Campus as stop 20. See [slope sources and uncertainties](slopes.md). The tree belt, roadside furniture, weather, surface finishes, elevations inside the playable boundary, people and vehicles are artistic reconstructions. Many smaller buildings share façade details. The city beyond the campus, interior rooms and exact vegetation distribution lack full source coverage.
 
-The 24 photo-mode cameras use the same scene, lights, meshes and texture stream as gameplay. The 19 stops each appear in the tour. Additional views show Ziqin Hall, the aerial layout, both hill roads and the lake at Siyuan Valley. Frame size and route tests catch blank scenes and navigation regressions. Human comparison with dated references is still needed to judge fidelity.
+The 24 default photo-mode cameras use the same scene, lights, meshes and texture stream as gameplay. The tour covers the original 19 stops, Ziqin Hall, the aerial layout, both hill roads and the lake at Siyuan Valley. For the four Water Sports Center views, open **校园取景** and select [情人谷水上训练基地](https://world-xmu.leikunx.com/?place=情人谷水上训练基地&angle=1). The map lists this same site as **20 水上运动中心**. Frame size and route tests catch blank scenes and navigation regressions. Human comparison with dated references is still needed to judge fidelity.
 
 ## Capture a site
 

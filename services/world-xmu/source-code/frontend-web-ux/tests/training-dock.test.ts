@@ -5,6 +5,7 @@ import { roofSurfaces } from "../src/pages/home/roof-surfaces";
 import { expect, test } from "bun:test";
 import { mapFile, mapFiles } from "../maps";
 import { isSaveData } from "../../backend-service/save";
+import { travelTo } from "../src/pages/home/atlas";
 import { Game, distance, stops } from "../src/pages/home/game";
 import {
   inside,
@@ -57,6 +58,36 @@ function reload(g: Game) {
   expect(copy.height).toBeCloseTo(g.height, 5);
   return copy;
 }
+
+test("stop 20 completes old saves on the float or in a car on the east bank", () => {
+  const center = stops[19]!;
+  expect(distance(center, dockOrigin)).toBeLessThan(0.001);
+  const visited = Array.from({ length: 19 }, (_, i) => i);
+  for (const driving of [false, true]) {
+    const g = world();
+    g.restore({ ...g.snapshot(), visited, driving });
+    const parked = { ...g.car };
+    expect(travelTo(g, center, 19)).toContain("水上运动中心");
+    expect(g.driving).toBe(driving);
+    expect(g.boating).toBe(false);
+    expect(g.snapshot().visited).toEqual([...visited, 19]);
+    expect(g.nearest(true)).toBe(-1);
+    const copy = reload(g);
+    if (driving) {
+      expect(copy.car.x).toBeGreaterThan(center.x);
+      expect(dockHeight(copy.car.x, copy.car.z)).toBeUndefined();
+      expect(waterHeight(copy.car.x, copy.car.z)).toBeUndefined();
+      copy.interact();
+      expect(copy.driving).toBe(false);
+      expect(copy.solid(copy.player.x, copy.player.z, 0.34)).toBe(false);
+    } else {
+      expect(copy.car).toEqual(parked);
+      expect(copy.player).toEqual({ ...dockOrigin, yaw: dockHeading });
+      expect(copy.height).toBeCloseTo(surface + 0.27, 5);
+    }
+  }
+  expect(isSaveData({ ...world().snapshot(), visited: [20] })).toBe(false);
+});
 
 test("the tapered yard connects to the float only via the central plank", () => {
   for (const [u, v, h] of [

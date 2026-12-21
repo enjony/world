@@ -1,3 +1,5 @@
+import { waterSportsCenter } from "../../../../backend-service/landmarks";
+import { dockHeading, dockOrigin } from "./training-dock";
 import {
   residencePlan,
   staffPlan,
@@ -88,10 +90,20 @@ const approaches: [number, number, number, number][] = [
   [-210, tunnelZ(-210), Math.PI / 2 - tunnelYaw, -0.08],
   [891, -226, 0.92, -0.06],
   [854, 449, -0.16, -0.19],
+  [dockOrigin.x, dockOrigin.z, dockHeading, 0.35],
+];
+
+// Level ground on the east bank, facing the pontoon. Leave the deck free
+// for pedestrians and space beside the car to get out.
+const shoreParking: [number, number, number, number] = [
+  93,
+  -334,
+  Math.atan2(dockOrigin.x - 93, -334 - dockOrigin.z),
+  0.16,
 ];
 
 export function travelTo(g: Game, point: Point, id: number) {
-  const approach = approaches[id];
+  const approach = g.driving && stops[id] === waterSportsCenter ? shoreParking : approaches[id];
   const [x, z, yaw, pitch] = approach ?? [
     point.x,
     point.z,

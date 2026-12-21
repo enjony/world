@@ -37,8 +37,8 @@ test("both reservoir approaches rise gradually without a height jump at the tunn
   }
 });
 
-test("the first 13 saved landmark indices still refer to the same places", () => {
-  const saved = { ...new Game().snapshot(), visited: Array.from({ length: 13 }, (_, i) => i) };
+test("all 19 previous landmark IDs survive a save made before the Water Sports Center", () => {
+  const saved = { ...new Game().snapshot(), visited: Array.from({ length: 19 }, (_, i) => i) };
   expect(isSaveData(saved)).toBe(true);
   const g = new Game();
   g.restore(saved);
@@ -56,7 +56,15 @@ test("the first 13 saved landmark indices still refer to the same places", () =>
     "白城校门",
     "演武场",
     "三家村广场",
+    "情人谷",
+    "艺术学院",
+    "法学院",
+    "芙蓉隧道",
+    "厦大学生公寓",
+    "厦大海韵校区",
   ]);
+  expect(g.nearest(true)).toBe(19);
+  expect(stops[19]?.name).toBe("水上运动中心");
 });
 
 test("side stairs meet the kerb without adding a step across Lingyun Road", () => {

@@ -1,6 +1,14 @@
 # 厦大漫游 · World XMU
 
-Explore the Siming campus and nearby Xiamen waterfront on foot or by car. The 19 stops include Danan, Qunxian and Baicheng gates, Furong Lake, Song’en Tower, Jiannan Hall, Shangxian Field, Yanwu Field, Qunxian Complex, Sanjia Village, Nanputuo Temple, Baicheng Beach, the Shimao towers, Siyuan Valley, the College of Arts, the School of Law, Furong Tunnel, the student apartments and Haiyun Campus. The scene is an original interpretation of the site with approximate elevations, building heights, façades, vegetation, traffic and interiors. It is unsuitable for real-world navigation.
+Explore the Siming campus and nearby Xiamen waterfront on foot or by car. The 20 stops include Danan, Qunxian and Baicheng gates, Furong Lake, Song’en Tower, Jiannan Hall, Shangxian Field, Yanwu Field, Qunxian Complex, Sanjia Village, Nanputuo Temple, Baicheng Beach, the Shimao towers, Siyuan Valley, the College of Arts, the School of Law, Furong Tunnel, the student apartments, Haiyun Campus and the Water Sports Center. The scene is an original interpretation of the site with approximate elevations, building heights, façades, vegetation, traffic and interiors. It is unsuitable for real-world navigation.
+
+## Visit the Water Sports Center
+
+Press **Esc** to open the map. If the pointer is locked, press Esc once to release it and again to open the map. On a touchscreen, tap the radar. Scroll to **20 水上运动中心** and choose **传送**. On foot, you arrive on the floating dock. If you are driving, you arrive in the stopped car on the east bank. Press **E** or tap **下车** to walk to the dock. Selecting the name of an unvisited stop sets directions.
+
+The Water Sports Center and **14 情人谷** are separate discoveries at the same reservoir. Older saves keep the first 19 stops in their original order. A completed 19-stop save shows **19 / 20** until you visit the center.
+
+To see the dock from four angles, open **校园取景** and select [情人谷水上训练基地](https://world-xmu.leikunx.com/?place=情人谷水上训练基地&angle=1). Choose **从浮桥出发** to start walking there. The [shoreline study](../data/survey/watersports/location.md) and [aerial comparisons](../data/survey/watersports/recent.md) explain the dock position.
 
 ## Explore the guided scenes
 
@@ -38,6 +46,8 @@ The game and campus viewer use the [Xiamen University crest](https://www.xmu.edu
 
 The game and campus viewer choose graphics settings before creating the WebGL context. Computers default to high quality, including narrow desktop windows, touch laptops and browsers that conceal their GPU. Desktop links can request `?quality=balanced` for less demanding rendering. Phones and tablets use the mobile profile even when a link includes `?quality=high`. The game pause menu shows the active profile.
 
+Starting at Danan Gate leaves the dock model unloaded. The game requests `watersports.glb` when the camera approaches the reservoir, including after map travel. The direct dock photo link starts that download alongside the campus and character models. Restoring a landing on the boathouse roof waits for the dock model so the game can check the roof height.
+
 The desktop game uses three 2048-pixel shadow cascades, screen-space ambient occlusion and reflections, a separate lake reflection and an adaptive render size capped near 3.69 megapixels. Five optional WebPs supply surface detail, vegetation and sky. If desktop effects fail to initialize, the game falls back to balanced rendering. The desktop campus viewer uses a shadow map up to 4096 pixels wide and up to twice the CSS resolution.
 
 On mobile, both views disable multisample antialiasing and cap the internal buffer at 820,000 pixels before rounding. The game uses one 768-pixel shadow map, a 256-pixel-wide lake reflection and no screen-space effects or desktop WebPs. The campus viewer uses a 1024-pixel shadow map and retains the full model, picking and layer controls. The same limits apply in both orientations.
@@ -58,7 +68,7 @@ A failed read retries without blocking play. An interrupted write is acknowledge
 
 ## Checks
 
-- `bun run build:dev` checks TypeScript, formatting, the Vite release build, tests, generated HTML and assets. `bun run test:e2e` uses local Chrome with separate ports 5328/3138 and an isolated database. It covers gameplay, collisions, the original continuous 13-stop walk, travel to all 19 landmarks, both climbs on foot and by car, a pedestrian tunnel crossing, the gate-to-beach drive, touch controls, saves, the map, camera views and mobile resource selection.
+- `bun run build:dev` checks TypeScript, formatting, the Vite release build, tests, generated HTML and assets. `bun run test:e2e` uses local Chrome with separate ports 5328/3138 and an isolated database. It covers gameplay, collisions, the original continuous 13-stop walk, travel to all 20 landmarks, both climbs on foot and by car, a pedestrian tunnel crossing, the gate-to-beach drive, touch controls, saves, the map, camera views and mobile resource selection.
 - With `bun run preview` running, use `bun run test:cold http://127.0.0.1:5298/ 3` for three Chrome mobile simulations. Use `bun run test:desktop http://127.0.0.1:5298/` with Chrome and Edge installed for desktop high-tier timing. A channel name such as chrome can follow the URL to test that browser alone. Both scripts use Node and Playwright, a 4 Mbps download limit, 100 ms latency and no HTTP cache. Driver shader caches may persist.
 
 ## Geography and image references
