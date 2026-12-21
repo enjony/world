@@ -1,0 +1,39 @@
+{
+  "name": "world-xmu",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.2",
+  "engines": {
+    "bun": ">=1.4.2"
+  },
+  "scripts": {
+    "dev": "bun source-code/development-automation/dev.ts",
+    "build": "bun source-code/development-automation/build.ts",
+    "preview": "bun run start",
+    "start": "bun --smol source-code/backend-service/index.ts",
+    "check": "bun source-code/development-automation/check.ts",
+    "format": "bun source-code/development-automation/format.ts",
+    "test": "bun test source-code",
+    "test:e2e": "playwright test --config source-code/development-automation/playwright.config.ts",
+    "build:dev": "bun run check && bun run build && bun run test && bun source-code/development-automation/verify-build.ts",
+    "test:desktop": "node source-code/frontend-web-ux/tests/desktop-load.mjs",
+    "test:cold": "node source-code/frontend-web-ux/tests/cold-load.mjs"
+  },
+  "dependencies": {
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@libraries/development-automation": "file:../../services-libraries/development-automation",
+    "@playwright/test": "1.66.0",
+    "@types/bun": "1.4.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.187.0",
+    "prettier": "3.6.2",
+    "typescript": "5.9.3",
+    "vite": "7.3.6"
+  }
+}

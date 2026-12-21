@@ -1,0 +1,2223 @@
+{
+  "campusMap": {
+    "file": "real-world/maps/思明校区官方地图.png",
+    "sha256": "4e15008b5a8924047e2ea8e141c3d67294a1777af52031b14206a62d1e32f433",
+    "sizePx": [
+      3840,
+      2464
+    ],
+    "note": "按校图原始 3840 × 2464 像素的左上原点记录裁切框。手绘图用于辨认名称和相对位置，地理坐标由道路、边界及影像辅助确定。"
+  },
+  "openStreetMap": {
+    "url": "https://api.openstreetmap.org/api/0.6/map?bbox=118.078,24.429,118.117,24.447",
+    "etag": null,
+    "responseUTC": "Mon, 21 Dec 2026 04:43:18 GMT",
+    "retrievedUTC": "2026-12-21T04:43:22.520494+00:00",
+    "sha256": "ccd48d503016efb6cc8cbf90b3e4c445724f29cc1fe054177547b4e62ef70a2f",
+    "localSHA": "33ed2d215b2b2dad52c1208b9d02a9e365f50788dffe6567e6ebb1ae98286d0b",
+    "license": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright (ODbL 1.0)",
+    "matchingGateNodesAndWays": true,
+    "local": "data/osm/raw/siming.osm",
+    "projected": "data/osm/siming.json",
+    "equalObjectsByType": {
+      "node": 9857,
+      "way": 840,
+      "relation": 43
+    },
+    "comparison": "原始对象及其坐标、属性、道路节点引用、关系成员均逐项相同。XML 导出时间等文件头不同。"
+  },
+  "imagery": {
+    "service": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+    "credit": "Esri, Vantor, Earthstar Geographics, and the GIS User Community",
+    "tileTemplate": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{zoom}/{row}/{column}",
+    "zoom": 19,
+    "extentMetres": [
+      136,
+      124
+    ],
+    "retrievedDate": "2026-12-21",
+    "tiles": [
+      {
+        "column": 434121,
+        "row": 225418,
+        "sha256": "c0efa5e2c6e5d195dd60b3480be99ab204a6b7fdc0aa9cd5cf8c2ef05cddd3ec"
+      },
+      {
+        "column": 434121,
+        "row": 225419,
+        "sha256": "9c2ef7723b1f3060b0e2a05254acc5a30b73457fe20a1e819cad98a075cd15e0"
+      },
+      {
+        "column": 434121,
+        "row": 225420,
+        "sha256": "cdf8c64802829988a5fc8b7d503751a6270a084ef4e45e3c3631a7f5b8c833e8"
+      },
+      {
+        "column": 434122,
+        "row": 225418,
+        "sha256": "0a6235b3abe7b07276af0a80f6f899f988237208b16ce132e5fe916793e28810"
+      },
+      {
+        "column": 434122,
+        "row": 225419,
+        "sha256": "f9fabe3eac174dbedd0302e7e68beb49a14867afa0d5581eabf3b413e91587b1"
+      },
+      {
+        "column": 434122,
+        "row": 225420,
+        "sha256": "8b0fa5745fecaf3a81aab6cc23ed435bd0de12901e14f01f2410e891915c9a6a"
+      },
+      {
+        "column": 434123,
+        "row": 225418,
+        "sha256": "b0cba27b16dc0212365cb4c2fca48a74da5cd5cc001619a309d1162663fa8adf"
+      },
+      {
+        "column": 434123,
+        "row": 225419,
+        "sha256": "4c5e166563f54bb53077657510f4339dace8b03c3cca1caaf1358da70118b6c5"
+      },
+      {
+        "column": 434123,
+        "row": 225420,
+        "sha256": "d3627bd08d8435ef5adfde8d3e0b24f438fcdcf97d3d5a1891b32e6b32a9d99d"
+      },
+      {
+        "column": 434123,
+        "row": 225422,
+        "sha256": "a8b9b58a2639f2ef6e639e2d72064346974ba4f0f329158973de305962c54cc3"
+      },
+      {
+        "column": 434123,
+        "row": 225423,
+        "sha256": "a594d3b0c3ab8b3e6cc9b8c89173dc00c6ad47965c443de5593ac53d8f75036d"
+      },
+      {
+        "column": 434123,
+        "row": 225424,
+        "sha256": "9657d8df091034c5e705705021fbf96bf005abfebea4c161ebd54f3bb137858c"
+      },
+      {
+        "column": 434124,
+        "row": 225422,
+        "sha256": "5eb4bb81a40c2a2839fd5698c76d84d94701367daabfa030bcb2f6cb17fd0f83"
+      },
+      {
+        "column": 434124,
+        "row": 225423,
+        "sha256": "1f87aa0e9eb4023829d6005965c97382b70c0748904540f4716d2f492fc3c5ba"
+      },
+      {
+        "column": 434124,
+        "row": 225424,
+        "sha256": "52bc70f656eed8c77357c14c07a78cd88830b6237c6f8d6a629aa502c81e6772"
+      },
+      {
+        "column": 434124,
+        "row": 225425,
+        "sha256": "e18ff87ad0cf6380b89d433ae727c49a29a70b5ca4415b821d9d388486b69dc9"
+      },
+      {
+        "column": 434125,
+        "row": 225423,
+        "sha256": "a81cfb9d8204e0b3a9e51723beb0ba102d23587e070378f281c73dc77d0bb7b8"
+      },
+      {
+        "column": 434125,
+        "row": 225424,
+        "sha256": "57899e9f6c5f3f69d70aedec59eddfc9121fca4c6a0465e5dfbe49404c71eb1a"
+      },
+      {
+        "column": 434125,
+        "row": 225425,
+        "sha256": "0e9e1fff2698b0b5b966619efbcb49fa1e1448546206548bbffbbefd814e5a21"
+      },
+      {
+        "column": 434125,
+        "row": 225426,
+        "sha256": "1a35825bf8e3f7421ccc84737b0e8fbe1cd6af1a155f76a38e45c0d6c8cf96cb"
+      },
+      {
+        "column": 434126,
+        "row": 225423,
+        "sha256": "f628d957917f11fa6e550ea6ab8394b565d19bc3311edef5083a333c6d4a16a1"
+      },
+      {
+        "column": 434126,
+        "row": 225424,
+        "sha256": "fefcdf491612a31e7626d4de53ab4aa02690c6d4e323476d962ab0dc53e6e499"
+      },
+      {
+        "column": 434126,
+        "row": 225425,
+        "sha256": "781194717d1602d5de6992ce3d76cf8d1522eced08979fffb8f6f33320bcc1be"
+      },
+      {
+        "column": 434126,
+        "row": 225426,
+        "sha256": "d05cccb4e71dfd1b56414570309d8768338ebf5a6a6bec099cafd3a818fcc210"
+      },
+      {
+        "column": 434127,
+        "row": 225415,
+        "sha256": "3195448a611d8b5cad4cd31c6d8800758e635caa792dccd6cb7315b19ac4d1ca"
+      },
+      {
+        "column": 434127,
+        "row": 225416,
+        "sha256": "ce956689b7aa55a8c7797f60bde577a6e04badb60dde5bb39dfb2101e62535cd"
+      },
+      {
+        "column": 434127,
+        "row": 225417,
+        "sha256": "6ac9d20a784db0ebcdf67431c5e7e6789d1ee779c539884e85524f947d6c21db"
+      },
+      {
+        "column": 434127,
+        "row": 225424,
+        "sha256": "9036995b8b378db2252338b68101d351f017558c0f91fa2717332e4812008f96"
+      },
+      {
+        "column": 434127,
+        "row": 225425,
+        "sha256": "cab23fcfe4886de200db54a200f0d83760601a2d4eec358a5522415e73e3f871"
+      },
+      {
+        "column": 434127,
+        "row": 225426,
+        "sha256": "648d7136bcb92fe5a6c2aba7a098009f469440ba8c59f359210124ed03f929c8"
+      },
+      {
+        "column": 434128,
+        "row": 225415,
+        "sha256": "2f2e06e40598e2ef888960bb6f794a742d5d8b54a695c4af9ad7ead2198df2c2"
+      },
+      {
+        "column": 434128,
+        "row": 225416,
+        "sha256": "22cca1569a3279087e401a426ed901f83d03cc399ba7a84c7cf3ccc446507e37"
+      },
+      {
+        "column": 434128,
+        "row": 225417,
+        "sha256": "72e4fdb784430cc84bfe91e94ec7a8b436764f17190341dfc6933ea14aeb5060"
+      },
+      {
+        "column": 434129,
+        "row": 225415,
+        "sha256": "a810ea6ab2c73b58f9f3b5d4071acb42a52b4fbf704c34223442c51a86b352b2"
+      },
+      {
+        "column": 434129,
+        "row": 225416,
+        "sha256": "70741bdc519cbe1487cd2b435681c88ef839cc53bf4ea9ff3d2943e1b78d55e1"
+      },
+      {
+        "column": 434129,
+        "row": 225417,
+        "sha256": "5f476b0ad59e6fe92df8cc24c91d8a9e70931374dca554d03a64965cf509144e"
+      },
+      {
+        "column": 434134,
+        "row": 225415,
+        "sha256": "7b9a90f095d5b5eda2b5125c0f2e611382e3216424db788ea128d05423cb5143"
+      },
+      {
+        "column": 434134,
+        "row": 225416,
+        "sha256": "8035a3a1a94e0d9adb77eb62bb915c50baa421733e8c83443e490d6ada9af3c8"
+      },
+      {
+        "column": 434134,
+        "row": 225417,
+        "sha256": "e2a6d7cf41041652f08b7d2eafa3b847c681521014229910ae0cb862214b8b1b"
+      },
+      {
+        "column": 434134,
+        "row": 225425,
+        "sha256": "b3fc6423a5e13d6fe394590258d8427c0a4f10960f4b923439df5ddfd6bf65b9"
+      },
+      {
+        "column": 434134,
+        "row": 225426,
+        "sha256": "81c6eaae7d860c485db2f48e5d2025d9419728911b6cb01335268dae0bede47b"
+      },
+      {
+        "column": 434134,
+        "row": 225427,
+        "sha256": "7d62421f82e45e590f9fb4010101943deb82e67178c708b9c9021e7c2689e4d9"
+      },
+      {
+        "column": 434135,
+        "row": 225411,
+        "sha256": "b2d266c52925dd94607187ccb9019e12f3768349886cc8f82cdc4b4421dcd456"
+      },
+      {
+        "column": 434135,
+        "row": 225412,
+        "sha256": "874f22ab7c40970b60245e5ecce3f43790a779030164fca5eb1930c4c8c09c7f"
+      },
+      {
+        "column": 434135,
+        "row": 225413,
+        "sha256": "40bc634ca91905fc67518fd9924b35f73a4448ed2b1aaea8878c8fcdf931a13d"
+      },
+      {
+        "column": 434135,
+        "row": 225415,
+        "sha256": "35e04b7101e8085c6bf29b897e4bbf9a5fea3aaef98f5663a2722978f0a3bdfd"
+      },
+      {
+        "column": 434135,
+        "row": 225416,
+        "sha256": "9454d035cc48b66b2b6edf87d0d3797c52f7d3556f776c22eb34539400c7f118"
+      },
+      {
+        "column": 434135,
+        "row": 225417,
+        "sha256": "f35833a48dcebab2750eb39d827f721841a883bc84b3a01c30cdbf5256848cd8"
+      },
+      {
+        "column": 434135,
+        "row": 225420,
+        "sha256": "8ed2eaf8d2bd629f2a169d70e181f95ccc23ed7b9883a91c1696bfda31c151c7"
+      },
+      {
+        "column": 434135,
+        "row": 225421,
+        "sha256": "cc5229670aa14bc75065264d306c8c818dddf76203b74e81b8e6327c32a03358"
+      },
+      {
+        "column": 434135,
+        "row": 225422,
+        "sha256": "1b46ad1c9188893855bf8d52b4063460f414bdbf0bc5761ae8de9c1bd7f905c2"
+      },
+      {
+        "column": 434135,
+        "row": 225425,
+        "sha256": "bb5143eba6281c52299700948778e9def41464984cf858ce05a4e882e005774a"
+      },
+      {
+        "column": 434135,
+        "row": 225426,
+        "sha256": "55d4ad5cc010f6249c022d1374cd5427b227bb0261741df45bbef619dfb07bd7"
+      },
+      {
+        "column": 434135,
+        "row": 225427,
+        "sha256": "e7b19bf6430b99acb96ee286c0261d8f986d4c26eb5c3e68dccf6813cb2e6c34"
+      },
+      {
+        "column": 434136,
+        "row": 225411,
+        "sha256": "848f1d5ef076f5735cafd84db6416f76a4cbe20fd951f444d103a8e8e3d0af65"
+      },
+      {
+        "column": 434136,
+        "row": 225412,
+        "sha256": "7db58282d9f22f00f2be9ba22630a7ad943a3fd9ac622d94ccbf2d79a2b7c523"
+      },
+      {
+        "column": 434136,
+        "row": 225413,
+        "sha256": "3be608109e1c40ce7d36a2a4f90a08413e168f51eeff462d01f5d1ee0cba1ccf"
+      },
+      {
+        "column": 434136,
+        "row": 225415,
+        "sha256": "3de7522c79499a54248ce16bd3c2da26db02d36d8ca837246a0c79db270947e5"
+      },
+      {
+        "column": 434136,
+        "row": 225416,
+        "sha256": "6571430967e286faf19b3cf83fecc3343f3095bc3072802ec5eb9628510bd65e"
+      },
+      {
+        "column": 434136,
+        "row": 225417,
+        "sha256": "d2180da8005901e5b805e3522ae7c593dfb558990bcba49a04abdfecb93b5085"
+      },
+      {
+        "column": 434136,
+        "row": 225420,
+        "sha256": "bb86f3d9df12ff7e1f286109cf7c64bd99c9af11d92a84d0c003dba5e2252501"
+      },
+      {
+        "column": 434136,
+        "row": 225421,
+        "sha256": "8b66f934f40eb27d80c8b59837a9cdb68fd2eee1ed6e5a5970b3c205a08c63d1"
+      },
+      {
+        "column": 434136,
+        "row": 225422,
+        "sha256": "575d9ef1a5db65b8ccd6f23b5cec9f70c6f1609fabc317805aba58fea7d438fd"
+      },
+      {
+        "column": 434136,
+        "row": 225425,
+        "sha256": "9a2adc8acdfd5bb44b33aae1eab62ccdcf1cdc883a97a26151e9a48bb28af126"
+      },
+      {
+        "column": 434136,
+        "row": 225426,
+        "sha256": "0fd902e2328142206670c03ef166d8f90838cf749de1078aca13041fa8e2a07c"
+      },
+      {
+        "column": 434136,
+        "row": 225427,
+        "sha256": "8e723509838104cab80ba95e3e7e8f9a4c32b02c5235fa1a20cb4f7e06e11dc1"
+      },
+      {
+        "column": 434137,
+        "row": 225409,
+        "sha256": "810a83fc9c8ab585cd93a851d2058c207beab094f00ca98ff3543b0a6e050d1e"
+      },
+      {
+        "column": 434137,
+        "row": 225410,
+        "sha256": "68d9e418319673e99ed8e7a6cde7142e184c00e41bd91ba6e859279bc10aa959"
+      },
+      {
+        "column": 434137,
+        "row": 225411,
+        "sha256": "2ad5ad9ede66bc75f5c58904183308dec889171bfeedfc55e3e534a5122d481f"
+      },
+      {
+        "column": 434137,
+        "row": 225412,
+        "sha256": "63354ddb4d443381e50ac1e72b1e34e8bd10f3d61984e3105e4503a5c16d2b26"
+      },
+      {
+        "column": 434137,
+        "row": 225413,
+        "sha256": "110fa6ab4a491cf106141be0a77106be14750d9f49ea33764be88277cb95dd3b"
+      },
+      {
+        "column": 434137,
+        "row": 225420,
+        "sha256": "48c3dec4216d9375963c747fae21ce493173d85ebaec0ce20a4cb394c541c8cc"
+      },
+      {
+        "column": 434137,
+        "row": 225421,
+        "sha256": "f8f13195b01352a06c33676728b3c891c5550d2bdce5202ba3737be6c106821a"
+      },
+      {
+        "column": 434137,
+        "row": 225422,
+        "sha256": "bc6ae36e866b68380551046ec0dfa737631c375803cbee04d2042d0c7d802b50"
+      },
+      {
+        "column": 434137,
+        "row": 225425,
+        "sha256": "f4cb779cf458ac8668851b07121284f9565a74754b351a290935aa99f70af1ce"
+      },
+      {
+        "column": 434137,
+        "row": 225426,
+        "sha256": "e1ce387a676ed22a30351c96185102fa39ad6187a2253465497bf99c56a06693"
+      },
+      {
+        "column": 434137,
+        "row": 225427,
+        "sha256": "b5ef01d981533ee20b038adf0fe93effe6db55a78f9ac93efe09c89ba236a224"
+      },
+      {
+        "column": 434138,
+        "row": 225409,
+        "sha256": "6e991d69880420a5c318eaff210eaaf83dab27292a08de230f4ff3f44cf245d2"
+      },
+      {
+        "column": 434138,
+        "row": 225410,
+        "sha256": "b79ca333acad0f664238856648e06da8e76a393918f8fa18ef001a45f31f789a"
+      },
+      {
+        "column": 434138,
+        "row": 225411,
+        "sha256": "e50e703403f3b1324cddd3850f5daf5a1f923130b19bf6d820e07bd2fb21e672"
+      },
+      {
+        "column": 434139,
+        "row": 225409,
+        "sha256": "d28c5c57b873c6907227e12a4f0e457d1163e611679169efca27a5625048dadf"
+      },
+      {
+        "column": 434139,
+        "row": 225410,
+        "sha256": "69542f2422610d160847e51c62e55760efdf5412b79edb7ce49ce7eb513474c8"
+      },
+      {
+        "column": 434139,
+        "row": 225411,
+        "sha256": "27b91d2dd94625a256eace68a8a3adfc3744ede256e75d64afe4d0c40e50ab64"
+      },
+      {
+        "column": 434140,
+        "row": 225427,
+        "sha256": "136944018912b5ec0f816dff9acd46824ed8ce337e45c325cfd27c6a71f1ace4"
+      },
+      {
+        "column": 434140,
+        "row": 225428,
+        "sha256": "872013d05dbc1cbddce57c6dcc6fe9c69cd10d7ef59bad9c41c7355f33324c45"
+      },
+      {
+        "column": 434140,
+        "row": 225429,
+        "sha256": "5b3f077c58860dafea5bed2d9c1f10772045181dac0c2123a3864fb3845bbcf9"
+      },
+      {
+        "column": 434141,
+        "row": 225427,
+        "sha256": "2c3a6b64b01f58a0b23516eac33c250306598440c6f6d87afaeaa34bde6d0ff2"
+      },
+      {
+        "column": 434141,
+        "row": 225428,
+        "sha256": "9a1634e9fd99afeb4f21c6031f15fdbcdae576c113241c3a0871a1ed5dfbfd6f"
+      },
+      {
+        "column": 434141,
+        "row": 225429,
+        "sha256": "339090692c159be19794e91fbd469d6c760d806c430bdd977191d2f3b13cf994"
+      },
+      {
+        "column": 434143,
+        "row": 225428,
+        "sha256": "24285776e88d74eda6c76e81ab2b56bb1aa8700b4ac10e26520167d75517191e"
+      },
+      {
+        "column": 434143,
+        "row": 225429,
+        "sha256": "1408b2f308db4ae780dc9925a1255e9e42737f677a032867219cefcc98ae2a16"
+      },
+      {
+        "column": 434143,
+        "row": 225430,
+        "sha256": "4f5434efd6978666696c36fd46f049dcb419bfe23951849c88b70f869822c6f9"
+      },
+      {
+        "column": 434144,
+        "row": 225428,
+        "sha256": "35117aee4e9dcf5a4ac54697991a4080cd36af0322c8268df5c8adbe1aa2905b"
+      },
+      {
+        "column": 434144,
+        "row": 225429,
+        "sha256": "672f1f7d38856517950593262fc9db2e280b9a76c84fcd81754f5ee73da9fdc9"
+      },
+      {
+        "column": 434144,
+        "row": 225430,
+        "sha256": "67d4108bc27bce156054c93a8e544fe07a9f5d483933052e2d210356c04a1037"
+      },
+      {
+        "column": 434145,
+        "row": 225428,
+        "sha256": "c70e5df3b3f807d6ed9d37a84ed9836fbab9d6ad6ba72509fc2b34ade067a19c"
+      },
+      {
+        "column": 434145,
+        "row": 225429,
+        "sha256": "92027c7d7e83e73ea54d4fd31f5be8c65060f78f690f71c7fe72fb97ab7b3feb"
+      },
+      {
+        "column": 434145,
+        "row": 225430,
+        "sha256": "7cbcbf1185158a49b57f196747e335f8d46e4c13ab2e7a293ab950a3ef41c53a"
+      },
+      {
+        "column": 434146,
+        "row": 225428,
+        "sha256": "35306f19aec64be24715fbcc5c0adce020b2e2487b06a8d8c62c524803ead6ef"
+      },
+      {
+        "column": 434146,
+        "row": 225429,
+        "sha256": "0f370f87565a3715c7401895886a0100eb06afb5d1f1f39bf57af368b2d09603"
+      },
+      {
+        "column": 434146,
+        "row": 225430,
+        "sha256": "554ae2174d0206777b5066b5f5da8dfe60c0d777722ed2db4f387594a28ed9ab"
+      },
+      {
+        "column": 434146,
+        "row": 225431,
+        "sha256": "25878b2dde26fe85283a95f0b2aed2f9b221d770dabd81d02aa6c0ee55169369"
+      },
+      {
+        "column": 434146,
+        "row": 225432,
+        "sha256": "c841aeb25f7851ba19bbdfffb3abb33b9ac262dfa463060c2a44c2c644a99974"
+      },
+      {
+        "column": 434147,
+        "row": 225428,
+        "sha256": "188e8168c04dc3b0de9c4c9cf6057db993610d4d6498224b8f14c372942b4b4a"
+      },
+      {
+        "column": 434147,
+        "row": 225429,
+        "sha256": "cd9931de7a5e5ff81cfedc768cc68a8111ba90cc1f0d824141f558699b4f062a"
+      },
+      {
+        "column": 434147,
+        "row": 225430,
+        "sha256": "fa4d7fdf9d40402ffd0134e63a96c8081572b2bcbbbde6fc6285976edfc43b3f"
+      },
+      {
+        "column": 434147,
+        "row": 225431,
+        "sha256": "9f2d6c0739f2e474c480abb372c453fd0872a6f8c23ce7bdebce612df3fdf0a5"
+      },
+      {
+        "column": 434147,
+        "row": 225432,
+        "sha256": "16116b29e4f0b119e00d1a191c5775fd5142697bbd553748dc633cc0041327bb"
+      },
+      {
+        "column": 434148,
+        "row": 225428,
+        "sha256": "1ddaa4e1a3de987a4e485fb571d98787794b993dd06889abe332fc80b512c5b5"
+      },
+      {
+        "column": 434148,
+        "row": 225429,
+        "sha256": "a3fb39e81f351c3d09b85011936a9f7819c4399757e013bcbb93c6417978e004"
+      },
+      {
+        "column": 434148,
+        "row": 225430,
+        "sha256": "15a1d78384c7963e7dfa1d3e785fd283f9a91556eecc846957ee34a20495beed"
+      },
+      {
+        "column": 434148,
+        "row": 225431,
+        "sha256": "4405b78f37509f72eecb0e615c61de777686563223689619adad7c520c648d1c"
+      },
+      {
+        "column": 434148,
+        "row": 225432,
+        "sha256": "f4aa58926ac07da6facfd1841c9eac1dbb276343bdb64ae675d069e921f705f0"
+      },
+      {
+        "column": 434149,
+        "row": 225430,
+        "sha256": "526a236ef48e326fe31e90236f9ee3803c26613c7d6808b156ec8399b7e841f2"
+      },
+      {
+        "column": 434149,
+        "row": 225431,
+        "sha256": "9cf07633e59835f7e7a010bec74f7377419a12ccb17c0f5fd845f1b63255c002"
+      },
+      {
+        "column": 434149,
+        "row": 225432,
+        "sha256": "fa30eee2d149b1eb0a855656ed57c66e593ffcb284868f80df5edec3ae254985"
+      },
+      {
+        "column": 434150,
+        "row": 225420,
+        "sha256": "d1e15f77ae5a9dd139ee0b4c6e140a0078c9676f680bbc76505f05b67c6a224c"
+      },
+      {
+        "column": 434150,
+        "row": 225421,
+        "sha256": "10dae3c4872ec74f68efd5b7448a4b2ec75f73f8c8451dfcb9d27c830111dfea"
+      },
+      {
+        "column": 434150,
+        "row": 225422,
+        "sha256": "b65d8c3f181cdc095b59d15196754f87b3f5a5e714c35e03369c7ef0212de16e"
+      },
+      {
+        "column": 434150,
+        "row": 225430,
+        "sha256": "fd5a74750295b32f70139e0c834d0d21dd0a273c24f95f24c8ec4b4b528f4848"
+      },
+      {
+        "column": 434150,
+        "row": 225431,
+        "sha256": "ee361baaf2a558505019361e9b87fe080714d3b27f150f8f26c406dd8fedabde"
+      },
+      {
+        "column": 434150,
+        "row": 225432,
+        "sha256": "91fe7847db2eca963d4bde1e1a651c1f107c0d76cd89cfc5ed1e8b8f5965cb5d"
+      },
+      {
+        "column": 434151,
+        "row": 225420,
+        "sha256": "2f7a3d74f7e760a11570c9f9213c846bce56ab0014cfd324d90a12602401c11b"
+      },
+      {
+        "column": 434151,
+        "row": 225421,
+        "sha256": "e7b2c60c7c078dfe761fd67714e864d6b8c5c0aba6383738c786592a516c4737"
+      },
+      {
+        "column": 434151,
+        "row": 225422,
+        "sha256": "56a858368aa5253e81e581d21431d16d7df63ad100f2a7acd71f480563b05e46"
+      },
+      {
+        "column": 434152,
+        "row": 225420,
+        "sha256": "d26a48f89476461a6de2556ff212cdb9a86e3ec498199fa76fbcfee3681f1428"
+      },
+      {
+        "column": 434152,
+        "row": 225421,
+        "sha256": "532c19570a00e558f30ff33a07ae1b470d7ec2c035556158514515ac7f1fe80a"
+      },
+      {
+        "column": 434152,
+        "row": 225422,
+        "sha256": "1536f8828ccd16535b60423220297dccbe219ca06e17f2af68c3d30427f6e6db"
+      },
+      {
+        "column": 434152,
+        "row": 225430,
+        "sha256": "80eb1319c72d64b694f86fce751c71e7e97faa30d8e6aadef95fe61aa3ba5819"
+      },
+      {
+        "column": 434152,
+        "row": 225431,
+        "sha256": "3f451ee0c3bfcd20c8890612332a6c8f9714f2113b00d393351eb893e4479d87"
+      },
+      {
+        "column": 434153,
+        "row": 225430,
+        "sha256": "082fd20c9df57f6816f3bbd33d777a0d0b0b631da054a14041074f71e7f0f3f4"
+      },
+      {
+        "column": 434153,
+        "row": 225431,
+        "sha256": "76f684b733a4f1f8e9d31faa5fb38d3f88ef5f21f028f040da1aaa9eb4637c1b"
+      },
+      {
+        "column": 434154,
+        "row": 225421,
+        "sha256": "d648148a697e389faab7502f9228bb90aa8ab4bff70f92ef17462bf112a3316c"
+      },
+      {
+        "column": 434154,
+        "row": 225422,
+        "sha256": "d37721096b93c9d6b04a9ea129b9c54a7065e19b4f13c7400d9bbab31e3036d7"
+      },
+      {
+        "column": 434154,
+        "row": 225423,
+        "sha256": "e13d40332b3dee22e0e21d03489c17298d02f6f628237c4e8fccaac68397d8bd"
+      },
+      {
+        "column": 434154,
+        "row": 225430,
+        "sha256": "9836766dd9ce7f4642cfc8b574101f5f9666c2d4ef4bd5f51690f741371a958b"
+      },
+      {
+        "column": 434154,
+        "row": 225431,
+        "sha256": "463dbb501a82da7798adca4ac19641849f978d97e18895d7aaa353658a59f253"
+      },
+      {
+        "column": 434155,
+        "row": 225417,
+        "sha256": "7cbdeae769624ef81fc5aa6199aa891f74d43cee7e3452da3daea1f5f94e632a"
+      },
+      {
+        "column": 434155,
+        "row": 225418,
+        "sha256": "6851e76a6f7b9bf7888999d7f2248231efb7770c3bdf2f27baaf44bdbd14ba25"
+      },
+      {
+        "column": 434155,
+        "row": 225419,
+        "sha256": "e0b0445abff2d3fc426021418b6b3790e61ba89a028f837b5e69a6d0fa72bdae"
+      },
+      {
+        "column": 434155,
+        "row": 225421,
+        "sha256": "9be6711b63d2252d30198a6f6d5251d0469a080ff3b5394488624059e7e9940e"
+      },
+      {
+        "column": 434155,
+        "row": 225422,
+        "sha256": "107b3caa7b8db0fb26df1e4d64d98d54b7ca149bd5e4c6f78ea00baa44cd9ab2"
+      },
+      {
+        "column": 434155,
+        "row": 225423,
+        "sha256": "0beaf6284510e906b2442fb54a71691359585617837f42a47c3f166bbeaa297b"
+      },
+      {
+        "column": 434156,
+        "row": 225417,
+        "sha256": "2d67fb466c27d3871bcf3868520dda085a41aa45af81ba93a9ff3d9d542bc998"
+      },
+      {
+        "column": 434156,
+        "row": 225418,
+        "sha256": "9afade03d7e5b1620cf5d1a41e9cecd806272a05578229d3ed81019c4f41db74"
+      },
+      {
+        "column": 434156,
+        "row": 225419,
+        "sha256": "e57daef71e62680d49ec057378bc0c7b174002f33825c0e4643068791a990ef9"
+      },
+      {
+        "column": 434156,
+        "row": 225421,
+        "sha256": "04956756c0557e12c267e3679e3916f4f1ac4bf7e2d175da2b20496bc90b63ad"
+      },
+      {
+        "column": 434156,
+        "row": 225422,
+        "sha256": "ed8b51005b65cfc3fa78abce663a97536c8510633f1d05c64f062c96ef54ff99"
+      },
+      {
+        "column": 434156,
+        "row": 225423,
+        "sha256": "682f349829aba079e91190d5789ac00b58cc5d053c4a35fca4b2df61d2272136"
+      },
+      {
+        "column": 434157,
+        "row": 225417,
+        "sha256": "d595aec465f00233537a66c7952eda974b1515af1b10fa80d1344e6701296bb4"
+      },
+      {
+        "column": 434157,
+        "row": 225418,
+        "sha256": "bb0ebbf03ed2932cf5b13a04b7b9e534f78f12f16f68efebbbe5e3b1e2d246e4"
+      },
+      {
+        "column": 434157,
+        "row": 225419,
+        "sha256": "2b4b1de6429dba968ec98be211b96c12df83604b037a605f425d7071675b5dc8"
+      }
+    ],
+    "views": {
+      "bot": {
+        "centerXZ": [
+          -95,
+          -931
+        ],
+        "columnsRows": [
+          [
+            434137,
+            225409
+          ],
+          [
+            434137,
+            225410
+          ],
+          [
+            434137,
+            225411
+          ],
+          [
+            434138,
+            225409
+          ],
+          [
+            434138,
+            225410
+          ],
+          [
+            434138,
+            225411
+          ],
+          [
+            434139,
+            225409
+          ],
+          [
+            434139,
+            225410
+          ],
+          [
+            434139,
+            225411
+          ]
+        ],
+        "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?f=json&geometry=118.09906302%2C24.44540556&geometryType=esriGeometryPoint&sr=4326&tolerance=1&mapExtent=118.09839235%2C24.44484579%2C118.0997337%2C24.44596533&imageDisplay=408%2C372%2C96&returnGeometry=false",
+        "records": [
+          {
+            "OBJECTID": "5270018",
+            "Shape": "Polygon",
+            "DATE (YYYYMMDD)": "20250320",
+            "RESOLUTION (M)": "0.34",
+            "ACCURACY (M)": "8.47",
+            "DESCRIPTION": "LG04",
+            "SOURCE_INFO": "Vivid Advanced",
+            "SOURCE": "Vantor",
+            "SRC_DATE2": "3/20/2025",
+            "MinMapLevel": "12",
+            "MaxMapLevel": "19",
+            "DrawOrder": "80",
+            "BlockName": "DYNAMIC_ESRI_Xiamen_25Q3",
+            "ReleaseName": "Raster Basemaps 2026.R01"
+          }
+        ]
+      },
+      "art": {
+        "centerXZ": [
+          459,
+          365
+        ],
+        "columnsRows": [
+          [
+            434145,
+            225428
+          ],
+          [
+            434145,
+            225429
+          ],
+          [
+            434145,
+            225430
+          ],
+          [
+            434146,
+            225428
+          ],
+          [
+            434146,
+            225429
+          ],
+          [
+            434146,
+            225430
+          ],
+          [
+            434147,
+            225428
+          ],
+          [
+            434147,
+            225429
+          ],
+          [
+            434147,
+            225430
+          ]
+        ],
+        "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?f=json&geometry=118.10452707%2C24.43370459&geometryType=esriGeometryPoint&sr=4326&tolerance=1&mapExtent=118.1038564%2C24.43314482%2C118.10519775%2C24.43426436&imageDisplay=408%2C372%2C96&returnGeometry=false",
+        "records": [
+          {
+            "OBJECTID": "5270018",
+            "Shape": "Polygon",
+            "DATE (YYYYMMDD)": "20250320",
+            "RESOLUTION (M)": "0.34",
+            "ACCURACY (M)": "8.47",
+            "DESCRIPTION": "LG04",
+            "SOURCE_INFO": "Vivid Advanced",
+            "SOURCE": "Vantor",
+            "SRC_DATE2": "3/20/2025",
+            "MinMapLevel": "12",
+            "MaxMapLevel": "19",
+            "DrawOrder": "80",
+            "BlockName": "DYNAMIC_ESRI_Xiamen_25Q3",
+            "ReleaseName": "Raster Basemaps 2026.R01"
+          }
+        ]
+      },
+      "artWest": {
+        "centerXZ": [
+          374,
+          347
+        ],
+        "columnsRows": [
+          [
+            434143,
+            225428
+          ],
+          [
+            434143,
+            225429
+          ],
+          [
+            434143,
+            225430
+          ],
+          [
+            434144,
+            225428
+          ],
+          [
+            434144,
+            225429
+          ],
+          [
+            434144,
+            225430
+          ],
+          [
+            434145,
+            225428
+          ],
+          [
+            434145,
+            225429
+          ],
+          [
+            434145,
+            225430
+          ]
+        ],
+        "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?f=json&geometry=118.10368873%2C24.4338671&geometryType=esriGeometryPoint&sr=4326&tolerance=1&mapExtent=118.10301805%2C24.43330733%2C118.1043594%2C24.43442687&imageDisplay=408%2C372%2C96&returnGeometry=false",
+        "records": [
+          {
+            "OBJECTID": "5270018",
+            "Shape": "Polygon",
+            "DATE (YYYYMMDD)": "20250320",
+            "RESOLUTION (M)": "0.34",
+            "ACCURACY (M)": "8.47",
+            "DESCRIPTION": "LG04",
+            "SOURCE_INFO": "Vivid Advanced",
+            "SOURCE": "Vantor",
+            "SRC_DATE2": "3/20/2025",
+            "MinMapLevel": "12",
+            "MaxMapLevel": "19",
+            "DrawOrder": "80",
+            "BlockName": "DYNAMIC_ESRI_Xiamen_25Q3",
+            "ReleaseName": "Raster Basemaps 2026.R01"
+          }
+        ]
+      },
+      "sGate": {
+        "centerXZ": [
+          -1084,
+          -26
+        ],
+        "columnsRows": [
+          [
+            434123,
+            225422
+          ],
+          [
+            434123,
+            225423
+          ],
+          [
+            434123,
+            225424
+          ],
+          [
+            434124,
+            225422
+          ],
+          [
+            434124,
+            225423
+          ],
+          [
+            434124,
+            225424
+          ]
+        ],
+        "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?f=json&geometry=118.08930861%2C24.43723474&geometryType=esriGeometryPoint&sr=4326&tolerance=1&mapExtent=118.08863793%2C24.43667497%2C118.08997929%2C24.43779451&imageDisplay=408%2C372%2C96&returnGeometry=false",
+        "records": [
+          {
+            "OBJECTID": "5270018",
+            "Shape": "Polygon",
+            "DATE (YYYYMMDD)": "20250320",
+            "RESOLUTION (M)": "0.34",
+            "ACCURACY (M)": "8.47",
+            "DESCRIPTION": "LG04",
+            "SOURCE_INFO": "Vivid Advanced",
+            "SOURCE": "Vantor",
+            "SRC_DATE2": "3/20/2025",
+            "MinMapLevel": "12",
+            "MaxMapLevel": "19",
+            "DrawOrder": "80",
+            "BlockName": "DYNAMIC_ESRI_Xiamen_25Q3",
+            "ReleaseName": "Raster Basemaps 2026.R01"
+          }
+        ]
+      },
+      "nGate": {
+        "centerXZ": [
+          1167,
+          -415
+        ],
+        "columnsRows": [
+          [
+            434155,
+            225417
+          ],
+          [
+            434155,
+            225418
+          ],
+          [
+            434155,
+            225419
+          ],
+          [
+            434156,
+            225417
+          ],
+          [
+            434156,
+            225418
+          ],
+          [
+            434156,
+            225419
+          ],
+          [
+            434157,
+            225417
+          ],
+          [
+            434157,
+            225418
+          ],
+          [
+            434157,
+            225419
+          ]
+        ],
+        "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?f=json&geometry=118.11151001%2C24.44074684&geometryType=esriGeometryPoint&sr=4326&tolerance=1&mapExtent=118.11083933%2C24.44018707%2C118.11218069%2C24.44130661&imageDisplay=408%2C372%2C96&returnGeometry=false",
+        "records": [
+          {
+            "OBJECTID": "5270018",
+            "Shape": "Polygon",
+            "DATE (YYYYMMDD)": "20250320",
+            "RESOLUTION (M)": "0.34",
+            "ACCURACY (M)": "8.47",
+            "DESCRIPTION": "LG04",
+            "SOURCE_INFO": "Vivid Advanced",
+            "SOURCE": "Vantor",
+            "SRC_DATE2": "3/20/2025",
+            "MinMapLevel": "12",
+            "MaxMapLevel": "19",
+            "DrawOrder": "80",
+            "BlockName": "DYNAMIC_ESRI_Xiamen_25Q3",
+            "ReleaseName": "Raster Basemaps 2026.R01"
+          }
+        ]
+      },
+      "rear": {
+        "centerXZ": [
+          -203,
+          -799
+        ],
+        "columnsRows": [
+          [
+            434135,
+            225411
+          ],
+          [
+            434135,
+            225412
+          ],
+          [
+            434135,
+            225413
+          ],
+          [
+            434136,
+            225411
+          ],
+          [
+            434136,
+            225412
+          ],
+          [
+            434136,
+            225413
+          ],
+          [
+            434137,
+            225411
+          ],
+          [
+            434137,
+            225412
+          ],
+          [
+            434137,
+            225413
+          ]
+        ],
+        "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?f=json&geometry=118.09799783%2C24.4442138&geometryType=esriGeometryPoint&sr=4326&tolerance=1&mapExtent=118.09732715%2C24.44365403%2C118.09866851%2C24.44477356&imageDisplay=408%2C372%2C96&returnGeometry=false",
+        "records": [
+          {
+            "OBJECTID": "5270018",
+            "Shape": "Polygon",
+            "DATE (YYYYMMDD)": "20250320",
+            "RESOLUTION (M)": "0.34",
+            "ACCURACY (M)": "8.47",
+            "DESCRIPTION": "LG04",
+            "SOURCE_INFO": "Vivid Advanced",
+            "SOURCE": "Vantor",
+            "SRC_DATE2": "3/20/2025",
+            "MinMapLevel": "12",
+            "MaxMapLevel": "19",
+            "DrawOrder": "80",
+            "BlockName": "DYNAMIC_ESRI_Xiamen_25Q3",
+            "ReleaseName": "Raster Basemaps 2026.R01"
+          }
+        ]
+      },
+      "between": {
+        "centerXZ": [
+          664,
+          498
+        ],
+        "columnsRows": [
+          [
+            434148,
+            225430
+          ],
+          [
+            434148,
+            225431
+          ],
+          [
+            434148,
+            225432
+          ],
+          [
+            434149,
+            225430
+          ],
+          [
+            434149,
+            225431
+          ],
+          [
+            434149,
+            225432
+          ],
+          [
+            434150,
+            225430
+          ],
+          [
+            434150,
+            225431
+          ],
+          [
+            434150,
+            225432
+          ]
+        ],
+        "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?f=json&geometry=118.10654897%2C24.43250379&geometryType=esriGeometryPoint&sr=4326&tolerance=1&mapExtent=118.10587829%2C24.43194402%2C118.10721965%2C24.43306356&imageDisplay=408%2C372%2C96&returnGeometry=false",
+        "records": [
+          {
+            "OBJECTID": "5270018",
+            "Shape": "Polygon",
+            "DATE (YYYYMMDD)": "20250320",
+            "RESOLUTION (M)": "0.34",
+            "ACCURACY (M)": "8.47",
+            "DESCRIPTION": "LG04",
+            "SOURCE_INFO": "Vivid Advanced",
+            "SOURCE": "Vantor",
+            "SRC_DATE2": "3/20/2025",
+            "MinMapLevel": "12",
+            "MaxMapLevel": "19",
+            "DrawOrder": "80",
+            "BlockName": "DYNAMIC_ESRI_Xiamen_25Q3",
+            "ReleaseName": "Raster Basemaps 2026.R01"
+          }
+        ]
+      },
+      "lin": {
+        "centerXZ": [
+          718,
+          484
+        ],
+        "columnsRows": [
+          [
+            434148,
+            225430
+          ],
+          [
+            434148,
+            225431
+          ],
+          [
+            434148,
+            225432
+          ],
+          [
+            434149,
+            225430
+          ],
+          [
+            434149,
+            225431
+          ],
+          [
+            434149,
+            225432
+          ],
+          [
+            434150,
+            225430
+          ],
+          [
+            434150,
+            225431
+          ],
+          [
+            434150,
+            225432
+          ]
+        ],
+        "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?f=json&geometry=118.10708157%2C24.43263019&geometryType=esriGeometryPoint&sr=4326&tolerance=1&mapExtent=118.10641089%2C24.43207042%2C118.10775224%2C24.43318996&imageDisplay=408%2C372%2C96&returnGeometry=false",
+        "records": [
+          {
+            "OBJECTID": "5270018",
+            "Shape": "Polygon",
+            "DATE (YYYYMMDD)": "20250320",
+            "RESOLUTION (M)": "0.34",
+            "ACCURACY (M)": "8.47",
+            "DESCRIPTION": "LG04",
+            "SOURCE_INFO": "Vivid Advanced",
+            "SOURCE": "Vantor",
+            "SRC_DATE2": "3/20/2025",
+            "MinMapLevel": "12",
+            "MaxMapLevel": "19",
+            "DrawOrder": "80",
+            "BlockName": "DYNAMIC_ESRI_Xiamen_25Q3",
+            "ReleaseName": "Raster Basemaps 2026.R01"
+          }
+        ]
+      },
+      "artEast": {
+        "centerXZ": [
+          543,
+          355
+        ],
+        "columnsRows": [
+          [
+            434146,
+            225428
+          ],
+          [
+            434146,
+            225429
+          ],
+          [
+            434146,
+            225430
+          ],
+          [
+            434147,
+            225428
+          ],
+          [
+            434147,
+            225429
+          ],
+          [
+            434147,
+            225430
+          ],
+          [
+            434148,
+            225428
+          ],
+          [
+            434148,
+            225429
+          ],
+          [
+            434148,
+            225430
+          ]
+        ],
+        "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?f=json&geometry=118.10535556%2C24.43379487&geometryType=esriGeometryPoint&sr=4326&tolerance=1&mapExtent=118.10468488%2C24.4332351%2C118.10602624%2C24.43435464&imageDisplay=408%2C372%2C96&returnGeometry=false",
+        "records": [
+          {
+            "OBJECTID": "5270018",
+            "Shape": "Polygon",
+            "DATE (YYYYMMDD)": "20250320",
+            "RESOLUTION (M)": "0.34",
+            "ACCURACY (M)": "8.47",
+            "DESCRIPTION": "LG04",
+            "SOURCE_INFO": "Vivid Advanced",
+            "SOURCE": "Vantor",
+            "SRC_DATE2": "3/20/2025",
+            "MinMapLevel": "12",
+            "MaxMapLevel": "19",
+            "DrawOrder": "80",
+            "BlockName": "DYNAMIC_ESRI_Xiamen_25Q3",
+            "ReleaseName": "Raster Basemaps 2026.R01"
+          }
+        ]
+      },
+      "south": {
+        "centerXZ": [
+          -1002,
+          43
+        ],
+        "columnsRows": [
+          [
+            434124,
+            225423
+          ],
+          [
+            434124,
+            225424
+          ],
+          [
+            434124,
+            225425
+          ],
+          [
+            434125,
+            225423
+          ],
+          [
+            434125,
+            225424
+          ],
+          [
+            434125,
+            225425
+          ],
+          [
+            434126,
+            225423
+          ],
+          [
+            434126,
+            225424
+          ],
+          [
+            434126,
+            225425
+          ]
+        ],
+        "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?f=json&geometry=118.09011737%2C24.43661177&geometryType=esriGeometryPoint&sr=4326&tolerance=1&mapExtent=118.08944669%2C24.436052%2C118.09078805%2C24.43717154&imageDisplay=408%2C372%2C96&returnGeometry=false",
+        "records": [
+          {
+            "OBJECTID": "5270018",
+            "Shape": "Polygon",
+            "DATE (YYYYMMDD)": "20250320",
+            "RESOLUTION (M)": "0.34",
+            "ACCURACY (M)": "8.47",
+            "DESCRIPTION": "LG04",
+            "SOURCE_INFO": "Vivid Advanced",
+            "SOURCE": "Vantor",
+            "SRC_DATE2": "3/20/2025",
+            "MinMapLevel": "12",
+            "MaxMapLevel": "19",
+            "DrawOrder": "80",
+            "BlockName": "DYNAMIC_ESRI_Xiamen_25Q3",
+            "ReleaseName": "Raster Basemaps 2026.R01"
+          }
+        ]
+      },
+      "xuelu": {
+        "centerXZ": [
+          -929,
+          110
+        ],
+        "columnsRows": [
+          [
+            434125,
+            225424
+          ],
+          [
+            434125,
+            225425
+          ],
+          [
+            434125,
+            225426
+          ],
+          [
+            434126,
+            225424
+          ],
+          [
+            434126,
+            225425
+          ],
+          [
+            434126,
+            225426
+          ],
+          [
+            434127,
+            225424
+          ],
+          [
+            434127,
+            225425
+          ],
+          [
+            434127,
+            225426
+          ]
+        ],
+        "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?f=json&geometry=118.09083736%2C24.43600686&geometryType=esriGeometryPoint&sr=4326&tolerance=1&mapExtent=118.09016668%2C24.43544709%2C118.09150804%2C24.43656663&imageDisplay=408%2C372%2C96&returnGeometry=false",
+        "records": [
+          {
+            "OBJECTID": "5270018",
+            "Shape": "Polygon",
+            "DATE (YYYYMMDD)": "20250320",
+            "RESOLUTION (M)": "0.34",
+            "ACCURACY (M)": "8.47",
+            "DESCRIPTION": "LG04",
+            "SOURCE_INFO": "Vivid Advanced",
+            "SOURCE": "Vantor",
+            "SRC_DATE2": "3/20/2025",
+            "MinMapLevel": "12",
+            "MaxMapLevel": "19",
+            "DrawOrder": "80",
+            "BlockName": "DYNAMIC_ESRI_Xiamen_25Q3",
+            "ReleaseName": "Raster Basemaps 2026.R01"
+          }
+        ]
+      },
+      "haibin": {
+        "centerXZ": [
+          98,
+          315
+        ],
+        "columnsRows": [
+          [
+            434140,
+            225427
+          ],
+          [
+            434140,
+            225428
+          ],
+          [
+            434140,
+            225429
+          ],
+          [
+            434141,
+            225427
+          ],
+          [
+            434141,
+            225428
+          ],
+          [
+            434141,
+            225429
+          ]
+        ],
+        "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?f=json&geometry=118.10096656%2C24.43415601&geometryType=esriGeometryPoint&sr=4326&tolerance=1&mapExtent=118.10029589%2C24.43359624%2C118.10163724%2C24.43471578&imageDisplay=408%2C372%2C96&returnGeometry=false",
+        "records": [
+          {
+            "OBJECTID": "5270018",
+            "Shape": "Polygon",
+            "DATE (YYYYMMDD)": "20250320",
+            "RESOLUTION (M)": "0.34",
+            "ACCURACY (M)": "8.47",
+            "DESCRIPTION": "LG04",
+            "SOURCE_INFO": "Vivid Advanced",
+            "SOURCE": "Vantor",
+            "SRC_DATE2": "3/20/2025",
+            "MinMapLevel": "12",
+            "MaxMapLevel": "19",
+            "DrawOrder": "80",
+            "BlockName": "DYNAMIC_ESRI_Xiamen_25Q3",
+            "ReleaseName": "Raster Basemaps 2026.R01"
+          }
+        ]
+      },
+      "east": {
+        "centerXZ": [
+          543,
+          480
+        ],
+        "columnsRows": [
+          [
+            434146,
+            225430
+          ],
+          [
+            434146,
+            225431
+          ],
+          [
+            434146,
+            225432
+          ],
+          [
+            434147,
+            225430
+          ],
+          [
+            434147,
+            225431
+          ],
+          [
+            434147,
+            225432
+          ],
+          [
+            434148,
+            225430
+          ],
+          [
+            434148,
+            225431
+          ],
+          [
+            434148,
+            225432
+          ]
+        ],
+        "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?f=json&geometry=118.10535556%2C24.43266631&geometryType=esriGeometryPoint&sr=4326&tolerance=1&mapExtent=118.10468488%2C24.43210654%2C118.10602624%2C24.43322607&imageDisplay=408%2C372%2C96&returnGeometry=false",
+        "records": [
+          {
+            "OBJECTID": "5270018",
+            "Shape": "Polygon",
+            "DATE (YYYYMMDD)": "20250320",
+            "RESOLUTION (M)": "0.34",
+            "ACCURACY (M)": "8.47",
+            "DESCRIPTION": "LG04",
+            "SOURCE_INFO": "Vivid Advanced",
+            "SOURCE": "Vantor",
+            "SRC_DATE2": "3/20/2025",
+            "MinMapLevel": "12",
+            "MaxMapLevel": "19",
+            "DrawOrder": "80",
+            "BlockName": "DYNAMIC_ESRI_Xiamen_25Q3",
+            "ReleaseName": "Raster Basemaps 2026.R01"
+          }
+        ]
+      },
+      "west": {
+        "centerXZ": [
+          -1160,
+          -308
+        ],
+        "columnsRows": [
+          [
+            434121,
+            225418
+          ],
+          [
+            434121,
+            225419
+          ],
+          [
+            434121,
+            225420
+          ],
+          [
+            434122,
+            225418
+          ],
+          [
+            434122,
+            225419
+          ],
+          [
+            434122,
+            225420
+          ],
+          [
+            434123,
+            225418
+          ],
+          [
+            434123,
+            225419
+          ],
+          [
+            434123,
+            225420
+          ]
+        ],
+        "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?f=json&geometry=118.08855903%2C24.43978079&geometryType=esriGeometryPoint&sr=4326&tolerance=1&mapExtent=118.08788835%2C24.43922102%2C118.08922971%2C24.44034056&imageDisplay=408%2C372%2C96&returnGeometry=false",
+        "records": [
+          {
+            "OBJECTID": "5270018",
+            "Shape": "Polygon",
+            "DATE (YYYYMMDD)": "20250320",
+            "RESOLUTION (M)": "0.34",
+            "ACCURACY (M)": "8.47",
+            "DESCRIPTION": "LG04",
+            "SOURCE_INFO": "Vivid Advanced",
+            "SOURCE": "Vantor",
+            "SRC_DATE2": "3/20/2025",
+            "MinMapLevel": "12",
+            "MaxMapLevel": "19",
+            "DrawOrder": "80",
+            "BlockName": "DYNAMIC_ESRI_Xiamen_25Q3",
+            "ReleaseName": "Raster Basemaps 2026.R01"
+          }
+        ]
+      },
+      "danan": {
+        "centerXZ": [
+          -746,
+          -510
+        ],
+        "columnsRows": [
+          [
+            434127,
+            225415
+          ],
+          [
+            434127,
+            225416
+          ],
+          [
+            434127,
+            225417
+          ],
+          [
+            434128,
+            225415
+          ],
+          [
+            434128,
+            225416
+          ],
+          [
+            434128,
+            225417
+          ],
+          [
+            434129,
+            225415
+          ],
+          [
+            434129,
+            225416
+          ],
+          [
+            434129,
+            225417
+          ]
+        ],
+        "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?f=json&geometry=118.09264227%2C24.44160455&geometryType=esriGeometryPoint&sr=4326&tolerance=1&mapExtent=118.09197159%2C24.44104478%2C118.09331295%2C24.44216432&imageDisplay=408%2C372%2C96&returnGeometry=false",
+        "records": [
+          {
+            "OBJECTID": "5270018",
+            "Shape": "Polygon",
+            "DATE (YYYYMMDD)": "20250320",
+            "RESOLUTION (M)": "0.34",
+            "ACCURACY (M)": "8.47",
+            "DESCRIPTION": "LG04",
+            "SOURCE_INFO": "Vivid Advanced",
+            "SOURCE": "Vantor",
+            "SRC_DATE2": "3/20/2025",
+            "MinMapLevel": "12",
+            "MaxMapLevel": "19",
+            "DrawOrder": "80",
+            "BlockName": "DYNAMIC_ESRI_Xiamen_25Q3",
+            "ReleaseName": "Raster Basemaps 2026.R01"
+          }
+        ]
+      },
+      "bai": {
+        "centerXZ": [
+          -283,
+          155
+        ],
+        "columnsRows": [
+          [
+            434134,
+            225425
+          ],
+          [
+            434134,
+            225426
+          ],
+          [
+            434134,
+            225427
+          ],
+          [
+            434135,
+            225425
+          ],
+          [
+            434135,
+            225426
+          ],
+          [
+            434135,
+            225427
+          ],
+          [
+            434136,
+            225425
+          ],
+          [
+            434136,
+            225426
+          ],
+          [
+            434136,
+            225427
+          ]
+        ],
+        "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?f=json&geometry=118.0972088%2C24.43560058&geometryType=esriGeometryPoint&sr=4326&tolerance=1&mapExtent=118.09653812%2C24.43504081%2C118.09787948%2C24.43616035&imageDisplay=408%2C372%2C96&returnGeometry=false",
+        "records": [
+          {
+            "OBJECTID": "5270018",
+            "Shape": "Polygon",
+            "DATE (YYYYMMDD)": "20250320",
+            "RESOLUTION (M)": "0.34",
+            "ACCURACY (M)": "8.47",
+            "DESCRIPTION": "LG04",
+            "SOURCE_INFO": "Vivid Advanced",
+            "SOURCE": "Vantor",
+            "SRC_DATE2": "3/20/2025",
+            "MinMapLevel": "12",
+            "MaxMapLevel": "19",
+            "DrawOrder": "80",
+            "BlockName": "DYNAMIC_ESRI_Xiamen_25Q3",
+            "ReleaseName": "Raster Basemaps 2026.R01"
+          }
+        ]
+      },
+      "north": {
+        "centerXZ": [
+          -201,
+          -806
+        ],
+        "columnsRows": [
+          [
+            434135,
+            225411
+          ],
+          [
+            434135,
+            225412
+          ],
+          [
+            434135,
+            225413
+          ],
+          [
+            434136,
+            225411
+          ],
+          [
+            434136,
+            225412
+          ],
+          [
+            434136,
+            225413
+          ],
+          [
+            434137,
+            225411
+          ],
+          [
+            434137,
+            225412
+          ],
+          [
+            434137,
+            225413
+          ]
+        ],
+        "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?f=json&geometry=118.09801756%2C24.444277&geometryType=esriGeometryPoint&sr=4326&tolerance=1&mapExtent=118.09734688%2C24.44371723%2C118.09868823%2C24.44483676&imageDisplay=408%2C372%2C96&returnGeometry=false",
+        "records": [
+          {
+            "OBJECTID": "5270018",
+            "Shape": "Polygon",
+            "DATE (YYYYMMDD)": "20250320",
+            "RESOLUTION (M)": "0.34",
+            "ACCURACY (M)": "8.47",
+            "DESCRIPTION": "LG04",
+            "SOURCE_INFO": "Vivid Advanced",
+            "SOURCE": "Vantor",
+            "SRC_DATE2": "3/20/2025",
+            "MinMapLevel": "12",
+            "MaxMapLevel": "19",
+            "DrawOrder": "80",
+            "BlockName": "DYNAMIC_ESRI_Xiamen_25Q3",
+            "ReleaseName": "Raster Basemaps 2026.R01"
+          }
+        ]
+      },
+      "hill": {
+        "centerXZ": [
+          -201,
+          -208
+        ],
+        "columnsRows": [
+          [
+            434135,
+            225420
+          ],
+          [
+            434135,
+            225421
+          ],
+          [
+            434135,
+            225422
+          ],
+          [
+            434136,
+            225420
+          ],
+          [
+            434136,
+            225421
+          ],
+          [
+            434136,
+            225422
+          ],
+          [
+            434137,
+            225420
+          ],
+          [
+            434137,
+            225421
+          ],
+          [
+            434137,
+            225422
+          ]
+        ],
+        "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?f=json&geometry=118.09801756%2C24.43887793&geometryType=esriGeometryPoint&sr=4326&tolerance=1&mapExtent=118.09734688%2C24.43831817%2C118.09868823%2C24.4394377&imageDisplay=408%2C372%2C96&returnGeometry=false",
+        "records": [
+          {
+            "OBJECTID": "5270018",
+            "Shape": "Polygon",
+            "DATE (YYYYMMDD)": "20250320",
+            "RESOLUTION (M)": "0.34",
+            "ACCURACY (M)": "8.47",
+            "DESCRIPTION": "LG04",
+            "SOURCE_INFO": "Vivid Advanced",
+            "SOURCE": "Vantor",
+            "SRC_DATE2": "3/20/2025",
+            "MinMapLevel": "12",
+            "MaxMapLevel": "19",
+            "DrawOrder": "80",
+            "BlockName": "DYNAMIC_ESRI_Xiamen_25Q3",
+            "ReleaseName": "Raster Basemaps 2026.R01"
+          }
+        ]
+      },
+      "slope": {
+        "centerXZ": [
+          -190,
+          146
+        ],
+        "columnsRows": [
+          [
+            434135,
+            225425
+          ],
+          [
+            434135,
+            225426
+          ],
+          [
+            434135,
+            225427
+          ],
+          [
+            434136,
+            225425
+          ],
+          [
+            434136,
+            225426
+          ],
+          [
+            434136,
+            225427
+          ],
+          [
+            434137,
+            225425
+          ],
+          [
+            434137,
+            225426
+          ],
+          [
+            434137,
+            225427
+          ]
+        ],
+        "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?f=json&geometry=118.09812605%2C24.43568183&geometryType=esriGeometryPoint&sr=4326&tolerance=1&mapExtent=118.09745537%2C24.43512207%2C118.09879673%2C24.4362416&imageDisplay=408%2C372%2C96&returnGeometry=false",
+        "records": [
+          {
+            "OBJECTID": "5270018",
+            "Shape": "Polygon",
+            "DATE (YYYYMMDD)": "20250320",
+            "RESOLUTION (M)": "0.34",
+            "ACCURACY (M)": "8.47",
+            "DESCRIPTION": "LG04",
+            "SOURCE_INFO": "Vivid Advanced",
+            "SOURCE": "Vantor",
+            "SRC_DATE2": "3/20/2025",
+            "MinMapLevel": "12",
+            "MaxMapLevel": "19",
+            "DrawOrder": "80",
+            "BlockName": "DYNAMIC_ESRI_Xiamen_25Q3",
+            "ReleaseName": "Raster Basemaps 2026.R01"
+          }
+        ]
+      },
+      "gul": {
+        "centerXZ": [
+          -260,
+          -536
+        ],
+        "columnsRows": [
+          [
+            434134,
+            225415
+          ],
+          [
+            434134,
+            225416
+          ],
+          [
+            434134,
+            225417
+          ],
+          [
+            434135,
+            225415
+          ],
+          [
+            434135,
+            225416
+          ],
+          [
+            434135,
+            225417
+          ],
+          [
+            434136,
+            225415
+          ],
+          [
+            434136,
+            225416
+          ],
+          [
+            434136,
+            225417
+          ]
+        ],
+        "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?f=json&geometry=118.09743564%2C24.44183929&geometryType=esriGeometryPoint&sr=4326&tolerance=1&mapExtent=118.09676497%2C24.44127952%2C118.09810632%2C24.44239906&imageDisplay=408%2C372%2C96&returnGeometry=false",
+        "records": [
+          {
+            "OBJECTID": "5270018",
+            "Shape": "Polygon",
+            "DATE (YYYYMMDD)": "20250320",
+            "RESOLUTION (M)": "0.34",
+            "ACCURACY (M)": "8.47",
+            "DESCRIPTION": "LG04",
+            "SOURCE_INFO": "Vivid Advanced",
+            "SOURCE": "Vantor",
+            "SRC_DATE2": "3/20/2025",
+            "MinMapLevel": "12",
+            "MaxMapLevel": "19",
+            "DrawOrder": "80",
+            "BlockName": "DYNAMIC_ESRI_Xiamen_25Q3",
+            "ReleaseName": "Raster Basemaps 2026.R01"
+          }
+        ]
+      },
+      "haiyun": {
+        "centerXZ": [
+          952,
+          475
+        ],
+        "columnsRows": [
+          [
+            434152,
+            225430
+          ],
+          [
+            434152,
+            225431
+          ],
+          [
+            434153,
+            225430
+          ],
+          [
+            434153,
+            225431
+          ],
+          [
+            434154,
+            225430
+          ],
+          [
+            434154,
+            225431
+          ]
+        ],
+        "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?f=json&geometry=118.10938949%2C24.43271145&geometryType=esriGeometryPoint&sr=4326&tolerance=1&mapExtent=118.10871881%2C24.43215168%2C118.11006016%2C24.43327122&imageDisplay=408%2C372%2C96&returnGeometry=false",
+        "records": [
+          {
+            "OBJECTID": "5270073",
+            "Shape": "Polygon",
+            "DATE (YYYYMMDD)": "20250806",
+            "RESOLUTION (M)": "0.34",
+            "ACCURACY (M)": "8.47",
+            "DESCRIPTION": "LG03",
+            "SOURCE_INFO": "Vivid Advanced",
+            "SOURCE": "Vantor",
+            "SRC_DATE2": "8/6/2025",
+            "MinMapLevel": "12",
+            "MaxMapLevel": "19",
+            "DrawOrder": "80",
+            "BlockName": "DYNAMIC_ESRI_Xiamen_25Q3",
+            "ReleaseName": "Raster Basemaps 2026.R01"
+          }
+        ]
+      },
+      "dorm": {
+        "centerXZ": [
+          1111,
+          -138
+        ],
+        "columnsRows": [
+          [
+            434154,
+            225421
+          ],
+          [
+            434154,
+            225422
+          ],
+          [
+            434154,
+            225423
+          ],
+          [
+            434155,
+            225421
+          ],
+          [
+            434155,
+            225422
+          ],
+          [
+            434155,
+            225423
+          ],
+          [
+            434156,
+            225421
+          ],
+          [
+            434156,
+            225422
+          ],
+          [
+            434156,
+            225423
+          ]
+        ],
+        "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?f=json&geometry=118.11095769%2C24.43824594&geometryType=esriGeometryPoint&sr=4326&tolerance=1&mapExtent=118.11028701%2C24.43768617%2C118.11162837%2C24.43880571&imageDisplay=408%2C372%2C96&returnGeometry=false",
+        "records": [
+          {
+            "OBJECTID": "5270018",
+            "Shape": "Polygon",
+            "DATE (YYYYMMDD)": "20250320",
+            "RESOLUTION (M)": "0.34",
+            "ACCURACY (M)": "8.47",
+            "DESCRIPTION": "LG04",
+            "SOURCE_INFO": "Vivid Advanced",
+            "SOURCE": "Vantor",
+            "SRC_DATE2": "3/20/2025",
+            "MinMapLevel": "12",
+            "MaxMapLevel": "19",
+            "DrawOrder": "80",
+            "BlockName": "DYNAMIC_ESRI_Xiamen_25Q3",
+            "ReleaseName": "Raster Basemaps 2026.R01"
+          }
+        ]
+      },
+      "dormWest": {
+        "centerXZ": [
+          856,
+          -197
+        ],
+        "columnsRows": [
+          [
+            434150,
+            225420
+          ],
+          [
+            434150,
+            225421
+          ],
+          [
+            434150,
+            225422
+          ],
+          [
+            434151,
+            225420
+          ],
+          [
+            434151,
+            225421
+          ],
+          [
+            434151,
+            225422
+          ],
+          [
+            434152,
+            225420
+          ],
+          [
+            434152,
+            225421
+          ],
+          [
+            434152,
+            225422
+          ]
+        ],
+        "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?f=json&geometry=118.10844265%2C24.43877862&geometryType=esriGeometryPoint&sr=4326&tolerance=1&mapExtent=118.10777197%2C24.43821885%2C118.10911332%2C24.43933839&imageDisplay=408%2C372%2C96&returnGeometry=false",
+        "records": [
+          {
+            "OBJECTID": "5270018",
+            "Shape": "Polygon",
+            "DATE (YYYYMMDD)": "20250320",
+            "RESOLUTION (M)": "0.34",
+            "ACCURACY (M)": "8.47",
+            "DESCRIPTION": "LG04",
+            "SOURCE_INFO": "Vivid Advanced",
+            "SOURCE": "Vantor",
+            "SRC_DATE2": "3/20/2025",
+            "MinMapLevel": "12",
+            "MaxMapLevel": "19",
+            "DrawOrder": "80",
+            "BlockName": "DYNAMIC_ESRI_Xiamen_25Q3",
+            "ReleaseName": "Raster Basemaps 2026.R01"
+          }
+        ]
+      }
+    }
+  },
+  "references": [
+    "source-code/frontend-web-ux/src/pages/home/entrances.ts",
+    "source-code/frontend-web-ux/src/pages/home/east-campus.ts",
+    "source-code/frontend-web-ux/src/pages/home/east-plan.ts",
+    "source-code/frontend-web-ux/src/pages/home/gates.ts"
+  ]
+}

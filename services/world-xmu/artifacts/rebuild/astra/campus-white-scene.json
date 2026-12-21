@@ -1,0 +1,38 @@
+{
+  "file": "campus-white.blend",
+  "blender": "4.5.18 LTS",
+  "scenes": [
+    {
+      "name": "思明校区 · OSM",
+      "render_engine": "BLENDER_EEVEE_NEXT",
+      "frame_range": [
+        1,
+        250
+      ],
+      "fps": 24.0,
+      "pixels": [
+        1920,
+        1080
+      ],
+      "camera": "全景",
+      "markers": [],
+      "sequencer_enabled": false,
+      "media": [],
+      "mesh_objects": 231,
+      "hidden_mesh_objects": 0,
+      "whitebox_heights": {
+        "legacy estimate": 193,
+        "default estimate": 9,
+        "building:levels × 3.5 m": 12,
+        "height": 10
+      },
+      "whitebox_source_ids": 224,
+      "whitebox_holes": 0
+    }
+  ],
+  "datablock_faces": 48494,
+  "images": [],
+  "libraries": [],
+  "coverage": "Stored meshes before modifiers, not evaluated instances. Checks file images, libraries, movie and sound strips only.",
+  "missing": []
+}

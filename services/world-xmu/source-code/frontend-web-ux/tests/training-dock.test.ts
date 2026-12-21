@@ -1,0 +1,225 @@
+import { expect, test } from "bun:test";
+import { isSaveData } from "../../backend-service/save";
+import { Game, distance } from "../src/pages/home/game";
+import { map, span, waterHeight } from "../src/pages/home/geography";
+import { dockHeight, mooringBlocked } from "../src/pages/home/training-dock";
+
+// Mooring origin and shoreline tangent from blender/watersports.py.
+// Positive v is forward from the shore. Positive u is the player's right.
+const heading = (-132 * Math.PI) / 180;
+const c = Math.cos(heading),
+  s = Math.sin(heading);
+const surface = 41.018;
+function at(u: number, v: number) {
+  return { x: 76.2 + u * c + v * s, z: -336.1 + u * s - v * c };
+}
+function world() {
+  const game = new Game();
+  for (const [, outline] of map.water)
+    game.obstacles.push({ ...span(outline), height: 0.01, outline });
+  return game;
+}
+function start(u: number, v: number) {
+  const g = world();
+  const point = at(u, v);
+  expect(g.teleport(point, heading)).toBe(true);
+  expect(g.player).toMatchObject(point);
+  return g;
+}
+function move(g: Game, frames: number, forward = 0, lateral = 0) {
+  for (let i = 0; i < frames; i++) g.tick(1 / 60, lateral, forward, false, false);
+}
+function reload(g: Game) {
+  const state = JSON.parse(JSON.stringify(g.snapshot()));
+  expect(isSaveData(state)).toBe(true);
+  const copy = world();
+  copy.restore(state);
+  expect(copy.snapshot()).toEqual(state);
+  expect(copy.height).toBeCloseTo(g.height, 5);
+  return copy;
+}
+
+test("the shore steps, gangway and both T arms replace water with a walkable deck", () => {
+  for (const [u, v, h] of [
+    [0, -4.4, 0],
+    [0, -4.05, 0.08],
+    [0, -3.74, 0.226],
+    [0, 0, 0.341],
+    [0, 6, 0.27],
+    [-7.8, 11, 0.27],
+    [7.8, 11, 0.27],
+  ] as const) {
+    const g = start(u, v);
+    const { x, z } = g.player;
+    expect(dockHeight(x, z)).toBeCloseTo(h, 5);
+    expect(waterHeight(x, z)).toBeUndefined();
+    expect(g.height).toBeCloseTo(surface + h, 5);
+    expect(g.solid(x, z, 0.34)).toBe(false);
+  }
+  const g = start(0, -5.35);
+  const visited = new Set<number>();
+  for (let frame = 0; frame < 229; frame++) {
+    move(g, 1, 1);
+    expect(g.boating).toBe(false);
+    const h = dockHeight(g.player.x, g.player.z);
+    if (h !== undefined) visited.add(Math.round(h * 1000));
+  }
+  expect([...visited]).toEqual([0, 80, 226, 341, 270]);
+  expect(distance(g.player, at(0, 11))).toBeLessThan(0.3);
+  reload(g);
+});
+
+test("the inner seam of the T deck belongs to the pier, clear of the moored boats", () => {
+  const g = world();
+  // This world point maps exactly to v=10. Computing it through heading can
+  // move it a few floating-point increments to either side on other runtimes.
+  const seam = at(3.3, 10);
+  expect(dockHeight(seam.x, seam.z)).toBeCloseTo(0.27, 5);
+  expect(mooringBlocked(seam.x, seam.z, 0.34)).toBe(false);
+  expect(g.solid(seam.x, seam.z, 0.34)).toBe(false);
+  for (const side of [-1, 1]) {
+    for (const u of [2.7, 3.3, 5.3, 5.7]) {
+      const hull = at(side * u, 9.999);
+      expect(mooringBlocked(hull.x, hull.z, 0.34)).toBe(true);
+      const { x, z } = at(side * u, 10.001);
+      expect(dockHeight(x, z)).toBeCloseTo(0.27, 5);
+      expect(mooringBlocked(x, z, 0.34)).toBe(false);
+      expect(g.solid(x, z, 0.34)).toBe(false);
+    }
+  }
+});
+
+test("the rails stop a walking player on either side and cars cannot enter", () => {
+  for (const side of [-1, 1]) {
+    const g = start(0, -1.5);
+    const rail = at(side * 1.38, -1.5);
+    expect(mooringBlocked(rail.x, rail.z, 0)).toBe(true);
+    expect(g.solid(rail.x, rail.z, 0.34)).toBe(true);
+    move(g, 60, 0, side);
+    expect(distance(g.player, at(side * 0.96, -1.5))).toBeLessThan(0.15);
+    expect(g.boating).toBe(false);
+    expect(g.height).toBeCloseTo(surface + 0.341, 5);
+  }
+  const g = world();
+  g.interact();
+  expect(g.driving).toBe(true);
+  const p = at(0, -3);
+  expect(g.solid(p.x, p.z, 1.05)).toBe(true);
+});
+
+test("moored dragon boats, kayaks and boards block travel while nearby water is open", () => {
+  for (const [u, v] of [
+    [0.5, 12.85],
+    [-0.3, 15.45],
+    [-1.1, 18.05],
+    [2.12, 6.72],
+    [-2.12, 6.72],
+    [3.24, 6.72],
+    [-3.24, 6.72],
+    [5.37, 7.83],
+    [-5.37, 7.83],
+  ] as const) {
+    const p = at(u, v);
+    expect(mooringBlocked(p.x, p.z, 0.34)).toBe(true);
+    expect(waterHeight(p.x, p.z)).toBeCloseTo(surface, 5);
+  }
+  const g = start(0, 11);
+  move(g, 60, 1);
+  expect(distance(g.player, at(0, 12))).toBeLessThan(0.15);
+  expect(g.boating).toBe(false);
+  // Go around the ends and approach the outside of the boats by water.
+  const boat = start(7.5, 11);
+  move(boat, 80, 1);
+  expect(boat.boating).toBe(true);
+  expect(boat.height).toBeCloseTo(surface, 5);
+  const near = at(0, 20);
+  expect(mooringBlocked(near.x, near.z, 0.34)).toBe(false);
+  move(boat, 80, 0, -1);
+  move(boat, 80, -1);
+  expect(boat.boating).toBe(true);
+  const { x, z } = boat.player;
+  expect(mooringBlocked(x, z, 0.34)).toBe(false);
+  const v = (x - 76.2) * s - (z + 336.1) * c;
+  expect(v).toBeGreaterThanOrEqual(19.1);
+  expect(v).toBeLessThan(19.25);
+});
+
+test("stepping off either end boards a boat and returning restores walking", () => {
+  for (const side of [-1, 1]) {
+    const g = start(side * 7.5, 11);
+    move(g, 22, 0, side);
+    expect(g.boating).toBe(true);
+    expect(g.height).toBeCloseTo(surface, 5);
+    const boat = reload(g);
+    move(boat, 24, 0, -side);
+    expect(boat.boating || boat.flying).toBe(false);
+    expect(boat.height).toBeCloseTo(surface + 0.27, 5);
+    reload(boat);
+  }
+});
+
+test("a flight over the pier lands on foot and a legacy boat save on the deck is repaired", () => {
+  const g = start(0, 6);
+  const deck = { ...g.player };
+  g.toggleFlight();
+  move(g, 60);
+  expect(g.flying).toBe(true);
+  expect(g.height).toBeGreaterThan(surface + 10);
+  const air = reload(g);
+  expect(air.toggleFlight()).toBe("已落地");
+  expect(air.player).toEqual(deck);
+  expect(air.flying || air.falling || air.boating).toBe(false);
+  expect(air.height).toBeCloseTo(surface + 0.27, 5);
+  const walk = reload(air);
+  walk.restore({ ...air.snapshot(), boating: true, firstPerson: true });
+  expect(walk.player).toEqual(deck);
+  expect(walk.boating || walk.firstPerson).toBe(false);
+  expect(walk.height).toBeCloseTo(surface + 0.27, 5);
+});
+
+test("a drop beside the pier restores in midair, boards automatically and can fly back", () => {
+  const g = start(7, 11);
+  g.toggleFlight();
+  move(g, 60);
+  move(g, 5, 0, 1);
+  const spot = { x: g.player.x, z: g.player.z };
+  expect(dockHeight(spot.x, spot.z)).toBeUndefined();
+  expect(waterHeight(spot.x, spot.z)).toBeCloseTo(surface, 5);
+  expect(g.toggleFlight()).toBe("正在落向水面");
+  move(g, 15);
+  expect(g.falling && g.flying && !g.boating).toBe(true);
+  const fall = reload(g);
+  move(fall, 100);
+  expect(fall.boating && !fall.flying && !fall.falling).toBe(true);
+  expect(fall.player).toMatchObject(spot);
+  expect(fall.height).toBeCloseTo(surface, 5);
+  const boat = reload(fall);
+  boat.toggleFlight();
+  move(boat, 60);
+  expect(boat.flying && !boat.boating && !boat.falling).toBe(true);
+  const back = reload(boat);
+  move(back, 5, 0, -1);
+  expect(back.toggleFlight()).toBe("已落地");
+  expect(distance(back.player, at(7, 11))).toBeLessThan(0.001);
+  expect(back.height).toBeCloseTo(surface + 0.27, 5);
+  expect(back.boating || back.flying).toBe(false);
+});
+
+test("the landing connects to the east bank beside the shelter", () => {
+  const g = start(-5.3, -4.94);
+  move(g, 76, 0, 1);
+  expect(g.boating).toBe(false);
+  expect(distance(g.player, at(0, -4.94))).toBeLessThan(0.2);
+  const shed = at(-8.6, -3.7);
+  expect(g.solid(shed.x, shed.z, 0.34)).toBe(true);
+});
+
+test("an old walkway save stays at the same position on the open lake", () => {
+  const g = world();
+  const saved = g.snapshot();
+  saved.player = { x: 8, z: -360, yaw: 1.3 };
+  g.restore(saved);
+  expect(g.player).toMatchObject(saved.player);
+  expect(g.boating).toBe(true);
+  expect(g.height).toBeCloseTo(surface, 5);
+});

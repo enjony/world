@@ -1,0 +1,17 @@
+{
+  "name": "world-deployment",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.2",
+  "scripts": {
+    "dev": "bun run --cwd services/world-xmu dev",
+    "start": "bun run --cwd services/world-xmu start",
+    "check": "bun run --cwd services/world-xmu check",
+    "test": "bun run test:deployment && bun run --cwd services/world-xmu test",
+    "build": "bun deployment/scripts/build.ts",
+    "build:plan": "bun run build --plan",
+    "build:dev": "bun run test:deployment && bun run build --verify",
+    "test:deployment": "bun test deployment/scripts/tests services-libraries/development-automation/tests",
+    "services:status": "bun deployment/scripts/services-status.js"
+  }
+}

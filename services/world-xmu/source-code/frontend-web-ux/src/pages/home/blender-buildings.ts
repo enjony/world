@@ -1,0 +1,110 @@
+import mooring from "./mooring.json" with { type: "json" };
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import * as T from "three";
+import { masonry } from "./atmosphere";
+import { enamel } from "./details";
+import { gateFinish } from "./gate-stone";
+import { simingTransfer, unpackSiming } from "./siming-transfer";
+import { lakeLevel } from "./geography";
+
+export async function loadWaterTraining(world: T.Scene) {
+  const { scene } = await new GLTFLoader().loadAsync("/assets/watersports.glb");
+  scene.position.y = lakeLevel + 0.018 - mooring.blenderLake;
+  scene.traverse((node) => {
+    if (node instanceof T.Mesh) node.castShadow = node.receiveShadow = true;
+  });
+  world.add(scene);
+}
+
+async function loadCampus() {
+  const loader = new GLTFLoader();
+  if (import.meta.env.PROD) {
+    const response = await fetch("/assets/" + simingTransfer);
+    if (response.ok)
+      return loader.parseAsync(unpackSiming(await response.arrayBuffer()), "/assets/");
+  }
+  return loader.loadAsync("/assets/siming.glb");
+}
+
+// The scene's footprints also drive navigation and labels. Its architecture is
+// loaded from the Blender master, including the per-instance paint and tint.
+export async function loadBuildings(world: T.Scene) {
+  const { scene } = await loadCampus();
+  const roofs = roofMap();
+  const materials = new Map<string, T.MeshLambertMaterial | T.MeshPhongMaterial>();
+  let count = 0;
+  const tunnel: T.Mesh[] = [];
+  scene.traverse((child) => {
+    if (!(child instanceof T.InstancedMesh)) return;
+    roofs.index(child);
+    const finish = child.userData.finish || "";
+    const custom = world.userData.tunnelFinishes?.[finish];
+    if (custom) {
+      const geometry = child.geometry;
+      if (finish.endsWith("-portal")) {
+        const points = geometry.attributes.position!;
+        const uv = new T.BufferAttribute(new Float32Array(points.count * 2), 2);
+        for (let i = 0; i < points.count; i++) uv.setXY(i, points.getX(i), points.getY(i));
+        geometry.setAttribute("uv", uv);
+      }
+      const part = new T.Mesh(geometry, custom);
+      child.getMatrixAt(0, part.matrix);
+      part.matrix.decompose(part.position, part.quaternion, part.scale);
+      part.castShadow = part.receiveShadow = finish !== "vault";
+      tunnel.push(part);
+      child.visible = false;
+      count++;
+      return;
+    }
+    const colors = !!child.geometry.getAttribute("color");
+    const key = finish + ":" + colors;
+    let material = materials.get(key);
+    if (!material) {
+      if (finish === "vehicle" || finish === "bus-glass") {
+        material = new T.MeshPhongMaterial();
+        enamel(material, finish === "bus-glass");
+      } else if (finish === "bus-platform") material = new T.MeshLambertMaterial();
+      else material = finish.startsWith("gate") ? gateFinish(Number(finish.slice(4))) : masonry();
+      if (finish === "arts") material.userData.surface = "plaster";
+      material.vertexColors = colors;
+      materials.set(key, material);
+    }
+    child.material = material;
+    child.castShadow = child.userData.kind !== "disk";
+    child.receiveShadow = true;
+    count += child.count;
+  });
+  scene.add(...tunnel);
+  if (tunnel.length !== 5) throw new Error("芙蓉隧道模型不完整");
+  if (!count) throw new Error("校园模型没有可加载的建筑");
+  return { scene, count, roofHeight: roofs.height };
+}
+
+// The ground map records walkable gate openings and building walls. For flight,
+// also consider overhanging cornices, tall roofs, arcades and sloped canopies.
+function roofMap() {
+  const grid = new Map<number, number>();
+  const key = (u: number, v: number) => u * 8192 + v;
+  const bounds = new T.Box3();
+  const mat = new T.Matrix4();
+  function index(mesh: T.InstancedMesh) {
+    if (mesh.userData.finish === "vault" || mesh.userData.kind?.startsWith("OSM ")) return;
+    const geo = mesh.geometry;
+    if (!geo.boundingBox) geo.computeBoundingBox();
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, mat);
+      bounds.copy(geo.boundingBox!).applyMatrix4(mat);
+      const { min, max } = bounds;
+      if (max.y < 4 || max.x - min.x < 0.58 || max.z - min.z < 0.58) continue;
+      for (let u = Math.floor((min.x - 0.6) / 2); u <= Math.floor((max.x + 0.6) / 2); u++)
+        for (let v = Math.floor((min.z - 0.6) / 2); v <= Math.floor((max.z + 0.6) / 2); v++) {
+          const cell = key(u, v);
+          if ((grid.get(cell) ?? 0) < max.y) grid.set(cell, max.y);
+        }
+    }
+  }
+  return {
+    index,
+    height: (x: number, z: number) => grid.get(key(Math.floor(x / 2), Math.floor(z / 2))) ?? 0,
+  };
+}

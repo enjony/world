@@ -1,0 +1,146 @@
+{
+  "sourceSHA256": "a01eaf3a811ca821cbdd46fefc31ef0276d01997dd740f46e63cf9efd84643a5",
+  "glbSHA256": "5c15c50fad458b879399d84b8a66d0000f96a419404bb5b0cefef12881ffc492",
+  "terrainReportSHA256": "62bc2094b9e3835e90049593ce65bacf600bed2aaa0a7d8bae6086877e7e72f8",
+  "terrainMeshCountsMatchReport": true,
+  "osmSHA256": "6f8763844922f7619e5f6bcf94412127eec703ea9d15b6312724d89c014e4ad8",
+  "source": "models/xmu-sandbox.blend",
+  "glb": "models/terrain-collision.glb",
+  "bytes": 5400348,
+  "coordinates": "Blender (east,north,up) to glTF and Three.js (east,up,south), metres. Identity node transforms.",
+  "scope": "Static concave triangle meshes for terrain only. Use each part independently. Furong slab extends 0.18 m beneath its existing top. The land skirt winding is normalized in memory. Ray tests read the GLB. Water, vegetation, buildings, road furniture and visible tunnel linings are excluded.",
+  "meshes": {
+    "campus-relief": {
+      "sourceObject": "山体",
+      "vertices": 119099,
+      "triangles": 238202,
+      "watertight": true,
+      "euler": -2,
+      "signedVolume_m3": 79102698.676
+    },
+    "wulao-ridge": {
+      "sourceObject": "五老峰",
+      "vertices": 30503,
+      "triangles": 61002,
+      "watertight": true,
+      "euler": 2,
+      "signedVolume_m3": 130543914.155
+    },
+    "land": {
+      "sourceObject": "思明及海韵 · 地坪",
+      "vertices": 328,
+      "triangles": 652,
+      "watertight": true,
+      "euler": 2,
+      "signedVolume_m3": 23609513.277
+    },
+    "furong-floor": {
+      "sourceObject": "vault",
+      "vertices": 8,
+      "triangles": 12,
+      "watertight": true,
+      "euler": 2,
+      "signedVolume_m3": 1448.922
+    }
+  },
+  "triangles": 299868,
+  "tunnels": [
+    {
+      "way": 151338217,
+      "length_m": 1006.196,
+      "planLength_m": 1006.196,
+      "stationsAcrossThreeLines": 3024,
+      "maxSampleSpacing_m": 1,
+      "longitudinalRays": 9,
+      "testedOffsets_m": [
+        -3.5,
+        0,
+        3.5
+      ],
+      "axisAndShoulderMinHeadroom_m": 3.191,
+      "axisMinHeadroom_m": 4.868,
+      "minLateralClearance_m": 4.13,
+      "floorMinusRouteRange_m": [
+        0.012,
+        0.012
+      ]
+    },
+    {
+      "way": 152575078,
+      "length_m": 115.159,
+      "planLength_m": 114.978,
+      "stationsAcrossThreeLines": 375,
+      "maxSampleSpacing_m": 1,
+      "longitudinalRays": 54,
+      "testedOffsets_m": [
+        -3.5,
+        0,
+        3.5
+      ],
+      "axisAndShoulderMinHeadroom_m": 5.287,
+      "axisMinHeadroom_m": 5.521,
+      "minLateralClearance_m": 4.86,
+      "floorMinusRouteRange_m": [
+        -0.0943,
+        -0.0606
+      ]
+    }
+  ],
+  "crossing": {
+    "planXZ_m": [
+      185.9582,
+      -143.4735
+    ],
+    "furongFloorRoofY_m": [
+      0.012,
+      4.88
+    ],
+    "lingyunFloorRoofY_m": [
+      30.0673,
+      35.6142
+    ],
+    "solidSeparation_m": 25.1873
+  },
+  "landings": {
+    "west": {
+      "mesh": "land",
+      "positionXYZ_m": [
+        -980,
+        -0.25,
+        -250
+      ]
+    },
+    "east": {
+      "mesh": "land",
+      "positionXYZ_m": [
+        1020,
+        -0.25,
+        300
+      ]
+    },
+    "ridge": {
+      "mesh": "wulao-ridge",
+      "positionXYZ_m": [
+        -849,
+        33.1633,
+        -974
+      ]
+    },
+    "reservoir": {
+      "mesh": "campus-relief",
+      "positionXYZ_m": [
+        -42,
+        40.86,
+        -403
+      ]
+    },
+    "dongyuan": {
+      "mesh": "campus-relief",
+      "positionXYZ_m": [
+        -393,
+        -0.14,
+        -225
+      ]
+    }
+  }
+}

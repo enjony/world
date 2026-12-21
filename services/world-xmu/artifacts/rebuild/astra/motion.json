@@ -1,0 +1,85 @@
+{
+  "input_sha256": {
+    "models/hero.blend": "d4c526d8f80985c57965886c45b1bb4f6a802c3b85d7e527b94905408d97340b",
+    "source-code/frontend-web-ux/public/assets/hero.glb": "af467dc49231233e628f7b0120e1b439ab6aa88ccafe2931f93545d95265bd27",
+    ".agents/skills/city-sandbox-astra/scripts/motion_audit.py": "8f185c3b0b4433284115d75f2b7baaeb3177a99d05865fa00a5661fd00f553da"
+  },
+  "active_on_load": "Idle",
+  "runtime_clips": [
+    "Bike",
+    "Drop",
+    "Glide",
+    "Hover",
+    "Idle",
+    "Run",
+    "Surf"
+  ],
+  "mesh": "Hero",
+  "vertex_count": 16292,
+  "scope": "Evaluated local vertices, all integer frames of each in-place action. GLB clip names checked, not GLB playback. Runtime movement, foot contact and frame appearance are not tested.",
+  "actions": [
+    {
+      "action": "Bike",
+      "report": "motion-bike.json",
+      "frames": 31,
+      "state": "shape_only",
+      "peak_local_m": 0.0240973,
+      "origin_travel_m": 0.0,
+      "max_bbox_height_px": 652.67
+    },
+    {
+      "action": "Drop",
+      "report": "motion-drop.json",
+      "frames": 31,
+      "state": "shape_only",
+      "peak_local_m": 0.1282116,
+      "origin_travel_m": 0.0,
+      "max_bbox_height_px": 813.69
+    },
+    {
+      "action": "Glide",
+      "report": "motion-glide.json",
+      "frames": 31,
+      "state": "shape_only",
+      "peak_local_m": 0.1282116,
+      "origin_travel_m": 0.0,
+      "max_bbox_height_px": 662.83
+    },
+    {
+      "action": "Hover",
+      "report": "motion-hover.json",
+      "frames": 31,
+      "state": "shape_only",
+      "peak_local_m": 0.1282116,
+      "origin_travel_m": 0.0,
+      "max_bbox_height_px": 810.87
+    },
+    {
+      "action": "Idle",
+      "report": "motion-idle.json",
+      "frames": 31,
+      "state": "shape_only",
+      "peak_local_m": 0.0429683,
+      "origin_travel_m": 0.0,
+      "max_bbox_height_px": 774.7
+    },
+    {
+      "action": "Run",
+      "report": "motion-run.json",
+      "frames": 31,
+      "state": "shape_only",
+      "peak_local_m": 1.0335937,
+      "origin_travel_m": 0.0,
+      "max_bbox_height_px": 799.66
+    },
+    {
+      "action": "Surf",
+      "report": "motion-surf.json",
+      "frames": 31,
+      "state": "shape_only",
+      "peak_local_m": 0.0249102,
+      "origin_travel_m": 0.0,
+      "max_bbox_height_px": 771.02
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+# World XMU project settings
+interface:
+  display_name: "Three.js Animation"
+  short_description: "Build and blend character and object animations"
+  default_prompt: "Use $threejs-animation to improve the transition between walking, sprinting and standing."
+
+policy:
+  allow_implicit_invocation: true

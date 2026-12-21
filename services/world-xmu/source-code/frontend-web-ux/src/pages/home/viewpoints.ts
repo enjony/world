@@ -1,0 +1,280 @@
+import { framing } from "./framing";
+import { gates, gatePoint, type Gate } from "./gates";
+import { terrainHeight } from "./relief";
+import registry from "./reference-views.json" with { type: "json" };
+import { setLight, sunVector } from "./light-study";
+import * as T from "three";
+
+// Eye and target positions in the same east/south metre grid as the map.
+export const lenses: [string, number, number, number, number, number, number, number][] = [
+  ["大南校门", -769, 2.1, -520, -745.8, 6.7, -510, 41],
+  ["芙蓉湖 · 颂恩楼", -545, 0.898, -247, -757, 15.6, -337, 49],
+  ["建南大会堂 · 上弦场", -810, 2.9, 118, -719, 12, 14, 37],
+  ["群贤校门", -1193.18, 1.64, -324.07, -1160.8, 3.21, -308.2, 39],
+  ["南普陀寺", -872, 2.42, -652, -853, 7, -703, 35],
+  ["白城沙滩", -259, 12, 210, -147, 3, 375, 48],
+  ["世茂双子塔", -1211, 3.85, -85, -1650, 134, -144, 49],
+  ["白城校门", -280.55, 1.65, 179, -283.3, 8.25, 155, 42],
+  ["演武场", -1027, 28, 15, -971, 9, -103, 46],
+  ["群贤楼群", -1007, 3.35, -196, -977, 11.5, -250, 37],
+  ["三家村广场", -506, 2.46, -93, -490, 3.14, -110, 58],
+  ["颂恩楼", -690, 3.5, -305, -757, 32, -337, 67],
+  ["上弦场", -725, 4.8, 44, -736, 1.32, 114, 56],
+  ["自钦楼", -463.5, 1.78, -115.8, -490, 10.36, -137.8, 42],
+  ["思明校区", -495, 496, 375, -692, 0, -216, 55],
+  ["凌云路 · 回头弯", -257, 14, -247, -179, 20, -216, 60],
+  ["情人谷 · 思源谷", -101, 42.74, -343.9, -98.5, 42.33, -354, 56],
+  ["情人谷 · 水库", -96, 42.68, -365, -22, 43, -397, 65],
+  ["艺术学院", 488, 4, 469, 489, 11, 437, 48],
+  ["法学院", 245, 2.7, 227, 245, 8, 254, 54],
+  ["芙蓉隧道", -114, 1.8, -122.9, -35, 1.86, -128, 68],
+  ["厦大学生公寓", 898, 3, -232, 913, 8, -265, 62],
+  ["厦大海韵校区", 983, 2.7, 479, 934, 7.1, 472.4, 54],
+  ["凌云隧道", 178, 23.8, -23, 198, 29, -71, 53],
+];
+const el = (id: string) => document.getElementById(id)!;
+type Shot = [number, number, number, number, number, number, number, number];
+
+// Distinct from the registered photographs, including at gates that already
+// have paired views. The three shots show the approach, side and surroundings.
+function gateCameras(gate: Gate): Shot[] {
+  const { x, z, height, width } = gate;
+  const floor = terrainHeight(x, z);
+  const aim = floor + height * 0.43;
+  const shot = (u: number, v: number, h: number, fov: number): Shot => {
+    const eye = gatePoint(gate, u, v);
+    return [
+      eye.x,
+      Math.max(floor + h, terrainHeight(eye.x, eye.z) + 1.65),
+      eye.z,
+      x,
+      aim,
+      z,
+      fov,
+      0,
+    ];
+  };
+  if (gate.id === "baicheng") {
+    // Keep the street-level lens below the viaduct and the other two above it.
+    return [shot(0, 11.5, 1.65, 91), shot(-15, 24, 25, 53), shot(27, 42, 47, 55)];
+  }
+  if (gate.id === "south") {
+    // Look across the fountain and laterally past the name stone.
+    return [shot(0, 34, 6.6, 51), shot(-11, 19, 5.5, 62), shot(31, 48, 45, 51)];
+  }
+  if (gate.id === "qunxian")
+    return [shot(0, 25, 1.75, 52), shot(7, 18, 4.6, 58), shot(21, 34, 38, 56)];
+  // The trees on the left verge conceal the opening from that side.
+  const right = ["danan", "daxue", "haibin"].includes(gate.id);
+  const side = right
+    ? shot(width * 0.3, width * 0.57, Math.max(4.7, height * 0.36), 55)
+    : shot(-width * 0.48, width * 0.64, Math.max(3.2, height * 0.55), 48);
+  const aerial = gate.id === "dongqu" ? -0.61 : 0.61;
+  return [shot(0, width * 0.74, 1.75, 52), side, shot(width * aerial, width, width * 1.12, 56)];
+}
+
+export function viewpoints(camera: T.PerspectiveCamera, sun: T.DirectionalLight, scene: T.Scene) {
+  let index = -1;
+  const bar = el("viewfinder");
+  const frame = framing(camera, bar);
+  const menu = el("menu") as HTMLDialogElement;
+  const place = el("placeStudy") as HTMLSelectElement;
+  const lighting = el("lightStudy") as HTMLSelectElement;
+  // Supplemental inspection cameras are independent of the paired photo atlas.
+  const library: Record<string, Shot[]> = {
+    ...(registry as unknown as Record<string, Shot[]>),
+    "厦门软件园一期 · 园区漫游": [
+      [936, 76, 549, 1056, 23, 363, 52, 0],
+      [1051, 3.5, 405, 1061, 19, 315, 55, 0],
+      [957.6, 2.31, 475, 989, 4.3, 478, 38, 0],
+      [1180, 276, 531, 1166, 0, 190, 54, 0],
+    ],
+    "大南校门公交场站 · 全景": [
+      [-780, 34, -513, -757, 1.3, -542, 49, 0],
+      [-765.66, 2.05, -531.51, -754.77, 1.69, -542.16, 50, 0],
+      [-775, 2.4, -558, -748, 4.7, -524, 45, 0],
+    ],
+    "艺术学院 · 穿楼通道": [
+      [530.2, 2.09, 429.2, 511.3, 1.87, 426.2, 58, 0],
+      [459, 1.82, 423.46, 500, 1.71, 425.61, 47, 0],
+      [488, 1.72, 425, 523.5, 1.72, 426.9, 68, 0],
+      [549, 81, 496, 490, 6, 411, 55, 0],
+    ],
+    情人谷水上训练基地: [
+      [53, 52.9, -312, 67, 41.45, -328, 40, 0],
+      [76.2, 43.1, -336.1, 66.6, 41.5, -327.4, 57, 3],
+      [61, 44.4, -316.5, 65.5, 41.55, -326.7, 36, 0],
+      [25, 204, -193, 15, 41, -367, 55, 0],
+    ],
+    "鲁迅石雕 · 面部": [[-752.86, 4.117, -73.8, -752.143, 4.29, -71.108, 15.5, 0]],
+    "陈嘉庚铜像 · 面部": [[-987.62, 6.135, -228.53, -986.11, 6.347, -230.48, 15.42, 0]],
+  };
+  for (const name of Object.keys(library)) place.add(new Option(name, name));
+  const gateOptions = document.createElement("optgroup");
+  gateOptions.label = "校门漫游";
+  const routes = new Map<string, Gate>();
+  for (const gate of gates) {
+    const key = "gate-" + gate.id;
+    library[key] = gateCameras(gate);
+    routes.set(key, gate);
+    gateOptions.append(new Option(gate.name + " · 漫游", key));
+  }
+  place.append(gateOptions);
+  const visitGate = el("visitGate");
+  const changeLight = (n: number) => {
+    lighting.selectedIndex = n;
+    setLight(scene, sun, n);
+    // Estimate a single sun direction per photograph, shared by the entire scene.
+    if (n === 0 || n === 3) {
+      if (place.value === "大南校门公交场站") {
+        // Both the yellow bus and the green bus face the west approach.
+        if (index === 0 || index === 4) sunVector.set(-40, 47, -10).normalize();
+        else if (index === 2 || index === 3) sunVector.set(-32, 55, 25).normalize();
+      } else if (place.value === "鲁迅广场" || place.value === "鲁迅石雕 · 面部") {
+        if (place.value.endsWith("面部")) sunVector.set(-34, 51, -43);
+        else if (index === 2) sunVector.set(-48, 47, -17);
+        else if (index === 1) sunVector.set(-13, 35, -51);
+        else sunVector.set(-33, 48, -39);
+        sunVector.normalize();
+      } else if (place.value.startsWith("陈嘉庚铜像")) {
+        if (place.value.endsWith("面部") || [4, 6, 10].includes(index)) {
+          sunVector.set(-64, 39, 2);
+          sun.color.set(0xe3eeff);
+        } else if ([9, 12].includes(index)) sunVector.set(29, 34, 48);
+        else sunVector.set(-31, 44, 45);
+        sunVector.normalize();
+      }
+    }
+  };
+  lighting.onchange = () => changeLight(lighting.selectedIndex);
+  place.onchange = () => select(0);
+  const select = (n: number) => {
+    frame.reset();
+    el("visitDock").hidden = !place.value.endsWith("水上训练基地");
+    const site = el("visitSite");
+    site.hidden = ![
+      "艺术学院 · 穿楼通道",
+      "艺术学院",
+      "厦门软件园一期 · 园区漫游",
+      "大南校门公交场站 · 全景",
+      "厦门软件园一期",
+      "大南校门公交场站",
+    ].includes(place.value);
+    site.textContent = place.value === "艺术学院 · 穿楼通道" ? "从通道出发" : "在此步行";
+    const gate = routes.get(place.value);
+    visitGate.hidden = !gate;
+    visitGate.dataset.gate = gate?.id ?? "";
+    const group = library[place.value];
+    if (group) {
+      index = (n + group.length) % group.length;
+      changeLight(group[index]![7]);
+      el("caption").textContent =
+        index + 1 + " / " + group.length + "   " + (gate?.name ?? place.value);
+      return;
+    }
+    changeLight(0);
+    index = (n + lenses.length) % lenses.length;
+    el("caption").textContent = index + 1 + " / " + lenses.length + "   " + lenses[index]![0];
+  };
+  el("photos").onclick = () => {
+    menu.close();
+    bar.hidden = false;
+    el("hud").hidden = true;
+    select(0);
+  };
+  const search = new URLSearchParams(location.search);
+  const key = "gate-" + search.get("gate");
+  const requested = routes.has(key) ? key : search.get("place");
+  if (requested && Object.hasOwn(library, requested)) {
+    place.value = requested;
+    el("photos").click();
+    const shot = Number(search.get("angle") || 1);
+    if (Number.isSafeInteger(shot) && shot >= 1 && shot <= library[requested]!.length)
+      select(shot - 1);
+  }
+  el("backView").onclick = () => select(index - 1);
+  el("nextView").onclick = () => select(index + 1);
+  const close = () => {
+    index = -1;
+    frame.reset();
+    place.value = "";
+    changeLight(0);
+    bar.hidden = true;
+    el("hud").hidden = false;
+    sunlight(sun, 21);
+    camera.near = 0.19;
+    camera.fov = camera.aspect < 1 ? 66 : 61;
+    camera.updateProjectionMatrix();
+  };
+  el("endView").onclick = close;
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      if (index < 0) return;
+      if (e.code === "Tab") return;
+      if (
+        (e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement) &&
+        e.code !== "Escape"
+      )
+        return;
+      if (e.target instanceof HTMLButtonElement && (e.code === "Enter" || e.code === "Space"))
+        return;
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      if (e.code === "Escape") close();
+      else if (e.code === "ArrowRight") select(index + 1);
+      else if (e.code === "ArrowLeft") select(index - 1);
+    },
+    true,
+  );
+  function update() {
+    if (index < 0) return false;
+    const shot = library[place.value]?.[index];
+    if (shot) {
+      const [x, y, z, tx, ty, tz, fov] = shot;
+      camera.position.set(x, y, z);
+      camera.lookAt(tx, ty, tz);
+      camera.near = y > 120 ? 15 : y > 25 ? 0.72 : 0.13;
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+      const extent = T.MathUtils.clamp(
+        camera.position.distanceTo(new T.Vector3(tx, ty, tz)) * 0.93,
+        22,
+        750,
+      );
+      sunlight(sun, extent);
+      sun.target.position.set(tx, ty, tz);
+      sun.position.copy(sun.target.position).addScaledVector(sunVector, extent * 3.18);
+    } else compose(camera, sun, index);
+    frame.adjust();
+    return true;
+  }
+  return { update, capture: frame.capture };
+}
+
+function compose(camera: T.PerspectiveCamera, sun: T.DirectionalLight, index: number) {
+  const [, x, y, z, tx, ty, tz, fov] = lenses[index]!;
+  camera.position.set(x, y, z);
+  camera.near = y > 100 ? 30 : y > 9 ? 1.5 : 0.19;
+  camera.lookAt(tx, ty, tz);
+  camera.fov = Math.min(94, fov * Math.max(1, 0.92 / camera.aspect));
+  camera.updateProjectionMatrix();
+  const extent = [25, 149, 89, 31, 52, 113, 230, 32, 127, 56, 39, 98, 100, 39, 634][index] ?? 95;
+  sunlight(sun, extent);
+  sun.target.position.set(tx, ty, tz);
+  sun.position.copy(sun.target.position).addScaledVector(sunVector, extent * 3.18);
+}
+
+function sunlight(sun: T.DirectionalLight, extent: number) {
+  const shadow = sun.shadow.camera;
+  if (shadow.right === extent) return;
+  Object.assign(shadow, {
+    left: -extent,
+    right: extent,
+    bottom: -extent,
+    top: extent,
+    far: extent * 5.48,
+  });
+  sun.shadow.normalBias = extent * 0.0019;
+  shadow.updateProjectionMatrix();
+}

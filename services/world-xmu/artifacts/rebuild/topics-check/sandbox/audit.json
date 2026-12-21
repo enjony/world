@@ -1,0 +1,17 @@
+{
+  "mode": "trusted_manifest",
+  "version": "d4f99f585bf8e401858cc090ac82581eda1a98594a25230854b10b442a98940c",
+  "start": 1,
+  "end": 52,
+  "width": 1440,
+  "height": 900,
+  "total": 52,
+  "verified": 52,
+  "all_hashes_verified": true,
+  "retry_ranges": "",
+  "missing": "",
+  "bad_png": "",
+  "wrong_size": "",
+  "hash_mismatch": "",
+  "unlisted": ""
+}

@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <title>厦门大学 · 实景对照图册</title>
+    <style>
+      :root {
+        --paper: #f7f7f3;
+        --ink: #192f2b;
+        --green: #076359;
+        --muted: #536862;
+        --edge: #d7ded7;
+        --dim: #e8ece6;
+        --soft: #d9ebe3;
+        --ochre: #8b451c;
+        --pad: clamp(18px, 4vw, 72px);
+        font-family:
+          -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+        font-size: 15px;
+        color: var(--ink);
+        background: var(--paper);
+        font-variant-numeric: tabular-nums;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button {
+        background: none;
+        border: 0;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        line-height: 1.4;
+      }
+      button:hover,
+      a:hover {
+        color: var(--green);
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      a:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #d78839;
+        outline-offset: 3px;
+      }
+      a {
+        color: var(--green);
+        text-underline-offset: 4px;
+        overflow-wrap: anywhere;
+      }
+      a[target="_blank"]::after {
+        content: " ↗";
+        font-size: 0.88em;
+      }
+      body,
+      h1,
+      h2,
+      p,
+      figure,
+      dl,
+      dd {
+        margin: 0;
+      }
+      svg {
+        width: 19px;
+        height: 19px;
+        stroke: currentColor;
+        stroke-width: 1.65;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex-shrink: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .container {
+        max-width: 1740px;
+        margin: auto;
+        padding-inline: var(--pad);
+      }
+      header {
+        border-bottom: 1px solid var(--edge);
+      }
+      .top,
+      .row,
+      .tools,
+      .switch,
+      .heading,
+      .brand,
+      .stat,
+      .index-tools,
+      .photo-links {
+        display: flex;
+        align-items: center;
+      }
+      .top,
+      .row {
+        justify-content: space-between;
+        gap: 15px;
+      }
+      .top {
+        min-height: 73px;
+      }
+      .brand {
+        gap: 14px;
+      }
+      .brand > svg {
+        color: var(--green);
+        width: 50px;
+        height: 45px;
+        stroke-width: 1.65;
+      }
+      .brand strong {
+        font:
+          700 20px "Songti SC",
+          "STSong",
+          "Noto Serif CJK SC",
+          serif;
+        letter-spacing: 0.05em;
+      }
+      .divider {
+        height: 16px;
+        width: 1px;
+        background: #c2cec6;
+      }
+      .brand span,
+      .stat,
+      .hint,
+      .meta {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .stat {
+        gap: 20px;
+      }
+      .stat b {
+        font-size: 17px;
+        color: var(--ink);
+        margin-right: 4px;
+        font-weight: 550;
+      }
+      .jump {
+        color: #fff;
+        background: var(--green);
+        border-radius: 7px;
+        padding: 10px 15px;
+        font-weight: 550;
+        font-size: 14px;
+      }
+      .jump:hover {
+        background: #17463e;
+        color: white;
+      }
+      #review {
+        padding-block: 24px 12px;
+      }
+      .heading {
+        gap: 14px;
+      }
+      h1,
+      h2 {
+        line-height: 1.35;
+        letter-spacing: 0.015em;
+      }
+      h1 {
+        font:
+          700 clamp(25px, 2.25vw, 36px) / 1.38 "Songti SC",
+          STSong,
+          "Noto Serif CJK SC",
+          serif;
+      }
+      h2 {
+        font-size: 23px;
+      }
+      .counter {
+        white-space: nowrap;
+        font-size: 14px;
+        font-weight: 550;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .tools {
+        gap: 12px;
+        flex-shrink: 0;
+      }
+      .switch {
+        padding: 3px;
+        background: var(--dim);
+        border-radius: 8px;
+      }
+      .switch button {
+        font-size: 14px;
+        color: var(--muted);
+        padding: 6px 13px;
+        border-radius: 6px;
+      }
+      .switch button[aria-pressed="true"] {
+        color: var(--green);
+        font-weight: 600;
+        background: white;
+        box-shadow: 0 1px 4px #152a1f1f;
+      }
+      .icon {
+        width: 38px;
+        height: 38px;
+        border: 1px solid #cad5ce;
+        border-radius: 7px;
+      }
+      .icon:hover {
+        border-color: var(--green);
+        background: var(--soft);
+      }
+      .toolset {
+        display: flex;
+        gap: 6px;
+      }
+      .description {
+        color: var(--muted);
+        margin-top: 7px;
+        line-height: 1.65;
+      }
+      #frame {
+        --cut: 50%;
+        --maxh: 54vh;
+        position: relative;
+        isolation: isolate;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        border-radius: 9px;
+        overflow: hidden;
+        margin: 17px auto 0;
+        width: min(100%, calc(var(--ratio) * var(--maxh) * 2 + 4px));
+        background: #15201f;
+      }
+      figure {
+        position: relative;
+        min-width: 0;
+        aspect-ratio: var(--ratio);
+        overflow: hidden;
+        user-select: none;
+      }
+      figure img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        pointer-events: none;
+      }
+      #frame > [role="note"] {
+        position: absolute;
+        top: 13px;
+        padding: 6px 11px;
+        border-radius: 5px;
+        font-size: 13px;
+        font-weight: 550;
+        letter-spacing: 0.04em;
+        color: #fff;
+        background: #0e211fd9;
+        backdrop-filter: blur(4px);
+        display: flex;
+        gap: 7px;
+        align-items: center;
+        z-index: 4;
+        pointer-events: none;
+      }
+      #actual {
+        left: 13px;
+      }
+      #rendered {
+        right: 13px;
+      }
+      #frame > [role="note"]::before {
+        content: "";
+        display: block;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #e8b765;
+      }
+      #frame > #rendered::before {
+        background: #67d5c1;
+      }
+      #frame.overlay {
+        --maxh: 62vh;
+        display: block;
+        width: min(100%, calc(var(--ratio) * var(--maxh)));
+      }
+      .overlay #photo {
+        position: absolute;
+        inset: 0;
+        clip-path: inset(0 calc(100% - var(--cut)) 0 0);
+        z-index: 2;
+        background: #162724;
+      }
+      #handle {
+        position: absolute;
+        left: var(--cut);
+        top: 0;
+        height: 100%;
+        background: #fff;
+        width: 2px;
+        z-index: 3;
+        pointer-events: none;
+        transform: translateX(-50%);
+        filter: drop-shadow(0 0 3px #0007);
+      }
+      #handle svg {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 40px;
+        height: 40px;
+        padding: 8px;
+        color: #173631;
+        background: #fff;
+        border-radius: 50%;
+      }
+      #slider {
+        position: absolute;
+        z-index: 5;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: ew-resize;
+        touch-action: pan-y;
+      }
+      #slider:focus-visible + #handle svg {
+        outline: 3px solid #d78839;
+      }
+      #frame:not(.overlay) #slider,
+      #frame:not(.overlay) #handle {
+        display: none;
+      }
+      .missing {
+        display: none;
+      }
+      figure.empty img {
+        display: none;
+      }
+      figure.empty .missing {
+        display: block;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        color: #eee;
+        font-size: 14px;
+      }
+      #film {
+        display: flex;
+        overflow: auto;
+        gap: 9px;
+        padding: 5px 3px;
+        max-width: 100%;
+        scrollbar-width: thin;
+      }
+      .film-row {
+        margin-top: 10px;
+      }
+      #film button {
+        position: relative;
+        flex-shrink: 0;
+        border-radius: 5px;
+        outline-offset: 2px;
+      }
+      #film img {
+        width: 70px;
+        background: var(--dim);
+        height: 45px;
+        border-radius: 5px;
+        object-fit: cover;
+      }
+      #film span {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        padding: 2px 5px;
+        color: #fff;
+        background: #14211fcc;
+        font-size: 11px;
+        border-radius: 0 4px 0 4px;
+      }
+      #film button[aria-current="true"] {
+        outline: 2px solid var(--green);
+      }
+      #film button[aria-current="true"] span {
+        background: var(--green);
+      }
+      #film button:hover {
+        filter: brightness(1.13);
+      }
+      .film-row .hint {
+        flex-shrink: 0;
+      }
+      .info {
+        border-top: 1px solid var(--edge);
+        border-bottom: 1px solid var(--edge);
+        display: grid;
+        grid-template-columns: 1.16fr 1.04fr 1fr;
+        margin: 6px 0 35px;
+        padding: 22px 0 24px;
+      }
+      .info article {
+        min-width: 0;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+      }
+      .info article + article {
+        padding-left: clamp(18px, 2vw, 36px);
+        border-left: 1px solid var(--edge);
+      }
+      .info article:not(:last-child) {
+        padding-right: clamp(18px, 2vw, 36px);
+      }
+      .info h3 {
+        font-size: 14px;
+        margin: 0 0 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+      }
+      .info p {
+        font-size: 14px;
+      }
+      #score {
+        font:
+          13px ui-monospace,
+          Menlo,
+          monospace;
+        color: var(--muted);
+        margin-left: auto;
+      }
+      #decision,
+      #mode {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 5px;
+        padding: 1px 8px;
+        font-size: 12px;
+        font-weight: 550;
+        background: #f8e8d8;
+        color: var(--ochre);
+      }
+      #decision.pass,
+      #mode {
+        background: var(--soft);
+        color: #075349;
+      }
+      .info dt,
+      .info dd,
+      .license {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      dl {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 1px 10px;
+        margin-top: 6px;
+      }
+      dd {
+        font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+        letter-spacing: -0.025em;
+      }
+      #lens {
+        margin-left: auto;
+        font-size: 13px;
+        color: var(--muted);
+        font-weight: 400;
+      }
+      .photo-links {
+        flex-wrap: wrap;
+        gap: 4px 17px;
+        margin-top: 8px;
+        font-size: 13px;
+      }
+      #library {
+        scroll-margin: 20px;
+      }
+      .index-tools {
+        gap: 10px;
+      }
+      .search {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .search input {
+        border: 0;
+        background: transparent;
+        width: 100%;
+        min-width: 0;
+        outline: none;
+      }
+      .search:focus-within {
+        outline: 2px solid var(--green);
+      }
+      .search input:focus {
+        outline: none;
+      }
+      .search,
+      select {
+        font-size: 14px;
+        border: 1px solid #cad5ce;
+        background: #fff;
+        border-radius: 7px;
+        padding: 8px 11px;
+        height: 40px;
+      }
+      .search {
+        width: 220px;
+      }
+      #tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 24px 19px;
+        margin-top: 21px;
+      }
+      .tile {
+        display: block;
+        position: relative;
+        text-align: left;
+        width: 100%;
+        min-width: 0;
+        align-self: start;
+      }
+      .tile img {
+        display: block;
+        aspect-ratio: 1.74;
+        width: 100%;
+        object-fit: cover;
+        border-radius: 7px;
+        background: var(--dim);
+      }
+      .tile:hover img {
+        filter: brightness(1.07);
+      }
+      .tile[aria-current="true"] img {
+        outline: 3px solid var(--green);
+        outline-offset: 2px;
+      }
+      .tile[aria-current="true"] strong {
+        color: var(--green);
+      }
+      .tile strong {
+        font-size: 15px;
+        font-weight: 600;
+        display: block;
+        margin: 11px 0 4px;
+      }
+      .tile .meta {
+        font-size: 13px;
+        display: block;
+      }
+      .tile:not([aria-current="true"]) .tag {
+        display: none;
+      }
+      .tile .tag {
+        position: absolute;
+        top: 9px;
+        left: 10px;
+        background: var(--green);
+        color: white;
+        font-size: 12px;
+        border-radius: 4px;
+        padding: 4px 7px;
+      }
+      #noScenes {
+        padding-block: 42px;
+        text-align: center;
+        color: var(--muted);
+      }
+      footer {
+        margin-top: 42px;
+        padding: 18px 0 34px;
+        border-top: 1px solid var(--edge);
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.8;
+      }
+      footer button {
+        color: var(--green);
+        white-space: nowrap;
+      }
+      #empty {
+        padding-block: 65px;
+      }
+      #zoom {
+        max-width: none;
+        max-height: none;
+        width: 100vw;
+        height: 100dvh;
+        border: 0;
+        padding: 0 var(--pad);
+        background: #11201e;
+        color: #f5f7f3;
+      }
+      #zoom::backdrop {
+        background: #11201e;
+      }
+      #zoom .counter,
+      #zoom .hint,
+      #zoom .description {
+        color: #b5c7bf;
+      }
+      #zoom .icon:hover {
+        background: #26403b;
+        color: white;
+      }
+      #zoom #frame {
+        --maxh: calc(100dvh - 220px);
+      }
+      #zoom #film button[aria-current="true"] {
+        outline-color: #a6dece;
+      }
+      body:has(dialog[open]) {
+        overflow: hidden;
+      }
+      @media (min-width: 1550px) {
+        #tiles {
+          grid-template-columns: repeat(6, 1fr);
+        }
+      }
+      @media (max-width: 960px) {
+        .stat > span,
+        .film-row .hint {
+          display: none;
+        }
+        .info {
+          grid-template-columns: 1fr 1fr;
+        }
+        .info article + article {
+          border: 0;
+          padding: 0;
+        }
+        .info article:nth-child(2) {
+          padding-inline: 18px 0;
+          border-left: 1px solid var(--edge);
+        }
+        .info article:last-child {
+          grid-column: 1/-1;
+          margin-top: 18px;
+        }
+        .info h3 {
+          margin-bottom: 4px;
+        }
+        .info article:last-child p {
+          display: inline;
+          margin-right: 8px;
+        }
+        .heading {
+          gap: 9px;
+        }
+        .tools {
+          gap: 8px;
+        }
+        .switch button {
+          padding: 6px 10px;
+        }
+        .icon {
+          width: 36px;
+          height: 36px;
+        }
+      }
+      @media (max-width: 740px) {
+        :root {
+          --pad: 16px;
+        }
+        .top {
+          min-height: 60px;
+        }
+        .brand {
+          gap: 8px;
+        }
+        .brand strong {
+          font-size: 17px;
+        }
+        .brand span,
+        .brand .divider {
+          display: none;
+        }
+        .brand > svg {
+          width: 40px;
+        }
+        .jump {
+          padding: 8px 11px;
+          font-size: 13px;
+        }
+        #review {
+          padding-top: 18px;
+        }
+        .toolbar,
+        .index-head {
+          display: block;
+        }
+        .tools,
+        .index-tools {
+          margin-top: 12px;
+          justify-content: space-between;
+        }
+        .heading {
+          justify-content: space-between;
+        }
+        .counter {
+          font-size: 13px;
+        }
+        .switch button {
+          padding: 6px 11px;
+          font-size: 13px;
+        }
+        .tools svg {
+          width: 17px;
+          height: 17px;
+        }
+        .tools .divider {
+          display: none;
+        }
+        .tools > .icon {
+          margin-left: auto;
+        }
+        .description {
+          font-size: 14px;
+          line-height: 1.55;
+          margin-top: 12px;
+        }
+        #frame,
+        #frame.overlay {
+          margin-top: 13px;
+          --maxh: 62dvh;
+          border-radius: 6px;
+        }
+        #frame:not(.overlay) {
+          grid-template-columns: 1fr;
+          --maxh: 36dvh;
+          width: min(100%, calc(var(--ratio) * var(--maxh)));
+        }
+        #frame:not(.overlay) #rendered {
+          top: calc(50% + 10px);
+          right: auto;
+          left: 8px;
+        }
+        #frame > [role="note"] {
+          font-size: 12px;
+          padding: 4px 8px;
+          top: 8px;
+        }
+        #actual {
+          left: 8px;
+        }
+        #rendered {
+          right: 8px;
+        }
+        .info {
+          display: block;
+          margin-bottom: 24px;
+          padding: 15px 0;
+        }
+        .info article,
+        .info article:not(:last-child),
+        .info article:nth-child(2) {
+          padding: 0;
+          border: 0;
+        }
+        .info article + article {
+          margin-top: 17px;
+        }
+        #film {
+          gap: 8px;
+        }
+        #film img {
+          width: 59px;
+          height: 41px;
+        }
+        h2 {
+          font-size: 21px;
+        }
+        .index-tools label {
+          width: auto;
+          flex: 1;
+          min-width: 0;
+        }
+        .index-tools select {
+          max-width: 46%;
+        }
+        #tiles {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 19px 12px;
+          margin-top: 16px;
+        }
+        .tile strong {
+          font-size: 14px;
+          margin: 8px 0 2px;
+        }
+        .tile .meta {
+          font-size: 12px;
+        }
+        .tile .tag {
+          font-size: 11px;
+          top: 6px;
+          left: 6px;
+        }
+        #zoom #frame.overlay {
+          --maxh: calc(100dvh - 275px);
+        }
+        #zoom #frame:not(.overlay) {
+          --maxh: calc(50dvh - 138px);
+        }
+        footer.row {
+          align-items: flex-start;
+        }
+      }
+      @media (max-height: 550px) {
+        #zoom #film,
+        #zoom .description {
+          display: none;
+        }
+        #zoom #frame,
+        #zoom #frame.overlay {
+          --maxh: calc(100dvh - 150px);
+        }
+        #zoom #frame:not(.overlay) {
+          grid-template-columns: 1fr 1fr;
+          width: min(100%, calc(var(--ratio) * var(--maxh) * 2 + 4px));
+        }
+        #zoom #frame:not(.overlay) #rendered {
+          top: 8px;
+          left: auto;
+          right: 8px;
+        }
+      }
+    </style>
+    <script defer src="reviews.js"></script>
+    <script defer src="gallery.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="container top">
+        <div class="brand">
+          <svg aria-hidden="true" viewBox="0 0 58 44">
+            <path
+              d="M2 39h54M5 38V17h10v21m28 0V17h10v21M4 17h12m26 0h12M14 14h30M17 14v-4h4V7h4V5l4-2 4 2v2h4v3h4v4M17 15v23m24-23v23M21 38V25a8 8 0 0 1 16 0v13M8 38V26a2 2 0 0 1 4 0v12m34 0V26a2 2 0 0 1 4 0v12M23 11h12"
+            />
+          </svg>
+          <strong>厦门大学</strong><i class="divider"></i><span>实景对照图册</span>
+        </div>
+        <div class="stat">
+          <span id="totals"></span>
+          <button class="jump" id="browse">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg
+            >场景总览
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="container">
+      <section id="empty" hidden>
+        <h1>暂未载入对照记录</h1>
+        <p class="description">请确认目录中有 reviews.js 和两组对应的图片。</p>
+      </section>
+      <div id="content" hidden>
+        <div id="normal">
+          <section id="review" aria-label="逐张对照">
+            <div class="row toolbar">
+              <div class="heading" aria-live="polite">
+                <h1 id="title"></h1>
+                <span id="counter" class="counter"></span>
+              </div>
+              <div class="tools">
+                <div class="switch" role="group" aria-label="对照方式">
+                  <button id="pair">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M2 4h8v16H2zM14 4h8v16h-8z" /></svg
+                    >并排
+                  </button>
+                  <button id="wipe">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 2v20M8 5H2v14h6M16 5h6v14h-6M8 10l-2 2 2 2M16 10l2 2-2 2" /></svg
+                    >滑动
+                  </button>
+                </div>
+                <button id="expand" class="icon" title="放大对照" aria-label="放大对照">
+                  <svg aria-hidden="true" viewBox="0 0 24 24">
+                    <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />
+                  </svg>
+                </button>
+                <i class="divider"></i>
+                <div class="toolset">
+                  <button class="icon" id="prev" title="上一张（←）" aria-label="上一张">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                      <path d="M20 12H4m7-7-7 7 7 7" />
+                    </svg>
+                  </button>
+                  <button class="icon" id="next" title="下一张（→）" aria-label="下一张">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                      <path d="M4 12h16m-7-7 7 7-7 7" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <p class="description" id="description"></p>
+            <div id="frame">
+              <figure id="photo">
+                <img id="original" draggable="false" alt="" /><span class="missing"
+                  >实拍图未载入</span
+                >
+              </figure>
+              <figure>
+                <img id="game" draggable="false" alt="" /><span class="missing"
+                  >游戏截图未载入</span
+                >
+              </figure>
+              <span id="actual" role="note">实拍照片</span>
+              <span id="rendered" role="note">游戏截图</span>
+              <input
+                id="slider"
+                type="range"
+                min="0"
+                max="100"
+                value="50"
+                aria-label="调整实拍照片显示比例"
+              />
+              <span id="handle" aria-hidden="true"
+                ><svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" /></svg
+              ></span>
+            </div>
+            <div class="row film-row">
+              <div id="film" role="group" aria-label="当前场景的所有机位"></div>
+              <span class="hint" id="tip"></span>
+            </div>
+          </section>
+        </div>
+        <section class="info" aria-label="对照详情">
+          <article>
+            <h3>
+              验收记录 <span id="decision"></span
+              ><span id="score" title="结构相似性指数，数值仅用于辅助对照"></span>
+            </h3>
+            <p id="note"></p>
+          </article>
+          <article>
+            <h3>机位与光照 <span id="mode"></span><span id="lens"></span></h3>
+            <p id="light"></p>
+            <dl>
+              <dt>相机位置</dt>
+              <dd id="eye"></dd>
+              <dt>观察目标</dt>
+              <dd id="aim"></dd>
+            </dl>
+          </article>
+          <article>
+            <h3>照片来源 <span id="dimensions" class="meta"></span></h3>
+            <p id="credit"></p>
+            <div class="license" id="rights"></div>
+            <div class="photo-links">
+              <a id="source" target="_blank" rel="noopener noreferrer">来源网页</a>
+              <a id="openPhoto" target="_blank" rel="noopener noreferrer">本地实拍图</a>
+              <a id="openGame" target="_blank" rel="noopener noreferrer">本地游戏图</a>
+            </div>
+          </article>
+        </section>
+        <section id="library" aria-label="场景总览">
+          <div class="row index-head">
+            <div class="heading">
+              <h2>场景总览</h2>
+              <span id="count" class="counter" aria-live="polite"></span>
+            </div>
+            <div class="index-tools">
+              <label class="search"
+                ><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="10" cy="10" r="6.5" />
+                  <path d="M15 15l6 6" /></svg
+                ><input type="search" id="query" placeholder="搜索场景" aria-label="搜索场景"
+              /></label>
+              <select id="status" aria-label="按验收结果筛选">
+                <option value="all">全部结果</option>
+                <option value="failed">未通过</option>
+                <option value="passed">已通过</option>
+              </select>
+            </div>
+          </div>
+          <div id="tiles"></div>
+          <p id="noScenes" hidden>没有符合条件的场景。<button id="clear">清除筛选</button></p>
+        </section>
+        <footer class="row">
+          <span
+            >照片仅供实景对照，使用范围以各来源的授权为准。SSIM
+            为结构相似性指数，验收结果以逐图记录为准。</span
+          ><button id="back">返回对照 ↑</button>
+        </footer>
+      </div>
+    </main>
+    <dialog id="zoom" aria-label="放大对照"></dialog>
+  </body>
+</html>

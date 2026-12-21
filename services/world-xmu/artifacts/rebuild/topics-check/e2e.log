@@ -1,0 +1,17 @@
+
+Running 10 tests using 1 worker
+
+(node:61890) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 source-code/frontend-web-ux/tests/campus-camera.e2e.ts:6:1 › landmarks open registered cameras and save a clean photo without moving the player (4.7s)
+  ✓   2 source-code/frontend-web-ux/tests/campus-gates.e2e.ts:4:1 › 校门索引按名称、别名和片区检索，逐门定位并连接对应漫游入口 (4.9s)
+  ✓   3 source-code/frontend-web-ux/tests/campus-gates.e2e.ts:84:1 › 校门直达可复位、切回建筑白模和恢复专题 (2.0s)
+  ✓   4 source-code/frontend-web-ux/tests/campus-sandbox.e2e.ts:6:1 › Haiyun picks identify each estimated block without altering white-model IDs (2.7s)
+  ✓   5 source-code/frontend-web-ux/tests/campus-sandbox.e2e.ts:65:1 › the sandbox directory links every registered scene to its game bearing (6.8s)
+  ✓   6 source-code/frontend-web-ux/tests/campus-sandbox.e2e.ts:149:1 › landmark projections and labelled AI references switch on desktop (1.2s)
+  ✓   7 source-code/frontend-web-ux/tests/campus-topics.e2e.ts:22:1 › 专题定位独立于实景索引，复位可恢复视角和山体 (11.7s)
+  ✓   8 source-code/frontend-web-ux/tests/campus-topics.e2e.ts:138:1 › 东区临海专题可独立切换围墙图层，并直达穿楼通道 (3.9s)
+  ✓   9 source-code/frontend-web-ux/tests/campus-topics.e2e.ts:177:1 › 桌面直达专题后可以切换白模或返回全校鸟瞰 (1.4s)
+  ✓  10 source-code/frontend-web-ux/tests/campus.e2e.ts:3:1 › campus inspection preserves the view and identifies real OSM buildings (2.2s)
+
+  10 passed (44.0s)

@@ -1,0 +1,42 @@
+{
+  "file": "luxun.blend",
+  "blender": "4.5.18 LTS",
+  "scenes": [
+    {
+      "name": "Scene",
+      "render_engine": "CYCLES",
+      "frame_range": [
+        1,
+        250
+      ],
+      "fps": 24.0,
+      "pixels": [
+        1134,
+        1440
+      ],
+      "camera": "全像",
+      "markers": [],
+      "sequencer_enabled": false,
+      "media": [],
+      "mesh_objects": 71,
+      "hidden_mesh_objects": 0,
+      "whitebox_heights": {},
+      "whitebox_source_ids": 0,
+      "whitebox_holes": 0
+    }
+  ],
+  "datablock_faces": 88983,
+  "images": [
+    {
+      "name": "花岗岩 · 凿痕",
+      "status": "packed"
+    },
+    {
+      "name": "花岗岩 · 晶粒",
+      "status": "packed"
+    }
+  ],
+  "libraries": [],
+  "coverage": "Stored meshes before modifiers, not evaluated instances. Checks file images, libraries, movie and sound strips only.",
+  "missing": []
+}

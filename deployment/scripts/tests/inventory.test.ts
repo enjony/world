@@ -1,0 +1,43 @@
+import { expect, test } from "bun:test";
+import { readdirSync, realpathSync } from "node:fs";
+import { join } from "node:path";
+import { buildPlan, root } from "../inventory";
+
+test("all services are registered once and selected only by exact name", () => {
+  const folders = readdirSync(join(root, "services"), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
+    .map((entry) => entry.name);
+  const plan = buildPlan();
+  expect(plan.map((s) => s.name).sort()).toEqual(folders.sort());
+  expect(new Set(plan.map((s) => s.port)).size).toBe(plan.length);
+  expect(new Set(plan.map((s) => s.hostname)).size).toBe(plan.length);
+  for (const s of plan) expect(buildPlan(s.name)).toEqual([s]);
+  expect(() => buildPlan("../world-xmu")).toThrow("Unknown service");
+});
+
+test("each service has a local build, matching unit and enabled proxy to its own port", async () => {
+  const routing = join(root, "nginx-routing");
+  for (const service of buildPlan()) {
+    const pkg = await Bun.file(join(service.directory, "package.json")).json();
+    expect(pkg.name).toBe(service.name);
+    expect(pkg.scripts.build).toBeTruthy();
+    expect(pkg.scripts["build:dev"]).toBeTruthy();
+    expect(await Bun.file(join(service.directory, "bun.lock")).exists()).toBe(true);
+    const filename = join(routing, "nginx/sites-available", service.hostname);
+    expect(realpathSync(join(routing, "nginx/sites-enabled", service.hostname))).toBe(
+      realpathSync(filename),
+    );
+    const site = await Bun.file(filename).text();
+    expect(site).toContain("server_name " + service.hostname + ";");
+    expect(site).toContain("proxy_pass http://127.0.0.1:" + service.port + ";");
+    expect(site).toContain("return 308 " + service.origin + "$request_uri;");
+    const unit = await Bun.file(join(routing, "systemd", service.unit)).text();
+    expect(unit).toContain("Environment=HOST=127.0.0.1\n");
+    expect(unit).toContain("Environment=PORT=" + service.port + "\n");
+    expect(unit).toContain("_DATA_DIRECTORY=" + service.data + "\n");
+    expect(unit).toContain("WorkingDirectory=/srv/world/services/" + service.name + "\n");
+    expect(
+      await Bun.file(join(service.directory, "source-code/backend-service/index.ts")).exists(),
+    ).toBe(true);
+  }
+});

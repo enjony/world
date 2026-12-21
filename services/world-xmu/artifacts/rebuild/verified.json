@@ -1,0 +1,30 @@
+{
+  "osmWays": 224,
+  "passages": {
+    "1362798450": "群贤校门",
+    "560033609": "芙蓉隧道西口上盖 · 560033609"
+  },
+  "instances": 217405,
+  "photoCameras": 58,
+  "master": "0bd9b2df5fc77fc7b68b5bf442281a58a6f2c3d86b60ecb02659f72b9f7330be",
+  "layout": "297a59546ec5e3a5728f0796a156644af96d635ffab8127dc1a7004c55bef787",
+  "white": "ddc1a03e57ce22022ebc61a620b6d2a9bc4fa9ed7cd600ce193393e18d915f14",
+  "plates": {
+    "qunxian": "641840305c7b3ca63199ecf15107fe3dba4f51f8f5713a161343cc11b27e759d",
+    "songen": "3e410621ace73c5e26586ca6477abf33d6475ab02fddf3c39b3f13501715503e",
+    "jiannan": "b53c17dd03ccd5f03538b8a3a6a15534410e12f630734ed49201be5aa11733b5",
+    "danan": "5a82ec5e944b4e559c0b2f8811edd7a1474532d2f49d0324db2700c9eb1b812a",
+    "library": "6195414ef1d2165881561a9259d0b83a6cc36a9cb4f44f297fab8adcebc51835",
+    "furong": "efc52b5fdecbb2423e07adeb2bc43ada6320ebdb8018b15e8af0d390ebe8a7fa",
+    "art": "84ca92bec6db6b372e7222cae7d28b752e47554344030d99186175167845be14",
+    "law": "0b7df91ede72017c174bbb003a87777fe2d3643b1922ca4195a155ea6f772163",
+    "haiyun-teaching": "7309c3d11c7ff2d48bd28a2c3c1a768c784a8d563890957a5375d30ec259b323",
+    "haiyun-student": "f97ab93067ec97b6aaffa81a395fb982b4636a5bef689e00002d9d01f8795007",
+    "haiyun-staff": "28ee1ee94aa6beb95b06664b5f8f97cb7c45b6bec57abe9f8c7b45b77b1833c4",
+    "science": "3d8bbbf6d0336cac54d360ab2dc6c09c7bf7d901b5872f7f212ecfd4884c2c6a",
+    "ziqin": "cb92ed51405c739e8bf2c5cef2e2d1be413a30fc45833a88007c7de8951134d7",
+    "mingpei": "75a0ba2844c09e901de66b60af02283d1215e782b3befef8b3af72f4c8c82e94",
+    "pool": "b0a84ac6922edb626a4f2afa9747c94dfc2d64b3e853bd53f89ed83a3b9154b3"
+  },
+  "scope": "Model transfer, source IDs, photo guides, and decoded Blender plates only. No realism verdict."
+}

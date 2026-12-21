@@ -1,0 +1,33 @@
+{
+  "file": "hero.blend",
+  "blender": "4.5.18 LTS",
+  "scenes": [
+    {
+      "name": "Scene",
+      "render_engine": "CYCLES",
+      "frame_range": [
+        1,
+        31
+      ],
+      "fps": 30.0,
+      "pixels": [
+        560,
+        850
+      ],
+      "camera": "Camera",
+      "markers": [],
+      "sequencer_enabled": false,
+      "media": [],
+      "mesh_objects": 2,
+      "hidden_mesh_objects": 0,
+      "whitebox_heights": {},
+      "whitebox_source_ids": 0,
+      "whitebox_holes": 0
+    }
+  ],
+  "datablock_faces": 14097,
+  "images": [],
+  "libraries": [],
+  "coverage": "Stored meshes before modifiers, not evaluated instances. Checks file images, libraries, movie and sound strips only.",
+  "missing": []
+}

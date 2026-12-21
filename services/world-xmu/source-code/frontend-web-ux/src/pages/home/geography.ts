@@ -1,0 +1,136 @@
+import siming from "./siming.json" with { type: "json" };
+import { dockHeight } from "./training-dock";
+import layout from "../../../../../data/osm/white-layout.json" with { type: "json" };
+export type Pair = [number, number];
+export type Outline = Pair[];
+type Survey = {
+  land: Outline;
+  roads: [number, number, number, Outline][];
+  buildings: [number, number, Outline][];
+  buildingUses: Record<number, string>;
+  water: [number, Outline][];
+  waterHoles: Record<number, Outline[]>;
+  fields: [number, Outline][];
+  sand: Outline[];
+};
+// Imported from the saved Blender meshes. Streets keep their calibrated
+// grades, bridge widths and cut points to preserve routes and existing saves.
+export const map = { ...siming, ...layout } as unknown as Survey;
+export const furong = map.water.find(([id]) => id === 177695044)![1];
+export const reservoir = map.water.find(([id]) => id === 152570681)![1];
+export const lakeLevel = 41;
+// Ground, picking and flight keep references to the same outer rings.
+const islands = new Map<Outline, Outline[]>();
+for (const [id, ring] of map.water) {
+  const holes = map.waterHoles[id];
+  if (holes?.length) islands.set(ring, holes);
+}
+export function onIsland(ring: Outline, x: number, z: number, radius = 0) {
+  return (
+    islands
+      .get(ring)
+      ?.some(
+        (hole) => inside(hole, x, z) && (radius === 0 || edgeDistance(hole, x, z) >= radius),
+      ) ?? false
+  );
+}
+export const furongIslands = islands.get(furong) ?? [];
+export function span(points: Outline) {
+  const xs = points.map((p) => p[0]),
+    zs = points.map((p) => p[1]);
+  const x1 = Math.min(...xs),
+    x2 = Math.max(...xs),
+    z1 = Math.min(...zs),
+    z2 = Math.max(...zs);
+  return { x: (x1 + x2) / 2, z: (z1 + z2) / 2, w: x2 - x1, d: z2 - z1 };
+}
+export function inside(points: Outline, x: number, z: number) {
+  let hit = false,
+    prev = points[points.length - 1]!;
+  for (const cur of points) {
+    if (
+      cur[1] > z !== prev[1] > z &&
+      x < ((prev[0] - cur[0]) * (z - cur[1])) / (prev[1] - cur[1]) + cur[0]
+    )
+      hit = !hit;
+    prev = cur;
+  }
+  return hit;
+}
+export function distanceToSegment(x: number, z: number, a: Pair, b: Pair) {
+  const dx = b[0] - a[0],
+    dz = b[1] - a[1];
+  const u = Math.max(
+    0,
+    Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1)),
+  );
+  const ex = x - a[0] - u * dx,
+    ez = z - a[1] - u * dz;
+  return Math.sqrt(ex * ex + ez * ez);
+}
+export function edgeDistance(points: Outline, x: number, z: number) {
+  let best = Infinity,
+    prev = points[points.length - 1]!;
+  for (const cur of points) {
+    best = Math.min(best, distanceToSegment(x, z, prev, cur));
+    prev = cur;
+  }
+  return best;
+}
+// Match the three rendered water planes in atmosphere.ts. Ornamental ponds
+// keep their original solid banks. Never treat the map's edge as a shore.
+const waters = [
+  { outline: furong, level: 0.013, ...span(furong) },
+  { outline: reservoir, level: lakeLevel + 0.018, ...span(reservoir) },
+];
+export function waterHeight(x: number, z: number) {
+  if (dockHeight(x, z) !== undefined) return;
+  for (const lake of waters) {
+    if (
+      Math.abs(x - lake.x) <= lake.w / 2 &&
+      Math.abs(z - lake.z) <= lake.d / 2 &&
+      inside(lake.outline, x, z) &&
+      !onIsland(lake.outline, x, z)
+    )
+      return lake.level;
+  }
+  return inside(map.land, x, z) ? undefined : -0.15;
+}
+
+// Match the shifted coastal viaducts in scenery.ts. Boats can pass beneath
+// the spans but a vertical descent from above must not cross the deck.
+const spans = map.roads
+  .filter(([, , elevated]) => elevated)
+  .map(([id, w, , path]) => {
+    const points: Outline =
+      id === 152446094 || id === 152446096
+        ? path.map(([x, z]) => [
+            x,
+            z + 12 * Math.max(0, Math.min(1, (x + 350) / 38, (-248 - x) / 24)),
+          ])
+        : path;
+    return { points, radius: w / 2 + 1, ...span(points) };
+  });
+export function underBridge(x: number, z: number) {
+  for (const bridge of spans) {
+    if (
+      Math.abs(x - bridge.x) > bridge.w / 2 + bridge.radius ||
+      Math.abs(z - bridge.z) > bridge.d / 2 + bridge.radius
+    )
+      continue;
+    for (let i = 1; i < bridge.points.length; i++)
+      if (distanceToSegment(x, z, bridge.points[i - 1]!, bridge.points[i]!) < bridge.radius)
+        return true;
+  }
+  return false;
+}
+export const spawn = {
+  player: { x: -763.11, z: -518.05, yaw: 1.972 },
+  car: { x: -759.92, z: -514.71, yaw: 1.972 },
+};
+
+import { standHeight } from "./shangxian";
+import { artsHeight } from "./arts-plan";
+export function elevation(x: number, z: number) {
+  return x > 410 && x < 510 && z > 370 && z < 410 ? artsHeight(x, z) : standHeight(x, z);
+}

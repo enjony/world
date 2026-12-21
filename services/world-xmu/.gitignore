@@ -1,0 +1,30 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.DS_Store
+not-code/runtime/
+.env
+__pycache__/
+
+# Retain checked model inputs, reports and the captures linked from documentation.
+# Scratch renders, prior runs, alternate edits and local progress stay on disk.
+/artifacts/*
+!/artifacts/flight/
+!/artifacts/rebuild/
+/artifacts/rebuild/*
+!/artifacts/rebuild/*.json
+!/artifacts/rebuild/photo-comparison.jpg
+!/artifacts/rebuild/baicheng-gate/
+!/artifacts/rebuild/east-neighbors/
+!/artifacts/rebuild/gates-check/
+!/artifacts/rebuild/shangxian-walk/
+!/artifacts/rebuild/topics-check/
+!/artifacts/rebuild/astra/
+!/artifacts/rebuild/gates-check/e2e.log
+!/artifacts/rebuild/shangxian-walk/e2e.log
+!/artifacts/rebuild/topics-check/e2e.log
+/artifacts/rebuild/astra/*/
+!/artifacts/rebuild/astra/native/
+/artifacts/rebuild/astra/blender-mcp*.json
+/artifacts/**/.last-run.json

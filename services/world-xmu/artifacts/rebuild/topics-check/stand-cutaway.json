@@ -1,0 +1,30 @@
+{
+  "roi": [
+    886,
+    388,
+    1110,
+    549
+  ],
+  "frames": {
+    "normal": {
+      "file": "stand-normal.png",
+      "sha256": "9829b9db650cd63c2ae20987ef2477594353ea9989b8d1757c6538d138370939",
+      "greenPixels": 3995
+    },
+    "section": {
+      "file": "stand-section.png",
+      "sha256": "21b012036591c94355663e46d43f70908bd4b88ec6da9cafd0f529e6941c40ea",
+      "greenPixels": 3995
+    },
+    "bare": {
+      "file": "stand-bare.png",
+      "sha256": "9f0ca0dd2df6fc98e88f1ad72fa64453607b782896f7d8a3088e82b74bfb97cb",
+      "greenPixels": 0
+    },
+    "restore": {
+      "file": "stand-restore.png",
+      "sha256": "be090b55a6db466ef212b6c0f647069726ef5b6508b0863f67945e521cf644ce",
+      "greenPixels": 3995
+    }
+  }
+}

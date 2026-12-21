@@ -1,0 +1,4 @@
+* text=auto eol=lf
+
+# Nginx enabled-site links point to files, including Linux paths absent on Windows.
+nginx-routing/nginx/sites-enabled/* symlink=file

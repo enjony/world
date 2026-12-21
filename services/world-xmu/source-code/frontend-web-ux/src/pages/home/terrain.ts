@@ -1,0 +1,117 @@
+import { grades } from "./grades";
+import { grid } from "./relief";
+import { noise } from "./noise";
+import * as T from "three";
+import { map, span, type Outline, type Pair } from "./geography";
+import type { Game } from "./game";
+
+export function surface(p: Outline, holes: Outline[] = []) {
+  const points = (ring: Outline) => ring.map(([x, z]) => new T.Vector2(x, -z));
+  const shape = new T.Shape(points(p));
+  for (const ring of holes) shape.holes.push(new T.Path(points(ring)));
+  return new T.ShapeGeometry(shape).rotateX(-Math.PI / 2);
+}
+export function walls(game: Game, outline: Outline, height: number) {
+  game.obstacles.push({ ...span(outline), height, outline });
+}
+export function ground(scene: T.Scene, game: Game, high: boolean) {
+  const add = (p: Outline, y: number, color: string, holes?: Outline[]) => {
+    const mesh = new T.Mesh(surface(p, holes), terrainMaterial(color));
+    mesh.userData.ground = true;
+    mesh.position.y = y;
+    mesh.receiveShadow = true;
+    scene.add(mesh);
+  };
+  // Continue the coast beyond the playable polygon so its survey cut line
+  // does not become an artificial straight cliff in aerial views.
+  const horizon: Outline = [
+    [163, 856],
+    [309, 997],
+    [464, 1057],
+    [667, 991],
+    [849, 1021],
+    [1128, 1188],
+    [1481, 1168],
+    [1717, 1036],
+    [2081, 1081],
+    [2850, 1322],
+    [3850, 2170],
+    [3850, -3500],
+    [-3890, -3500],
+    [-3890, -1909],
+    [-2515, -985],
+  ];
+  const shoreline = [...map.land.slice(0, -4), ...horizon];
+  const land = new T.Shape(shoreline.map(([x, z]) => new T.Vector2(x, -z)));
+  const { x, z, step, cols, rows } = grid;
+  const east = x + cols * step,
+    south = z + rows * step;
+  land.holes.push(
+    new T.Path([
+      new T.Vector2(x, -z),
+      new T.Vector2(x, -south),
+      new T.Vector2(east, -south),
+      new T.Vector2(east, -z),
+    ]),
+  );
+  const grass = terrainMaterial("#839b52");
+  const plain = new T.Mesh(new T.ShapeGeometry(land).rotateX(-Math.PI / 2), grass);
+  plain.position.y = -0.062;
+  plain.receiveShadow = plain.userData.ground = true;
+  scene.add(plain);
+  grades(scene, grass, high);
+  for (const p of map.sand) add(p, -0.04, "#cfb487");
+  for (const [id, p] of map.water) {
+    const islands = map.waterHoles[id] ?? [];
+    if (id !== 177695044 && id !== 152570681) add(p, -0.02, "#378481", islands);
+    for (const island of islands) add(island, 0, "#839b52");
+    walls(game, p, 0.01);
+  }
+  for (const [, p] of map.fields) add(p, 0.012, "#49783b");
+}
+export function segments(
+  p: Outline,
+  callback: (x: number, z: number, len: number, angle: number, a: Pair, b: Pair) => void,
+) {
+  for (let i = 1; i < p.length; i++) {
+    const a = p[i - 1]!,
+      b = p[i]!,
+      dx = b[0] - a[0],
+      dz = b[1] - a[1];
+    callback((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.hypot(dx, dz), Math.atan2(-dz, dx), a, b);
+  }
+}
+// Grain and mowing bands break up large stretches of lawn and the athletics pitch.
+function terrainMaterial(color: string) {
+  const mat = new T.MeshLambertMaterial({ color });
+  mat.userData.surface = color === "#839b52" ? "grass" : color === "#cfb487" ? "sand" : "";
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.grain = { value: noise };
+    shader.vertexShader =
+      "varying vec2 lawn;\n" +
+      shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        `
+ #include <begin_vertex>
+ lawn=position.xz;
+ `,
+      );
+    shader.fragmentShader =
+      "varying vec2 lawn; uniform sampler2D grain;\n" +
+      shader.fragmentShader.replace(
+        "#include <color_fragment>",
+        `
+ #include <color_fragment>
+ float shade=texture2D(grain,lawn*.00065).r;
+ float blades=texture2D(grain,lawn*.17).r;
+ float variation=texture2D(grain,lawn*.006).r;
+ float loam=texture2D(grain,lawn*.00023).r;
+ float dry=smoothstep(.53,.85,loam*.37+shade*.26+variation*.37);
+ diffuseColor.rgb*=.27+.47*shade+.46*blades+.36*variation;
+ if(diffuseColor.g>1.23*diffuseColor.r)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.28,.196,.083),dry*.68);
+ if(diffuseColor.g>1.8*diffuseColor.r)diffuseColor.rgb*=.9+.1*step(0.,cos((lawn.x*.981+lawn.y*.193)*.58));
+ `,
+      );
+  };
+  return mat;
+}

@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f9faf7" />
+    <title>校园全景沙盘 · 厦门大学思明校区</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="/src/campus/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <path d="m3 18 9-4 8-8 8 8 9 4M5 20h30M9 20v12m7-12v12m8-12v12m7-12v12M4 33h32M17 14h6" />
+        </svg>
+        <span>厦门大学<small>思明校区 · 全景沙盘</small></span>
+      </h1>
+      <nav aria-label="模型">
+        <button id="color" aria-pressed="false">全景沙盘</button>
+        <button id="white" aria-pressed="true">建筑白模</button>
+      </nav>
+      <a href="/">返回游戏 ↗</a>
+    </header>
+    <main>
+      <canvas id="viewer" aria-label="思明校区三维模型"></canvas>
+      <div id="markers" role="group" aria-label="校园区域" inert></div>
+      <div class="views panel">
+        <button id="overview">全校鸟瞰</button>
+        <button id="plan">垂直俯视</button>
+        <button id="lake">芙蓉湖</button>
+      </div>
+      <div class="pickers">
+        <button class="panel" id="browse" aria-haspopup="dialog" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10" cy="10" r="7" />
+            <path d="m15 15 6 6" />
+          </svg>
+          <span id="sceneCount">实景索引</span>
+        </button>
+        <select id="places" class="panel" aria-label="重点建筑" disabled>
+          <option value="">重点建筑</option>
+        </select>
+        <select id="topics" class="panel" aria-label="专题定位" disabled>
+          <option value="">专题定位</option>
+        </select>
+        <button
+          id="gateBrowse"
+          class="panel"
+          aria-haspopup="dialog"
+          aria-controls="gateDirectory"
+          disabled
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 20h20M4 20V8m16 12V8M2 8h20L12 3zM8 20v-5a4 4 0 0 1 8 0v5" />
+          </svg>
+          校门索引
+        </button>
+      </div>
+      <dialog id="gateDirectory" aria-labelledby="gateTitle">
+        <form method="dialog">
+          <strong id="gateTitle">校门索引</strong>
+          <button aria-label="关闭校门索引">×</button>
+        </form>
+        <div class="filters">
+          <input
+            type="search"
+            id="gateSearch"
+            placeholder="搜索校门、别名或片区"
+            aria-label="搜索校门、别名或片区"
+            autofocus
+          />
+        </div>
+        <p id="gateResults" role="status"></p>
+        <div id="gateList"></div>
+      </dialog>
+      <dialog id="directory" aria-labelledby="directoryTitle">
+        <form method="dialog">
+          <strong id="directoryTitle">实景索引</strong>
+          <button aria-label="关闭实景索引">×</button>
+        </form>
+        <div class="filters">
+          <input
+            type="search"
+            id="search"
+            placeholder="搜索场景或区域"
+            aria-label="搜索场景或区域"
+            autofocus
+          />
+          <select id="area" aria-label="场景区域">
+            <option value="">全部区域</option>
+          </select>
+          <select id="category" aria-label="场景类别">
+            <option value="">全部类别</option>
+          </select>
+        </div>
+        <p id="results" role="status"></p>
+        <div id="scenes"></div>
+      </dialog>
+      <button id="north" class="panel" aria-label="朝北" title="朝北">
+        <svg viewBox="0 0 36 44" aria-hidden="true">
+          <path d="M15 11V3l6 8V3" stroke="currentColor" fill="none" stroke-width="1.6" />
+          <path d="M18 14 7 38l11-6z" fill="#c4573c" />
+          <path d="M18 14 29 38l-11-6z" fill="currentColor" />
+        </svg>
+      </button>
+      <button id="trees" class="panel layer" aria-pressed="true" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2 6 10h3l-5 7h16l-5-7h3zM12 17v5" />
+        </svg>
+        植被
+      </button>
+      <button id="cutaway" class="panel layer" aria-pressed="false" title="剖开山体" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 6 2 19h7zm6 3 7 10h-7zM12 3v4m0 4v3m0 4v3" />
+        </svg>
+        <span>剖开山体</span>
+      </button>
+      <button id="labels" class="panel layer" aria-pressed="true" title="全景区域标注" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+          <circle cx="12" cy="10" r="3" />
+        </svg>
+        区域标注
+      </button>
+      <button
+        id="perimeter"
+        class="panel layer"
+        aria-pressed="true"
+        title="园区围墙（位置为估算）"
+        hidden
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2 5h20v14H2zM2 12h20M8 5v7m8-7v7m-4 0v7" />
+        </svg>
+        围墙
+      </button>
+      <section class="panel" aria-live="polite">
+        <div id="summary">
+          <strong id="count">建筑轮廓</strong>
+          <p id="tip">点选建筑查看白模信息</p>
+        </div>
+        <div id="detail" hidden>
+          <button id="close" aria-label="取消选择">×</button>
+          <strong id="name"></strong>
+          <div id="gateInfo" hidden>
+            <p id="gateMeta"></p>
+            <p id="gateNote"></p>
+          </div>
+          <div id="topicInfo" hidden>
+            <p id="topicNote"></p>
+            <a id="topicSource" target="_blank" rel="noreferrer"></a>
+          </div>
+          <dl id="attributes">
+            <dt>OSM ID</dt>
+            <dd id="osm"></dd>
+            <dt>白模高度</dt>
+            <dd id="height"></dd>
+            <dt>轮廓来源</dt>
+            <dd id="source"></dd>
+          </dl>
+          <dl id="estimate" hidden>
+            <dt>模型序号</dt>
+            <dd id="serial"></dd>
+            <dt>估算面宽 × 进深</dt>
+            <dd id="dimensions"></dd>
+            <dt>估算依据</dt>
+            <dd>校园示意图、实景与道路</dd>
+            <dd class="notice">编号按楼群内的模型顺序排列，实际楼号与尺寸未经测绘核验。</dd>
+          </dl>
+          <div id="angles" hidden>
+            <button id="previous" aria-label="上一机位">‹</button>
+            <span id="angle"></span>
+            <button id="next" aria-label="下一机位">›</button>
+          </div>
+          <button id="sheet" hidden>正交三视图 · 即梦 AI 参考</button>
+          <div class="actions">
+            <button id="focus">聚焦建筑</button>
+            <a id="photo" hidden target="_blank" rel="noopener">游戏取景 ↗</a>
+          </div>
+        </div>
+      </section>
+      <dialog id="projection" aria-labelledby="title">
+        <form method="dialog">
+          <strong id="title"></strong><button aria-label="关闭图纸">×</button>
+        </form>
+        <div class="references">
+          <button id="blender" aria-pressed="true">Blender 正交三视图</button>
+          <button id="seedream" aria-pressed="false">即梦 AI 辅助参考</button>
+        </div>
+        <img id="picture" alt="建筑正交三视图" />
+        <p id="caption"></p>
+      </dialog>
+      <div class="zoom panel">
+        <button id="plus" aria-label="放大">+</button>
+        <button id="minus" aria-label="缩小">−</button>
+      </div>
+      <div id="status" role="status" class="panel">正在载入建筑白模…</div>
+      <footer>
+        <div>
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer"
+            >© OpenStreetMap contributors</a
+          >
+          · <a download href="/assets/osm-siming.json">地图数据</a>
+        </div>
+        <span class="mouse">拖动旋转　右键平移　滚轮缩放</span>
+        <span class="touch">单指旋转　双指平移或缩放</span>
+        <span id="scale"></span>
+      </footer>
+    </main>
+    <script type="module" src="/src/campus/main.ts"></script>
+  </body>
+</html>

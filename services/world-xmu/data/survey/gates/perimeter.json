@@ -1,0 +1,380 @@
+{
+  "scope": "五个片区共用十一条开放折线。主校区、海滨、教学区沿内部道路衔接。教学园接已有门廊翼墙。学生公寓与教工区在北区门内侧另有一道内部界线。未标注围墙的山地段结合地形与道路估绘。用于本场景，无地籍、权属或实际开放状态含义。",
+  "units": "米，游戏 +X 向东，+Z 向南。开放折线不额外闭合。access 的 yaw 绕游戏 Y 轴，前向向量为 [sin(yaw),cos(yaw)]。",
+  "map": "real-world/maps/思明校区官方地图.png",
+  "imagery": "location-sources.json",
+  "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright (ODbL 1.0)",
+  "sources": {
+    "main": "OSM 154986493，校图凌云、水库、129281220 连接海滨的内部道路。山道 1240889779 与 152570618 把 1653819636 闸门接入模型边界，归属待核。",
+    "haibin": "OSM 1585404111、1574868129，东区墙沿名仕御园 1355171984 西侧，避开住宅组团。海滨门沿 166300027，东区门沿 127162244。",
+    "haiyun": "OSM 1574868130、127162296，北侧按教学园新建组团航片向北延伸，门廊两段自带墙体保留。",
+    "apartments": "OSM 1587393253、1080160243，按宿舍模型外缘、芙蓉隧道东口和既有门楼修正。双塔前院向西侧接道路，围墙两端收于 17 号楼角，避免截断前坪。",
+    "staff": "OSM 1587334090、127162568。北区门按实拍、弯道和六栋教工楼位置估算。最北段随球场外缘修正，北区门内侧步道穿过 1、2 号楼间隙。"
+  },
+  "code": {
+    "source-code/frontend-web-ux/src/pages/home/gates.ts": "3e2abb1d5804916f29cbfeb032eac2bf78692654ba7ea8e079cd7ce0d257d3b3",
+    "source-code/frontend-web-ux/src/pages/home/east-plan.ts": "b7ad1e36acbff9e56db134ea0f9ad20813a378b8f361fa4673f822e0c37a641d",
+    "source-code/frontend-web-ux/src/pages/home/perimeter-lines.ts": "e031edc2c969592b0989a255933b6d18cf78bd62faa7885dfaaab5bed23a2525",
+    "source-code/frontend-web-ux/src/pages/home/perimeter.ts": "4a26c83cce1d1c26557f0b2cb06365908d0a3842b042b59e887cc2ebd302aed9"
+  },
+  "geometry": "perimeter-lines.ts 提供节点。perimeter.ts 以实际岗亭和翼墙边缘裁出开口。支路门禁是推定的场景通行设施，不计作实地确认的独立校门。",
+  "lineCount": 11,
+  "uncutLengthM": 9992.116,
+  "runCount": 262,
+  "builtLengthM": 9630.482,
+  "collisionPanelsWithAccessPosts": 2534,
+  "lines": [
+    {
+      "name": "思明西南段",
+      "source": "OSM 154986493、129281220，校图群贤至白城",
+      "vertices": 70,
+      "builtLengthM": 1712.487
+    },
+    {
+      "name": "思明凌云段",
+      "source": "OSM 154986493、1240889779，校图凌云与水库山侧估线",
+      "vertices": 51,
+      "builtLengthM": 2400.057
+    },
+    {
+      "name": "海滨与东区南段",
+      "source": "OSM 1585404111、1574868129，海滨及东区校门，名仕御园 1355171984",
+      "vertices": 20,
+      "builtLengthM": 1096.613
+    },
+    {
+      "name": "海滨北段",
+      "source": "OSM 1585404111、127162282，凌云隧道外侧估线",
+      "vertices": 16,
+      "builtLengthM": 698.514
+    },
+    {
+      "name": "海韵教学园南段",
+      "source": "OSM 1574868130 西南界，接已有门廊侧墙",
+      "vertices": 9,
+      "builtLengthM": 548.939
+    },
+    {
+      "name": "海韵教学园北段",
+      "source": "OSM 1574868130、479151595 及北侧航片新楼估线",
+      "vertices": 8,
+      "builtLengthM": 493.636
+    },
+    {
+      "name": "学生公寓西南段",
+      "source": "OSM 1587393253、1080160243，按住宿楼、广场与双门定位",
+      "vertices": 33,
+      "builtLengthM": 972.727
+    },
+    {
+      "name": "学生公寓南院",
+      "source": "OSM 1080160243，沿公寓 17 号楼西侧山墙接至南院",
+      "vertices": 5,
+      "builtLengthM": 101.7
+    },
+    {
+      "name": "学生公寓东段",
+      "source": "OSM 1080160243、127162568 东侧道路及住宿楼估线",
+      "vertices": 13,
+      "builtLengthM": 385.361
+    },
+    {
+      "name": "海韵教工住宅",
+      "source": "OSM 1587334090，按六栋教工楼和运动场外缘调整",
+      "vertices": 26,
+      "builtLengthM": 1198.68
+    },
+    {
+      "name": "海韵北区东侧连接",
+      "source": "OSM 127162568，北区门与公寓区之间估线",
+      "vertices": 3,
+      "builtLengthM": 21.767
+    }
+  ],
+  "verification": "在浏览器调用 buildWorld(scene,game,true) 采集游戏障碍的实际平面多边形。gapM 为两侧完整门组碰撞面和外墙的最短距离。sideClearanceM 为 locations.json 指定路径或支路正反四米中轴至最近障碍的距离。比较游戏地表道路中心线与墙面，剔除桥梁和隧道。芙蓉隧道与墙线平面交于 (214.5,-145.45)，游戏地下通行按隧道内壁单独判断。",
+  "intersections": {
+    "otherObstacles": 0,
+    "fields": 0,
+    "fieldCount": 32,
+    "surfaceRoadCenters": []
+  },
+  "gates": [
+    {
+      "id": "danan",
+      "name": "大南校门",
+      "gapM": [
+        0.0,
+        0.0
+      ],
+      "sideClearanceM": 3.88
+    },
+    {
+      "id": "qunxian",
+      "name": "群贤校门",
+      "gapM": [
+        0.0,
+        0.0
+      ],
+      "sideClearanceM": 5.8
+    },
+    {
+      "id": "south",
+      "name": "厦大南门",
+      "gapM": [
+        0.0,
+        0.0
+      ],
+      "sideClearanceM": 2.23
+    },
+    {
+      "id": "daxue",
+      "name": "大学路校门",
+      "gapM": [
+        0.0,
+        0.0
+      ],
+      "sideClearanceM": 2.31
+    },
+    {
+      "id": "baicheng",
+      "name": "白城校门",
+      "gapM": [
+        0.0,
+        0.0
+      ],
+      "sideClearanceM": 3.69
+    },
+    {
+      "id": "haibin",
+      "name": "海滨校门",
+      "gapM": [
+        0.0,
+        0.0
+      ],
+      "sideClearanceM": 3.74
+    },
+    {
+      "id": "dongqu",
+      "name": "东区校门",
+      "gapM": [
+        0.0,
+        0.0
+      ],
+      "sideClearanceM": 3.45
+    },
+    {
+      "id": "haiyun",
+      "name": "海韵园东侧主门",
+      "gapM": [
+        0.0,
+        0.0
+      ],
+      "sideClearanceM": 4.2
+    },
+    {
+      "id": "apartments",
+      "name": "学生公寓主入口",
+      "gapM": [
+        0.0,
+        0.0
+      ],
+      "sideClearanceM": 2.4
+    },
+    {
+      "id": "apartments-west",
+      "name": "学生公寓西门",
+      "gapM": [
+        0.0,
+        0.0
+      ],
+      "sideClearanceM": 3.94
+    },
+    {
+      "id": "north",
+      "name": "海韵北区门",
+      "gapM": [
+        0.0,
+        0.0
+      ],
+      "sideClearanceM": 2.21
+    },
+    {
+      "id": "hill",
+      "name": "山道闸门",
+      "gapM": [
+        0.0,
+        0.0
+      ],
+      "sideClearanceM": 1.42
+    }
+  ],
+  "access": [
+    {
+      "name": "后山步道",
+      "x": -262.48,
+      "z": -705.54,
+      "yaw": -1.82304,
+      "width": 3.4,
+      "source": "OSM 253932785",
+      "gapM": [
+        0.0,
+        0.0
+      ],
+      "sideClearanceM": 1.08
+    },
+    {
+      "name": "公寓东南路",
+      "x": 1162.53,
+      "z": -167.22,
+      "yaw": 1.2405,
+      "width": 13,
+      "source": "OSM 308027980",
+      "gapM": [
+        0.0,
+        0.0
+      ],
+      "sideClearanceM": 5.88
+    },
+    {
+      "name": "大学路支路",
+      "x": -926.45,
+      "z": 106.97,
+      "yaw": -0.3565,
+      "width": 7.8,
+      "source": "OSM 425103825",
+      "gapM": [
+        0.0,
+        0.0
+      ],
+      "sideClearanceM": 3.28
+    },
+    {
+      "name": "白城沿街步道",
+      "x": -302.32,
+      "z": 150.15,
+      "yaw": -1.40815,
+      "width": 3.6,
+      "source": "OSM 1319648334",
+      "gapM": [
+        0.0,
+        0.0
+      ],
+      "sideClearanceM": 1.18
+    },
+    {
+      "name": "公寓东北路",
+      "x": 1205.41,
+      "z": -369.9,
+      "yaw": 2.11645,
+      "width": 12,
+      "source": "OSM 1499069542",
+      "gapM": [
+        0.0,
+        0.0
+      ],
+      "sideClearanceM": 5.38
+    },
+    {
+      "name": "公寓东路",
+      "x": 1236.27,
+      "z": -273.89,
+      "yaw": 1.4029,
+      "width": 10.5,
+      "source": "OSM 1585404114",
+      "gapM": [
+        0.0,
+        0.0
+      ],
+      "sideClearanceM": 4.64
+    },
+    {
+      "name": "公寓西南步道",
+      "x": 840.14,
+      "z": -177.29,
+      "yaw": -2.03444,
+      "width": 6,
+      "source": "eastPaths[0]",
+      "gapM": [
+        0.0,
+        0.0
+      ],
+      "sideClearanceM": 1.81
+    },
+    {
+      "name": "公寓西北步道",
+      "x": 841.16,
+      "z": -215.6,
+      "yaw": -0.39479,
+      "width": 6,
+      "source": "eastPaths[1]",
+      "gapM": [
+        0.0,
+        0.0
+      ],
+      "sideClearanceM": 2.38
+    },
+    {
+      "name": "教工区内部步道",
+      "x": 1047.34,
+      "z": -473.61,
+      "yaw": -1.13839,
+      "width": 6,
+      "source": "eastPaths[2]",
+      "gapM": [
+        0.0,
+        0.0
+      ],
+      "sideClearanceM": 2.38
+    }
+  ],
+  "apartmentPlaza": {
+    "gateId": "apartments",
+    "localFreeRectUV": [
+      -22.8,
+      1.2,
+      22.8,
+      20
+    ],
+    "wallContacts": 0,
+    "axisV": [
+      -17,
+      30
+    ],
+    "axisClearanceM": 2.4,
+    "block17CornerDistanceM": [
+      0.0494,
+      0.0585
+    ]
+  },
+  "staffPath": {
+    "vertices": 21,
+    "lengthM": 773.6,
+    "sideClearanceM": 2.2
+  },
+  "artsWalk": {
+    "lineXZ": [
+      [
+        460.20903098507426,
+        423.5644555348465
+      ],
+      [
+        521.1265775670901,
+        426.7350262134378
+      ],
+      [
+        536.9,
+        446.3
+      ],
+      [
+        542.4,
+        452
+      ],
+      [
+        542.9,
+        476.5
+      ]
+    ],
+    "sideClearanceM": 0.97,
+    "note": "楼下通行按现场描述、停车坪和东向挑檐估位。OSM 1486350758 仅描述外轮廓。"
+  }
+}

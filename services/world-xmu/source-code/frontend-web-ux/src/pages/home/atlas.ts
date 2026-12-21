@@ -1,0 +1,222 @@
+import {
+  residencePlan,
+  staffPlan,
+  academics,
+  coastalHousing,
+  blockOutline,
+  eastPaths,
+} from "./east-plan";
+import { terrainHeight, grid } from "./relief";
+import { map, type Outline } from "./geography";
+import { distance, Game, stops, type Point } from "./game";
+export const centerOfMap = { x: -280, z: -135 };
+export const mapScale = 0.19;
+const pinRadius = 8;
+
+export function mapSelection(canvas: HTMLCanvasElement, e: MouseEvent, g: Game) {
+  const rect = canvas.getBoundingClientRect();
+  const left = e.clientX - rect.left - canvas.clientLeft;
+  const top = e.clientY - rect.top - canvas.clientTop;
+  const point = {
+    x:
+      centerOfMap.x +
+      ((left / (rect.width - 2 * canvas.clientLeft) - 0.5) * canvas.width) / mapScale,
+    z:
+      centerOfMap.z +
+      ((top / (rect.height - 2 * canvas.clientTop) - 0.5) * canvas.height) / mapScale,
+  };
+  let id = -1;
+  let nearest = pinRadius - 0.5;
+  stops.forEach((stop, i) => {
+    const d = distance(stop, point) * mapScale;
+    if (d <= nearest) {
+      nearest = d;
+      id = i;
+    }
+  });
+  const carDistance = distance(g.car, point) * mapScale;
+  if (!g.driving && carDistance < nearest && carDistance <= 11) return { point: g.car, id: -1 };
+  return { point, id };
+}
+
+export function previewTravel(canvas: HTMLCanvasElement, g: Game) {
+  const hint = document.getElementById("travelPreview")!;
+  canvas.onpointermove = (e) => {
+    if (e.pointerType !== "mouse") return;
+    const { point, id } = mapSelection(canvas, e, g);
+    const place = stops[id];
+    const meters = Math.round(distance(g.subject, place ?? point));
+    const label = place
+      ? "传送到" + place.name
+      : point === g.car
+        ? "回到车旁"
+        : g.solid(point.x, point.z, g.driving ? 1.05 : 0.34)
+          ? "寻找附近安全落点"
+          : "传送到这里";
+    hint.textContent = label + " · " + meters + " 米";
+    hint.hidden = false;
+    hint.style.left =
+      Math.max(8, Math.min(innerWidth - hint.offsetWidth - 8, e.clientX - hint.offsetWidth / 2)) +
+      "px";
+    hint.style.top = (e.clientY > 58 ? e.clientY - 46 : e.clientY + 15) + "px";
+  };
+  canvas.onpointerleave = canvas.onpointerdown = () => {
+    hint.hidden = true;
+  };
+}
+
+// Street-level approaches in marker order. Keep the player outside archways
+// with a clear view of the landmark instead of looking out from underneath it.
+const approaches: [number, number, number, number][] = [
+  [-752.9, -516.6, 2.155, -0.265],
+  [-539, -244, -1.17, -0.069],
+  [-733, 57, 0.163, -0.31],
+  [-858, -622, 0.065, -0.065],
+  [-1478, -125, -1.395, -0.555],
+  [-268, 259, 2.5, 0.04],
+  [-711, -316, -1.14, -0.48],
+  [-734, 78, 3.18, 0.06],
+  [-1178, -316.6, 2.026, -0.09],
+  [-997, -213, 0.49, -0.165],
+  [-280.7, 171.6, -0.14, -0.177],
+  [-981, -80, 0.45, -0.05],
+  [-502, -95, 0.52, -0.063],
+  [-102.5, -319.3, 0.07, -0.06],
+  [488, 466, -0.04, -0.325],
+  [245, 230, 3.17, -0.21],
+  [-210, -114, 1.43, -0.08],
+  [891, -226, 0.92, -0.06],
+  [854, 449, -0.16, -0.19],
+];
+
+export function travelTo(g: Game, point: Point, id: number) {
+  const approach = approaches[id];
+  const [x, z, yaw, pitch] = approach ?? [
+    point.x,
+    point.z,
+    point === g.car ? g.car.yaw : g.view,
+    undefined,
+  ];
+  if (!g.teleport({ x, z }, yaw, pitch)) return;
+  if (point === g.car) return "已回到车旁";
+  if (distance({ x, z }, g.subject) > 0.1) return "已移至附近的安全位置";
+  return approach ? "已抵达 · " + stops[id]!.name : "已移至所选位置";
+}
+
+function drawBase(c: CanvasRenderingContext2D) {
+  function area(p: Outline, color: string, holes: Outline[] = []) {
+    c.beginPath();
+    for (const ring of [p, ...holes]) {
+      c.moveTo(...ring[0]!);
+      for (let i = 1; i < ring.length; i++) c.lineTo(...ring[i]!);
+      c.closePath();
+    }
+    c.fillStyle = color;
+    c.fill("evenodd");
+  }
+  area(map.land, "#638862");
+  // Draw elevation bands just once on the cached atlas.
+  for (let j = 0; j < grid.rows; j += 2)
+    for (let i = 0; i < grid.cols; i += 2) {
+      const x = grid.x + i * grid.step,
+        z = grid.z + j * grid.step;
+      const y = terrainHeight(x, z);
+      if (y < 5) continue;
+      const band = Math.min(8, Math.floor(y / 10));
+      c.fillStyle = "rgba(22,65,49," + 0.07 * band + ")";
+      c.fillRect(x, z, 8, 8);
+    }
+  for (const p of map.sand) area(p, "#d9bd7d");
+  for (const [, p] of map.fields) area(p, "#82ae61");
+  for (const [id, p] of map.water) area(p, "#36a3b8", map.waterHoles[id]);
+  for (const [, h, p] of map.buildings) area(p, h > 26 ? "#294752" : "#395753");
+  for (const b of [...residencePlan, ...staffPlan, ...coastalHousing, ...academics])
+    area(blockOutline(b), "#395753");
+  area(
+    Array.from({ length: 40 }, (_, i) => [
+      -462 + 21.12 * Math.cos(i * 0.15708),
+      -411 + 16.75 * Math.sin(i * 0.15708),
+    ]),
+    "#395753",
+  );
+  for (const path of eastPaths) {
+    c.beginPath();
+    for (const [x, z] of path) c.lineTo(x, z);
+    c.lineWidth = 7.5;
+    c.strokeStyle = "#fff0d3";
+    c.stroke();
+  }
+  c.lineJoin = "round";
+  c.lineCap = "round";
+  for (const [id, w, , p] of map.roads) {
+    c.setLineDash(id === 151338217 || id === 152575078 ? [15, 8] : []);
+    c.beginPath();
+    for (const [x, z] of p) c.lineTo(x, z);
+    c.lineWidth = w;
+    c.strokeStyle = [127162425, 127162412, 127162282, 152575077, 152575078].includes(id)
+      ? "#ffb365"
+      : w < 4
+        ? "#ffedc58c"
+        : "#fff0d3";
+    c.stroke();
+  }
+}
+let base: HTMLCanvasElement;
+function cachedMap() {
+  if (!base) {
+    base = document.createElement("canvas");
+    base.width = 3240;
+    base.height = 1710;
+    const c = base.getContext("2d")!;
+    c.translate(1900, 1000);
+    drawBase(c);
+  }
+  return base;
+}
+export function mapContext(g: Game, full: boolean, compact = false) {
+  const canvas = document.getElementById(
+    compact ? "compact" : full ? "atlas" : "radar",
+  ) as HTMLCanvasElement;
+  const ctx = canvas.getContext("2d")!;
+  const scale = full ? mapScale : 1.23;
+  const center = full ? centerOfMap : g.subject;
+  const x = (v: number) => (v - center.x) * scale + canvas.width / 2;
+  const z = (v: number) => (v - center.z) * scale + canvas.height / 2;
+  const circle = (a: number, b: number, r: number, color: string) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x(a), z(b), r, 0, 2 * Math.PI);
+    ctx.fill();
+  };
+  ctx.fillStyle = full ? "#143a4c" : "#247693";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const source = cachedMap();
+  ctx.drawImage(source, x(-1900), z(-1000), source.width * scale, source.height * scale);
+  ctx.textAlign = "center";
+  if (full) {
+    ctx.fillStyle = "#f8cb7a";
+    ctx.font = "bold 17px sans-serif";
+    ctx.fillText("情人谷  ·  两侧上坡路线", canvas.width / 2, 56);
+    ctx.fillStyle = "#dae9e4";
+    ctx.font = "15px sans-serif";
+    ctx.fillText("沿橙色路线从凌云路或法学院路口上山", canvas.width / 2, 80);
+    if (!compact) {
+      ctx.fillText("虚线为隧道  ·  芙蓉隧道请步行穿过", canvas.width / 2, 458);
+      ctx.fillText("游戏内高差约 40 米", canvas.width / 2, 483);
+    }
+  }
+  return { ctx, x, z, circle, canvas, radius: full ? pinRadius : 7 };
+}
+export function guide(g: Game, chosen: number) {
+  const id = chosen >= 0 && !g.visited.has(chosen) ? chosen : g.nearest(true);
+  const next = stops[id];
+  const arrow = document.getElementById("bearing")!;
+  arrow.toggleAttribute("hidden", !next);
+  if (next) {
+    const bearing = Math.atan2(next.x - g.subject.x, g.subject.z - next.z);
+    arrow.style.transform = "rotate(" + (bearing - g.view) + "rad)";
+  }
+  document.getElementById("destination")!.textContent = next
+    ? next.name + "  ·  " + Math.ceil(g.landmarkDistance(id)) + " m"
+    : "✓ 全部打卡完成";
+}

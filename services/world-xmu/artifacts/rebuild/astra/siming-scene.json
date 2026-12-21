@@ -1,0 +1,266 @@
+{
+  "file": "siming.blend",
+  "blender": "4.5.18 LTS",
+  "scenes": [
+    {
+      "name": "厦门大学 · 思明校区",
+      "render_engine": "CYCLES",
+      "frame_range": [
+        1,
+        250
+      ],
+      "fps": 24.0,
+      "pixels": [
+        1920,
+        1080
+      ],
+      "camera": "全景相机",
+      "markers": [],
+      "sequencer_enabled": false,
+      "media": [],
+      "mesh_objects": 2336,
+      "hidden_mesh_objects": 0,
+      "whitebox_heights": {},
+      "whitebox_source_ids": 0,
+      "whitebox_holes": 0
+    }
+  ],
+  "datablock_faces": 45067,
+  "images": [
+    {
+      "name": "01.jpg",
+      "status": "external"
+    },
+    {
+      "name": "01.jpg.001",
+      "status": "external"
+    },
+    {
+      "name": "01.jpg.002",
+      "status": "external"
+    },
+    {
+      "name": "01.jpg.003",
+      "status": "external"
+    },
+    {
+      "name": "01.jpg.004",
+      "status": "external"
+    },
+    {
+      "name": "01.jpg.005",
+      "status": "external"
+    },
+    {
+      "name": "01.jpg.006",
+      "status": "external"
+    },
+    {
+      "name": "01.jpg.007",
+      "status": "external"
+    },
+    {
+      "name": "01.jpg.008",
+      "status": "external"
+    },
+    {
+      "name": "01.jpg.009",
+      "status": "external"
+    },
+    {
+      "name": "01.jpg.010",
+      "status": "external"
+    },
+    {
+      "name": "01.jpg.011",
+      "status": "external"
+    },
+    {
+      "name": "01.jpg.012",
+      "status": "external"
+    },
+    {
+      "name": "01.jpg.013",
+      "status": "external"
+    },
+    {
+      "name": "01.jpg.014",
+      "status": "external"
+    },
+    {
+      "name": "02.jpg",
+      "status": "external"
+    },
+    {
+      "name": "02.jpg.001",
+      "status": "external"
+    },
+    {
+      "name": "02.jpg.002",
+      "status": "external"
+    },
+    {
+      "name": "02.jpg.003",
+      "status": "external"
+    },
+    {
+      "name": "02.jpg.004",
+      "status": "external"
+    },
+    {
+      "name": "02.jpg.005",
+      "status": "external"
+    },
+    {
+      "name": "02.jpg.006",
+      "status": "external"
+    },
+    {
+      "name": "02.jpg.007",
+      "status": "external"
+    },
+    {
+      "name": "02.jpg.008",
+      "status": "external"
+    },
+    {
+      "name": "02.jpg.009",
+      "status": "external"
+    },
+    {
+      "name": "02.jpg.010",
+      "status": "external"
+    },
+    {
+      "name": "02.jpg.011",
+      "status": "external"
+    },
+    {
+      "name": "02.webp",
+      "status": "external"
+    },
+    {
+      "name": "02.webp.001",
+      "status": "external"
+    },
+    {
+      "name": "02.webp.002",
+      "status": "external"
+    },
+    {
+      "name": "03.jpg",
+      "status": "external"
+    },
+    {
+      "name": "03.jpg.001",
+      "status": "external"
+    },
+    {
+      "name": "03.jpg.002",
+      "status": "external"
+    },
+    {
+      "name": "03.jpg.003",
+      "status": "external"
+    },
+    {
+      "name": "03.jpg.004",
+      "status": "external"
+    },
+    {
+      "name": "03.jpg.005",
+      "status": "external"
+    },
+    {
+      "name": "03.jpg.006",
+      "status": "external"
+    },
+    {
+      "name": "03.jpg.007",
+      "status": "external"
+    },
+    {
+      "name": "03.jpg.008",
+      "status": "external"
+    },
+    {
+      "name": "03.jpg.009",
+      "status": "external"
+    },
+    {
+      "name": "03.jpg.010",
+      "status": "external"
+    },
+    {
+      "name": "03.webp",
+      "status": "external"
+    },
+    {
+      "name": "03.webp.001",
+      "status": "external"
+    },
+    {
+      "name": "03.webp.002",
+      "status": "external"
+    },
+    {
+      "name": "04.jpg",
+      "status": "external"
+    },
+    {
+      "name": "04.jpg.001",
+      "status": "external"
+    },
+    {
+      "name": "04.jpg.002",
+      "status": "external"
+    },
+    {
+      "name": "04.jpg.003",
+      "status": "external"
+    },
+    {
+      "name": "04.jpg.004",
+      "status": "external"
+    },
+    {
+      "name": "04.jpg.005",
+      "status": "external"
+    },
+    {
+      "name": "04.jpg.006",
+      "status": "external"
+    },
+    {
+      "name": "04.jpg.007",
+      "status": "external"
+    },
+    {
+      "name": "04.jpg.008",
+      "status": "external"
+    },
+    {
+      "name": "04.webp",
+      "status": "external"
+    },
+    {
+      "name": "05.jpg",
+      "status": "external"
+    },
+    {
+      "name": "05.jpg.001",
+      "status": "external"
+    },
+    {
+      "name": "05.jpg.002",
+      "status": "external"
+    },
+    {
+      "name": "05.jpg.003",
+      "status": "external"
+    }
+  ],
+  "libraries": [],
+  "coverage": "Stored meshes before modifiers, not evaluated instances. Checks file images, libraries, movie and sound strips only.",
+  "missing": []
+}

@@ -1,0 +1,33 @@
+{
+  "file": "chen-jiageng.blend",
+  "blender": "4.5.18 LTS",
+  "scenes": [
+    {
+      "name": "Scene",
+      "render_engine": "CYCLES",
+      "frame_range": [
+        1,
+        250
+      ],
+      "fps": 24.0,
+      "pixels": [
+        940,
+        1270
+      ],
+      "camera": "正侧近景",
+      "markers": [],
+      "sequencer_enabled": false,
+      "media": [],
+      "mesh_objects": 148,
+      "hidden_mesh_objects": 0,
+      "whitebox_heights": {},
+      "whitebox_source_ids": 0,
+      "whitebox_holes": 0
+    }
+  ],
+  "datablock_faces": 80694,
+  "images": [],
+  "libraries": [],
+  "coverage": "Stored meshes before modifiers, not evaluated instances. Checks file images, libraries, movie and sound strips only.",
+  "missing": []
+}

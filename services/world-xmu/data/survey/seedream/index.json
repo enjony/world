@@ -1,0 +1,159 @@
+{
+  "provider": "即梦 AI",
+  "model": "Seedream 5.5",
+  "generated": "2026-12-21",
+  "setting": "21:9 1.5K",
+  "source": "text only, data/survey/landmarks.json",
+  "images": [
+    {
+      "id": "qunxian",
+      "dimensions": [
+        2268,
+        972
+      ],
+      "original": "a5064c5fcce4fbcbf56f055ae768c4fe63e3e276afb820cd73145e08227ddbfc",
+      "web": "3769b55c0081cd519271f4d8244d9f0ea6c4bbe6052c00768e111b2f30ddac6d",
+      "prompt": "54c21583560fb6bb56307c3a20281c8dbc027e297f5c930a4ed03b12b5c4f1e3"
+    },
+    {
+      "id": "songen",
+      "dimensions": [
+        2268,
+        972
+      ],
+      "original": "7c28c1736c14ddc4c718dc79862098918dbfc61c5823c5c385d8c91de2f4a195",
+      "web": "816772987e0e468d688baab5397903bc80c6f4f410ebb95fed66e3f1aa7dd81a",
+      "prompt": "26c0e3685722cac3d497929183a43cc0e39a8476b76c05d157ed41ae2510567c"
+    },
+    {
+      "id": "jiannan",
+      "dimensions": [
+        2268,
+        972
+      ],
+      "original": "7187c12eeb59bae7d20a4f648ece23f0cbb86e280bb148dca89b3df4530c713c",
+      "web": "2723a760a1b4969e2afea73b7c999ca2ff4fe348a75cd7e0322dbc358cd62804",
+      "prompt": "3ad9230f3db1ea3c1a9f0fb461c461e32fc160b66756502eec4e65977f9a4619"
+    },
+    {
+      "id": "danan",
+      "dimensions": [
+        2268,
+        972
+      ],
+      "original": "dffb81b057145900203d6b2500a458496431792036b5e57bc24b35e894768655",
+      "web": "073e639fb4495ff8e203ca64f0ce3e13b4a6f313f2329142c3eada17cf9add90",
+      "prompt": "ceca0b42855bd9d3974f9c27582ee9c733a11632f04e4e2e3d592b7e5f1956e5"
+    },
+    {
+      "id": "library",
+      "dimensions": [
+        2268,
+        972
+      ],
+      "original": "498b59fa456b9ec4e94106d187e50c06ecde9bd1aa13bc753208eb84cd4fe193",
+      "web": "72b3cf60da955d3c2a8f9f51b89e2d8bce84915ecea0b32a7e9096cf223a171a",
+      "prompt": "bafe53164c5ce169009973f5a803efbf05bd0a8c528e308e911ca188c675fc09"
+    },
+    {
+      "id": "furong",
+      "dimensions": [
+        2268,
+        972
+      ],
+      "original": "f8869c81af3666b8a3e74fd3dcedb80e8dda970e94ed898b058a0c63ab7e3457",
+      "web": "df158026a2a3cdddc9c633b5b6a8d5d3062583514772e73c4da51c1b4fb323c1",
+      "prompt": "3414f3e11690af0db612c721c9104fc7d74559b95dfe3ba7a0850b353e6ba56f"
+    },
+    {
+      "id": "art",
+      "dimensions": [
+        2268,
+        972
+      ],
+      "original": "481bf584d46f9f76490b74811b8d664b376236c34ecda0011f8b4da90fd9ac37",
+      "web": "934ba84e42e86a235fb09adf7dee6ad1594f2e796b2d519e2925c9aa046e25d7",
+      "prompt": "fb64823368fcab3b8601429c6c80fd480d9cffadc079c698c184e507eca63f0f"
+    },
+    {
+      "id": "law",
+      "dimensions": [
+        2268,
+        972
+      ],
+      "original": "9e8d2d4ede17af1604aa85fc28e4d1dd001955ed57183c20da3f11201083bf5c",
+      "web": "62afe3739cf5c45239e55e318ddca7fe31e1ded46decf8ae5af9f527bb4b1c0f",
+      "prompt": "d2caf26a9e97009917f65d7a1ac722e9df7be2dcfb6fc00915a30b173a191a81"
+    },
+    {
+      "id": "haiyun-teaching",
+      "dimensions": [
+        2268,
+        972
+      ],
+      "original": "0465594c5ba9ea71b2a5dec64aa1bc1f3c796637e57d6964bed3b8d9a278a1c5",
+      "web": "06bbe6f8ac17de2c27123dfa9a7488a4f5646c6b37aed55255cf6298c7e1ab60",
+      "prompt": "a4e87a513efa89d86135211c8982490ebb8eb1b570029d207b49c591537938fd"
+    },
+    {
+      "id": "haiyun-student",
+      "dimensions": [
+        2268,
+        972
+      ],
+      "original": "bc23d91c96d4ca093edcc29c559c4a0859e91fe607f300dc8440ddf5cd777779",
+      "web": "9c4cade88dc1fce9f3628f350e7669c95fd4f98b1a4f1451785b64900aefd3ac",
+      "prompt": "bb0c7cbd477634a4c764f2b65968e5cd785484b413a666d16422b33f97b3012b"
+    },
+    {
+      "id": "haiyun-staff",
+      "dimensions": [
+        2268,
+        972
+      ],
+      "original": "cf5312773483e025196e1ed30aba2db539bba5afdc3e5edcaac13e32e4cd679b",
+      "web": "bfdbed98df68460ec98d196d864bd2b9c51e3d14e5b0f82b4e141a8ee2b21ec9",
+      "prompt": "ccc505ed8f0b172a3c8c6ef586d88d5b62a0f6bfde90e7c80846ba8ad8d764cc"
+    },
+    {
+      "id": "science",
+      "dimensions": [
+        2268,
+        972
+      ],
+      "original": "da28b66f600fadb97d3d17182ab17997ecbb71d2681374876479f9d868e33341",
+      "web": "801ee4651b69a7c7cc1201db2c19ce852b08b9b98b641f132d44445fa0181cd7",
+      "prompt": "7aabdc3469de405ce014ae7a4a48820927c88750d7c23fd3ccbf6d78d0395217"
+    },
+    {
+      "id": "ziqin",
+      "dimensions": [
+        2268,
+        972
+      ],
+      "original": "7808b2125e2f89b55051be03d7307974c1dcf7f3e844edfb150e5e08572c2353",
+      "web": "1cb6440f8ee2882494d22e8a615392f5bc7a9c093df1f694219603cb5820a7b5",
+      "prompt": "bc257ee96a85404fd56f3879237f5b41e8d465dd29a6badd82faf357758a1518"
+    },
+    {
+      "id": "mingpei",
+      "dimensions": [
+        2268,
+        972
+      ],
+      "original": "974cb6e8ff2c922096ac4aba9754eca0e59c30d034082c6113f7611e85049a96",
+      "web": "06a16c3fa33afb10e7e0ad1f3ba5167e5e178232bc3473b6bf88596d8910600b",
+      "prompt": "7a166f54f5f23ac9c13ec1c259a4ee52b89bb71c7c9463e8a82815648cc68f0d"
+    },
+    {
+      "id": "pool",
+      "dimensions": [
+        2268,
+        972
+      ],
+      "original": "3152a5cd43cc05af6ae03ffccf36c710968df9254fad484d392ad70ee147b00a",
+      "web": "6335877763153becf6d368694de7d06b24a4951ac26a6b2a24b7c2d992e6ce15",
+      "prompt": "6e88af20a4264062d552c98b56d6d355f23ed2f34ef617d36b86089191797482"
+    }
+  ]
+}

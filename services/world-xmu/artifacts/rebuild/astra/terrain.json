@@ -1,0 +1,100 @@
+{
+  "vertices": 119099,
+  "triangles": 238202,
+  "badEdges": 0,
+  "badVertices": 0,
+  "euler": -2,
+  "volume_m3": 79102698.68,
+  "tunnels": [
+    {
+      "way": 151338217,
+      "length_m": 1006.196,
+      "centerline_ENU_m": [
+        [
+          -198.4,
+          116.9,
+          0.0
+        ],
+        [
+          805.4,
+          186.3,
+          0.0
+        ]
+      ],
+      "samples": 3024,
+      "halfSpanTested_m": 3.5,
+      "minClearanceTested_m": {
+        "axis": 4.5,
+        "shoulder": 2.9
+      },
+      "coverEndExclusion_m": 6,
+      "minimumCover_m": 1.58
+    },
+    {
+      "way": 152575078,
+      "length_m": 114.978,
+      "centerline_ENU_m": [
+        [
+          177.5,
+          165.5,
+          31.4671
+        ],
+        [
+          187.1,
+          140.5,
+          29.967
+        ],
+        [
+          191.9,
+          121.7,
+          28.8755
+        ],
+        [
+          195.7,
+          98.0,
+          27.5304
+        ],
+        [
+          196.9,
+          78.9,
+          26.4576
+        ],
+        [
+          195.9,
+          63.3,
+          25.5834
+        ],
+        [
+          193.8,
+          53.5,
+          25.0064
+        ]
+      ],
+      "samples": 375,
+      "halfSpanTested_m": 3.5,
+      "minClearanceTested_m": {
+        "axis": 4.5,
+        "shoulder": 4.0
+      },
+      "coverEndExclusion_m": 6,
+      "minimumCover_m": 1.292
+    }
+  ],
+  "roads": {
+    "sampledCenterlineNodes": 2063,
+    "minDeckToTerrain_m": 0.2,
+    "maxDeckToTerrain_m": 0.434,
+    "portalGradeFixes": 3,
+    "additionalRoad": 152575078
+  },
+  "sportsGround": {
+    "way": 152570610,
+    "samples": 8455,
+    "minimum_m": -0.14,
+    "maximum_m": -0.14
+  },
+  "datum_m": -0.25,
+  "bottom_m": -0.72,
+  "grid_m": 4.0,
+  "scope": "游戏标高与 OSM 轴线。凌云隧道覆土和两处开挖剖面为造型推定。采样只检查山体自身，不包含独立衬砌、灯具或车辆。"
+}

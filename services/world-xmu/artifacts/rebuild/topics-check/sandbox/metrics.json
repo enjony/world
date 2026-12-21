@@ -1,0 +1,314 @@
+{
+  "0001.png": {
+    "centre_sha256": "ab02f0815f6afe7dec125ea04f56e40b7561238e2e4069bc2a9c2b25567ab4fe",
+    "mean": 142.846,
+    "stddev": 30.735,
+    "black_fraction": 0
+  },
+  "0002.png": {
+    "centre_sha256": "7269235bac307924f32d679962ddcce2a5e2b81cafe9794762ecce4c6f8f10f0",
+    "mean": 143.034,
+    "stddev": 33.27,
+    "black_fraction": 0
+  },
+  "0003.png": {
+    "centre_sha256": "4457dcd3e24e1ae200662241e35c9a55eb090c5cf2fed8ecd6a6b4bd81151e84",
+    "mean": 145.899,
+    "stddev": 32.777,
+    "black_fraction": 0
+  },
+  "0004.png": {
+    "centre_sha256": "8608235bb7a195d09b287302a1ddb5c6a2a7c7ccb44e79b1225ccd030a4719cd",
+    "mean": 159.506,
+    "stddev": 40.076,
+    "black_fraction": 0
+  },
+  "0005.png": {
+    "centre_sha256": "97becbc6ae371b1da07dc9c579e6ef63b0628f60a42e3e6f5b0ab8e6fa85ee1a",
+    "mean": 153.53,
+    "stddev": 21.998,
+    "black_fraction": 0
+  },
+  "0006.png": {
+    "centre_sha256": "2300a092530fad8339962b05eca0ce71cb1078b5843cbb71e3d261dcf0666c91",
+    "mean": 162.817,
+    "stddev": 25.666,
+    "black_fraction": 0
+  },
+  "0007.png": {
+    "centre_sha256": "7be8a1bbdf586b8e9b3c966202db0368a9d03fad820dbe327a18282eb68cae6f",
+    "mean": 168.239,
+    "stddev": 54.576,
+    "black_fraction": 0
+  },
+  "0008.png": {
+    "centre_sha256": "9d29da1782535dae3ff49da5c90e80c3c5d2c8e4217c60ba69d9e83a73346b88",
+    "mean": 172.047,
+    "stddev": 56.104,
+    "black_fraction": 0
+  },
+  "0009.png": {
+    "centre_sha256": "4c34f0b2cf86b8f6839b8cfa43251f0c30bd56b6538fd4f3ef2f6c8f59016203",
+    "mean": 125.242,
+    "stddev": 16.336,
+    "black_fraction": 0
+  },
+  "0010.png": {
+    "centre_sha256": "43a9f5a796418afedfb0a8b4599082175d805c1673d4430f55a53ea4d63aba9e",
+    "mean": 115.627,
+    "stddev": 20.134,
+    "black_fraction": 0
+  },
+  "0011.png": {
+    "centre_sha256": "caee4d49f355ed2d2bb52591850958bbf7dd9f0b01102905c1c8ea7561972a6d",
+    "mean": 153.169,
+    "stddev": 44.516,
+    "black_fraction": 0
+  },
+  "0012.png": {
+    "centre_sha256": "d6e025ffbd821a2ffeefcc49ccdfa99fb7a832044090c8beaf20b511e398b786",
+    "mean": 182.184,
+    "stddev": 45.173,
+    "black_fraction": 0
+  },
+  "0013.png": {
+    "centre_sha256": "364a77c815522e754a557e68bc6173000a4252f181abe0b979f9ba1ab5589372",
+    "mean": 149.435,
+    "stddev": 48.304,
+    "black_fraction": 0
+  },
+  "0014.png": {
+    "centre_sha256": "9386251611ba78f551b38977ad3c47fc34972b844e9f130d6718ccab5e8869dd",
+    "mean": 145.656,
+    "stddev": 40.17,
+    "black_fraction": 0
+  },
+  "0015.png": {
+    "centre_sha256": "f99d1ddc3a7083e7b44286340ee6c5cb5d75500979ef20bbecc38e9f258f2074",
+    "mean": 154.771,
+    "stddev": 36.124,
+    "black_fraction": 0
+  },
+  "0016.png": {
+    "centre_sha256": "8c62a00d2875e0fd37d39c42567701eae62bbdb07bfb4a097b718c29a2ea4afc",
+    "mean": 157.782,
+    "stddev": 26.992,
+    "black_fraction": 0
+  },
+  "0017.png": {
+    "centre_sha256": "aae85eba2ac87f8dc8afab1352fd8b3258fb2924bd19b242749c00430954d174",
+    "mean": 138.775,
+    "stddev": 33.105,
+    "black_fraction": 0
+  },
+  "0018.png": {
+    "centre_sha256": "b609f6fbc9a05a840302fe021491ce2b007e99e47361f924c7448695e5b876d9",
+    "mean": 130.011,
+    "stddev": 39.069,
+    "black_fraction": 0
+  },
+  "0019.png": {
+    "centre_sha256": "afd6d9333b4159e42c7f0ff68e3750d718d9b42955aaf732e313cd9b9500cb7b",
+    "mean": 147.151,
+    "stddev": 38.293,
+    "black_fraction": 0
+  },
+  "0020.png": {
+    "centre_sha256": "65eb00c682cd64be7cbf5db34c19e338c2cba6795d72854aad09418867d8df69",
+    "mean": 146.072,
+    "stddev": 30.247,
+    "black_fraction": 0
+  },
+  "0021.png": {
+    "centre_sha256": "13634a4774479cbb5056f3872205b3476ed4ad3cea9866741bb34cae939e958c",
+    "mean": 142.658,
+    "stddev": 33.923,
+    "black_fraction": 0
+  },
+  "0022.png": {
+    "centre_sha256": "446589ffa592fcd07d9a730bf0cfd01fa4701e1cfa6184f0afb6b8213b4e7093",
+    "mean": 152.498,
+    "stddev": 43.76,
+    "black_fraction": 0
+  },
+  "0023.png": {
+    "centre_sha256": "8606f7ed207a6c4010616dfe0b2fdf0b98cb17f00c6b1f7fbbaf980c9f42374b",
+    "mean": 144.184,
+    "stddev": 40.629,
+    "black_fraction": 0
+  },
+  "0024.png": {
+    "centre_sha256": "f7e0dce50d5d5ed13f8d12575881115d9bb337b6d93e39e0646bed1c9dcb88f2",
+    "mean": 147.951,
+    "stddev": 44.599,
+    "black_fraction": 0
+  },
+  "0025.png": {
+    "centre_sha256": "30a83a83b446ce712ca2e392e799711b79983bcf882d351ec7d1c11f7fdcd785",
+    "mean": 136.697,
+    "stddev": 46.798,
+    "black_fraction": 0
+  },
+  "0026.png": {
+    "centre_sha256": "22a5107ca2c28e6bd86bcd90eb3da94f2f45617a1a09e1df10a5902a90f40cdf",
+    "mean": 127.916,
+    "stddev": 35.801,
+    "black_fraction": 0
+  },
+  "0027.png": {
+    "centre_sha256": "799ea06c6d79ca83af1e74c823e2345bc23b012177ca9403ef94bbcfe812b006",
+    "mean": 119.058,
+    "stddev": 40.545,
+    "black_fraction": 0
+  },
+  "0028.png": {
+    "centre_sha256": "e680f49ff01419dc78f3c88615ad9dab18513dafbef1fb8e3ac3c8d8511a0814",
+    "mean": 157.172,
+    "stddev": 26.381,
+    "black_fraction": 0
+  },
+  "0029.png": {
+    "centre_sha256": "337b6e51789074604591d34de3e649e9eef25150a7164b53dc9fe34697413c83",
+    "mean": 150.689,
+    "stddev": 30.96,
+    "black_fraction": 0
+  },
+  "0030.png": {
+    "centre_sha256": "4c2b7db11a321317a732e09df8c96d97c5b854be48e6cad8fff8ecb1da431b89",
+    "mean": 150.4,
+    "stddev": 34.084,
+    "black_fraction": 0
+  },
+  "0031.png": {
+    "centre_sha256": "f406145275b2673a44540f81b58a51358d4741abfed21f7a5be38ba59d6288eb",
+    "mean": 158.725,
+    "stddev": 41.043,
+    "black_fraction": 0
+  },
+  "0032.png": {
+    "centre_sha256": "9ed3175b325084ddea7b93996e9819a03fac0afb1379ab9cb1c1b32180ca9c40",
+    "mean": 122.218,
+    "stddev": 37.952,
+    "black_fraction": 0
+  },
+  "0033.png": {
+    "centre_sha256": "d954288c43d014f14006cd049fb2ca0fb9813662130f235877036b15cb1f3e68",
+    "mean": 148.995,
+    "stddev": 28.557,
+    "black_fraction": 0
+  },
+  "0034.png": {
+    "centre_sha256": "9feb4946b8bfa48f28cab01ce5cb8c10c1d5bea2b5b3797f37e7eb81ca053099",
+    "mean": 131.927,
+    "stddev": 40.388,
+    "black_fraction": 0
+  },
+  "0035.png": {
+    "centre_sha256": "91669a8a251a5381a71fcb0ba611d3f2012f7946de9f3b4e21859f8d029cecf2",
+    "mean": 154.356,
+    "stddev": 43.552,
+    "black_fraction": 0
+  },
+  "0036.png": {
+    "centre_sha256": "5782284a627f89f939e9ec60f544bdfdf23e5b6b44a2ea867597970ef655a227",
+    "mean": 162.037,
+    "stddev": 31.267,
+    "black_fraction": 0
+  },
+  "0037.png": {
+    "centre_sha256": "8038f047b901ca03112a729149a1e7db37d46f266e6ecfda99b466c0055d7ec0",
+    "mean": 156.496,
+    "stddev": 29.402,
+    "black_fraction": 0
+  },
+  "0038.png": {
+    "centre_sha256": "f0eaa433347b8191c0eaa4db62d4236bc0a02ae6337a61b4afcbfce538fbedd1",
+    "mean": 150.761,
+    "stddev": 22.643,
+    "black_fraction": 0
+  },
+  "0039.png": {
+    "centre_sha256": "6d6a13b2bae3796ffd0dfe7a3b0e9ff242a0a7e538983478f5a85fc8926563e1",
+    "mean": 165.856,
+    "stddev": 24.392,
+    "black_fraction": 0
+  },
+  "0040.png": {
+    "centre_sha256": "39f516df652b51b709c64903f2a83917d2b4e6a9f817dadf6224840030bb2b60",
+    "mean": 151.292,
+    "stddev": 34.307,
+    "black_fraction": 0
+  },
+  "0041.png": {
+    "centre_sha256": "4f39f869e7e6fc9c09d55bc32065acd9fca29a9d13d906e38ae6d6d5fc4af2ef",
+    "mean": 155.601,
+    "stddev": 29.114,
+    "black_fraction": 0
+  },
+  "0042.png": {
+    "centre_sha256": "a13625e3b301b1ababb43b34a1bc950ab884443db041a33ae3a9a7d68d38a6c2",
+    "mean": 176.035,
+    "stddev": 20.485,
+    "black_fraction": 0
+  },
+  "0043.png": {
+    "centre_sha256": "0e6990feed0d3b48726c90f1cf5b26dcb2a73db65469cb8649349b17d84275d5",
+    "mean": 145.343,
+    "stddev": 37.628,
+    "black_fraction": 0
+  },
+  "0044.png": {
+    "centre_sha256": "9dd5471c822ffa10722641e7b54c3298f5dfd8a745e2d999030d099d5a91d27a",
+    "mean": 143.409,
+    "stddev": 39.646,
+    "black_fraction": 0
+  },
+  "0045.png": {
+    "centre_sha256": "86d08625fea34860aaa5fbf7b9fd91806d10a39dc177e70d4f611583acdcfefd",
+    "mean": 161.433,
+    "stddev": 32.552,
+    "black_fraction": 0
+  },
+  "0046.png": {
+    "centre_sha256": "7acd2e83a3c00b40df2b41e8b024fa8370148386bbd9cf3a877ffcee79c7cae5",
+    "mean": 128.497,
+    "stddev": 44.022,
+    "black_fraction": 0
+  },
+  "0047.png": {
+    "centre_sha256": "0026a9b9675599b3d3e84ef6524216f9a6d5f29f9c0af69af226d691327c9167",
+    "mean": 129.563,
+    "stddev": 20.516,
+    "black_fraction": 0
+  },
+  "0048.png": {
+    "centre_sha256": "a6a979d65a2bc34e2f9183a50903fed806acd5ebed5d7f1136481c571d17b05d",
+    "mean": 163.178,
+    "stddev": 36.366,
+    "black_fraction": 0
+  },
+  "0049.png": {
+    "centre_sha256": "b5ace2152df2735be72a13d7c20c238569e97f1f0cfae9a31aa5e6230b35b442",
+    "mean": 173.752,
+    "stddev": 31.385,
+    "black_fraction": 0
+  },
+  "0050.png": {
+    "centre_sha256": "9cca6d5549eeff5d674a9e3de4b8b6cb908b4bc5bc9f53a2d754afcb30943d41",
+    "mean": 144.48,
+    "stddev": 32.401,
+    "black_fraction": 0
+  },
+  "0051.png": {
+    "centre_sha256": "21bc859c1e0b718aa778dbf684cb34ae8139dd68d1d23a6423178045727bc19c",
+    "mean": 140.823,
+    "stddev": 30.135,
+    "black_fraction": 0
+  },
+  "0052.png": {
+    "centre_sha256": "59552b069ff49e20c55b42349a49f44ead0efd9327519978fbfb165250ec5dac",
+    "mean": 149.685,
+    "stddev": 28.461,
+    "black_fraction": 0
+  }
+}

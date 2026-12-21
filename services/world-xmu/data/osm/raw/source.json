@@ -1,0 +1,14 @@
+{
+  "url": "https://api.openstreetmap.org/api/0.6/map?bbox=118.078,24.429,118.117,24.447",
+  "bboxWestSouthEastNorth": [
+    118.078,
+    24.429,
+    118.117,
+    24.447
+  ],
+  "retrievedAtUTC": "2026-12-21T03:17:36+00:00",
+  "license": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright (ODbL 1.0)",
+  "licenseURL": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "bytes": 2266979,
+  "sha256": "33ed2d215b2b2dad52c1208b9d02a9e365f50788dffe6567e6ebb1ae98286d0b"
+}

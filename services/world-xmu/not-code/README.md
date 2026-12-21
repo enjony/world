@@ -1,0 +1,68 @@
+# 鹭岛漫游 · World XMU
+
+Explore the Siming campus and nearby Xiamen waterfront on foot or by car. The 19 stops include Danan, Qunxian and Baicheng gates, Furong Lake, Song’en Tower, Jiannan Hall, Shangxian Field, Yanwu Field, Qunxian Complex, Sanjia Village, Nanputuo Temple, Baicheng Beach, the Shimao towers, Siyuan Valley, the College of Arts, the School of Law, Furong Tunnel, the student apartments and Haiyun Campus. The scene is an original interpretation of the site with approximate elevations, building heights, façades, vegetation, traffic and interiors. It is unsuitable for real-world navigation.
+
+## Run locally
+
+Run these commands from `services/world-xmu` with Bun 1.4.2. Keep the repository layout intact so Bun can install the local package in `../../services-libraries/development-automation`.
+
+```sh
+bun install --frozen-lockfile
+bun run build:dev
+bun run start
+```
+
+Open [the built game](http://127.0.0.1:3022/). One Bun process runs with --smol, streams precompressed JS and CSS, and stores per-browser SQLite saves. The browser handles WebGL 2 rendering. For active development use `bun run dev` to run the same API alongside [Vite](http://127.0.0.1:5298/). Use a separate PORT for the built server if both are running.
+
+## Controls
+
+- Move with WASD or arrow keys at up to 4.35 m/s. Hold Shift to sprint at up to 10 m/s. Drag the view to look around and C recenters it. Press E beside the car to enter. W and S accelerate or reverse, A and D steer, and Space brakes. Stop before pressing E to step out.
+- On a touchscreen, move with the left stick, drag to look and hold 冲刺 to run. Tap 上车 near the car, hold 油门 or 刹车, steer with the stick and tap 下车 once stopped.
+- M toggles the small map during play. Press Esc or click the radar for the full map. Click either map to travel instantly, or select 传送 beside a landmark to arrive facing the view. The landmark name still sets directions. An obstructed point moves you to nearby clear ground if available. While driving you arrive with the car stopped. On foot the car stays parked. Use 回到车旁 to return to it. 返回校门 brings the car and character back to the start and keeps discovered places.
+- Choose 校园取景 from the pause menu for 24 fixed viewpoints in the live scene. Use the chevrons or arrow keys to cycle. 返回游戏 or Esc restores the original camera and vehicle state.
+- Two buttons under the map take you to the foot of either hill route. See [route research and elevation estimates](slopes.md).
+
+## Rendering and first load
+
+Desktop Chrome and Edge on recognized dedicated GPUs or Apple Silicon select the high tier. This uses three 2048-pixel shadow cascades, screen-space ambient occlusion and reflections, a separate lake reflection, and a dynamic render size capped near 3.69 megapixels. Two WebP atlases totaling 2.53 MB arrive after scene startup, decode as ImageBitmaps and upload on different frames. Three more optional WebPs supply the canopy, flower beds and sky. All five assets together are about 2.76 MB. The base scene also works offline after the initial page loads if these files are unavailable. Desktop overrides are `?quality=high` and `?quality=balanced`. A browser that conceals its GPU can default to balanced.
+
+Mobile uses a single 768-pixel shadow map, a 256-pixel-wide lake reflection, and at most 820,000 internal pixels before rounding. It skips AO, SSR and all five desktop WebPs. A mobile browser keeps this tier even if a desktop link includes a quality override. The pause menu shows the active profile.
+
+## Saves and local storage
+
+The HTTP-only browser cookie associates a profile with an entry in not-code/runtime/game.sqlite. Clearing it or changing browsers or hosts starts a separate profile. The game checks for a save in parallel with startup. Late saves require a choice if the user already moved. It writes changed position, vehicle, camera and discoveries periodically, at transitions and when the page becomes hidden. 保存进度 requests an immediate save. Conflicting revisions protect another tab’s progress. Speed resets to zero on restore.
+
+The defaults are HOST=127.0.0.1, PORT=3022 and WORLD_XMU_VITE_PORT=5298. Override WORLD_XMU_DATA_DIRECTORY to set the persistent directory. SERVICE_ROOT locates the service, BUILD_OUTPUT_ROOT selects the build output and BACKEND_VERSION_FILE specifies backend release metadata. WORLD_XMU_ORIGIN optionally sets the canonical URL during build. The server also provides /api/version, /api/health and /api/save.
+
+The [live game](https://world-xmu.leikunx.com/) and [campus sandbox](https://world-xmu.leikunx.com/campus.html?mode=sandbox) use the same Bun service. Production saves live outside the release directory. Keep local databases and runtime files out of Git.
+
+## Checks
+
+- `bun run build:dev` checks TypeScript, formatting, the Vite release build, tests, generated HTML and assets. `bun run test:e2e` uses local Chrome with separate ports 5328/3138 and an isolated database. It covers gameplay, collisions, the original continuous 13-stop walk, travel to all 19 landmarks, both climbs on foot and by car, a pedestrian tunnel crossing, the gate-to-beach drive, touch controls, saves, the map, camera views and mobile resource selection.
+- With the built service running, use `bun run test:cold http://127.0.0.1:3022/ 3` for three Chrome mobile simulations. Use `bun run test:desktop http://127.0.0.1:3022/` with Chrome and Edge installed for desktop high-tier timing. A channel name such as chrome can follow the URL to test that browser alone. Both scripts use Node and Playwright, a 4 Mbps download limit, 100 ms latency and no HTTP cache. Driver shader caches may persist.
+- On an Apple M4 Pro, one Bun 1.4.2 process reached a sampled peak RSS of 32,980,992 bytes in the local release test. One client wrote and read back 300 saves and fetched ten complete releases including all five texture files. This is a sample of server RAM. Larger loads, different operating systems and longer sessions may exceed it.
+
+## Geography and image references
+
+The [derived map database](../source-code/frontend-web-ux/src/pages/home/siming.json) and the in-game 地图数据 download contain 208 mapped building outlines and 340 road or path sections plus water, fields and coastline. © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), distributed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Local metres are measured east and south of 118.100° E, 24.437° N using 101390 and −110760 metres per degree respectively. Geometry is clipped and simplified. Some heights and widths are inferred. Visual checks use the [official campus map](https://zs.xmu.edu.cn/zsdt/smxq.htm) and [university gallery](https://www.xmu.edu.cn/sdgl/xyfg.htm).
+
+Prefer capture dates or confirmed event dates over article timestamps. The following were the most useful dated views located during the December 2026 review. No single survey or synchronized set covers every angle.
+
+| View                                                                                           | Reference date                                          | Design details                                                      |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------- |
+| [Sanjia student plaza](https://news.xmu.edu.cn/info/1003/542772.htm)                           | 2026-12-07 publication, National Constitution Day event | Circular paving, trees, red and white façades                       |
+| [Ziqin Hall](https://commons.wikimedia.org/?curid=199738577)                                   | 2026-02-03 capture, uploaded Sep 18                     | Curved glass entrance, columns, round windows and projecting canopy |
+| [Yanwu Field](https://news.xmu.edu.cn/info/1003/540312.htm)                                    | 2026-11-06 event, published Nov 9                       | Blue track, alternating grass stripes and sheltered seating         |
+| [Qunxian Gate](https://commons.wikimedia.org/wiki/File:Main_Entrance_of_Xiamen_University.jpg) | 2026-10-07                                              | Granite wings, paved forecourt and awnings                          |
+| [Yanwu skyline](https://news.xmu.edu.cn/info/1002/533682.htm)                                  | 2026-09-06 event                                        | Sightline from the field toward Song’en Tower                       |
+| [Furong Lake](https://commons.wikimedia.org/wiki/File:黑天鹅游过芙蓉湖与嘉庚楼群.jpg)          | 2026-02-03                                              | Two black swans, the Jiageng complex and sail-shaped towers         |
+| [Baicheng Gate](https://commons.wikimedia.org/wiki/File:厦门大学白城校门.jpg)                  | 2026-02-03                                              | Stepped cap, pale stone curve and palm-lined road                   |
+| [Beach approach](https://commons.wikimedia.org/wiki/File:从厦大远眺白城海滩.jpg)               | 2026-02-03                                              | Palms, curbside planting, roadway and the curving beach             |
+
+Reference photographs are not bundled. The two material atlases use [Poly Haven CC0 textures](https://polyhaven.com/license), with local color normalization and packed normal and roughness channels. The sources are asphalt_02, grass_ground, coast_sand_01, granite_wall, clay_roof_tiles_02, granite_tile_02, chinese_hackberry_bark and red_bricks_04.
+
+The tree and flower textures use leaf, branch and flower details derived from Poly Haven's [Island Tree 02](https://polyhaven.com/a/island_tree_02), [Jacaranda Tree](https://polyhaven.com/a/jacaranda_tree) and [Periwinkle Plant](https://polyhaven.com/a/periwinkle_plant). The upper hemisphere of [Kloofendal 48d Partly Cloudy](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) was tone-mapped for daylight and specular reflections. These CC0 assets approximate local vegetation and weather.
+
+The surrounding terrain uses [Mapzen terrain tiles](https://registry.opendata.aws/terrain-tiles/) in Terrarium format, zoom 13, column 6783, rows 3521 and 3522. Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data courtesy of the U.S. National Oceanic and Atmospheric Administration. See [data sources and attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). The 65 × 65 grid in hills.json samples elevations at 50 m intervals, east from −1800 to 1400 and south from −2400 to 800 in local metres. In-game slopes blend into the walkable area. Road heights and building dimensions remain approximate.
+
+See [the capture and comparison guide](scene-validation.md) for evidence limits, survey methods and how to add a location to the review.

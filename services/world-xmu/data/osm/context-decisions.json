@@ -1,0 +1,156 @@
+{
+  "scope": "依据本地 OSM 快照、模型分组与照片目录，记录现有表现和仍待核实的假设。用途筛查不认定文保等级或开放权限。白模高度与详细模型的构件高度分别记录。",
+  "adjustments": {
+    "560033608": { "south_m": 3.5, "reason": "tunnel clearance" }
+  },
+  "review": [
+    {
+      "id": "1110997838", "version": 2, "name": "华侨博物院", "height_m": 17,
+      "lot": "OSM 1110997838", "model": "shell", "photos": [],
+      "decision": "保留博物院的独立轮廓，按通用体量处理。",
+      "reference": "tourism=museum，start_date=1959。目录中缺少对应单体照片。",
+      "change": "沿用 17 米估高与推定立面。",
+      "assumption": "年代标签无法确认文保等级，檐高、入口和开窗待核。"
+    },
+    {
+      "id": "1289670438", "version": 2, "name": "小白鹭艺术中心", "height_m": 12,
+      "lot": "OSM 1289670438", "model": "shell", "photos": [],
+      "decision": "单独保留艺术场馆轮廓。",
+      "reference": "amenity=arts_centre。科学与艺术中心照片属于另一处建筑。",
+      "change": "采用 12 米默认高度，保留通用立面。",
+      "assumption": "缺少该场馆照片，舞台空间、屋顶和入口待核。"
+    },
+    {
+      "id": "1362798450", "version": 1, "name": "群贤校门", "height_m": 6,
+      "lot": "群贤校门", "model": "passage", "roads": ["151338223", "151338239"],
+      "photos": ["west-8", "west-7"], "photo_scope": "direct",
+      "decision": "保留独立门廊与下方通道。",
+      "reference": "building=gatehouse，layer=1，别名西门。两条单向服务道路穿过轮廓。照片可对照门柱和檐底。",
+      "change": "白模留实体代理。游戏碰撞轮廓排除整块门房，详细模型用 entrances.ts 中的 westernGate 分置门柱。",
+      "assumption": "6 米仅供白模估高。门柱间距与净空待测，照片也不能确认道路通行权限。"
+    },
+    {
+      "id": "1486350758", "version": 1, "name": "厦门大学艺术学院", "height_m": 19,
+      "lot": "艺术学院 · 1486350758", "model": "landmark", "landmark": "art",
+      "photos": ["east-13", "east-14"], "photo_scope": "direct",
+      "decision": "保留艺术学院专用模型。",
+      "reference": "building=university。正面曲墙署名、挑檐和内院台阶可对照。",
+      "change": "白模保留 19 米估高，详细模型以曲墙和入口区分体块。",
+      "assumption": "连廊跨度、曲率、背立面与屋面高差仍为推定。"
+    },
+    {
+      "id": "1520559236", "version": 1, "name": "南普陀寺万寿塔", "height_m": 17,
+      "lot": "OSM 1520559236", "model": "pagoda",
+      "photos": ["west-38"], "photo_scope": "context",
+      "decision": "按寺塔轮廓单独建模。",
+      "reference": "man_made=tower，tower:type=pagoda。照片仅展示寺院侧面与塔影。",
+      "change": "保留 architecture.ts 中 pagoda 的八角五层示意。",
+      "assumption": "未确认照片中塔的身份。层数、平面与 17 米估高待核。"
+    },
+    {
+      "id": "154987224", "version": 2, "name": "南光餐厅", "height_m": 12,
+      "lot": "OSM 154987224", "model": "shell", "photos": [],
+      "decision": "沿用餐厅名称和独立轮廓。",
+      "reference": "building=yes，名称指向餐饮用途。芙蓉、勤业餐厅照片均属其他建筑。",
+      "change": "保留 12 米估高与通用立面。",
+      "assumption": "缺少南光餐厅单体照片，入口朝向、层数和后厨位置待核。"
+    },
+    {
+      "id": "154987231", "version": 2, "name": "科学与艺术中心", "height_m": 15,
+      "lot": "OSM 154987231", "model": "landmark", "landmark": "science",
+      "photos": ["core-42", "core-40"], "photo_scope": "direct",
+      "decision": "保留专用场馆模型。",
+      "reference": "OSM 名称与科学艺术中心照片对应，可核对台阶、玻璃前厅与曲面屋顶。",
+      "change": "白模保留 15 米估高，详细模型突出入口和曲面屋盖。",
+      "assumption": "屋盖曲率、背面和厅内层高待核。"
+    },
+    {
+      "id": "156122776", "version": 2, "name": "嘉庚楼群", "height_m": 13,
+      "lot": "OSM 156122776", "model": "landmark", "landmark": "songen",
+      "photos": ["core-6", "core-9"], "photo_scope": "direct",
+      "decision": "单一 OSM 轮廓对应颂恩楼及两翼。",
+      "reference": "广场轴线和高位斜视图可核对塔冠、裙楼及两翼。",
+      "change": "白模保留 13 米估高。详细模型分开处理主塔、两翼和连廊。",
+      "assumption": "不可从白模高度推断主塔高度。各屋面标高与后部体量待核。"
+    },
+    {
+      "id": "156122777", "version": 2, "name": "群贤二", "height_m": 18,
+      "lot": "OSM 156122777", "model": "shell",
+      "photos": ["west-17"], "photo_scope": "context",
+      "decision": "与群贤楼群主楼分开，保留单独轮廓。",
+      "reference": "独立 OSM way。片区航拍仅能参照相邻关系。",
+      "change": "保留 18 米估高和通用立面，避免重复套用主楼模型。",
+      "assumption": "照片中未确认该单体，楼名、屋顶和窗列待核。"
+    },
+    {
+      "id": "156122784", "version": 3, "name": "群贤楼群", "height_m": 12,
+      "lot": "群贤楼群 · 156122784", "model": "landmark", "landmark": "qunxian",
+      "photos": ["west-16", "west-18"], "photo_scope": "direct",
+      "decision": "保留同一轮廓内主楼、侧翼与连廊的组合。",
+      "reference": "广场中轴与行道旁照片可核对门拱、廊柱与屋脊。",
+      "change": "白模保留 12 米估高，详细模型按主楼和两翼分别表达。",
+      "assumption": "背墙开窗、层间高度及连廊深度待核。"
+    },
+    {
+      "id": "409154036", "version": 1, "name": "厦门大学图书馆", "height_m": 17,
+      "lot": "OSM 409154036", "model": "landmark", "landmark": "library",
+      "photos": ["core-45", "core-44"], "photo_scope": "direct",
+      "decision": "保留思明校区图书馆专用模型。",
+      "reference": "amenity=library。台阶两侧视角可对照中央拱门、双翼和檐下小拱。",
+      "change": "白模保留 17 米估高，详细模型分出中央入口和双翼。",
+      "assumption": "缺少后翼的直接照片，后翼深度、窗列及屋顶高度待核。"
+    },
+    {
+      "id": "560033573", "version": 2, "name": "建南大礼堂", "height_m": 18,
+      "lot": "OSM 560033573", "model": "landmark", "landmark": "jiannan",
+      "photos": ["core-11", "core-13"], "photo_scope": "direct",
+      "decision": "保留建南大会堂专用模型与 OSM 原名的对应关系。",
+      "reference": "building=school 为泛称。正中及侧上方照片可对照叠檐、台阶和侧翼。",
+      "change": "白模保留 18 米估高，详细分组包含看台场景。礼堂轮廓与相邻上弦场分开。",
+      "assumption": "屋架跨度、后部进深和台阶高差待核。"
+    },
+    {
+      "id": "693346280", "version": 2, "name": "厦门市科技中学篮球场", "height_m": 12,
+      "lot": "OSM 693346280", "model": "court", "photos": [],
+      "decision": "按篮球场保留场地与篮架，保留私有通行标签。",
+      "reference": "building=stadium，access=private，名称指向篮球场。",
+      "change": "白模保留 12 米默认代理。详细模型用球场构件取代实体楼壳。",
+      "assumption": "无单体照片，是否有顶棚、围网和看台仍待核。不能推断公众可进入。"
+    },
+    {
+      "id": "564921671", "version": 2, "name": "B塔", "height_m": 261,
+      "lot": "OSM 564921671", "model": "tower",
+      "photos": ["west-49", "west-50"], "photo_scope": "context",
+      "decision": "保留世茂双子塔 B 的独立高度和层数标签。",
+      "reference": "height=261，地上 55 层，地下 3 层。双塔照片仅供外形比对。",
+      "change": "按 261 米建模，地下层不计入地上高度。",
+      "assumption": "A/B 对应以 OSM 为据。照片不能独立确认塔号，造型分段不代表实际层数。"
+    },
+    {
+      "id": "564921672", "version": 2, "name": "A塔", "height_m": 300,
+      "lot": "OSM 564921672", "model": "tower",
+      "photos": ["west-52", "west-53"], "photo_scope": "context",
+      "decision": "保留世茂双子塔 A 的独立高度和层数标签。",
+      "reference": "height=300，地上 64 层，地下 3 层。海面与体育场视角仅供双塔轮廓比对。",
+      "change": "按 300 米建模，地下层不计入地上高度。",
+      "assumption": "塔顶曲面及玻璃分格为推定。照片不能独立确认塔号和层数。"
+    },
+    {
+      "id": "588107416", "version": 1, "name": "1", "height_m": 24,
+      "lot": "OSM 588107416", "model": "shell", "photos": [],
+      "decision": "保留高度与层数冲突，等待单体资料复核。",
+      "reference": "building=apartments，height=24，building:levels=3。平均每层 8 米，超出筛查的 2 至 6 米范围。",
+      "change": "暂用 24 米楼壳，保留 3 层原标签和异常提示。",
+      "assumption": "缺少单体实景照片或实测资料。通用立面按间距分窗，不能据窗列反推实际层数。"
+    },
+    {
+      "id": "560033609", "version": 1, "name": "", "height_m": 12,
+      "lot": "芙蓉隧道西口上盖 · 560033609", "model": "passage", "roads": ["151338217"],
+      "photos": ["east-2", "east-3"], "photo_scope": "context",
+      "decision": "保留无名学校建筑与下方芙蓉隧道的分层关系。",
+      "reference": "building=school，穿行步道带有 tunnel=yes 和 layer=-2。照片可对照西口、拱脚与上方建筑的位置。",
+      "change": "白模保留 12 米默认代理，游戏碰撞轮廓排除整块上盖。passages.ts 的 portalBuilding 独立建模，底板下沿在游戏标高 6.55 米。",
+      "assumption": "上盖名称、实际标高、净空与结构均待核。照片仅供周边参考，隧道主体的照片分组不含这栋上盖。"
+    }
+  ]
+}

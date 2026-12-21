@@ -1,0 +1,19 @@
+{
+  "blender": "4.5.18 LTS",
+  "source": "6f8763844922f7619e5f6bcf94412127eec703ea9d15b6312724d89c014e4ad8",
+  "blend": "ddc1a03e57ce22022ebc61a620b6d2a9bc4fa9ed7cd600ce193393e18d915f14",
+  "glb": "e5c993af17dba37a89c2b5c5c5cb270ac53502304442e3dc784c2e0d9ad7deec",
+  "layout": "297a59546ec5e3a5728f0796a156644af96d635ffab8127dc1a7004c55bef787",
+  "ways": 224,
+  "collisionOutlines": 222,
+  "passages": {
+    "1362798450": "群贤校门",
+    "560033609": "芙蓉隧道西口上盖 · 560033609"
+  },
+  "adjustments": {
+    "560033608": {
+      "south_m": 3.5,
+      "reason": "tunnel clearance"
+    }
+  }
+}

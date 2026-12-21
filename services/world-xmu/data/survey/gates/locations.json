@@ -1,0 +1,1053 @@
+{
+  "scope": "思明校区及东部分区、海韵园教学区、海韵公寓的户外出入口。山道闸门另列，未核实校园归属。未包含室内门、交通站点及隧道端口。",
+  "axes": "游戏坐标为米，x 向东，z 向南。WGS84 原点为 [118.1,24.437]，换算系数为 [101390,-110760]。yaw 为绕 Y 轴的弧度，向外单位向量为 [sin(yaw),cos(yaw)]。",
+  "widths": "roads.width 为项目依据道路分类估算的道路宽度，offsetM 是门中心距道路中心线的距离。gateSpanEstimate 为模型门面总宽估计。均不能视为实测净通行宽度。",
+  "before": "本轮校门补建前的建模状态。existing 为已有门或门厅，missing 为校图或实拍已确认的缺门，adjacent 为校外未核实归属的道闸。",
+  "verifiedMapEntries": 7,
+  "checks": "门组碰撞多边形至其他无关物件的最小距离。最近建筑筛选高度超过 2.3 m 且投影超过 35 m² 的碰撞面，排除其他门组。海韵园只检查门楼组内距门中心 15 m 以内的物件，另有两座与教学楼相连的塔楼。passage 为地面净空路径，minimumSideDistanceM 为折线至碰撞面的最小水平距离。南门先穿中央门扇再绕喷泉。公寓主门经前坪转向西侧街道。最近物件排除围墙及其他门组，路径净距包括围墙和门禁。实际开放方式待核。",
+  "photos": "photos/sources.json",
+  "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright (ODbL 1.0)",
+  "sources": "location-sources.json",
+  "atlas": "gate-atlas.jpg",
+  "gates": [
+    {
+      "id": "danan",
+      "name": "大南校门",
+      "area": "思明 · 南普陀",
+      "before": "existing",
+      "x": -745.8,
+      "z": -510,
+      "yaw": -1.972,
+      "outwardXZ": [
+        -0.92059,
+        -0.39053
+      ],
+      "wgs84": [
+        118.09264424,
+        24.44160455
+      ],
+      "roads": [
+        {
+          "way": 167145464,
+          "width": 10,
+          "highway": "residential",
+          "offsetM": 0.0
+        }
+      ],
+      "osmNodes": [
+        {
+          "id": 3050323611,
+          "xz": [
+            -745.8,
+            -510.0
+          ],
+          "tags": {
+            "alt_name": "大南校门",
+            "barrier": "lift_gate",
+            "name": "大南门"
+          }
+        }
+      ],
+      "gateSpanEstimate": 30,
+      "positionSource": "OSM 道闸",
+      "description": "节点具名大南门，别名大南校门。保留原有三拱门中心及方向。",
+      "inset": "danan",
+      "imageIndex": 1,
+      "nearestBuilding": {
+        "lot": "OSM 409154036",
+        "distanceM": 17.626,
+        "boundsXZ": [
+          -900.9,
+          -523.1,
+          -774.2,
+          -431.1
+        ]
+      },
+      "nearestObject": {
+        "lot": "未标注场景物件",
+        "distanceM": 3.311,
+        "boundsXZ": [
+          -743.92,
+          -526.59,
+          -742.77,
+          -525.44
+        ]
+      },
+      "passage": {
+        "offsetU": 0.0,
+        "lineXZ": [
+          [
+            -736.594,
+            -506.095
+          ],
+          [
+            -755.006,
+            -513.905
+          ]
+        ],
+        "minimumSideDistanceM": 3.88
+      },
+      "campusMapCrop": [
+        1320,
+        463,
+        1644,
+        683
+      ]
+    },
+    {
+      "id": "qunxian",
+      "name": "群贤校门",
+      "area": "思明 · 群贤",
+      "before": "existing",
+      "x": -1160.8,
+      "z": -308.2,
+      "yaw": -2.026,
+      "outwardXZ": [
+        -0.89817,
+        -0.43965
+      ],
+      "wgs84": [
+        118.08855114,
+        24.43978259
+      ],
+      "roads": [
+        {
+          "way": 151338223,
+          "width": 7,
+          "highway": "service",
+          "offsetM": 4.98
+        },
+        {
+          "way": 151338239,
+          "width": 7,
+          "highway": "service",
+          "offsetM": 5.24
+        }
+      ],
+      "osmNodes": [
+        {
+          "id": 1641610564,
+          "xz": [
+            -1159.9,
+            -313.1
+          ],
+          "tags": {
+            "barrier": "lift_gate"
+          }
+        },
+        {
+          "id": 1674356268,
+          "xz": [
+            -1165.3,
+            -304.8
+          ],
+          "tags": {
+            "barrier": "lift_gate"
+          }
+        },
+        {
+          "id": 3051174696,
+          "xz": [
+            -1185.1,
+            -307.9
+          ],
+          "tags": {
+            "barrier": "lift_gate"
+          }
+        },
+        {
+          "id": 3051174697,
+          "xz": [
+            -1186.2,
+            -316.7
+          ],
+          "tags": {
+            "barrier": "lift_gate"
+          }
+        }
+      ],
+      "gateSpanEstimate": 34,
+      "positionSource": "OSM 门楼",
+      "description": "南北两股车道各宽 7 m，各设内外升降杆，按一座门楼记录。OSM 1362798450 为门楼外沿，保留原有门线。",
+      "inset": "west",
+      "imageIndex": 2,
+      "gatehouseWay": 1362798450,
+      "gatehouseOutline": [
+        [
+          -1157.4,
+          -320.8
+        ],
+        [
+          -1168.8,
+          -297.5
+        ],
+        [
+          -1164.9,
+          -295.7
+        ],
+        [
+          -1152.8,
+          -318.9
+        ],
+        [
+          -1157.4,
+          -320.8
+        ]
+      ],
+      "nearestBuilding": {
+        "lot": "OSM 156122793",
+        "distanceM": 18.696,
+        "boundsXZ": [
+          -1135.6,
+          -337.5,
+          -1082.1,
+          -299.5
+        ]
+      },
+      "nearestObject": {
+        "lot": "未标注场景物件",
+        "distanceM": 18.696,
+        "boundsXZ": [
+          -1135.6,
+          -337.5,
+          -1082.1,
+          -299.5
+        ]
+      },
+      "passage": {
+        "offsetU": 0.0,
+        "lineXZ": [
+          [
+            -1151.818,
+            -303.804
+          ],
+          [
+            -1169.782,
+            -312.596
+          ]
+        ],
+        "minimumSideDistanceM": 5.805
+      },
+      "campusMapCrop": [
+        256,
+        865,
+        580,
+        1085
+      ]
+    },
+    {
+      "id": "south",
+      "name": "厦大南门",
+      "area": "思明 · 演武场",
+      "before": "missing",
+      "x": -1083.5,
+      "z": -26.1,
+      "yaw": -0.44,
+      "outwardXZ": [
+        -0.42594,
+        0.90475
+      ],
+      "wgs84": [
+        118.08931354,
+        24.43723564
+      ],
+      "roads": [
+        {
+          "way": 1213243554,
+          "width": 2.4,
+          "highway": "footway",
+          "offsetM": 14.23
+        }
+      ],
+      "osmNodes": [],
+      "gateSpanEstimate": 45,
+      "positionSource": "校图与航片",
+      "description": "两侧平檐约在 (-1099.0, -33.4)、(-1068.0, -18.8)。入口位于演武场和篮球场之间的轴线上，前方有喷泉和校名石。2.4 m 为校内接入步道估计宽度。",
+      "inset": "sGate",
+      "imageIndex": 3,
+      "nearestBuilding": {
+        "lot": "OSM 560033571",
+        "distanceM": 133.943,
+        "boundsXZ": [
+          -956.1,
+          57.6,
+          -935.8,
+          83.1
+        ]
+      },
+      "nearestObject": {
+        "lot": "未标注场景物件",
+        "distanceM": 15.468,
+        "boundsXZ": [
+          -1108.39,
+          -17.52,
+          -1107.81,
+          -16.94
+        ]
+      },
+      "passage": {
+        "offsetU": 0.0,
+        "lineXZ": [
+          [
+            -1079.241,
+            -35.148
+          ],
+          [
+            -1084.906,
+            -23.114
+          ],
+          [
+            -1077.828,
+            -17.019
+          ],
+          [
+            -1078.712,
+            -12.793
+          ],
+          [
+            -1082.172,
+            -7.791
+          ],
+          [
+            -1087.069,
+            -6.78
+          ]
+        ],
+        "minimumSideDistanceM": 2.227
+      },
+      "campusMapCrop": [
+        372,
+        1494,
+        696,
+        1714
+      ]
+    },
+    {
+      "id": "daxue",
+      "name": "大学路校门",
+      "area": "思明 · 大学路",
+      "before": "missing",
+      "x": -1002.5,
+      "z": 43.5,
+      "yaw": -0.59,
+      "outwardXZ": [
+        -0.55636,
+        0.83094
+      ],
+      "wgs84": [
+        118.09011244,
+        24.43660726
+      ],
+      "roads": [
+        {
+          "way": 152570695,
+          "width": 7,
+          "highway": "service",
+          "offsetM": 0.0
+        }
+      ],
+      "osmNodes": [
+        {
+          "id": 3051174695,
+          "xz": [
+            -1002.5,
+            43.5
+          ],
+          "tags": {
+            "barrier": "lift_gate"
+          }
+        }
+      ],
+      "gateSpanEstimate": 19,
+      "positionSource": "OSM 道闸",
+      "description": "原化工厂门，停车场和红瓦岗亭在东侧。升降杆与思明校区边界共点，和演武场南门分别建模。",
+      "inset": "south",
+      "imageIndex": 4,
+      "nearestBuilding": {
+        "lot": "OSM 560033571",
+        "distanceM": 37.714,
+        "boundsXZ": [
+          -956.1,
+          57.6,
+          -935.8,
+          83.1
+        ]
+      },
+      "nearestObject": {
+        "lot": "未标注场景物件",
+        "distanceM": 11.342,
+        "boundsXZ": [
+          -989.74,
+          59.72,
+          -989.15,
+          60.31
+        ]
+      },
+      "passage": {
+        "offsetU": 0.1,
+        "lineXZ": [
+          [
+            -996.853,
+            35.246
+          ],
+          [
+            -1007.981,
+            51.865
+          ]
+        ],
+        "minimumSideDistanceM": 2.31
+      },
+      "campusMapCrop": [
+        615,
+        1595,
+        939,
+        1815
+      ]
+    },
+    {
+      "id": "baicheng",
+      "name": "白城校门",
+      "area": "思明 · 白城海岸",
+      "before": "existing",
+      "x": -283.3,
+      "z": 155,
+      "yaw": 0.113,
+      "outwardXZ": [
+        0.11276,
+        0.99362
+      ],
+      "wgs84": [
+        118.09720584,
+        24.43560058
+      ],
+      "roads": [
+        {
+          "way": 167145465,
+          "width": 7,
+          "highway": "service",
+          "offsetM": 0.0
+        }
+      ],
+      "osmNodes": [
+        {
+          "id": 1641610549,
+          "xz": [
+            -283.3,
+            155.0
+          ],
+          "tags": {
+            "barrier": "lift_gate",
+            "name": "白城校门"
+          }
+        }
+      ],
+      "gateSpanEstimate": 36,
+      "positionSource": "OSM 道闸",
+      "description": "白城校门节点位于天桥端部。保留原有门楼模型中心和朝向。",
+      "inset": "bai",
+      "imageIndex": 5,
+      "nearestBuilding": {
+        "lot": "OSM 1319648332",
+        "distanceM": 7.613,
+        "boundsXZ": [
+          -278.6,
+          95.4,
+          -203.0,
+          144.9
+        ]
+      },
+      "nearestObject": {
+        "lot": "未标注场景物件",
+        "distanceM": 7.613,
+        "boundsXZ": [
+          -278.6,
+          95.4,
+          -203.0,
+          144.9
+        ]
+      },
+      "passage": {
+        "offsetU": 0.0,
+        "lineXZ": [
+          [
+            -284.428,
+            145.064
+          ],
+          [
+            -282.172,
+            164.936
+          ]
+        ],
+        "minimumSideDistanceM": 3.695
+      },
+      "campusMapCrop": [
+        2368,
+        1830,
+        2692,
+        2050
+      ]
+    },
+    {
+      "id": "haibin",
+      "name": "海滨校门",
+      "area": "思明 · 海滨",
+      "before": "missing",
+      "x": 98.9,
+      "z": 317.4,
+      "yaw": -0.371,
+      "outwardXZ": [
+        -0.36255,
+        0.93197
+      ],
+      "wgs84": [
+        118.10097544,
+        24.43413434
+      ],
+      "roads": [
+        {
+          "way": 166300027,
+          "width": 10,
+          "highway": "residential",
+          "offsetM": 0.02
+        }
+      ],
+      "osmNodes": [],
+      "gateSpanEstimate": 24,
+      "positionSource": "校图与路口",
+      "description": "海滨餐厅以西的住宅路在 (92.5, 333.1) 接环岛南路，取入口附近影像中可见的岗亭一侧路段，门线估计。",
+      "inset": "haibin",
+      "imageIndex": 6,
+      "nearestBuilding": {
+        "lot": "海滨周边住宅 · W03",
+        "distanceM": 30.248,
+        "boundsXZ": [
+          116.71,
+          274.39,
+          140.89,
+          297.61
+        ]
+      },
+      "nearestObject": {
+        "lot": "海滨周边住宅 · W03",
+        "distanceM": 30.248,
+        "boundsXZ": [
+          116.71,
+          274.39,
+          140.89,
+          297.61
+        ]
+      },
+      "passage": {
+        "offsetU": 0.0,
+        "lineXZ": [
+          [
+            102.525,
+            308.08
+          ],
+          [
+            95.275,
+            326.72
+          ]
+        ],
+        "minimumSideDistanceM": 3.74
+      },
+      "campusMapCrop": [
+        2966,
+        1989,
+        3290,
+        2209
+      ]
+    },
+    {
+      "id": "dongqu",
+      "name": "东区校门",
+      "area": "思明 · 东区",
+      "before": "missing",
+      "x": 542.9,
+      "z": 476.5,
+      "yaw": 0.019,
+      "outwardXZ": [
+        0.019,
+        0.99982
+      ],
+      "wgs84": [
+        118.10535457,
+        24.43269791
+      ],
+      "roads": [
+        {
+          "way": 127162244,
+          "width": 10,
+          "highway": "residential",
+          "offsetM": 0.0
+        }
+      ],
+      "osmNodes": [],
+      "gateSpanEstimate": 24,
+      "positionSource": "低置信估计",
+      "description": "校图引线在艺术学院与林觉世楼之间。影像显示艺术学院东侧道路南端邻近工地。实拍可见左侧门房和右侧挡墙，未从影像辨认出确切闸杆。门线取南端弯道内侧，具体位置待核。",
+      "inset": "east",
+      "imageIndex": 7,
+      "nearestBuilding": {
+        "lot": "海滨周边住宅 · V12",
+        "distanceM": 2.827,
+        "boundsXZ": [
+          548.95,
+          447.1,
+          562.05,
+          458.7
+        ]
+      },
+      "nearestObject": {
+        "lot": "海滨周边住宅 · V12",
+        "distanceM": 2.827,
+        "boundsXZ": [
+          548.95,
+          447.1,
+          562.05,
+          458.7
+        ]
+      },
+      "passage": {
+        "offsetU": -1.4,
+        "lineXZ": [
+          [
+            541.31,
+            466.528
+          ],
+          [
+            541.69,
+            486.525
+          ]
+        ],
+        "minimumSideDistanceM": 3.455
+      },
+      "campusMapCrop": [
+        3516,
+        2077,
+        3840,
+        2297
+      ]
+    },
+    {
+      "id": "haiyun",
+      "name": "海韵园东侧主门",
+      "area": "海韵 · 教学区",
+      "before": "existing",
+      "x": 952,
+      "z": 475,
+      "yaw": 1.4377963267948966,
+      "outwardXZ": [
+        0.99117,
+        0.13261
+      ],
+      "wgs84": [
+        118.10938949,
+        24.43271145
+      ],
+      "roads": [
+        {
+          "way": 127162296,
+          "width": 9,
+          "highway": "tertiary",
+          "offsetM": 16.41
+        }
+      ],
+      "osmNodes": [],
+      "gateSpanEstimate": 32,
+      "positionSource": "既有模型与实景",
+      "description": "园内通道接东侧道路。斑马线中心 (968.3, 476.9)，模型门线在其西侧约 16 m，通道为 eastPaths 中估算的 7.5 m。",
+      "inset": "haiyun",
+      "imageIndex": 8,
+      "approachWidth": 7.5,
+      "otherReference": "data/survey/haiyun-gate/threeview/README.md",
+      "nearestBuilding": {
+        "lot": "海韵教学实验楼 · 5",
+        "distanceM": 21.56,
+        "boundsXZ": [
+          879.4,
+          407.65,
+          936.6,
+          450.35
+        ]
+      },
+      "nearestObject": {
+        "lot": "未标注场景物件",
+        "distanceM": 5.545,
+        "boundsXZ": [
+          955.98,
+          489.57,
+          956.2,
+          489.78
+        ]
+      },
+      "passage": {
+        "offsetU": -1.3,
+        "lineXZ": [
+          [
+            941.916,
+            474.962
+          ],
+          [
+            961.739,
+            477.615
+          ]
+        ],
+        "minimumSideDistanceM": 4.2
+      }
+    },
+    {
+      "id": "apartments",
+      "name": "学生公寓主入口",
+      "area": "海韵 · 学生公寓",
+      "before": "existing",
+      "x": 1111,
+      "z": -138,
+      "yaw": -0.82,
+      "outwardXZ": [
+        -0.73115,
+        0.68222
+      ],
+      "wgs84": [
+        118.11095769,
+        24.43824594
+      ],
+      "roads": [
+        {
+          "way": 479151628,
+          "width": 10,
+          "highway": "residential",
+          "offsetM": 16.58
+        }
+      ],
+      "osmNodes": [],
+      "gateSpanEstimate": 46,
+      "positionSource": "既有模型估计",
+      "description": "沿用双塔门厅中心，距最近的 OSM 小区道路约 16.6 m。校图绘有学生公寓片区，未明确标出该门线，街道路宽不能当作门洞宽度。",
+      "inset": "dorm",
+      "imageIndex": 9,
+      "nearestBuilding": {
+        "lot": "海韵学生住宿 · 17",
+        "distanceM": 28.15,
+        "boundsXZ": [
+          1062.41,
+          -119.77,
+          1117.59,
+          -80.23
+        ]
+      },
+      "nearestObject": {
+        "lot": "未标注场景物件",
+        "distanceM": 23.142,
+        "boundsXZ": [
+          1112.11,
+          -103.57,
+          1112.72,
+          -102.96
+        ]
+      },
+      "passage": {
+        "offsetU": 0.0,
+        "lineXZ": [
+          [
+            1123.429,
+            -149.598
+          ],
+          [
+            1105.516,
+            -132.883
+          ],
+          [
+            1101.009,
+            -135.516
+          ],
+          [
+            1091.311,
+            -141.512
+          ],
+          [
+            1076.152,
+            -132.839
+          ]
+        ],
+        "minimumSideDistanceM": 2.4
+      }
+    },
+    {
+      "id": "apartments-west",
+      "name": "学生公寓西门",
+      "area": "海韵 · 学生公寓",
+      "before": "existing",
+      "x": 856,
+      "z": -197,
+      "yaw": -0.9207963267948965,
+      "outwardXZ": [
+        -0.79608,
+        0.60519
+      ],
+      "wgs84": [
+        118.10844265,
+        24.43877862
+      ],
+      "roads": [
+        {
+          "way": 127162237,
+          "width": 5,
+          "highway": "pedestrian",
+          "offsetM": 1.97
+        }
+      ],
+      "osmNodes": [],
+      "gateSpanEstimate": 20,
+      "positionSource": "既有模型估计",
+      "description": "公寓与芙蓉隧道东口之间的步行道。沿用原门墩中心，模型 +Z 取朝隧道方向。",
+      "inset": "dormWest",
+      "imageIndex": 10,
+      "nearestBuilding": {
+        "lot": "海韵学生住宿 · 1",
+        "distanceM": 47.421,
+        "boundsXZ": [
+          864.01,
+          -293.81,
+          919.99,
+          -246.19
+        ]
+      },
+      "nearestObject": {
+        "lot": "未标注场景物件",
+        "distanceM": 7.08,
+        "boundsXZ": [
+          864.72,
+          -198.8,
+          865.28,
+          -198.24
+        ]
+      },
+      "passage": {
+        "offsetU": -0.1,
+        "lineXZ": [
+          [
+            863.9,
+            -203.131
+          ],
+          [
+            847.979,
+            -191.028
+          ]
+        ],
+        "minimumSideDistanceM": 3.942
+      }
+    },
+    {
+      "id": "north",
+      "name": "海韵北区门",
+      "area": "海韵 · 教工住宅",
+      "before": "missing",
+      "x": 1167.5,
+      "z": -415.1,
+      "yaw": 0.53,
+      "outwardXZ": [
+        0.50553,
+        0.86281
+      ],
+      "wgs84": [
+        118.11151494,
+        24.44074774
+      ],
+      "roads": [
+        {
+          "way": 127162568,
+          "width": 10,
+          "highway": "residential",
+          "offsetM": 0.02
+        }
+      ],
+      "osmNodes": [],
+      "gateSpanEstimate": 25,
+      "positionSource": "住宅区道路推测",
+      "description": "实拍可见海韵北区有独立门。按 OSM 1587334090 南缘、弯道北面和道路角度估位。",
+      "inset": "nGate",
+      "imageIndex": 11,
+      "nearestBuilding": {
+        "lot": "海韵北区教工住宿 · 4",
+        "distanceM": 36.018,
+        "boundsXZ": [
+          1087.07,
+          -463.84,
+          1136.93,
+          -438.16
+        ]
+      },
+      "nearestObject": {
+        "lot": "未标注场景物件",
+        "distanceM": 5.681,
+        "boundsXZ": [
+          1179.33,
+          -427.7,
+          1180.04,
+          -426.99
+        ]
+      },
+      "passage": {
+        "offsetU": 0.0,
+        "lineXZ": [
+          [
+            1162.445,
+            -423.728
+          ],
+          [
+            1172.555,
+            -406.472
+          ]
+        ],
+        "minimumSideDistanceM": 2.209
+      }
+    },
+    {
+      "id": "hill",
+      "name": "山道闸门",
+      "area": "思明周边 · 山道",
+      "before": "adjacent",
+      "x": -201.2,
+      "z": -806.1,
+      "yaw": 2.36,
+      "outwardXZ": [
+        0.70441,
+        -0.70979
+      ],
+      "wgs84": [
+        118.09801558,
+        24.4442779
+      ],
+      "roads": [
+        {
+          "way": 1240889779,
+          "width": 7,
+          "highway": "service",
+          "offsetM": 0.0
+        },
+        {
+          "way": 152570618,
+          "width": 7,
+          "highway": "service",
+          "offsetM": 0.0
+        }
+      ],
+      "osmNodes": [
+        {
+          "id": 1653819636,
+          "xz": [
+            -201.2,
+            -806.1
+          ],
+          "tags": {
+            "barrier": "gate"
+          }
+        }
+      ],
+      "gateSpanEstimate": 13,
+      "positionSource": "OSM 无名闸门",
+      "description": "山路相接处有 OSM gate 节点，距主校区地块边界尚有距离。可能对应报道中的五老峰（虎山路）后门。具体名称、产权和开放状态未核，单列为山道闸门。",
+      "inset": "north",
+      "imageIndex": 12,
+      "nearestBuilding": {
+        "lot": "OSM 560035888",
+        "distanceM": 209.478,
+        "boundsXZ": [
+          -344.2,
+          -612.0,
+          -291.6,
+          -589.5
+        ]
+      },
+      "nearestObject": {
+        "lot": "未标注场景物件",
+        "distanceM": 34.759,
+        "boundsXZ": [
+          -181.13,
+          -769.78,
+          -180.5,
+          -769.15
+        ]
+      },
+      "passage": {
+        "offsetU": 0.0,
+        "lineXZ": [
+          [
+            -208.244,
+            -799.002
+          ],
+          [
+            -194.156,
+            -813.198
+          ]
+        ],
+        "minimumSideDistanceM": 1.423
+      }
+    }
+  ],
+  "excluded": [
+    {
+      "site": "slope",
+      "xz": [
+        -190.58,
+        145.79
+      ],
+      "way": 129281220,
+      "reason": "白城隧道东侧上跨道路穿过校园边界，未见独立具名门或道闸。"
+    },
+    {
+      "site": "hill",
+      "xz": [
+        -200.68,
+        -207.8
+      ],
+      "way": 127162425,
+      "reason": "思源谷方向山路穿界，校图及 OSM 未标独立门。"
+    },
+    {
+      "site": "gul",
+      "xz": [
+        -260.1,
+        -536.3
+      ],
+      "way": 1240889779,
+      "reason": "凌云山路折返位置，未见独立门。"
+    },
+    {
+      "site": "bot",
+      "xz": [
+        -94.62,
+        -930.99
+      ],
+      "way": 1240889775,
+      "reason": "植物园边界穿过山道，距 1653819636 约 160 m，未确定第二道校门。植物园另有五老峰山门节点 3134510561。"
+    },
+    {
+      "site": "xuelu",
+      "xz": [
+        -928.99,
+        110.23
+      ],
+      "way": 425103825,
+      "reason": "道路穿过校园边界，未见具名校门或道闸。大学路校门取更西侧 3051174695。"
+    },
+    {
+      "xz": [
+        -198.4,
+        -116.9
+      ],
+      "node": 3051160193,
+      "way": 151338217,
+      "reason": "芙蓉隧道西口防撞柱，隧道出入口单独建模。"
+    },
+    {
+      "xz": [
+        -784.4,
+        -563.5
+      ],
+      "node": 1640078383,
+      "reason": "南普陀寺一带入口，未作为厦门大学校门。"
+    }
+  ]
+}

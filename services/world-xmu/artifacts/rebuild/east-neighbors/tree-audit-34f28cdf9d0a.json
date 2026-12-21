@@ -1,0 +1,2289 @@
+{
+  "blend": "models/xmu-sandbox.blend",
+  "sha256": "34f28cdf9d0a20661f104a0d2202b349f635345fcf8ad023eaf95c6cae50a777",
+  "blender": "4.5.18 LTS",
+  "treeCount": 5402,
+  "coordinates": "ENU metres. Game XZ = E,-N.",
+  "method": "Evaluated Geometry Nodes instance transforms and prototype triangles plus trim-jiannan. All linked tree meshes in 05 · 植被. World bounds reject disjoint pairs. BVHTree.overlap confirms triangle contacts. Root projections reported separately, including trees fully enclosed in an architectural volume.",
+  "caveat": "Wood versus foliage uses the original polygon sides. A triangular twig cap may be counted as foliage. The decorative palm posts above the bleachers are targets. For a dedicated crown with an origin within 1 cm of its own stem tip only that support's contacts are counted separately.",
+  "summary": {
+    "上弦场看台": {
+      "groups": 1,
+      "triangles": 58208,
+      "aabbPairs": 21,
+      "rootProjections": 17,
+      "touchingTrees": 17,
+      "wood": 17,
+      "foliageOnly": 0
+    },
+    "建南大会堂": {
+      "groups": 1,
+      "triangles": 43236,
+      "aabbPairs": 3,
+      "rootProjections": 0,
+      "touchingTrees": 0,
+      "wood": 0,
+      "foliageOnly": 0
+    },
+    "东侧建筑": {
+      "groups": 82,
+      "triangles": 1136272,
+      "aabbPairs": 3,
+      "rootProjections": 0,
+      "touchingTrees": 0,
+      "wood": 0,
+      "foliageOnly": 0
+    }
+  },
+  "designedPalmRow": {
+    "stems": 52,
+    "crowns": 0,
+    "distinctAttachments": 0,
+    "maxGapM": null,
+    "attachments": {}
+  },
+  "contacts": [
+    {
+      "tree": "tree-campus-royal-palm-0577",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -830.5734,
+        -43.6408,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -830.5734,
+        43.6408
+      ],
+      "localUV": [
+        -97.0386,
+        10.8646
+      ],
+      "aboveRootM": 4.3897,
+      "trianglePairs": 64,
+      "woodyPairs": 64,
+      "foliagePairs": 0,
+      "targetMeshes": {
+        "profile-23": 64
+      }
+    },
+    {
+      "tree": "tree-campus-royal-palm-0578",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -817.7728,
+        -37.3762,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -817.7728,
+        37.3762
+      ],
+      "localUV": [
+        -85.6858,
+        11.1188
+      ],
+      "aboveRootM": 6.52,
+      "trianglePairs": 116,
+      "woodyPairs": 92,
+      "foliagePairs": 24,
+      "targetMeshes": {
+        "profile-26": 90,
+        "profile-25": 2,
+        "profile-27": 24
+      }
+    },
+    {
+      "tree": "tree-campus-royal-palm-0579",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -806.3501,
+        -33.4815,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -806.3501,
+        33.4815
+      ],
+      "localUV": [
+        -75.2283,
+        12.8817
+      ],
+      "aboveRootM": 5.86,
+      "trianglePairs": 55,
+      "woodyPairs": 54,
+      "foliagePairs": 1,
+      "targetMeshes": {
+        "profile-26": 55
+      }
+    },
+    {
+      "tree": "tree-campus-royal-palm-0580",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -792.5206,
+        -30.0446,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -792.5206,
+        30.0446
+      ],
+      "localUV": [
+        -62.3207,
+        13.2874
+      ],
+      "aboveRootM": 5.86,
+      "trianglePairs": 104,
+      "woodyPairs": 78,
+      "foliagePairs": 26,
+      "targetMeshes": {
+        "profile-34": 84,
+        "profile-35": 20
+      }
+    },
+    {
+      "tree": "tree-campus-royal-palm-0581",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -782.7919,
+        -27.0044,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -782.7919,
+        27.0044
+      ],
+      "localUV": [
+        -53.3607,
+        10.8448
+      ],
+      "aboveRootM": 6.52,
+      "trianglePairs": 208,
+      "woodyPairs": 176,
+      "foliagePairs": 32,
+      "targetMeshes": {
+        "profile-34": 154,
+        "profile-35": 54
+      }
+    },
+    {
+      "tree": "tree-campus-royal-palm-0582",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -769.1755,
+        -31.5963,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -769.1755,
+        31.5963
+      ],
+      "localUV": [
+        -39.1144,
+        13.4595
+      ],
+      "aboveRootM": 5.854,
+      "trianglePairs": 92,
+      "woodyPairs": 92,
+      "foliagePairs": 0,
+      "targetMeshes": {
+        "profile-34": 74,
+        "profile-35": 18
+      }
+    },
+    {
+      "tree": "tree-campus-royal-palm-0584",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -754.9818,
+        -33.447,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -754.9818,
+        33.447
+      ],
+      "localUV": [
+        -24.8302,
+        12.5391
+      ],
+      "aboveRootM": 6.19,
+      "trianglePairs": 85,
+      "woodyPairs": 85,
+      "foliagePairs": 0,
+      "targetMeshes": {
+        "profile-35": 20,
+        "profile-34": 65
+      }
+    },
+    {
+      "tree": "tree-campus-royal-palm-0585",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -740.8759,
+        -35.5713,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -740.8759,
+        35.5713
+      ],
+      "localUV": [
+        -10.5794,
+        11.9041
+      ],
+      "aboveRootM": 6.19,
+      "trianglePairs": 36,
+      "woodyPairs": 36,
+      "foliagePairs": 0,
+      "targetMeshes": {
+        "profile-34": 36
+      }
+    },
+    {
+      "tree": "tree-campus-royal-palm-0586",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -727.017,
+        -38.9547,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -727.017,
+        38.9547
+      ],
+      "localUV": [
+        3.6718,
+        12.5523
+      ],
+      "aboveRootM": 6.019,
+      "trianglePairs": 117,
+      "woodyPairs": 102,
+      "foliagePairs": 15,
+      "targetMeshes": {
+        "profile-50": 1,
+        "block": 4,
+        "profile-46": 78,
+        "profile-47": 34
+      }
+    },
+    {
+      "tree": "tree-campus-royal-palm-0587",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -713.1863,
+        -42.4829,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -713.1863,
+        42.4829
+      ],
+      "localUV": [
+        17.9232,
+        13.348
+      ],
+      "aboveRootM": 5.86,
+      "trianglePairs": 88,
+      "woodyPairs": 88,
+      "foliagePairs": 0,
+      "targetMeshes": {
+        "profile-50": 72,
+        "profile-51": 16
+      }
+    },
+    {
+      "tree": "tree-campus-royal-palm-0588",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -699.1295,
+        -44.8572,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -699.1295,
+        44.8572
+      ],
+      "localUV": [
+        32.1741,
+        12.9678
+      ],
+      "aboveRootM": 5.86,
+      "trianglePairs": 42,
+      "woodyPairs": 42,
+      "foliagePairs": 0,
+      "targetMeshes": {
+        "profile-50": 42
+      }
+    },
+    {
+      "tree": "tree-campus-royal-palm-0589",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -695.1039,
+        -24.3298,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -695.1039,
+        24.3298
+      ],
+      "localUV": [
+        32.1668,
+        -7.9506
+      ],
+      "aboveRootM": 0.2989,
+      "trianglePairs": 30,
+      "woodyPairs": 30,
+      "foliagePairs": 0,
+      "targetMeshes": {
+        "profile-48": 30
+      }
+    },
+    {
+      "tree": "tree-campus-royal-palm-0590",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -685.1261,
+        -47.5044,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -685.1261,
+        47.5044
+      ],
+      "localUV": [
+        46.4251,
+        12.8657
+      ],
+      "aboveRootM": 5.86,
+      "trianglePairs": 40,
+      "woodyPairs": 40,
+      "foliagePairs": 0,
+      "targetMeshes": {
+        "profile-50": 40
+      }
+    },
+    {
+      "tree": "tree-campus-royal-palm-0592",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -671.1689,
+        -50.3872,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -671.1689,
+        50.3872
+      ],
+      "localUV": [
+        60.6762,
+        13.0037
+      ],
+      "aboveRootM": 5.86,
+      "trianglePairs": 36,
+      "woodyPairs": 36,
+      "foliagePairs": 0,
+      "targetMeshes": {
+        "profile-50": 36
+      }
+    },
+    {
+      "tree": "tree-campus-royal-palm-0593",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -657.071,
+        -52.5522,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -657.071,
+        52.5522
+      ],
+      "localUV": [
+        74.927,
+        10.3735
+      ],
+      "aboveRootM": 6.85,
+      "trianglePairs": 47,
+      "woodyPairs": 44,
+      "foliagePairs": 3,
+      "targetMeshes": {
+        "profile-50": 47
+      }
+    },
+    {
+      "tree": "tree-campus-royal-palm-0594",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -643.0397,
+        -55.0569,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -643.0397,
+        55.0569
+      ],
+      "localUV": [
+        89.178,
+        3.8259
+      ],
+      "aboveRootM": 8.17,
+      "trianglePairs": 44,
+      "woodyPairs": 40,
+      "foliagePairs": 4,
+      "targetMeshes": {
+        "Haiyun_post": 4,
+        "profile-57": 40
+      }
+    },
+    {
+      "tree": "tree-campus-royal-palm-0595",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -629.1818,
+        -58.4457,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -629.1818,
+        58.4457
+      ],
+      "localUV": [
+        103.4292,
+        -6.086
+      ],
+      "aboveRootM": 2.1423,
+      "trianglePairs": 54,
+      "woodyPairs": 46,
+      "foliagePairs": 8,
+      "targetMeshes": {
+        "profile-56": 52,
+        "profile-57": 2
+      }
+    }
+  ],
+  "projectedRoots": [
+    {
+      "tree": "tree-campus-royal-palm-0577",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -830.5734,
+        -43.6408,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -830.5734,
+        43.6408
+      ],
+      "localUV": [
+        -97.0386,
+        10.8646
+      ],
+      "aboveRootM": 4.3897
+    },
+    {
+      "tree": "tree-campus-royal-palm-0578",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -817.7728,
+        -37.3762,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -817.7728,
+        37.3762
+      ],
+      "localUV": [
+        -85.6858,
+        11.1188
+      ],
+      "aboveRootM": 6.52
+    },
+    {
+      "tree": "tree-campus-royal-palm-0579",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -806.3501,
+        -33.4815,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -806.3501,
+        33.4815
+      ],
+      "localUV": [
+        -75.2283,
+        12.8817
+      ],
+      "aboveRootM": 5.86
+    },
+    {
+      "tree": "tree-campus-royal-palm-0580",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -792.5206,
+        -30.0446,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -792.5206,
+        30.0446
+      ],
+      "localUV": [
+        -62.3207,
+        13.2874
+      ],
+      "aboveRootM": 5.86
+    },
+    {
+      "tree": "tree-campus-royal-palm-0581",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -782.7919,
+        -27.0044,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -782.7919,
+        27.0044
+      ],
+      "localUV": [
+        -53.3607,
+        10.8448
+      ],
+      "aboveRootM": 6.52
+    },
+    {
+      "tree": "tree-campus-royal-palm-0582",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -769.1755,
+        -31.5963,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -769.1755,
+        31.5963
+      ],
+      "localUV": [
+        -39.1144,
+        13.4595
+      ],
+      "aboveRootM": 5.854
+    },
+    {
+      "tree": "tree-campus-royal-palm-0584",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -754.9818,
+        -33.447,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -754.9818,
+        33.447
+      ],
+      "localUV": [
+        -24.8302,
+        12.5391
+      ],
+      "aboveRootM": 6.19
+    },
+    {
+      "tree": "tree-campus-royal-palm-0585",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -740.8759,
+        -35.5713,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -740.8759,
+        35.5713
+      ],
+      "localUV": [
+        -10.5794,
+        11.9041
+      ],
+      "aboveRootM": 6.19
+    },
+    {
+      "tree": "tree-campus-royal-palm-0586",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -727.017,
+        -38.9547,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -727.017,
+        38.9547
+      ],
+      "localUV": [
+        3.6718,
+        12.5523
+      ],
+      "aboveRootM": 6.019
+    },
+    {
+      "tree": "tree-campus-royal-palm-0587",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -713.1863,
+        -42.4829,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -713.1863,
+        42.4829
+      ],
+      "localUV": [
+        17.9232,
+        13.348
+      ],
+      "aboveRootM": 5.86
+    },
+    {
+      "tree": "tree-campus-royal-palm-0588",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -699.1295,
+        -44.8572,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -699.1295,
+        44.8572
+      ],
+      "localUV": [
+        32.1741,
+        12.9678
+      ],
+      "aboveRootM": 5.86
+    },
+    {
+      "tree": "tree-campus-royal-palm-0589",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -695.1039,
+        -24.3298,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -695.1039,
+        24.3298
+      ],
+      "localUV": [
+        32.1668,
+        -7.9506
+      ],
+      "aboveRootM": 0.2989
+    },
+    {
+      "tree": "tree-campus-royal-palm-0590",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -685.1261,
+        -47.5044,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -685.1261,
+        47.5044
+      ],
+      "localUV": [
+        46.4251,
+        12.8657
+      ],
+      "aboveRootM": 5.86
+    },
+    {
+      "tree": "tree-campus-royal-palm-0592",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -671.1689,
+        -50.3872,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -671.1689,
+        50.3872
+      ],
+      "localUV": [
+        60.6762,
+        13.0037
+      ],
+      "aboveRootM": 5.86
+    },
+    {
+      "tree": "tree-campus-royal-palm-0593",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -657.071,
+        -52.5522,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -657.071,
+        52.5522
+      ],
+      "localUV": [
+        74.927,
+        10.3735
+      ],
+      "aboveRootM": 6.85
+    },
+    {
+      "tree": "tree-campus-royal-palm-0594",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -643.0397,
+        -55.0569,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -643.0397,
+        55.0569
+      ],
+      "localUV": [
+        89.178,
+        3.8259
+      ],
+      "aboveRootM": 8.17
+    },
+    {
+      "tree": "tree-campus-royal-palm-0595",
+      "lot": "上弦场看台",
+      "rootENU": [
+        -629.1818,
+        -58.4457,
+        -0.25
+      ],
+      "rootGameXZ": [
+        -629.1818,
+        58.4457
+      ],
+      "localUV": [
+        103.4292,
+        -6.086
+      ],
+      "aboveRootM": 2.1423
+    }
+  ],
+  "targets": {
+    "上弦场看台": {
+      "instances": 971,
+      "triangles": 58208,
+      "aabbPairs": 21,
+      "contacts": 17,
+      "boundsENU": [
+        [
+          -837.735,
+          -101.571,
+          -0.029
+        ],
+        [
+          -616.9131,
+          -8.5042,
+          11.4393
+        ]
+      ]
+    },
+    "建南大会堂": {
+      "instances": 1273,
+      "triangles": 43236,
+      "aabbPairs": 3,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          -752.8548,
+          -32.3431,
+          0.0
+        ],
+        [
+          -692.3063,
+          41.5478,
+          33.2013
+        ]
+      ]
+    },
+    "海滨博士后公寓 · P01": {
+      "instances": 966,
+      "triangles": 38860,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          69.0382,
+          -31.5595,
+          31.8035
+        ],
+        [
+          125.7656,
+          -18.5816,
+          58.5526
+        ]
+      ]
+    },
+    "海滨周边住宅 · A01": {
+      "instances": 557,
+      "triangles": 22024,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          395.7669,
+          -222.3461,
+          -0.55
+        ],
+        [
+          432.8463,
+          -210.8537,
+          23.9131
+        ]
+      ]
+    },
+    "海滨周边住宅 · A02": {
+      "instances": 609,
+      "triangles": 24004,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          443.5385,
+          -223.5687,
+          -0.55
+        ],
+        [
+          480.0577,
+          -211.6816,
+          24.7901
+        ]
+      ]
+    },
+    "海滨周边住宅 · A03": {
+      "instances": 827,
+      "triangles": 32936,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          494.5102,
+          -223.7245,
+          -0.55
+        ],
+        [
+          549.091,
+          -211.9405,
+          24.1031
+        ]
+      ]
+    },
+    "海滨周边住宅 · A05": {
+      "instances": 609,
+      "triangles": 24004,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          388.6385,
+          -249.7764,
+          -0.55
+        ],
+        [
+          426.7687,
+          -236.2202,
+          24.79
+        ]
+      ]
+    },
+    "海滨周边住宅 · A06": {
+      "instances": 609,
+      "triangles": 24004,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          434.7211,
+          -249.3309,
+          -0.55
+        ],
+        [
+          472.6873,
+          -235.716,
+          24.79
+        ]
+      ]
+    },
+    "海滨周边住宅 · A07": {
+      "instances": 609,
+      "triangles": 24004,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          483.5801,
+          -250.6963,
+          -0.55
+        ],
+        [
+          522.0241,
+          -237.3802,
+          24.79
+        ]
+      ]
+    },
+    "海滨周边住宅 · A08": {
+      "instances": 382,
+      "triangles": 14840,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          502.6543,
+          -276.7716,
+          -0.55
+        ],
+        [
+          524.9482,
+          -263.786,
+          24.79
+        ]
+      ]
+    },
+    "海滨周边住宅 · A09": {
+      "instances": 382,
+      "triangles": 14840,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          503.7071,
+          -302.6602,
+          -0.55
+        ],
+        [
+          525.8908,
+          -289.2875,
+          24.79
+        ]
+      ]
+    },
+    "海滨周边住宅 · E01": {
+      "instances": 609,
+      "triangles": 24004,
+      "aabbPairs": 1,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          624.8472,
+          -193.5614,
+          -0.5166
+        ],
+        [
+          659.1427,
+          -180.7104,
+          25.056
+        ]
+      ]
+    },
+    "海滨周边住宅 · E02": {
+      "instances": 294,
+      "triangles": 11244,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          563.8664,
+          -220.7975,
+          -0.55
+        ],
+        [
+          580.9357,
+          -210.3375,
+          21.7102
+        ]
+      ]
+    },
+    "海滨周边住宅 · E03": {
+      "instances": 787,
+      "triangles": 31348,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          599.1805,
+          -220.154,
+          -0.55
+        ],
+        [
+          648.2204,
+          -209.592,
+          24.7902
+        ]
+      ]
+    },
+    "海滨周边住宅 · E04": {
+      "instances": 609,
+      "triangles": 24004,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          563.1029,
+          -246.0247,
+          -0.55
+        ],
+        [
+          601.8912,
+          -232.9244,
+          24.79
+        ]
+      ]
+    },
+    "海滨周边住宅 · E05": {
+      "instances": 603,
+      "triangles": 23808,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          614.2061,
+          -247.488,
+          -0.55
+        ],
+        [
+          653.3899,
+          -234.2802,
+          24.35
+        ]
+      ]
+    },
+    "海滨周边住宅 · E06": {
+      "instances": 714,
+      "triangles": 28232,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          562.2014,
+          -270.9446,
+          -0.55
+        ],
+        [
+          602.2016,
+          -258.6845,
+          24.79
+        ]
+      ]
+    },
+    "海滨周边住宅 · E07": {
+      "instances": 714,
+      "triangles": 28232,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          548.8759,
+          -298.6698,
+          -0.55
+        ],
+        [
+          588.1287,
+          -285.6287,
+          24.79
+        ]
+      ]
+    },
+    "海滨周边住宅 · E08": {
+      "instances": 714,
+      "triangles": 28232,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          597.872,
+          -298.3159,
+          -0.55
+        ],
+        [
+          638.5293,
+          -285.2405,
+          24.79
+        ]
+      ]
+    },
+    "海滨周边住宅 · E09": {
+      "instances": 609,
+      "triangles": 24004,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          550.1415,
+          -329.6832,
+          -0.55
+        ],
+        [
+          581.8673,
+          -313.9149,
+          24.79
+        ]
+      ]
+    },
+    "海滨周边住宅 · E10": {
+      "instances": 609,
+      "triangles": 24004,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          594.138,
+          -329.7644,
+          -0.55
+        ],
+        [
+          626.6566,
+          -313.526,
+          24.79
+        ]
+      ]
+    },
+    "海滨周边住宅 · N01": {
+      "instances": 609,
+      "triangles": 24036,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          232.7503,
+          -163.5163,
+          2.896
+        ],
+        [
+          271.2678,
+          -149.5034,
+          30.7723
+        ]
+      ]
+    },
+    "海滨周边住宅 · N02": {
+      "instances": 711,
+      "triangles": 28140,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          294.5139,
+          -160.5009,
+          2.3578
+        ],
+        [
+          334.4777,
+          -146.966,
+          31.0333
+        ]
+      ]
+    },
+    "海滨周边住宅 · N03": {
+      "instances": 382,
+      "triangles": 14872,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          344.8201,
+          -163.121,
+          1.9598
+        ],
+        [
+          366.7715,
+          -150.5659,
+          29.2568
+        ]
+      ]
+    },
+    "海滨周边住宅 · N04": {
+      "instances": 437,
+      "triangles": 16968,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          225.0204,
+          -187.0197,
+          0.8803
+        ],
+        [
+          250.585,
+          -175.0258,
+          24.0969
+        ]
+      ]
+    },
+    "海滨周边住宅 · N05": {
+      "instances": 397,
+      "triangles": 15464,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          257.0253,
+          -187.5499,
+          0.9412
+        ],
+        [
+          280.9852,
+          -176.8088,
+          25.3519
+        ]
+      ]
+    },
+    "海滨周边住宅 · N06": {
+      "instances": 382,
+      "triangles": 14872,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          292.8605,
+          -186.8105,
+          -0.0254
+        ],
+        [
+          315.1416,
+          -173.9375,
+          27.7439
+        ]
+      ]
+    },
+    "海滨周边住宅 · N07": {
+      "instances": 382,
+      "triangles": 14840,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          320.1272,
+          -186.7275,
+          -0.2743
+        ],
+        [
+          342.6719,
+          -173.792,
+          25.8697
+        ]
+      ]
+    },
+    "海滨周边住宅 · N08": {
+      "instances": 382,
+      "triangles": 14840,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          356.0126,
+          -191.0443,
+          -0.4092
+        ],
+        [
+          379.2,
+          -177.5525,
+          25.5756
+        ]
+      ]
+    },
+    "海滨周边住宅 · N09": {
+      "instances": 397,
+      "triangles": 15432,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          221.9564,
+          -210.852,
+          -0.2351
+        ],
+        [
+          250.065,
+          -199.1674,
+          22.685
+        ]
+      ]
+    },
+    "海滨周边住宅 · N10": {
+      "instances": 503,
+      "triangles": 19764,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          252.8593,
+          -216.3182,
+          -0.5482
+        ],
+        [
+          281.547,
+          -204.173,
+          24.8908
+        ]
+      ]
+    },
+    "海滨周边住宅 · N11": {
+      "instances": 382,
+      "triangles": 14840,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          292.9566,
+          -213.9078,
+          -0.5499
+        ],
+        [
+          315.0493,
+          -200.7244,
+          24.8391
+        ]
+      ]
+    },
+    "海滨周边住宅 · N12": {
+      "instances": 382,
+      "triangles": 14840,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          320.2251,
+          -213.7275,
+          -0.55
+        ],
+        [
+          341.7837,
+          -201.3645,
+          24.7968
+        ]
+      ]
+    },
+    "海滨周边住宅 · N13": {
+      "instances": 382,
+      "triangles": 14840,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          359.2594,
+          -219.605,
+          -0.55
+        ],
+        [
+          380.9465,
+          -206.8244,
+          24.7908
+        ]
+      ]
+    },
+    "海滨周边住宅 · P02": {
+      "instances": 286,
+      "triangles": 10752,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          56.3785,
+          -58.1361,
+          23.5842
+        ],
+        [
+          72.8336,
+          -45.5548,
+          46.7066
+        ]
+      ]
+    },
+    "海滨周边住宅 · P03": {
+      "instances": 528,
+      "triangles": 20536,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          83.0779,
+          -58.2363,
+          23.3508
+        ],
+        [
+          116.5292,
+          -43.5203,
+          50.0261
+        ]
+      ]
+    },
+    "海滨周边住宅 · P04": {
+      "instances": 436,
+      "triangles": 16900,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          129.0801,
+          -63.9042,
+          22.2156
+        ],
+        [
+          157.9287,
+          -51.8645,
+          48.0766
+        ]
+      ]
+    },
+    "海滨周边住宅 · R01": {
+      "instances": 128,
+      "triangles": 5100,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          588.8008,
+          -354.7877,
+          -0.55
+        ],
+        [
+          601.7825,
+          -342.7366,
+          12.22
+        ]
+      ]
+    },
+    "海滨周边住宅 · R02": {
+      "instances": 128,
+      "triangles": 5100,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          604.5189,
+          -355.7007,
+          -0.55
+        ],
+        [
+          619.0742,
+          -341.1203,
+          12.22
+        ]
+      ]
+    },
+    "海滨周边住宅 · R03": {
+      "instances": 128,
+      "triangles": 5100,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          626.5764,
+          -355.4906,
+          -0.55
+        ],
+        [
+          637.2243,
+          -341.042,
+          12.22
+        ]
+      ]
+    },
+    "海滨周边住宅 · R04": {
+      "instances": 135,
+      "triangles": 4516,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          640.5693,
+          -355.4662,
+          -0.55
+        ],
+        [
+          653.0266,
+          -341.0802,
+          12.29
+        ]
+      ]
+    },
+    "海滨周边住宅 · R05": {
+      "instances": 106,
+      "triangles": 4308,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          590.1905,
+          -366.7403,
+          -0.55
+        ],
+        [
+          602.4135,
+          -355.8301,
+          12.22
+        ]
+      ]
+    },
+    "海滨周边住宅 · R06": {
+      "instances": 106,
+      "triangles": 4308,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          620.5439,
+          -366.7241,
+          -0.55
+        ],
+        [
+          635.2641,
+          -355.9158,
+          12.22
+        ]
+      ]
+    },
+    "海滨周边住宅 · R07": {
+      "instances": 135,
+      "triangles": 4516,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          590.54,
+          -389.605,
+          -0.55
+        ],
+        [
+          602.66,
+          -378.095,
+          12.29
+        ]
+      ]
+    },
+    "海滨周边住宅 · R08": {
+      "instances": 113,
+      "triangles": 3724,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          604.24,
+          -388.855,
+          -0.55
+        ],
+        [
+          613.96,
+          -378.045,
+          12.29
+        ]
+      ]
+    },
+    "海滨周边住宅 · R09": {
+      "instances": 128,
+      "triangles": 5100,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          619.1853,
+          -389.9998,
+          -0.55
+        ],
+        [
+          632.8075,
+          -378.0187,
+          12.22
+        ]
+      ]
+    },
+    "海滨周边住宅 · R10": {
+      "instances": 113,
+      "triangles": 3724,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          635.0945,
+          -389.0665,
+          -0.55
+        ],
+        [
+          648.9093,
+          -377.8816,
+          12.29
+        ]
+      ]
+    },
+    "海滨周边住宅 · R11": {
+      "instances": 135,
+      "triangles": 4516,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          590.6524,
+          -403.8493,
+          -0.55
+        ],
+        [
+          605.5501,
+          -390.286,
+          12.29
+        ]
+      ]
+    },
+    "海滨周边住宅 · R12": {
+      "instances": 128,
+      "triangles": 5100,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          619.1911,
+          -403.2017,
+          -0.55
+        ],
+        [
+          633.8021,
+          -391.2201,
+          12.22
+        ]
+      ]
+    },
+    "海滨周边住宅 · R13": {
+      "instances": 113,
+      "triangles": 3724,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          589.19,
+          -425.355,
+          -0.55
+        ],
+        [
+          602.61,
+          -415.345,
+          12.29
+        ]
+      ]
+    },
+    "海滨周边住宅 · R14": {
+      "instances": 128,
+      "triangles": 5100,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          603.8976,
+          -428.0292,
+          -0.55
+        ],
+        [
+          618.1052,
+          -414.9346,
+          12.22
+        ]
+      ]
+    },
+    "海滨周边住宅 · R15": {
+      "instances": 135,
+      "triangles": 4516,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          621.2201,
+          -428.677,
+          -0.55
+        ],
+        [
+          635.9787,
+          -415.2405,
+          12.29
+        ]
+      ]
+    },
+    "海滨周边住宅 · R16": {
+      "instances": 128,
+      "triangles": 5100,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          641.34,
+          -427.13,
+          -0.55
+        ],
+        [
+          653.66,
+          -414.195,
+          12.22
+        ]
+      ]
+    },
+    "海滨周边住宅 · R17": {
+      "instances": 106,
+      "triangles": 4308,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          590.24,
+          -439.53,
+          -0.55
+        ],
+        [
+          603.96,
+          -429.195,
+          12.22
+        ]
+      ]
+    },
+    "海滨周边住宅 · R18": {
+      "instances": 113,
+      "triangles": 3724,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          620.74,
+          -439.255,
+          -0.55
+        ],
+        [
+          636.46,
+          -429.045,
+          12.29
+        ]
+      ]
+    },
+    "海滨周边住宅 · R19": {
+      "instances": 172,
+      "triangles": 6684,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          598.2591,
+          -463.5895,
+          -0.55
+        ],
+        [
+          615.3357,
+          -450.8259,
+          12.22
+        ]
+      ]
+    },
+    "海滨周边住宅 · R20": {
+      "instances": 135,
+      "triangles": 4516,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          620.7024,
+          -464.1418,
+          -0.55
+        ],
+        [
+          633.1001,
+          -450.586,
+          12.29
+        ]
+      ]
+    },
+    "海滨周边住宅 · R21": {
+      "instances": 128,
+      "triangles": 5100,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          635.3115,
+          -464.0624,
+          -0.55
+        ],
+        [
+          649.2837,
+          -450.7273,
+          12.22
+        ]
+      ]
+    },
+    "海滨周边住宅 · R22": {
+      "instances": 128,
+      "triangles": 5100,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          589.64,
+          -476.58,
+          -0.55
+        ],
+        [
+          604.36,
+          -464.345,
+          12.22
+        ]
+      ]
+    },
+    "海滨周边住宅 · R23": {
+      "instances": 106,
+      "triangles": 4308,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          618.2347,
+          -474.7624,
+          -0.55
+        ],
+        [
+          633.7749,
+          -464.7101,
+          12.22
+        ]
+      ]
+    },
+    "海滨周边住宅 · V01": {
+      "instances": 128,
+      "triangles": 5100,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          547.54,
+          -353.38,
+          -0.55
+        ],
+        [
+          559.46,
+          -340.945,
+          12.22
+        ]
+      ]
+    },
+    "海滨周边住宅 · V02": {
+      "instances": 128,
+      "triangles": 5100,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          563.54,
+          -352.68,
+          -0.55
+        ],
+        [
+          574.46,
+          -341.045,
+          12.22
+        ]
+      ]
+    },
+    "海滨周边住宅 · V03": {
+      "instances": 128,
+      "triangles": 5100,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          547.5775,
+          -371.2393,
+          -0.55
+        ],
+        [
+          559.6265,
+          -357.7302,
+          12.22
+        ]
+      ]
+    },
+    "海滨周边住宅 · V04": {
+      "instances": 135,
+      "triangles": 4516,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          564.59,
+          -371.155,
+          -0.55
+        ],
+        [
+          575.41,
+          -358.745,
+          12.29
+        ]
+      ]
+    },
+    "海滨周边住宅 · V05": {
+      "instances": 135,
+      "triangles": 4516,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          548.49,
+          -386.905,
+          -0.55
+        ],
+        [
+          560.51,
+          -375.195,
+          12.29
+        ]
+      ]
+    },
+    "海滨周边住宅 · V06": {
+      "instances": 135,
+      "triangles": 4516,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          564.3082,
+          -386.7829,
+          -0.55
+        ],
+        [
+          575.6977,
+          -373.9744,
+          12.29
+        ]
+      ]
+    },
+    "海滨周边住宅 · V07": {
+      "instances": 128,
+      "triangles": 5100,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          547.9653,
+          -404.0171,
+          -0.55
+        ],
+        [
+          561.2567,
+          -390.5716,
+          12.22
+        ]
+      ]
+    },
+    "海滨周边住宅 · V08": {
+      "instances": 128,
+      "triangles": 5100,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          563.2255,
+          -404.0408,
+          -0.55
+        ],
+        [
+          575.5705,
+          -390.9302,
+          12.22
+        ]
+      ]
+    },
+    "海滨周边住宅 · V09": {
+      "instances": 135,
+      "triangles": 4516,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          548.34,
+          -426.155,
+          -0.55
+        ],
+        [
+          561.66,
+          -409.545,
+          12.29
+        ]
+      ]
+    },
+    "海滨周边住宅 · V10": {
+      "instances": 135,
+      "triangles": 4516,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          564.14,
+          -424.705,
+          -0.55
+        ],
+        [
+          576.06,
+          -411.995,
+          12.29
+        ]
+      ]
+    },
+    "海滨周边住宅 · V11": {
+      "instances": 128,
+      "triangles": 5100,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          559.09,
+          -441.13,
+          -0.55
+        ],
+        [
+          573.71,
+          -427.195,
+          12.22
+        ]
+      ]
+    },
+    "海滨周边住宅 · V12": {
+      "instances": 128,
+      "triangles": 5100,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          548.64,
+          -459.38,
+          -0.55
+        ],
+        [
+          562.36,
+          -446.345,
+          12.22
+        ]
+      ]
+    },
+    "海滨周边住宅 · V13": {
+      "instances": 128,
+      "triangles": 5100,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          559.1848,
+          -477.338,
+          -0.55
+        ],
+        [
+          573.0216,
+          -463.0717,
+          12.22
+        ]
+      ]
+    },
+    "海滨周边住宅 · V14": {
+      "instances": 128,
+      "triangles": 5100,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          549.2775,
+          -491.6443,
+          -0.55
+        ],
+        [
+          562.3185,
+          -478.9302,
+          12.22
+        ]
+      ]
+    },
+    "海滨周边住宅 · W01": {
+      "instances": 482,
+      "triangles": 18932,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          145.7432,
+          -276.6691,
+          -0.55
+        ],
+        [
+          168.861,
+          -256.1304,
+          27.87
+        ]
+      ]
+    },
+    "海滨周边住宅 · W02": {
+      "instances": 482,
+      "triangles": 18932,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          176.8298,
+          -297.843,
+          -0.55
+        ],
+        [
+          199.7593,
+          -277.1091,
+          27.87
+        ]
+      ]
+    },
+    "海滨周边住宅 · W03": {
+      "instances": 482,
+      "triangles": 18932,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          116.3085,
+          -298.298,
+          -0.55
+        ],
+        [
+          141.1594,
+          -274.1007,
+          27.87
+        ]
+      ]
+    },
+    "海滨周边住宅 · W04": {
+      "instances": 433,
+      "triangles": 16828,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          113.0214,
+          -86.1237,
+          16.5222
+        ],
+        [
+          138.9858,
+          -73.8687,
+          42.5467
+        ]
+      ]
+    },
+    "海滨周边住宅 · W05": {
+      "instances": 437,
+      "triangles": 17000,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          143.329,
+          -82.8588,
+          19.8985
+        ],
+        [
+          169.0844,
+          -70.9995,
+          44.3772
+        ]
+      ]
+    },
+    "海滨周边住宅 · W06": {
+      "instances": 199,
+      "triangles": 7480,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          118.9963,
+          -108.8781,
+          10.7605
+        ],
+        [
+          134.6217,
+          -97.3825,
+          35.2861
+        ]
+      ]
+    },
+    "海滨周边住宅 · W07": {
+      "instances": 437,
+      "triangles": 17000,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          137.1387,
+          -108.5337,
+          11.7355
+        ],
+        [
+          162.8739,
+          -96.7021,
+          37.7628
+        ]
+      ]
+    },
+    "海滨新区一 · D01": {
+      "instances": 881,
+      "triangles": 35724,
+      "aabbPairs": 2,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          154.0841,
+          -203.9956,
+          -0.4798
+        ],
+        [
+          203.0116,
+          -181.4133,
+          26.0419
+        ]
+      ]
+    },
+    "海滨新区三 · D03": {
+      "instances": 872,
+      "triangles": 35352,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          186.0683,
+          -138.3009,
+          3.4841
+        ],
+        [
+          233.9476,
+          -123.5188,
+          30.6392
+        ]
+      ]
+    },
+    "海滨新区二 · D02": {
+      "instances": 881,
+      "triangles": 35756,
+      "aabbPairs": 0,
+      "contacts": 0,
+      "boundsENU": [
+        [
+          165.6548,
+          -174.1095,
+          0.4893
+        ],
+        [
+          211.4278,
+          -154.3023,
+          27.9082
+        ]
+      ]
+    }
+  }
+}

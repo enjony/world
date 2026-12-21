@@ -1,0 +1,2326 @@
+{
+  "scope": "依据本地 OSM 快照、模型分组与照片目录，记录现有表现和仍待核实的假设。用途筛查不认定文保等级或开放权限。白模高度与详细模型的构件高度分别记录。",
+  "limits": "核验 OSM、筛查、模型清单、构件计划和样本照片。道路交点按平面计算，未实测净空或测试游戏碰撞。照片路径相对 real-world/。",
+  "summary": {
+    "ways": 224,
+    "selected": 16,
+    "passages": 2,
+    "overlap": [
+      "1362798450"
+    ],
+    "reviewed": 17,
+    "photos": 22,
+    "unresolved_height_per_storey": [
+      "588107416"
+    ]
+  },
+  "source": {
+    "url": "https://api.openstreetmap.org/api/0.6/map?bbox=118.078,24.429,118.117,24.447",
+    "bboxWestSouthEastNorth": [
+      118.078,
+      24.429,
+      118.117,
+      24.447
+    ],
+    "retrievedAtUTC": "2026-12-21T03:17:36+00:00",
+    "license": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright (ODbL 1.0)",
+    "licenseURL": "https://opendatacommons.org/licenses/odbl/1-0/",
+    "bytes": 2266979,
+    "sha256": "33ed2d215b2b2dad52c1208b9d02a9e365f50788dffe6567e6ebb1ae98286d0b"
+  },
+  "sha256": {
+    "data/osm/context-decisions.json": "9a652b5b5172efbf8036ae33381229554843c51047202f6bcd3624601fe212fe",
+    "data/osm/raw/source.json": "f823216fe50b108e36a8bf7a79a75c2dbf6a53cd3be8a0cef579d65594e22c19",
+    "data/osm/siming.json": "6f8763844922f7619e5f6bcf94412127eec703ea9d15b6312724d89c014e4ad8",
+    "data/osm/white-layout.json": "297a59546ec5e3a5728f0796a156644af96d635ffab8127dc1a7004c55bef787",
+    "models/white-manifest.json": "9ff672e351ce7e928fa6cde94e5361157664470fdf91e42e882b7e202442cea7",
+    "models/manifest.json": "2a1834cd20e79e1a39ca428ab104c54f0d215c51f6becb56cf16a35c7fa49f20",
+    "artifacts/rebuild/plan.json": "98eb1d81e024bf647c607e27026cc394b05ae3a2c7fed7c2537ffc68398bcac9",
+    "artifacts/rebuild/astra/enu.geojson": "eccddbf9577888857e5ec2be628ac3dc5579056a40176bf833a60e742c9ea181",
+    "artifacts/rebuild/astra/blocks.json": "a778f35ee31e7aae02fc22c86e2d96806a45f9e0a9066b0d976378d4fed3738d",
+    "artifacts/rebuild/astra/review.json": "6b86bcaa8e32ef53edaf2083e19724de72a45d823361f38e6a6590d9884e8c36",
+    "real-world/sources.json": "9ccdeb86ab9a996f9edee6b383442cf3e382b13afacc3f09de3162a2573c5e0e",
+    "data/survey/landmarks.json": "76e6765e214184e2a4c84b22d96778a7c4dfbb662cbfe7cae9375fe965b1e374"
+  },
+  "screening": {
+    "blocks_sha256": "eccddbf9577888857e5ec2be628ac3dc5579056a40176bf833a60e742c9ea181",
+    "zones_sha256": null,
+    "total": 224,
+    "selected": 16,
+    "scope": "Only candidates for review. Names and intersected zones are hints, not proof. Fractions are planar. No input geometry or height was changed.",
+    "overlap_min": 0.5,
+    "floor_range": [
+      2.0,
+      6.0
+    ]
+  },
+  "adjustments": {
+    "560033608": {
+      "south_m": 3.5,
+      "reason": "tunnel clearance"
+    }
+  },
+  "review": [
+    {
+      "id": "1110997838",
+      "version": 2,
+      "name": "华侨博物院",
+      "height_m": 17,
+      "lot": "OSM 1110997838",
+      "model": "shell",
+      "photos": [],
+      "decision": "保留博物院的独立轮廓，按通用体量处理。",
+      "reference": "tourism=museum，start_date=1959。目录中缺少对应单体照片。",
+      "change": "沿用 17 米估高与推定立面。",
+      "assumption": "年代标签无法确认文保等级，檐高、入口和开窗待核。",
+      "screening": {
+        "id": "1110997838",
+        "name": "华侨博物院",
+        "kind": "yes",
+        "height_m": 17.0,
+        "height_source": "legacy estimate",
+        "levels": null,
+        "uncertain_source": true,
+        "reasons": [
+          "special_use_or_heritage"
+        ],
+        "zones": [],
+        "decision": "",
+        "reference": "",
+        "change": ""
+      },
+      "osm": {
+        "id": "1110997838",
+        "version": 2,
+        "timestamp": "2024-12-27T08:03:52Z",
+        "tags": {
+          "building": "yes",
+          "name": "华侨博物院",
+          "name:en": "Overseas Chinese Museum",
+          "phone": "+86 592 208 5345",
+          "start_date": "1959",
+          "tourism": "museum",
+          "wikipedia": "zh:华侨博物院"
+        }
+      },
+      "white_outline_xz_m": [
+        [
+          -1472.5,
+          -782.7
+        ],
+        [
+          -1435.0,
+          -820.3
+        ],
+        [
+          -1507.2,
+          -891.6
+        ],
+        [
+          -1544.7,
+          -854.0
+        ]
+      ],
+      "ground_m": 0.0,
+      "height_per_storey_m": null,
+      "manifest": {
+        "collection": "OSM 1110997838",
+        "origin": [
+          -1489.7457275390625,
+          837.3148193359375,
+          0.0
+        ],
+        "parts": 1214,
+        "shell": true,
+        "source_id": "1110997838",
+        "footprint_source": "OSM way/1110997838",
+        "facade_source": "Inferred detail",
+        "landmark": null,
+        "height_source": "legacy estimate"
+      }
+    },
+    {
+      "id": "1289670438",
+      "version": 2,
+      "name": "小白鹭艺术中心",
+      "height_m": 12,
+      "lot": "OSM 1289670438",
+      "model": "shell",
+      "photos": [],
+      "decision": "单独保留艺术场馆轮廓。",
+      "reference": "amenity=arts_centre。科学与艺术中心照片属于另一处建筑。",
+      "change": "采用 12 米默认高度，保留通用立面。",
+      "assumption": "缺少该场馆照片，舞台空间、屋顶和入口待核。",
+      "screening": {
+        "id": "1289670438",
+        "name": "小白鹭艺术中心",
+        "kind": "yes",
+        "height_m": 12.0,
+        "height_source": "default estimate",
+        "levels": null,
+        "uncertain_source": true,
+        "reasons": [
+          "special_use_or_heritage"
+        ],
+        "zones": [],
+        "decision": "",
+        "reference": "",
+        "change": ""
+      },
+      "osm": {
+        "id": "1289670438",
+        "version": 2,
+        "timestamp": "2024-09-30T15:49:08Z",
+        "tags": {
+          "amenity": "arts_centre",
+          "building": "yes",
+          "name": "小白鹭艺术中心"
+        }
+      },
+      "white_outline_xz_m": [
+        [
+          1542.4,
+          660.0
+        ],
+        [
+          1574.7,
+          572.9
+        ],
+        [
+          1625.1,
+          594.0
+        ],
+        [
+          1593.8,
+          679.6
+        ]
+      ],
+      "ground_m": 0.0,
+      "height_per_storey_m": null,
+      "manifest": {
+        "collection": "OSM 1289670438",
+        "origin": [
+          1583.2393798828125,
+          -626.6478271484375,
+          0.0
+        ],
+        "parts": 828,
+        "shell": true,
+        "source_id": "1289670438",
+        "footprint_source": "OSM way/1289670438",
+        "facade_source": "Inferred detail",
+        "landmark": null,
+        "height_source": "default estimate"
+      }
+    },
+    {
+      "id": "1362798450",
+      "version": 1,
+      "name": "群贤校门",
+      "height_m": 6,
+      "lot": "群贤校门",
+      "model": "passage",
+      "roads": [
+        "151338223",
+        "151338239"
+      ],
+      "photos": [
+        "west-8",
+        "west-7"
+      ],
+      "photo_scope": "direct",
+      "decision": "保留独立门廊与下方通道。",
+      "reference": "building=gatehouse，layer=1，别名西门。两条单向服务道路穿过轮廓。照片可对照门柱和檐底。",
+      "change": "白模留实体代理。游戏碰撞轮廓排除整块门房，详细模型用 entrances.ts 中的 westernGate 分置门柱。",
+      "assumption": "6 米仅供白模估高。门柱间距与净空待测，照片也不能确认道路通行权限。",
+      "screening": {
+        "id": "1362798450",
+        "name": "群贤校门",
+        "kind": "gatehouse",
+        "height_m": 6.0,
+        "height_source": "default estimate",
+        "levels": null,
+        "uncertain_source": true,
+        "reasons": [
+          "special_use_or_heritage"
+        ],
+        "zones": [],
+        "decision": "",
+        "reference": "",
+        "change": ""
+      },
+      "osm": {
+        "id": "1362798450",
+        "version": 1,
+        "timestamp": "2025-02-25T08:16:04Z",
+        "tags": {
+          "alt_name": "西门",
+          "area": "yes",
+          "building": "gatehouse",
+          "layer": "1",
+          "name": "群贤校门"
+        }
+      },
+      "white_outline_xz_m": [
+        [
+          -1157.4,
+          -320.8
+        ],
+        [
+          -1168.8,
+          -297.5
+        ],
+        [
+          -1164.9,
+          -295.7
+        ],
+        [
+          -1152.8,
+          -318.9
+        ]
+      ],
+      "ground_m": 0.0,
+      "height_per_storey_m": null,
+      "manifest": {
+        "collection": "群贤校门",
+        "origin": [
+          -1165.1878662109375,
+          310.3478088378906,
+          0.0
+        ],
+        "parts": 316,
+        "shell": false,
+        "source_id": "1362798450",
+        "footprint_source": "OSM way/1362798450",
+        "facade_source": "Inferred detail",
+        "landmark": null,
+        "height_source": "default estimate"
+      },
+      "crossing_roads": [
+        {
+          "id": "151338223",
+          "version": 5,
+          "timestamp": "2021-08-09T05:36:50Z",
+          "tags": {
+            "highway": "service",
+            "oneway": "yes"
+          }
+        },
+        {
+          "id": "151338239",
+          "version": 4,
+          "timestamp": "2021-08-09T05:36:50Z",
+          "tags": {
+            "highway": "service",
+            "oneway": "yes"
+          }
+        }
+      ],
+      "components": {
+        "block": 246,
+        "post": 70
+      }
+    },
+    {
+      "id": "1486350758",
+      "version": 1,
+      "name": "厦门大学艺术学院",
+      "height_m": 19,
+      "lot": "艺术学院 · 1486350758",
+      "model": "landmark",
+      "landmark": "art",
+      "photos": [
+        "east-13",
+        "east-14"
+      ],
+      "photo_scope": "direct",
+      "decision": "保留艺术学院专用模型。",
+      "reference": "building=university。正面曲墙署名、挑檐和内院台阶可对照。",
+      "change": "白模保留 19 米估高，详细模型以曲墙和入口区分体块。",
+      "assumption": "连廊跨度、曲率、背立面与屋面高差仍为推定。",
+      "screening": {
+        "id": "1486350758",
+        "name": "厦门大学艺术学院",
+        "kind": "university",
+        "height_m": 19.0,
+        "height_source": "legacy estimate",
+        "levels": null,
+        "uncertain_source": true,
+        "reasons": [
+          "special_use_or_heritage"
+        ],
+        "zones": [],
+        "decision": "",
+        "reference": "",
+        "change": ""
+      },
+      "osm": {
+        "id": "1486350758",
+        "version": 1,
+        "timestamp": "2026-03-07T18:30:38Z",
+        "tags": {
+          "building": "university",
+          "name": "厦门大学艺术学院"
+        }
+      },
+      "white_outline_xz_m": [
+        [
+          447.3,
+          370.7
+        ],
+        [
+          435.7,
+          379.8
+        ],
+        [
+          418.9,
+          355.9
+        ],
+        [
+          418.9,
+          348.8
+        ],
+        [
+          430.6,
+          348.3
+        ],
+        [
+          428.9,
+          329.4
+        ],
+        [
+          442.2,
+          328.6
+        ],
+        [
+          441.8,
+          343.4
+        ],
+        [
+          448.7,
+          342.9
+        ],
+        [
+          449.2,
+          349.0
+        ],
+        [
+          465.3,
+          346.8
+        ],
+        [
+          465.4,
+          342.4
+        ],
+        [
+          499.6,
+          339.0
+        ],
+        [
+          499.8,
+          329.0
+        ],
+        [
+          527.7,
+          326.9
+        ],
+        [
+          527.6,
+          334.4
+        ],
+        [
+          536.7,
+          339.4
+        ],
+        [
+          538.6,
+          377.2
+        ],
+        [
+          534.6,
+          385.7
+        ],
+        [
+          527.7,
+          389.2
+        ],
+        [
+          505.8,
+          389.2
+        ],
+        [
+          507.3,
+          399.0
+        ],
+        [
+          509.6,
+          402.4
+        ],
+        [
+          513.2,
+          405.3
+        ],
+        [
+          516.1,
+          410.3
+        ],
+        [
+          516.3,
+          424.7
+        ],
+        [
+          520.2,
+          424.8
+        ],
+        [
+          521.8,
+          426.2
+        ],
+        [
+          521.7,
+          428.1
+        ],
+        [
+          519.7,
+          429.9
+        ],
+        [
+          515.6,
+          430.3
+        ],
+        [
+          515.6,
+          436.6
+        ],
+        [
+          489.0,
+          436.6
+        ],
+        [
+          485.7,
+          437.9
+        ],
+        [
+          480.7,
+          438.9
+        ],
+        [
+          472.7,
+          438.4
+        ],
+        [
+          470.7,
+          400.7
+        ],
+        [
+          468.8,
+          396.5
+        ]
+      ],
+      "ground_m": 0.0,
+      "height_per_storey_m": null,
+      "manifest": {
+        "collection": "艺术学院 · 1486350758",
+        "origin": [
+          485.6631164550781,
+          -392.8750915527344,
+          0.0
+        ],
+        "parts": 2750,
+        "shell": false,
+        "source_id": "1486350758",
+        "footprint_source": "OSM way/1486350758",
+        "facade_source": "Photo interpretation / data/survey/landmarks.json#art",
+        "landmark": "art",
+        "height_source": "legacy estimate"
+      }
+    },
+    {
+      "id": "1520559236",
+      "version": 1,
+      "name": "南普陀寺万寿塔",
+      "height_m": 17,
+      "lot": "OSM 1520559236",
+      "model": "pagoda",
+      "photos": [
+        "west-38"
+      ],
+      "photo_scope": "context",
+      "decision": "按寺塔轮廓单独建模。",
+      "reference": "man_made=tower，tower:type=pagoda。照片仅展示寺院侧面与塔影。",
+      "change": "保留 architecture.ts 中 pagoda 的八角五层示意。",
+      "assumption": "未确认照片中塔的身份。层数、平面与 17 米估高待核。",
+      "screening": {
+        "id": "1520559236",
+        "name": "南普陀寺万寿塔",
+        "kind": "yes",
+        "height_m": 17.0,
+        "height_source": "legacy estimate",
+        "levels": null,
+        "uncertain_source": true,
+        "reasons": [
+          "special_use_or_heritage"
+        ],
+        "zones": [],
+        "decision": "",
+        "reference": "",
+        "change": ""
+      },
+      "osm": {
+        "id": "1520559236",
+        "version": 1,
+        "timestamp": "2026-05-24T10:47:41Z",
+        "tags": {
+          "building": "yes",
+          "man_made": "tower",
+          "name": "南普陀寺万寿塔",
+          "name:en": "Longevity Tower of South Putuo Temple",
+          "tower:type": "pagoda"
+        }
+      },
+      "white_outline_xz_m": [
+        [
+          -895.0,
+          -693.2
+        ],
+        [
+          -880.9,
+          -686.0
+        ],
+        [
+          -888.6,
+          -671.1
+        ],
+        [
+          -902.7,
+          -678.3
+        ]
+      ],
+      "ground_m": 0.0,
+      "height_per_storey_m": null,
+      "manifest": {
+        "collection": "OSM 1520559236",
+        "origin": [
+          -891.7999877929688,
+          682.1500244140625,
+          0.0
+        ],
+        "parts": 52,
+        "shell": false,
+        "source_id": "1520559236",
+        "footprint_source": "OSM way/1520559236",
+        "facade_source": "Inferred detail",
+        "landmark": null,
+        "height_source": "legacy estimate"
+      }
+    },
+    {
+      "id": "154987224",
+      "version": 2,
+      "name": "南光餐厅",
+      "height_m": 12,
+      "lot": "OSM 154987224",
+      "model": "shell",
+      "photos": [],
+      "decision": "沿用餐厅名称和独立轮廓。",
+      "reference": "building=yes，名称指向餐饮用途。芙蓉、勤业餐厅照片均属其他建筑。",
+      "change": "保留 12 米估高与通用立面。",
+      "assumption": "缺少南光餐厅单体照片，入口朝向、层数和后厨位置待核。",
+      "screening": {
+        "id": "154987224",
+        "name": "南光餐厅",
+        "kind": "yes",
+        "height_m": 12.0,
+        "height_source": "legacy estimate",
+        "levels": null,
+        "uncertain_source": true,
+        "reasons": [
+          "special_use_or_heritage"
+        ],
+        "zones": [],
+        "decision": "",
+        "reference": "",
+        "change": ""
+      },
+      "osm": {
+        "id": "154987224",
+        "version": 2,
+        "timestamp": "2016-06-14T08:31:07Z",
+        "tags": {
+          "building": "yes",
+          "name": "南光餐厅"
+        }
+      },
+      "white_outline_xz_m": [
+        [
+          -590.3,
+          -74.0
+        ],
+        [
+          -588.0,
+          -63.3
+        ],
+        [
+          -557.5,
+          -69.6
+        ],
+        [
+          -556.1,
+          -62.9
+        ],
+        [
+          -512.8,
+          -72.0
+        ],
+        [
+          -516.5,
+          -89.4
+        ]
+      ],
+      "ground_m": 0.0,
+      "height_per_storey_m": null,
+      "manifest": {
+        "collection": "OSM 154987224",
+        "origin": [
+          -549.4995727539062,
+          74.48908233642578,
+          0.0
+        ],
+        "parts": 586,
+        "shell": true,
+        "source_id": "154987224",
+        "footprint_source": "OSM way/154987224",
+        "facade_source": "Inferred detail",
+        "landmark": null,
+        "height_source": "legacy estimate"
+      }
+    },
+    {
+      "id": "154987231",
+      "version": 2,
+      "name": "科学与艺术中心",
+      "height_m": 15,
+      "lot": "OSM 154987231",
+      "model": "landmark",
+      "landmark": "science",
+      "photos": [
+        "core-42",
+        "core-40"
+      ],
+      "photo_scope": "direct",
+      "decision": "保留专用场馆模型。",
+      "reference": "OSM 名称与科学艺术中心照片对应，可核对台阶、玻璃前厅与曲面屋顶。",
+      "change": "白模保留 15 米估高，详细模型突出入口和曲面屋盖。",
+      "assumption": "屋盖曲率、背面和厅内层高待核。",
+      "screening": {
+        "id": "154987231",
+        "name": "科学与艺术中心",
+        "kind": "yes",
+        "height_m": 15.0,
+        "height_source": "legacy estimate",
+        "levels": null,
+        "uncertain_source": true,
+        "reasons": [
+          "special_use_or_heritage"
+        ],
+        "zones": [],
+        "decision": "",
+        "reference": "",
+        "change": ""
+      },
+      "osm": {
+        "id": "154987231",
+        "version": 2,
+        "timestamp": "2025-11-29T03:25:23Z",
+        "tags": {
+          "building": "yes",
+          "name": "科学与艺术中心"
+        }
+      },
+      "white_outline_xz_m": [
+        [
+          -735.9,
+          -190.6
+        ],
+        [
+          -644.8,
+          -150.0
+        ],
+        [
+          -648.0,
+          -143.5
+        ],
+        [
+          -646.7,
+          -140.0
+        ],
+        [
+          -647.2,
+          -134.6
+        ],
+        [
+          -649.7,
+          -130.0
+        ],
+        [
+          -653.2,
+          -124.4
+        ],
+        [
+          -656.2,
+          -121.9
+        ],
+        [
+          -660.3,
+          -120.3
+        ],
+        [
+          -664.6,
+          -111.6
+        ],
+        [
+          -686.1,
+          -120.8
+        ],
+        [
+          -688.5,
+          -116.0
+        ],
+        [
+          -717.4,
+          -124.6
+        ],
+        [
+          -722.8,
+          -124.6
+        ],
+        [
+          -727.2,
+          -124.4
+        ],
+        [
+          -732.1,
+          -127.1
+        ],
+        [
+          -735.6,
+          -126.8
+        ],
+        [
+          -740.2,
+          -126.2
+        ],
+        [
+          -745.7,
+          -124.6
+        ],
+        [
+          -752.5,
+          -127.3
+        ],
+        [
+          -756.0,
+          -131.6
+        ],
+        [
+          -757.3,
+          -133.9
+        ],
+        [
+          -758.4,
+          -136.0
+        ],
+        [
+          -759.2,
+          -140.0
+        ],
+        [
+          -757.4,
+          -145.2
+        ]
+      ],
+      "ground_m": 0.0,
+      "height_per_storey_m": null,
+      "manifest": {
+        "collection": "艺术中心 · 154987231",
+        "origin": [
+          -694.2777099609375,
+          145.08975219726562,
+          0.0
+        ],
+        "parts": 1092,
+        "shell": false,
+        "source_id": "154987231",
+        "footprint_source": "OSM way/154987231",
+        "facade_source": "Photo interpretation / data/survey/landmarks.json#science",
+        "landmark": "science",
+        "height_source": "legacy estimate"
+      }
+    },
+    {
+      "id": "156122776",
+      "version": 2,
+      "name": "嘉庚楼群",
+      "height_m": 13,
+      "lot": "OSM 156122776",
+      "model": "landmark",
+      "landmark": "songen",
+      "photos": [
+        "core-6",
+        "core-9"
+      ],
+      "photo_scope": "direct",
+      "decision": "单一 OSM 轮廓对应颂恩楼及两翼。",
+      "reference": "广场轴线和高位斜视图可核对塔冠、裙楼及两翼。",
+      "change": "白模保留 13 米估高。详细模型分开处理主塔、两翼和连廊。",
+      "assumption": "不可从白模高度推断主塔高度。各屋面标高与后部体量待核。",
+      "screening": {
+        "id": "156122776",
+        "name": "嘉庚楼群",
+        "kind": "yes",
+        "height_m": 13.0,
+        "height_source": "legacy estimate",
+        "levels": null,
+        "uncertain_source": true,
+        "reasons": [
+          "special_use_or_heritage"
+        ],
+        "zones": [],
+        "decision": "",
+        "reference": "",
+        "change": ""
+      },
+      "osm": {
+        "id": "156122776",
+        "version": 2,
+        "timestamp": "2014-11-20T05:04:33Z",
+        "tags": {
+          "building": "yes",
+          "name": "嘉庚楼群"
+        }
+      },
+      "white_outline_xz_m": [
+        [
+          -801.0,
+          -345.0
+        ],
+        [
+          -770.0,
+          -332.3
+        ],
+        [
+          -760.2,
+          -353.9
+        ],
+        [
+          -788.0,
+          -366.3
+        ],
+        [
+          -779.5,
+          -384.8
+        ],
+        [
+          -746.8,
+          -371.0
+        ],
+        [
+          -737.1,
+          -393.7
+        ],
+        [
+          -763.2,
+          -405.0
+        ],
+        [
+          -754.8,
+          -424.2
+        ],
+        [
+          -703.7,
+          -402.3
+        ],
+        [
+          -712.2,
+          -383.2
+        ],
+        [
+          -733.9,
+          -392.0
+        ],
+        [
+          -743.0,
+          -369.4
+        ],
+        [
+          -729.0,
+          -363.1
+        ],
+        [
+          -736.3,
+          -344.7
+        ],
+        [
+          -755.3,
+          -353.4
+        ],
+        [
+          -790.2,
+          -274.7
+        ],
+        [
+          -794.2,
+          -276.3
+        ],
+        [
+          -781.5,
+          -304.4
+        ],
+        [
+          -812.7,
+          -317.7
+        ]
+      ],
+      "ground_m": 0.0,
+      "height_per_storey_m": null,
+      "manifest": {
+        "collection": "颂恩楼 · 156122776",
+        "origin": [
+          -750.7103271484375,
+          334.76953125,
+          0.0
+        ],
+        "parts": 2834,
+        "shell": false,
+        "source_id": "156122776",
+        "footprint_source": "OSM way/156122776",
+        "facade_source": "Photo interpretation / data/survey/landmarks.json#songen",
+        "landmark": "songen",
+        "height_source": "legacy estimate"
+      }
+    },
+    {
+      "id": "156122777",
+      "version": 2,
+      "name": "群贤二",
+      "height_m": 18,
+      "lot": "OSM 156122777",
+      "model": "shell",
+      "photos": [
+        "west-17"
+      ],
+      "photo_scope": "context",
+      "decision": "与群贤楼群主楼分开，保留单独轮廓。",
+      "reference": "独立 OSM way。片区航拍仅能参照相邻关系。",
+      "change": "保留 18 米估高和通用立面，避免重复套用主楼模型。",
+      "assumption": "照片中未确认该单体，楼名、屋顶和窗列待核。",
+      "screening": {
+        "id": "156122777",
+        "name": "群贤二",
+        "kind": "yes",
+        "height_m": 18.0,
+        "height_source": "legacy estimate",
+        "levels": null,
+        "uncertain_source": true,
+        "reasons": [
+          "special_use_or_heritage"
+        ],
+        "zones": [],
+        "decision": "",
+        "reference": "",
+        "change": ""
+      },
+      "osm": {
+        "id": "156122777",
+        "version": 2,
+        "timestamp": "2022-09-21T12:12:07Z",
+        "tags": {
+          "building": "yes",
+          "name": "群贤二"
+        }
+      },
+      "white_outline_xz_m": [
+        [
+          -985.7,
+          -308.1
+        ],
+        [
+          -967.1,
+          -299.1
+        ],
+        [
+          -964.7,
+          -303.9
+        ],
+        [
+          -945.0,
+          -294.3
+        ],
+        [
+          -947.3,
+          -289.6
+        ],
+        [
+          -927.5,
+          -280.0
+        ],
+        [
+          -919.8,
+          -295.6
+        ],
+        [
+          -935.7,
+          -303.3
+        ],
+        [
+          -934.0,
+          -306.7
+        ],
+        [
+          -960.0,
+          -319.4
+        ],
+        [
+          -961.8,
+          -315.7
+        ],
+        [
+          -978.1,
+          -323.7
+        ]
+      ],
+      "ground_m": 0.0,
+      "height_per_storey_m": null,
+      "manifest": {
+        "collection": "OSM 156122777",
+        "origin": [
+          -951.6433715820312,
+          303.1789245605469,
+          0.0
+        ],
+        "parts": 823,
+        "shell": true,
+        "source_id": "156122777",
+        "footprint_source": "OSM way/156122777",
+        "facade_source": "Inferred detail",
+        "landmark": null,
+        "height_source": "legacy estimate"
+      }
+    },
+    {
+      "id": "156122784",
+      "version": 3,
+      "name": "群贤楼群",
+      "height_m": 12,
+      "lot": "群贤楼群 · 156122784",
+      "model": "landmark",
+      "landmark": "qunxian",
+      "photos": [
+        "west-16",
+        "west-18"
+      ],
+      "photo_scope": "direct",
+      "decision": "保留同一轮廓内主楼、侧翼与连廊的组合。",
+      "reference": "广场中轴与行道旁照片可核对门拱、廊柱与屋脊。",
+      "change": "白模保留 12 米估高，详细模型按主楼和两翼分别表达。",
+      "assumption": "背墙开窗、层间高度及连廊深度待核。",
+      "screening": {
+        "id": "156122784",
+        "name": "群贤楼群",
+        "kind": "yes",
+        "height_m": 12.0,
+        "height_source": "legacy estimate",
+        "levels": null,
+        "uncertain_source": true,
+        "reasons": [
+          "special_use_or_heritage"
+        ],
+        "zones": [],
+        "decision": "",
+        "reference": "",
+        "change": ""
+      },
+      "osm": {
+        "id": "156122784",
+        "version": 3,
+        "timestamp": "2021-08-09T05:36:50Z",
+        "tags": {
+          "building": "yes",
+          "name": "群贤楼群"
+        }
+      },
+      "white_outline_xz_m": [
+        [
+          -872.6,
+          -216.0
+        ],
+        [
+          -878.6,
+          -204.0
+        ],
+        [
+          -926.6,
+          -226.9
+        ],
+        [
+          -925.0,
+          -230.0
+        ],
+        [
+          -931.1,
+          -232.8
+        ],
+        [
+          -940.8,
+          -237.3
+        ],
+        [
+          -942.4,
+          -234.6
+        ],
+        [
+          -1010.9,
+          -268.0
+        ],
+        [
+          -1009.5,
+          -270.8
+        ],
+        [
+          -1019.1,
+          -275.2
+        ],
+        [
+          -1022.8,
+          -277.0
+        ],
+        [
+          -1024.5,
+          -273.7
+        ],
+        [
+          -1072.8,
+          -297.2
+        ],
+        [
+          -1066.5,
+          -309.0
+        ],
+        [
+          -1018.2,
+          -285.2
+        ],
+        [
+          -1020.9,
+          -280.1
+        ],
+        [
+          -1017.3,
+          -278.6
+        ],
+        [
+          -1007.5,
+          -274.0
+        ],
+        [
+          -1005.0,
+          -278.8
+        ],
+        [
+          -980.4,
+          -267.1
+        ],
+        [
+          -978.3,
+          -271.1
+        ],
+        [
+          -974.5,
+          -269.2
+        ],
+        [
+          -968.9,
+          -281.1
+        ],
+        [
+          -956.4,
+          -274.6
+        ],
+        [
+          -961.2,
+          -264.1
+        ],
+        [
+          -957.4,
+          -262.2
+        ],
+        [
+          -959.5,
+          -257.9
+        ],
+        [
+          -936.3,
+          -246.4
+        ],
+        [
+          -938.9,
+          -241.7
+        ],
+        [
+          -929.0,
+          -236.9
+        ],
+        [
+          -922.8,
+          -233.9
+        ],
+        [
+          -920.4,
+          -238.9
+        ]
+      ],
+      "ground_m": 0.0,
+      "height_per_storey_m": null,
+      "manifest": {
+        "collection": "群贤楼群 · 156122784",
+        "origin": [
+          -974.952880859375,
+          252.71165466308594,
+          0.0
+        ],
+        "parts": 3172,
+        "shell": false,
+        "source_id": "156122784",
+        "footprint_source": "OSM way/156122784",
+        "facade_source": "Photo interpretation / data/survey/landmarks.json#qunxian",
+        "landmark": "qunxian",
+        "height_source": "legacy estimate"
+      }
+    },
+    {
+      "id": "409154036",
+      "version": 1,
+      "name": "厦门大学图书馆",
+      "height_m": 17,
+      "lot": "OSM 409154036",
+      "model": "landmark",
+      "landmark": "library",
+      "photos": [
+        "core-45",
+        "core-44"
+      ],
+      "photo_scope": "direct",
+      "decision": "保留思明校区图书馆专用模型。",
+      "reference": "amenity=library。台阶两侧视角可对照中央拱门、双翼和檐下小拱。",
+      "change": "白模保留 17 米估高，详细模型分出中央入口和双翼。",
+      "assumption": "缺少后翼的直接照片，后翼深度、窗列及屋顶高度待核。",
+      "screening": {
+        "id": "409154036",
+        "name": "厦门大学图书馆",
+        "kind": "yes",
+        "height_m": 17.0,
+        "height_source": "legacy estimate",
+        "levels": null,
+        "uncertain_source": true,
+        "reasons": [
+          "special_use_or_heritage"
+        ],
+        "zones": [],
+        "decision": "",
+        "reference": "",
+        "change": ""
+      },
+      "osm": {
+        "id": "409154036",
+        "version": 1,
+        "timestamp": "2016-04-09T22:36:20Z",
+        "tags": {
+          "amenity": "library",
+          "building": "yes",
+          "name": "厦门大学图书馆",
+          "name:en": "Library, Amoy University"
+        }
+      },
+      "white_outline_xz_m": [
+        [
+          -900.9,
+          -522.5
+        ],
+        [
+          -899.8,
+          -431.1
+        ],
+        [
+          -873.7,
+          -431.1
+        ],
+        [
+          -872.6,
+          -444.6
+        ],
+        [
+          -790.5,
+          -443.5
+        ],
+        [
+          -774.2,
+          -485.2
+        ],
+        [
+          -869.9,
+          -523.1
+        ]
+      ],
+      "ground_m": 0.0,
+      "height_per_storey_m": null,
+      "manifest": {
+        "collection": "本部图书馆 · 409154036",
+        "origin": [
+          -847.1002807617188,
+          476.741455078125,
+          0.0
+        ],
+        "parts": 1588,
+        "shell": false,
+        "source_id": "409154036",
+        "footprint_source": "OSM way/409154036",
+        "facade_source": "Photo interpretation / data/survey/landmarks.json#library",
+        "landmark": "library",
+        "height_source": "legacy estimate"
+      }
+    },
+    {
+      "id": "560033573",
+      "version": 2,
+      "name": "建南大礼堂",
+      "height_m": 18,
+      "lot": "OSM 560033573",
+      "model": "landmark",
+      "landmark": "jiannan",
+      "photos": [
+        "core-11",
+        "core-13"
+      ],
+      "photo_scope": "direct",
+      "decision": "保留建南大会堂专用模型与 OSM 原名的对应关系。",
+      "reference": "building=school 为泛称。正中及侧上方照片可对照叠檐、台阶和侧翼。",
+      "change": "白模保留 18 米估高，详细分组包含看台场景。礼堂轮廓与相邻上弦场分开。",
+      "assumption": "屋架跨度、后部进深和台阶高差待核。",
+      "screening": {
+        "id": "560033573",
+        "name": "建南大礼堂",
+        "kind": "school",
+        "height_m": 18.0,
+        "height_source": "legacy estimate",
+        "levels": null,
+        "uncertain_source": true,
+        "reasons": [
+          "special_use_or_heritage"
+        ],
+        "zones": [],
+        "decision": "",
+        "reference": "",
+        "change": ""
+      },
+      "osm": {
+        "id": "560033573",
+        "version": 2,
+        "timestamp": "2025-11-29T03:25:23Z",
+        "tags": {
+          "building": "school",
+          "name": "建南大礼堂"
+        }
+      },
+      "white_outline_xz_m": [
+        [
+          -739.8,
+          -39.1
+        ],
+        [
+          -741.8,
+          -28.9
+        ],
+        [
+          -738.5,
+          -28.3
+        ],
+        [
+          -742.0,
+          -11.2
+        ],
+        [
+          -745.2,
+          4.8
+        ],
+        [
+          -750.1,
+          3.9
+        ],
+        [
+          -752.7,
+          16.8
+        ],
+        [
+          -747.5,
+          17.8
+        ],
+        [
+          -748.4,
+          22.0
+        ],
+        [
+          -707.8,
+          30.0
+        ],
+        [
+          -707.0,
+          25.8
+        ],
+        [
+          -701.9,
+          26.8
+        ],
+        [
+          -699.8,
+          16.4
+        ],
+        [
+          -703.6,
+          15.7
+        ],
+        [
+          -696.5,
+          -20.1
+        ],
+        [
+          -694.0,
+          -19.7
+        ],
+        [
+          -692.1,
+          -29.1
+        ],
+        [
+          -709.7,
+          -32.6
+        ],
+        [
+          -708.4,
+          -39.0
+        ],
+        [
+          -721.2,
+          -41.6
+        ],
+        [
+          -722.4,
+          -35.6
+        ]
+      ],
+      "ground_m": 0.0,
+      "height_per_storey_m": null,
+      "manifest": {
+        "collection": "建南大会堂及上弦场 · 560033573",
+        "origin": [
+          -726.6409912109375,
+          -29.77920913696289,
+          0.0
+        ],
+        "parts": 2243,
+        "shell": false,
+        "source_id": "560033573",
+        "footprint_source": "OSM way/560033573",
+        "facade_source": "Photo interpretation / data/survey/landmarks.json#jiannan",
+        "landmark": "jiannan",
+        "height_source": "legacy estimate"
+      }
+    },
+    {
+      "id": "693346280",
+      "version": 2,
+      "name": "厦门市科技中学篮球场",
+      "height_m": 12,
+      "lot": "OSM 693346280",
+      "model": "court",
+      "photos": [],
+      "decision": "按篮球场保留场地与篮架，保留私有通行标签。",
+      "reference": "building=stadium，access=private，名称指向篮球场。",
+      "change": "白模保留 12 米默认代理。详细模型用球场构件取代实体楼壳。",
+      "assumption": "无单体照片，是否有顶棚、围网和看台仍待核。不能推断公众可进入。",
+      "screening": {
+        "id": "693346280",
+        "name": "厦门市科技中学篮球场",
+        "kind": "stadium",
+        "height_m": 12.0,
+        "height_source": "default estimate",
+        "levels": null,
+        "uncertain_source": true,
+        "reasons": [
+          "special_use_or_heritage"
+        ],
+        "zones": [],
+        "decision": "",
+        "reference": "",
+        "change": ""
+      },
+      "osm": {
+        "id": "693346280",
+        "version": 2,
+        "timestamp": "2026-03-07T18:30:38Z",
+        "tags": {
+          "access": "private",
+          "building": "stadium",
+          "name": "厦门市科技中学篮球场"
+        }
+      },
+      "white_outline_xz_m": [
+        [
+          1544.6,
+          444.6
+        ],
+        [
+          1525.3,
+          479.5
+        ],
+        [
+          1551.3,
+          493.2
+        ],
+        [
+          1569.0,
+          458.0
+        ]
+      ],
+      "ground_m": 0.0,
+      "height_per_storey_m": null,
+      "manifest": {
+        "collection": "OSM 693346280",
+        "origin": [
+          1547.1500244140625,
+          -468.8999938964844,
+          0.0
+        ],
+        "parts": 9,
+        "shell": false,
+        "source_id": "693346280",
+        "footprint_source": "OSM way/693346280",
+        "facade_source": "Inferred detail",
+        "landmark": null,
+        "height_source": "default estimate"
+      }
+    },
+    {
+      "id": "564921671",
+      "version": 2,
+      "name": "B塔",
+      "height_m": 261,
+      "lot": "OSM 564921671",
+      "model": "tower",
+      "photos": [
+        "west-49",
+        "west-50"
+      ],
+      "photo_scope": "context",
+      "decision": "保留世茂双子塔 B 的独立高度和层数标签。",
+      "reference": "height=261，地上 55 层，地下 3 层。双塔照片仅供外形比对。",
+      "change": "按 261 米建模，地下层不计入地上高度。",
+      "assumption": "A/B 对应以 OSM 为据。照片不能独立确认塔号，造型分段不代表实际层数。",
+      "screening": {
+        "id": "564921671",
+        "name": "B塔",
+        "kind": "yes",
+        "height_m": 261.0,
+        "height_source": "height",
+        "levels": 55.0,
+        "uncertain_source": false,
+        "reasons": [
+          "special_use_or_heritage"
+        ],
+        "zones": [],
+        "decision": "",
+        "reference": "",
+        "change": ""
+      },
+      "osm": {
+        "id": "564921671",
+        "version": 2,
+        "timestamp": "2018-02-28T06:31:13Z",
+        "tags": {
+          "building": "yes",
+          "building:levels": "55",
+          "building:levels:underground": "3",
+          "height": "261",
+          "name": "B塔"
+        }
+      },
+      "white_outline_xz_m": [
+        [
+          -1605.4,
+          -117.1
+        ],
+        [
+          -1611.5,
+          -106.9
+        ],
+        [
+          -1614.9,
+          -97.8
+        ],
+        [
+          -1616.4,
+          -88.7
+        ],
+        [
+          -1616.1,
+          -79.0
+        ],
+        [
+          -1613.4,
+          -70.5
+        ],
+        [
+          -1608.6,
+          -61.7
+        ],
+        [
+          -1605.6,
+          -56.9
+        ],
+        [
+          -1595.6,
+          -59.9
+        ],
+        [
+          -1583.0,
+          -64.3
+        ],
+        [
+          -1573.6,
+          -68.6
+        ],
+        [
+          -1565.0,
+          -75.0
+        ],
+        [
+          -1558.9,
+          -82.1
+        ],
+        [
+          -1562.3,
+          -90.2
+        ],
+        [
+          -1567.5,
+          -98.4
+        ],
+        [
+          -1574.8,
+          -106.9
+        ],
+        [
+          -1583.5,
+          -112.3
+        ],
+        [
+          -1591.9,
+          -115.0
+        ],
+        [
+          -1600.0,
+          -116.7
+        ]
+      ],
+      "ground_m": 0.0,
+      "height_per_storey_m": 4.745454545454545,
+      "manifest": {
+        "collection": "世茂双子塔 B · 564921671",
+        "origin": [
+          -1581.691162109375,
+          101.06270599365234,
+          0.0
+        ],
+        "parts": 198,
+        "shell": false,
+        "source_id": "564921671",
+        "footprint_source": "OSM way/564921671",
+        "facade_source": "Inferred detail",
+        "landmark": null,
+        "height_source": "height"
+      }
+    },
+    {
+      "id": "564921672",
+      "version": 2,
+      "name": "A塔",
+      "height_m": 300,
+      "lot": "OSM 564921672",
+      "model": "tower",
+      "photos": [
+        "west-52",
+        "west-53"
+      ],
+      "photo_scope": "context",
+      "decision": "保留世茂双子塔 A 的独立高度和层数标签。",
+      "reference": "height=300，地上 64 层，地下 3 层。海面与体育场视角仅供双塔轮廓比对。",
+      "change": "按 300 米建模，地下层不计入地上高度。",
+      "assumption": "塔顶曲面及玻璃分格为推定。照片不能独立确认塔号和层数。",
+      "screening": {
+        "id": "564921672",
+        "name": "A塔",
+        "kind": "yes",
+        "height_m": 300.0,
+        "height_source": "height",
+        "levels": 64.0,
+        "uncertain_source": false,
+        "reasons": [
+          "special_use_or_heritage"
+        ],
+        "zones": [],
+        "decision": "",
+        "reference": "",
+        "change": ""
+      },
+      "osm": {
+        "id": "564921672",
+        "version": 2,
+        "timestamp": "2018-02-28T06:31:12Z",
+        "tags": {
+          "building": "yes",
+          "building:levels": "64",
+          "building:levels:underground": "3",
+          "height": "300",
+          "name": "A塔"
+        }
+      },
+      "white_outline_xz_m": [
+        [
+          -1698.5,
+          -232.9
+        ],
+        [
+          -1707.2,
+          -227.0
+        ],
+        [
+          -1713.8,
+          -220.3
+        ],
+        [
+          -1718.6,
+          -214.1
+        ],
+        [
+          -1723.0,
+          -206.5
+        ],
+        [
+          -1725.5,
+          -196.9
+        ],
+        [
+          -1726.0,
+          -187.9
+        ],
+        [
+          -1719.8,
+          -182.3
+        ],
+        [
+          -1713.8,
+          -179.0
+        ],
+        [
+          -1704.4,
+          -176.6
+        ],
+        [
+          -1698.2,
+          -176.2
+        ],
+        [
+          -1688.1,
+          -176.2
+        ],
+        [
+          -1680.7,
+          -177.4
+        ],
+        [
+          -1675.1,
+          -179.1
+        ],
+        [
+          -1669.9,
+          -182.1
+        ],
+        [
+          -1667.1,
+          -184.4
+        ],
+        [
+          -1668.3,
+          -194.4
+        ],
+        [
+          -1671.4,
+          -204.3
+        ],
+        [
+          -1676.7,
+          -214.7
+        ],
+        [
+          -1682.9,
+          -222.3
+        ],
+        [
+          -1690.1,
+          -228.4
+        ]
+      ],
+      "ground_m": 0.0,
+      "height_per_storey_m": 4.6875,
+      "manifest": {
+        "collection": "世茂双子塔 A · 564921672",
+        "origin": [
+          -1690.5911865234375,
+          218.61270141601562,
+          0.0
+        ],
+        "parts": 198,
+        "shell": false,
+        "source_id": "564921672",
+        "footprint_source": "OSM way/564921672",
+        "facade_source": "Inferred detail",
+        "landmark": null,
+        "height_source": "height"
+      }
+    },
+    {
+      "id": "588107416",
+      "version": 1,
+      "name": "1",
+      "height_m": 24,
+      "lot": "OSM 588107416",
+      "model": "shell",
+      "photos": [],
+      "decision": "保留高度与层数冲突，等待单体资料复核。",
+      "reference": "building=apartments，height=24，building:levels=3。平均每层 8 米，超出筛查的 2 至 6 米范围。",
+      "change": "暂用 24 米楼壳，保留 3 层原标签和异常提示。",
+      "assumption": "缺少单体实景照片或实测资料。通用立面按间距分窗，不能据窗列反推实际层数。",
+      "screening": {
+        "id": "588107416",
+        "name": "1",
+        "kind": "apartments",
+        "height_m": 24.0,
+        "height_source": "height",
+        "levels": 3.0,
+        "uncertain_source": false,
+        "reasons": [
+          "check_height_per_storey"
+        ],
+        "zones": [],
+        "decision": "",
+        "reference": "",
+        "change": ""
+      },
+      "osm": {
+        "id": "588107416",
+        "version": 1,
+        "timestamp": "2018-05-14T11:59:22Z",
+        "tags": {
+          "building": "apartments",
+          "building:levels": "3",
+          "height": "24",
+          "name": "1"
+        }
+      },
+      "white_outline_xz_m": [
+        [
+          -1432.9,
+          -82.3
+        ],
+        [
+          -1432.5,
+          -79.3
+        ],
+        [
+          -1428.2,
+          -78.8
+        ],
+        [
+          -1414.2,
+          -77.6
+        ],
+        [
+          -1414.4,
+          -63.4
+        ],
+        [
+          -1434.8,
+          -66.0
+        ],
+        [
+          -1435.0,
+          -70.3
+        ],
+        [
+          -1439.7,
+          -69.9
+        ],
+        [
+          -1439.5,
+          -80.2
+        ],
+        [
+          -1438.0,
+          -83.3
+        ]
+      ],
+      "ground_m": 0.0,
+      "height_per_storey_m": 8.0,
+      "manifest": {
+        "collection": "OSM 588107416",
+        "origin": [
+          -1423.4573974609375,
+          71.40898895263672,
+          0.0
+        ],
+        "parts": 786,
+        "shell": true,
+        "source_id": "588107416",
+        "footprint_source": "OSM way/588107416",
+        "facade_source": "Inferred detail",
+        "landmark": null,
+        "height_source": "height"
+      }
+    },
+    {
+      "id": "560033609",
+      "version": 1,
+      "name": "",
+      "height_m": 12,
+      "lot": "芙蓉隧道西口上盖 · 560033609",
+      "model": "passage",
+      "roads": [
+        "151338217"
+      ],
+      "photos": [
+        "east-2",
+        "east-3"
+      ],
+      "photo_scope": "context",
+      "decision": "保留无名学校建筑与下方芙蓉隧道的分层关系。",
+      "reference": "building=school，穿行步道带有 tunnel=yes 和 layer=-2。照片可对照西口、拱脚与上方建筑的位置。",
+      "change": "白模保留 12 米默认代理，游戏碰撞轮廓排除整块上盖。passages.ts 的 portalBuilding 独立建模，底板下沿在游戏标高 6.55 米。",
+      "assumption": "上盖名称、实际标高、净空与结构均待核。照片仅供周边参考，隧道主体的照片分组不含这栋上盖。",
+      "screening": null,
+      "osm": {
+        "id": "560033609",
+        "version": 1,
+        "timestamp": "2018-02-09T09:17:13Z",
+        "tags": {
+          "building": "school"
+        }
+      },
+      "white_outline_xz_m": [
+        [
+          -197.8,
+          -127.0
+        ],
+        [
+          -195.2,
+          -114.0
+        ],
+        [
+          -180.5,
+          -116.9
+        ],
+        [
+          -183.1,
+          -129.9
+        ]
+      ],
+      "ground_m": 6.6,
+      "height_per_storey_m": null,
+      "manifest": {
+        "collection": "芙蓉隧道西口上盖 · 560033609",
+        "origin": [
+          -189.14999389648438,
+          121.94999694824219,
+          0.0
+        ],
+        "parts": 54,
+        "shell": false,
+        "source_id": "560033609",
+        "footprint_source": "OSM way/560033609",
+        "facade_source": "Inferred detail",
+        "landmark": null,
+        "height_source": "default estimate"
+      },
+      "crossing_roads": [
+        {
+          "id": "151338217",
+          "version": 4,
+          "timestamp": "2018-01-13T09:33:44Z",
+          "tags": {
+            "foot": "yes",
+            "highway": "pedestrian",
+            "lanes": "1",
+            "layer": "-2",
+            "tunnel": "yes"
+          }
+        }
+      ],
+      "components": {
+        "block": 54
+      },
+      "underside_y_m": 6.55
+    }
+  ],
+  "photos": {
+    "west-8": {
+      "file": "web_images/群贤校门/03.jpg",
+      "scene": "群贤校门",
+      "view": "道路中轴看花岗岩门廊",
+      "date": "",
+      "author": "www.163.com",
+      "license": "仅供比对，授权未核实",
+      "source": "https://www.163.com/dy/article/EQ5Q86A10537AAUT.html",
+      "url": "https://nimg.ws.126.net/?url=http%3A%2F%2Fcrawl.ws.126.net%2Fimg%2F7ad7160b3ad865763b7c7b4817e3f659.jpg&thumbnail=660x2147483647&quality=80&type=jpg",
+      "sha256": "37c49a49aa63ac88c1e1ccc8e41e11c2c589d48c85d9cc69554bd68753971c93"
+    },
+    "west-7": {
+      "file": "web_images/群贤校门/02.jpg",
+      "scene": "群贤校门",
+      "view": "入口内侧照明与檐底",
+      "date": "",
+      "author": "www.meipian.cn",
+      "license": "仅供比对，授权未核实",
+      "source": "https://www.meipian.cn/5md5duzg",
+      "url": "https://ss-mpvolc.meipian.me/users/27216836/bbd5e4123694a061219db3177d626e77mpand__jpg.heic~tplv-s1ctq42ewb-wm-s2-cC-q:watermark/1/image/dG9zLWNuLWktczFjdHE0MmV3Yi9hcnRpY2xlL2NvbnRlbnRfaW1nX2xvZ28ucG5n/dissolve/80/gravity/SouthEast/dx/16/dy/120/ws/0.09/wst/2%7Cwatermark/2/text/QOmZiOaYjg/dissolve/80/gravity/SouthEast/dx/16/dy/64/font/UWluaXUgRm9udA/fontsize/640/fill/I2ZmZmZmZg%7Cwatermark/2/text/576O56-H5Y-3OjI3MjE2ODM2/dissolve/80/gravity/SouthEast/dx/16/dy/16/font/UWluaXUgRm9udA/fontsize/640/fill/I2ZmZmZmZg:750:0:0:0:q80.webp",
+      "sha256": "aec0f0b5035dd5214ef18e5d549f077ca56ff266ffc7cb590823f7ca8f04be51"
+    },
+    "east-13": {
+      "file": "web_images/艺术学院/01.jpg",
+      "scene": "艺术学院",
+      "view": "正面仰看署名曲墙、竖窗和白色挑檐",
+      "date": "",
+      "author": "搜狐《雕琢复朴——全国篆刻名家学术邀请展》",
+      "license": "仅供比对，授权未核实",
+      "source": "https://www.sohu.com/a/286469435_799189",
+      "url": "https://5b0988e595225.cdn.sohucs.com/images/20190103/f4b02afad00f46e783cbf6aaf9bd39c6.jpeg",
+      "sha256": "d4ebabf6fbe68a4340895399c62066982391fe58a84a9289464ca1b1305f1f24"
+    },
+    "east-14": {
+      "file": "web_images/艺术学院/02.jpg",
+      "scene": "艺术学院",
+      "view": "院内斜看大台阶、底层入口和两栋建筑的高差",
+      "date": "",
+      "author": "百度百科《厦门大学艺术学院》",
+      "license": "仅供比对，授权未核实",
+      "source": "https://baike.baidu.com/item/%E5%8E%A6%E9%97%A8%E5%A4%A7%E5%AD%A6%E8%89%BA%E6%9C%AF%E5%AD%A6%E9%99%A2",
+      "url": "https://bkimg.cdn.bcebos.com/smart/3812b31bb051f8198618a58d85e85ded2e738ad449fd-bkimg-process,v_1,rw_378,rh_252,maxl_756?x-bce-process=image/format,f_auto",
+      "sha256": "f758d165a763607619d584c90b40b4dd7daa900bed8f8dcde1751b1f80777f63"
+    },
+    "west-38": {
+      "file": "web_images/南普陀寺/02.jpg",
+      "scene": "南普陀寺",
+      "view": "塔与寺院侧面",
+      "date": "",
+      "author": "1985cd.com",
+      "license": "仅供比对，授权未核实",
+      "source": "http://1985cd.com/raider/3929.html",
+      "url": "http://im.dasibuluo.com/upload/1985img/2020/06/akl4neludk121329.jpg",
+      "sha256": "55dce13ec3324a0b39a12160ea090be0c5d9bc4105834823892767e93daee9dc"
+    },
+    "core-42": {
+      "file": "web_images/科学艺术中心/04.jpg",
+      "scene": "科学艺术中心",
+      "view": "从广场侧方平视入口、扶手和完整台阶",
+      "date": "页面 2018-03-27",
+      "author": "wahaha2003（汽车之家）",
+      "license": "仅供比对，授权未核实",
+      "source": "https://club.autohome.com.cn/bbs/threadowner/13ae9202fac6949b/72028253-1.html",
+      "url": "https://club1.autoimg.cn/album/g25/M06/1B/60/userphotos/2018/03/26/12/500_wKgHIFq4c_6AE6pKAAQu9WsW2hk943.jpg",
+      "sha256": "7d1989c2046274eec13df79cc9c3589f4a66ef59ef78f56aebb0d7fdfd6263dd"
+    },
+    "core-40": {
+      "file": "web_images/科学艺术中心/02.jpg",
+      "scene": "科学艺术中心",
+      "view": "从树下斜看玻璃正面、曲面绿瓦屋顶与台阶",
+      "date": "页面 2018-05-09",
+      "author": "厦门大学数据库实验室",
+      "license": "仅供比对，授权未核实",
+      "source": "http://dblab.xmu.edu.cn/post/bdts2018/",
+      "url": "http://dblab.xmu.edu.cn/wp-content/uploads/2017/03/%E7%A7%91%E8%89%BA%E4%B8%AD%E5%BF%83%E6%AD%A3%E9%9D%A2%E5%9B%BE-680x370.jpg",
+      "sha256": "d957b674d580fbbf5173e64a14581034e9ec7e4f479ede57377e0004d1b19335"
+    },
+    "core-6": {
+      "file": "web_images/颂恩楼/01.jpg",
+      "scene": "颂恩楼",
+      "view": "从广场中轴看全高和两翼办公楼，前景广场保留行人比例",
+      "date": "页面 2020-01-02",
+      "author": "去哪儿攻略·颂恩楼点评",
+      "license": "仅供比对，授权未核实",
+      "source": "https://touch.travel.qunar.com/comment/10162508153",
+      "url": "https://youimg1.c-ctrip.com/target/100q1b000001bkicn2AE7.jpg",
+      "sha256": "f55cb964b2ce02d3c63e7e9939266dca0cad68df7bfd7ffbb0cddce24c4f9a2e"
+    },
+    "core-9": {
+      "file": "web_images/颂恩楼/04.jpg",
+      "scene": "颂恩楼",
+      "view": "上空斜俯拍，橙瓦攒尖屋面、阶梯式塔冠、裙楼连廊可辨",
+      "date": "",
+      "author": "大众点评·颂恩楼相册",
+      "license": "仅供比对，授权未核实",
+      "source": "https://www.dianping.com/shop/11324808",
+      "url": "https://qcloud.dpfile.com/pc/T5D0xGWCisxYLh88qweaQ2csncqHXB7e1ro4H_RJPVWNG_p-nUEncXKeh09xiOiZkhpGKbl7SnIdsE7_fHOdUg.jpg",
+      "sha256": "e30f1a4a7fda5098659fd4270bec24dcfaa1f5a81dbe51a9d70394527dec352e"
+    },
+    "west-17": {
+      "file": "web_images/群贤楼群/02.jpg",
+      "scene": "群贤楼群",
+      "view": "俯瞰群贤楼群与嘉庚楼群",
+      "date": "",
+      "author": "weibo.com",
+      "license": "仅供比对，授权未核实",
+      "source": "https://weibo.com/ttarticle/p/show?id=2309404706704867852640",
+      "url": "https://wx4.sinaimg.cn/large/64bb9798ly4gwp2njdf96j20u00gv43j.jpg",
+      "sha256": "c15cd8b700a7e65fe0a8bb652f2f09d68325caeb4dfba29737be32f7428949a6"
+    },
+    "west-16": {
+      "file": "web_images/群贤楼群/01.jpg",
+      "scene": "群贤楼群",
+      "view": "广场轴线与两翼的高宽比",
+      "date": "",
+      "author": "weibo.com",
+      "license": "仅供比对，授权未核实",
+      "source": "https://weibo.com/ttarticle/p/show?id=2309404680991238390288",
+      "url": "https://wx2.sinaimg.cn/large/001Qn8gMly4guf1f78d1gj60s80fwn0902.jpg",
+      "sha256": "5350de39321a0b573e1891f9bcfab8940b0ab39834e94c0061e277c266333a32"
+    },
+    "west-18": {
+      "file": "web_images/群贤楼群/03.jpg",
+      "scene": "群贤楼群",
+      "view": "棕榈行道旁望屋脊与廊柱",
+      "date": "",
+      "author": "www.52hrtt.com",
+      "license": "仅供比对，授权未核实",
+      "source": "https://www.52hrtt.com/ec/n/w/info/G1735181026662",
+      "url": "https://picture01.52hrttpic.com/image/infoImage/202501/04/ga99d174ab51d4d66b4aebfb7cf91cb20.jpeg?930x620",
+      "sha256": "50b3b3db9132f8ce61bbdb518e85d31df51de52f58b3bbeae7a1e482d227fbbb"
+    },
+    "core-45": {
+      "file": "web_images/思明校区图书馆总馆/03.webp",
+      "scene": "思明校区图书馆总馆",
+      "view": "由台阶中下部仰看双翼对称关系和中央拱门",
+      "date": "",
+      "author": "抖音用户作品《厦门｜有一座美丽的大学》",
+      "license": "仅供比对，授权未核实",
+      "source": "https://www.douyin.com/video/7522054517518830908",
+      "url": "https://p11-sign.douyinpic.com/tos-cn-i-0813c000-ce/o0BA3O05IEPLDPaA4MaiAjBnLRiNhAGdtAtA0~tplv-dy-lqen-new:1917:1440:q80.webp",
+      "sha256": "6b1cad0769ceb94bca831cbcc68652a22206146d843b5c73088c87d9c10bf3a7"
+    },
+    "core-44": {
+      "file": "web_images/思明校区图书馆总馆/02.jpg",
+      "scene": "思明校区图书馆总馆",
+      "view": "由台阶对侧看左翼、檐底托架与连续小拱",
+      "date": "拍摄 2018-02-18",
+      "author": "鲁泉（VV）",
+      "license": "仅供比对，授权未核实",
+      "source": "https://k.51vv.com/v/2P8Pf56Z",
+      "url": "https://txcdn1-mpres.51vv.com/v_block/dda38bb8d132e562302db08edccf602a.jpeg.cw750.wme1bfbe1732585f7adb6e2abf9f7516ee.jpeg",
+      "sha256": "3fbc6de6ccbc0df2b00af7c3912d0941f3831514043dd4cdd91cbcf9be1f2e0a"
+    },
+    "core-11": {
+      "file": "web_images/建南大会堂/01.jpg",
+      "scene": "建南大会堂",
+      "view": "看台正中平视正立面，三层屋檐和中央登高通道形成对称轮廓",
+      "date": "",
+      "author": "租租车旅行指南",
+      "license": "仅供比对，授权未核实",
+      "source": "https://guides.zuzuche.com/zh-hk/c/p/10000002/t/3934/25",
+      "url": "https://poi-img.tantu.com/supermap_img/1596211200/1Vb5Xh9ta8z4r34t05Qn4PK581598340548816.jpeg!large",
+      "sha256": "3c85f393d360d61829651f89595d68daf990f7a0c70bf05ef9a2776dece132fb"
+    },
+    "core-13": {
+      "file": "web_images/建南大会堂/03.jpg",
+      "scene": "建南大会堂",
+      "view": "看台侧上方俯看屋顶与侧翼，露出后部橙瓦、叠檐和周边楼距",
+      "date": "页面 2021-04-05",
+      "author": "厦门日报（澎湃新闻、新浪刊载）",
+      "license": "仅供比对，授权未核实",
+      "source": "https://k.sina.com.cn/article_5044281310_12ca99fde02001jfbr.html",
+      "url": "https://k.sinaimg.cn/n/sinakd202145s/79/w1080h599/20210405/ec4a-knipfse5313263.jpg/w700d1q75cms.jpg?by=cms_fixed_width",
+      "sha256": "ccd7b5896c5d60c328c66942a9bda2b2c4b9a9f886735a0555c0c4e372717f4f"
+    },
+    "west-49": {
+      "file": "web_images/世茂双子塔/01.jpg",
+      "scene": "世茂双子塔",
+      "view": "沿滨海高架看双塔",
+      "date": "",
+      "author": "www.wingontravel.com",
+      "license": "仅供比对，授权未核实",
+      "source": "https://www.wingontravel.com/hotel/detail?Ages=&CheckInDate=2026-07-15&CheckOutDate=2026-07-16&CityID=25&HotelID=134125955&Person=1&Room=1",
+      "url": "https://dimg04.c-ctrip.com/images/1mc1n12000rjl28ze042C_C_520_390_R5_Q70.jpg_.webp",
+      "sha256": "cf5871b3d1fd0fa7f4364f970a17d5bba94ebe696d40ecce9907a3b4bc7dd201"
+    },
+    "west-50": {
+      "file": "web_images/世茂双子塔/02.jpg",
+      "scene": "世茂双子塔",
+      "view": "从平台仰看塔身",
+      "date": "",
+      "author": "www.everfuntravel.com",
+      "license": "仅供比对，授权未核实",
+      "source": "https://www.everfuntravel.com/globaltour/detail/YCP24417B705XA",
+      "url": "https://image.everfuntravel.com/_data/i/upload/2020/03/13/20200313110813-962135cc-sm.jpg",
+      "sha256": "a072048f7ea639ac119ebc92e218c07feffdb1dc146f2bae11298f25de6e384a"
+    },
+    "west-52": {
+      "file": "web_images/世茂双子塔/04.jpg",
+      "scene": "世茂双子塔",
+      "view": "海面远望两座楼",
+      "date": "",
+      "author": "www.sheratonningbohotel.cn",
+      "license": "仅供比对，授权未核实",
+      "source": "https://www.sheratonningbohotel.cn/newsdetail-817154.html",
+      "url": "https://mma.prnasia.com/media2/2619685/Conrad_Xiamen_Exterior.jpg?p=medium600",
+      "sha256": "90f968f76797158d0568b85807fa4f479ce71b19fdc6413575b8d646b0c58e2b"
+    },
+    "west-53": {
+      "file": "web_images/世茂双子塔/05.jpg",
+      "scene": "世茂双子塔",
+      "view": "体育场看塔身",
+      "date": "",
+      "author": "m.ctrip.com",
+      "license": "仅供比对，授权未核实",
+      "source": "https://m.ctrip.com/webapp/you/community/detail?articleId=179189116&isHideNavBar=YES&seo=0",
+      "url": "https://dimg04.c-ctrip.com/images/1me0312000mu6vcuxDBE7.jpg_.webp?proc=source/tripcommunity&_fr=wc",
+      "sha256": "eb3dea4e76621d9d4cbe16390726be60cf006084531b494813f6471f70c0a75b"
+    },
+    "east-2": {
+      "file": "web_images/芙蓉隧道西口/02.jpg",
+      "scene": "芙蓉隧道西口",
+      "view": "仰看西口题字、藤蔓及上方建筑，保留原图水印",
+      "date": "",
+      "author": "去哪儿网游记",
+      "license": "仅供比对，授权未核实",
+      "source": "https://touch.travel.qunar.com/comment/4745545?bd_source=kupailiulanqi",
+      "url": "https://img1.qunarzz.com/travel/d1/1605/65/ad8a202639582bf7.jpg",
+      "sha256": "d192b95efc361779aed7fcac753633185900153dd19def86c44beed1929aec3e"
+    },
+    "east-3": {
+      "file": "web_images/芙蓉隧道西口/03.webp",
+      "scene": "芙蓉隧道西口",
+      "view": "正对拱脚、标牌和减速带，观察洞内明暗过渡",
+      "date": "",
+      "author": "抖音游记",
+      "license": "仅供比对，授权未核实",
+      "source": "https://www.douyin.com/video/7611497635388395456",
+      "url": "https://p11-sign.douyinpic.com/tos-cn-i-0813c001/oo8XEdF2ADGNUaWhBADAIfQf7XTAdECBAuEOf4~tplv-dy-kuchen-v1:1920:1440:q80.webp",
+      "sha256": "fca1c4ed8c67ba07c698f529aa60e97c3a81e79033ea9725909b224fb2cd807e"
+    }
+  }
+}

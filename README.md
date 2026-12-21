@@ -1,0 +1,46 @@
+# World
+
+[Play World XMU](https://world-xmu.leikunx.com/) · [Explore the campus model](https://world-xmu.leikunx.com/campus.html?mode=sandbox)
+
+World hosts independently built 3D experiences. Its first service, [World XMU](services/world-xmu/README.md), lets you walk, drive, fly and explore Xiamen University's Siming campus and the nearby coast.
+
+[![World XMU from the air](services/world-xmu/artifacts/flight/aerial.jpg)](https://world-xmu.leikunx.com/)
+
+## Run locally
+
+Use Bun 1.4.2. Each service owns its dependencies and lockfile. Run the following from the repository root.
+
+```sh
+cd services/world-xmu
+bun install --frozen-lockfile
+cd ../..
+bun run dev
+```
+
+Open [the game](http://127.0.0.1:5298/) or [the campus viewer](http://127.0.0.1:5298/campus.html?mode=sandbox) in a WebGL 2 browser. Vite forwards API requests to Bun on port 3022. Use **WASD** to move, **E** for the car, **F** to fly and **Esc** for the map.
+
+## Build and verify
+
+| Command from the repository root | Action |
+| --- | --- |
+| `bun run build:plan` | List selected services and canonical origins without writing files |
+| `bun run build --service world-xmu` | Build the selected service with its public origin |
+| `bun run build:dev` | Check the inventory and libraries, type-check, format-check, build, test and verify the release |
+| `bun run start` | Serve the built game and API at [127.0.0.1:3022](http://127.0.0.1:3022/) |
+| `bun run test` | Run deployment, shared library and service unit tests |
+| `bun run services:status` | Query local health. Add `--public` to check the HTTPS site |
+| `bun run --cwd services/world-xmu test:e2e` | Run the project browser tests using Chrome and a temporary database |
+
+Run either the dev server or the built server on port 3022. The build commands write local files only. [Release instructions](nginx-routing/README.md) cover the separate deployment step.
+
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| [services/world-xmu](services/world-xmu/) | Bun package and lockfile, frontend, backend, development scripts, models and survey inputs |
+| [services-libraries](services-libraries/) | Local `@libraries/*` packages shared across services |
+| [deployment/scripts](deployment/scripts/) | Build selection, service health, release tooling and their tests |
+| [deployment/docs](deployment/docs/azure-vm-dependencies.md) | Host requirements and initial setup |
+| [nginx-routing](nginx-routing/) | Production manifest, Nginx routes and systemd units |
+
+See the [game guide](services/world-xmu/not-code/README.md), [Blender source and validation notes](services/world-xmu/models/SANDBOX.md), [visual reference gallery](services/world-xmu/real-world/README.md) and [project skills](.agents/README.md). Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0. The scene is an approximation for exploration.

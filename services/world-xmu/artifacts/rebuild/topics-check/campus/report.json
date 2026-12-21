@@ -1,0 +1,534 @@
+{
+  "url": "http://127.0.0.1:5396/campus.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deviceScaleFactor": 1,
+  "version": "fac28edb743880112617714e35368fd287fbedd73522dfefbb46abe86bcb8321",
+  "inputSHA256": {
+    "public/assets/siming.glb": "fa1a387548590d14babd5893737ce5139f3dea7ebbd319cadceca9a22f97340a",
+    "public/assets/campus-white.glb": "e5c993af17dba37a89c2b5c5c5cb270ac53502304442e3dc784c2e0d9ad7deec",
+    "public/assets/campus-site.glb": "22ca4b9dd9c26a4e80fd3f117d599f5ab0863f1e61c52dbdf2601d0d8fff3a53",
+    "src/campus/scenes.ts": "c5ae71ad71fc4ac9ab2bef335e49849f6b9b2fef66fb3e2592233362dc85f8d2",
+    "campus.html": "1f649ce10ed7692cbb3834eca4f70eba7a84a25252410693162b88c87a7d3a0a",
+    "src/campus/main.ts": "3b4040e1f609f1384e778c16714452f36f1b1de1c475162b1b817498b411f40c",
+    "src/campus/style.css": "054e4dd92dc694fa5e39e894a40d59379be7b2fce5a16a547307daccda7dc3db",
+    "tests/inspect-campus.mjs": "c0a3aa3e10cc3e55aeadb888122f8aca375943da1c1fa8842698d9e349b8d3ae"
+  },
+  "instances": 217405,
+  "scope": "Independent stills via campus viewer controls. Angles are requested orbit azimuth from south towards east and elevation above horizontal. No app state injection. Static frames do not test motion, performance or photorealism.",
+  "frames": [
+    {
+      "filename": "0001.png",
+      "title": "白模 · 思明及海韵鸟瞰",
+      "id": "overview",
+      "level": 0,
+      "instructions": [],
+      "angle": -8.530768611702827,
+      "pixelsPerMeter": 0.523636,
+      "model": "white",
+      "selected": null
+    },
+    {
+      "filename": "0002.png",
+      "title": "白模 · 垂直俯视",
+      "id": "plan",
+      "level": 0,
+      "instructions": [],
+      "angle": 0,
+      "pixelsPerMeter": 0.3476995,
+      "model": "white",
+      "selected": null
+    },
+    {
+      "filename": "0003.png",
+      "title": "彩色 · 思明及海韵鸟瞰",
+      "id": "overview",
+      "level": 0,
+      "instructions": [],
+      "angle": -1.718357723376852,
+      "pixelsPerMeter": 0.503497,
+      "model": "color",
+      "selected": null
+    },
+    {
+      "filename": "0004.png",
+      "title": "芙蓉湖 · 临湖楼群",
+      "id": "lake",
+      "level": 0,
+      "instructions": [],
+      "angle": 22.782406216227894,
+      "pixelsPerMeter": 2.135895,
+      "model": "color",
+      "selected": null
+    },
+    {
+      "filename": "0005.png",
+      "title": "群贤楼 · 广场与入口",
+      "id": "qunxian",
+      "az": -24,
+      "elev": 22,
+      "level": 4,
+      "subject": [
+        -977,
+        9,
+        -250
+      ],
+      "instructions": [
+        [
+          "left",
+          119,
+          -21
+        ],
+        [
+          "right",
+          11,
+          -1
+        ]
+      ],
+      "angle": -23.95416220304994,
+      "pixelsPerMeter": 10.61798,
+      "model": "color",
+      "selected": "群贤楼主楼"
+    },
+    {
+      "filename": "0006.png",
+      "title": "群贤楼 · 后翼与连廊",
+      "id": "qunxian",
+      "az": 136,
+      "elev": 39,
+      "level": 3,
+      "subject": [
+        -977,
+        10,
+        -260
+      ],
+      "instructions": [
+        [
+          "left",
+          -251,
+          18
+        ],
+        [
+          "right",
+          0,
+          11
+        ]
+      ],
+      "angle": 135.94970675525636,
+      "pixelsPerMeter": 7.078660000000001,
+      "model": "color",
+      "selected": "群贤楼主楼"
+    },
+    {
+      "filename": "0007.png",
+      "title": "图书馆 · 入口与双塔",
+      "id": "library",
+      "az": 12,
+      "elev": 21,
+      "level": 3,
+      "subject": [
+        -834,
+        9,
+        -450
+      ],
+      "instructions": [
+        [
+          "left",
+          36,
+          -23
+        ],
+        [
+          "right",
+          18,
+          -78
+        ]
+      ],
+      "angle": 11.916204335792322,
+      "pixelsPerMeter": 10.17458,
+      "model": "color",
+      "selected": "思明校区图书馆总馆"
+    },
+    {
+      "filename": "0008.png",
+      "title": "图书馆 · 东侧与背墙",
+      "id": "library",
+      "az": 139,
+      "elev": 32,
+      "level": 2,
+      "subject": [
+        -834,
+        9,
+        -482
+      ],
+      "instructions": [
+        [
+          "left",
+          -258,
+          2
+        ],
+        [
+          "right",
+          16,
+          -16
+        ]
+      ],
+      "angle": 138.9749239135471,
+      "pixelsPerMeter": 6.78305,
+      "model": "color",
+      "selected": "思明校区图书馆总馆"
+    },
+    {
+      "filename": "0009.png",
+      "title": "图书馆 · 后窗与楼梯间",
+      "id": "library",
+      "az": -175,
+      "elev": 19,
+      "level": 3,
+      "subject": [
+        -834,
+        8,
+        -502
+      ],
+      "instructions": [
+        [
+          "left",
+          -364,
+          -28
+        ],
+        [
+          "right",
+          29,
+          -78
+        ]
+      ],
+      "angle": -175.21450445557164,
+      "pixelsPerMeter": 10.17458,
+      "model": "color",
+      "selected": "思明校区图书馆总馆"
+    },
+    {
+      "filename": "0010.png",
+      "title": "科学艺术中心 · 大台阶",
+      "id": "science",
+      "az": 60,
+      "elev": 21,
+      "level": 3,
+      "subject": [
+        -661,
+        13,
+        -135
+      ],
+      "instructions": [
+        [
+          "left",
+          -75,
+          -23
+        ],
+        [
+          "right",
+          -11,
+          -99
+        ]
+      ],
+      "angle": 59.88726762045905,
+      "pixelsPerMeter": 11.459959999999999,
+      "model": "color",
+      "selected": "科学艺术中心"
+    },
+    {
+      "filename": "0011.png",
+      "title": "科学艺术中心 · 檐口与天窗",
+      "id": "science",
+      "az": -16,
+      "elev": 46,
+      "level": 2,
+      "subject": [
+        -702,
+        13,
+        -151
+      ],
+      "instructions": [
+        [
+          "left",
+          101,
+          34
+        ],
+        [
+          "right",
+          18,
+          18
+        ]
+      ],
+      "angle": -16.17499962699973,
+      "pixelsPerMeter": 7.63997,
+      "model": "color",
+      "selected": "科学艺术中心"
+    },
+    {
+      "filename": "0012.png",
+      "title": "科学艺术中心 · 后侧采光带",
+      "id": "science",
+      "az": -119,
+      "elev": 22,
+      "level": 3,
+      "subject": [
+        -742,
+        10,
+        -168
+      ],
+      "instructions": [
+        [
+          "left",
+          339,
+          -21
+        ],
+        [
+          "right",
+          -4,
+          -126
+        ]
+      ],
+      "angle": -119.03198193842854,
+      "pixelsPerMeter": 11.459959999999999,
+      "model": "color",
+      "selected": "科学艺术中心"
+    },
+    {
+      "filename": "0013.png",
+      "title": "艺术学院 · 临海题字墙",
+      "id": "art",
+      "az": 3,
+      "elev": 20,
+      "level": 4,
+      "subject": [
+        489,
+        11,
+        437
+      ],
+      "instructions": [
+        [
+          "left",
+          57,
+          -26
+        ],
+        [
+          "right",
+          -14,
+          -145
+        ]
+      ],
+      "angle": 2.8405757792318878,
+      "pixelsPerMeter": 14.565880000000002,
+      "model": "color",
+      "selected": "艺术学院主入口"
+    },
+    {
+      "filename": "0014.png",
+      "title": "艺术学院 · 西侧台阶与内院",
+      "id": "art",
+      "az": -62,
+      "elev": 43,
+      "level": 2,
+      "subject": [
+        475.8,
+        9,
+        412.6
+      ],
+      "instructions": [
+        [
+          "left",
+          207,
+          28
+        ],
+        [
+          "right",
+          -54,
+          -49
+        ]
+      ],
+      "angle": -61.98543906622811,
+      "pixelsPerMeter": 6.47372,
+      "model": "color",
+      "selected": "艺术学院主入口"
+    },
+    {
+      "filename": "0015.png",
+      "title": "海韵公寓 · 沿街阳台",
+      "id": "haiyun-student",
+      "az": 30,
+      "elev": 17,
+      "level": 2,
+      "subject": [
+        892,
+        10,
+        -270
+      ],
+      "instructions": [
+        [
+          "left",
+          -6,
+          -33
+        ],
+        [
+          "right",
+          20,
+          91
+        ]
+      ],
+      "angle": 30.06744998975729,
+      "pixelsPerMeter": 12.5685,
+      "model": "color",
+      "selected": "海韵学生公寓方格阳台楼"
+    },
+    {
+      "filename": "0016.png",
+      "title": "海韵公寓 · 楼间道路",
+      "id": "haiyun-student",
+      "az": 108,
+      "elev": 41,
+      "level": 0,
+      "instructions": [
+        [
+          "left",
+          -186,
+          23
+        ]
+      ],
+      "angle": 107.85873197558234,
+      "pixelsPerMeter": 5.586,
+      "model": "color",
+      "selected": "海韵学生公寓方格阳台楼"
+    },
+    {
+      "filename": "0017.png",
+      "title": "海韵公寓 · 屋顶与楼距",
+      "id": "haiyun-student",
+      "az": 0,
+      "elev": 82,
+      "level": -1,
+      "instructions": [
+        [
+          "left",
+          64,
+          118
+        ]
+      ],
+      "angle": -0.18462991990295646,
+      "pixelsPerMeter": 3.724,
+      "model": "color",
+      "selected": "海韵学生公寓方格阳台楼"
+    },
+    {
+      "filename": "0018.png",
+      "title": "海韵北区 · 教工住宅",
+      "id": "haiyun-staff",
+      "az": -27,
+      "elev": 26,
+      "level": 1,
+      "subject": [
+        1112,
+        21,
+        -451
+      ],
+      "instructions": [
+        [
+          "left",
+          126,
+          -12
+        ],
+        [
+          "right",
+          27,
+          173
+        ]
+      ],
+      "angle": -26.97932206556118,
+      "pixelsPerMeter": 8.379000000000001,
+      "model": "color",
+      "selected": "海韵北区教工住宅代表楼"
+    },
+    {
+      "filename": "0019.png",
+      "title": "海韵园 · 教学楼街角",
+      "id": "haiyun-teaching",
+      "az": 64,
+      "elev": 21,
+      "level": 1,
+      "subject": [
+        906,
+        12,
+        486
+      ],
+      "instructions": [
+        [
+          "left",
+          -84,
+          -23
+        ],
+        [
+          "right",
+          26,
+          85
+        ]
+      ],
+      "angle": 63.7770780916022,
+      "pixelsPerMeter": 8.379000000000001,
+      "model": "color",
+      "selected": "海韵园一期教学楼题字楼翼"
+    },
+    {
+      "filename": "0020.png",
+      "title": "芙蓉一 · 俯视点选及后墙",
+      "id": "154987227",
+      "az": 23,
+      "elev": 32,
+      "level": 1,
+      "instructions": [
+        [
+          "click",
+          626.1732899250001,
+          524.2222217999999
+        ],
+        [
+          "left",
+          10,
+          2
+        ]
+      ],
+      "angle": 23.15270883922095,
+      "pixelsPerMeter": 5.76763,
+      "model": "color",
+      "selected": "芙蓉一"
+    },
+    {
+      "filename": "0021.png",
+      "title": "芙蓉一 · 拱廊与街道",
+      "id": "154987227",
+      "az": -155,
+      "elev": 28,
+      "level": 1,
+      "instructions": [
+        [
+          "click",
+          626.1732899250001,
+          524.2222217999999
+        ],
+        [
+          "left",
+          -411,
+          -7
+        ]
+      ],
+      "angle": 205.09769121841487,
+      "pixelsPerMeter": 5.76763,
+      "model": "color",
+      "selected": "芙蓉一"
+    }
+  ],
+  "errors": [],
+  "browser": "159.0.8154.110",
+  "servedWhiteSHA256": "e5c993af17dba37a89c2b5c5c5cb270ac53502304442e3dc784c2e0d9ad7deec",
+  "servedGlbSHA256": "fa1a387548590d14babd5893737ce5139f3dea7ebbd319cadceca9a22f97340a"
+}

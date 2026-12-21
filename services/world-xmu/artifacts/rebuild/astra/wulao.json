@@ -1,0 +1,79 @@
+{
+  "vertices": 30503,
+  "triangles": 61002,
+  "badEdges": 0,
+  "badVertices": 0,
+  "euler": 2,
+  "volume_m3": 130543914.15,
+  "source": "Mapzen Terrarium 13/6783/3521-3522 via hills.json",
+  "attribution": "USGS GMTED2010 and SRTM, NOAA ETOPO1. See not-code/README.md",
+  "sourceSHA256": "fba9cdbcd0f59857037889d1e67103f1a67775c119c95700fe18f94ea214de91",
+  "sourceSpacing_m": 50,
+  "meshSpacing_m": 8,
+  "datum_m": -0.25,
+  "bottom_m": -0.65,
+  "extent_EN_m": [
+    -1576,
+    800,
+    560,
+    1680
+  ],
+  "meshHighPoint_ENU_m": [
+    264.0,
+    976.0,
+    173.203
+  ],
+  "checkedBuildings": [
+    164548742,
+    164548743,
+    164548744,
+    164548749,
+    164548750,
+    308159966,
+    409154038,
+    560035877,
+    560035878,
+    1110997838,
+    1593601206
+  ],
+  "raisedRoadNodes": 1180,
+  "cameraControls": {
+    "west-41": {
+      "eye_ENU_m": [
+        -849.0,
+        974.0,
+        34.70000076293945
+      ],
+      "aimDistance_m": 28.874,
+      "terrain_m": 33.163
+    },
+    "west-42": {
+      "eye_ENU_m": [
+        -1121.0,
+        623.0,
+        315.0
+      ],
+      "aimDistance_m": 500.889,
+      "terrain_m": null
+    },
+    "west-43": {
+      "eye_ENU_m": [
+        -850.0,
+        904.0,
+        23.0
+      ],
+      "aimDistance_m": 276.188,
+      "terrain_m": -0.32
+    },
+    "west-44": {
+      "eye_ENU_m": [
+        -862.0,
+        424.0,
+        108.0
+      ],
+      "aimDistance_m": 429.476,
+      "terrain_m": null
+    }
+  },
+  "scope": "采用游戏平原参照高程 13 米。南侧避让南普陀、索道站及周边建筑，北侧与东西边缘收坡。山道沿沙盘三角面取样。相机检查仅针对本山体至目标点的视线。"
+}

@@ -1,0 +1,96 @@
+
+Running 1 test using 1 worker
+
+(node:62293) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+west up {
+  samples: 155,
+  observedRises: 48,
+  end: {
+    x: -799.6157643957259,
+    z: 23.729083941703767,
+    yaw: 0.194,
+    height: 7.92,
+    blocked: false
+  }
+}
+west down {
+  samples: 319,
+  observedRises: 48,
+  end: {
+    x: -804.2773527555194,
+    z: 47.34240025269285,
+    yaw: -2.9466853071795867,
+    height: 0,
+    blocked: false
+  }
+}
+centre-west up {
+  samples: 118,
+  observedRises: 48,
+  end: {
+    x: -733.05809494878,
+    z: 29.907754300227214,
+    yaw: 0.194,
+    height: 7.92,
+    blocked: false
+  }
+}
+centre-west down {
+  samples: 321,
+  observedRises: 48,
+  end: {
+    x: -737.6916129973326,
+    z: 53.37888020590109,
+    yaw: -2.9466853071795867,
+    height: 0,
+    blocked: false
+  }
+}
+centre-east up {
+  samples: 127,
+  observedRises: 48,
+  end: {
+    x: -725.2053244457827,
+    z: 31.43565296727891,
+    yaw: 0.194,
+    height: 7.92,
+    blocked: false
+  }
+}
+centre-east down {
+  samples: 330,
+  observedRises: 48,
+  end: {
+    x: -729.8387612846343,
+    z: 54.90636750450842,
+    yaw: -2.9466853071795867,
+    height: 0,
+    blocked: false
+  }
+}
+east up {
+  samples: 189,
+  observedRises: 48,
+  end: {
+    x: -645.5469333928074,
+    z: 53.92568676927788,
+    yaw: 0.194,
+    height: 7.92,
+    blocked: false
+  }
+}
+east down {
+  samples: 331,
+  observedRises: 48,
+  end: {
+    x: -650.2085093836146,
+    z: 77.53894042505738,
+    yaw: -2.9466853071795867,
+    height: 0,
+    blocked: false
+  }
+}
+  ✓  1 source-code/frontend-web-ux/tests/shangxian.e2e.ts:11:1 › 上弦场两翼与中央分流梯可步行往返建南平台 (53.7s)
+
+  1 passed (56.7s)

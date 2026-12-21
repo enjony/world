@@ -1,0 +1,32 @@
+{
+  "portals": [
+    {
+      "osm_node": "3051160193",
+      "game_EN": [
+        -198.4,
+        116.9
+      ],
+      "wgs84_EN": [
+        -198.4196122425708,
+        116.8566249217491
+      ],
+      "residual_m": 0.04760291453185832
+    },
+    {
+      "osm_node": "1408154340",
+      "game_EN": [
+        805.4,
+        186.3
+      ],
+      "wgs84_EN": [
+        805.5631418519756,
+        186.29493597735558
+      ],
+      "residual_m": 0.1632204282293865
+    }
+  ],
+  "game_chord_m": 1006.1962035309018,
+  "wgs84_chord_m": 1006.3811651464497,
+  "difference_m": 0.18496161554787705,
+  "scope": "Two projections of the same OSM endpoints. No survey control or vertical accuracy claim."
+}

@@ -1,0 +1,8 @@
+# World XMU project settings
+interface:
+  display_name: "Three.js Asset Pipeline"
+  short_description: "Optimize glTF geometry and textures for the web"
+  default_prompt: "Use $threejs-asset-pipeline to inspect an asset and reduce its download size while preserving detail."
+
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,511 @@
+import { artsWalk, artsCourt } from "./arts-plan";
+import { dockOrigin, dockHeading } from "./training-dock";
+import { gatePoint, gates } from "./gates";
+import { tramStops } from "./tram-ride";
+import { orbitLimit } from "../../../../backend-service/save";
+import { west, east } from "./relief";
+import { Game, stops, type Point } from "./game";
+import { mapContext, guide, mapSelection, previewTravel, travelTo } from "./atlas";
+const el = (id: string) => document.getElementById(id)!;
+function drawMap(g: Game, full: boolean, compact = false) {
+  const { ctx, x, z, circle, canvas, radius: r } = mapContext(g, full, compact);
+  ctx.textBaseline = "middle";
+  stops.forEach((s, i) => {
+    circle(s.x, s.z, r + 2, "#123147");
+    circle(s.x, s.z, r, g.visited.has(i) ? "#67ecc1" : "#ffce4c");
+    if (full) {
+      ctx.fillStyle = "#0b3044";
+      ctx.font = "bold 14px sans-serif";
+      ctx.fillText(String(i + 1), x(s.x), z(s.z) + 1);
+    }
+  });
+  if (!g.driving) {
+    circle(g.car.x, g.car.z, 11, "#fff");
+    circle(g.car.x, g.car.z, 8, "#ec352a");
+  }
+  ctx.save();
+  ctx.translate(x(g.subject.x), z(g.subject.z));
+  ctx.rotate(g.view);
+  ctx.fillStyle = "#fff";
+  ctx.strokeStyle = "#163853";
+  ctx.lineWidth = 4;
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(0, -19);
+  ctx.lineTo(14, 15);
+  ctx.lineTo(0, 9);
+  ctx.lineTo(-14, 15);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = "#fff";
+  ctx.font = "bold 26px sans-serif";
+  ctx.fillText("N", canvas.width / 2, 22);
+  if (compact) {
+    ctx.font = "bold 21px sans-serif";
+    ctx.fillText("点击地图传送   ·   M 收起", canvas.width / 2, canvas.height - 24);
+  }
+}
+
+class Input {
+  constructor(readonly g: Game) {}
+  menu = el("menu") as HTMLDialogElement;
+  world = el("world");
+  keys = new Set<string>();
+  mobile = navigator.maxTouchPoints > 0 || matchMedia("(pointer:coarse)").matches;
+  goal = -1;
+  noticeTimer = 0;
+  lastMode = "";
+  mapTime = -1;
+  stick = el("stick");
+  knob = this.stick.firstElementChild as HTMLElement;
+  pointer = -1;
+  look = -1;
+  h = 0;
+  v = 0;
+  px = 0;
+  py = 0;
+  notify(text: string) {
+    const output = el("notice");
+    output.textContent = text;
+    output.hidden = false;
+    clearTimeout(this.noticeTimer);
+    this.noticeTimer = window.setTimeout(() => (output.hidden = true), 2400);
+  }
+  refresh(time: number) {
+    const mode = this.g.driving;
+    const flying = this.g.flying;
+    const { biking, boating, falling, atStation, tram } = this.g;
+    const train = tram.active;
+    const state = [mode, train, flying, falling, biking, boating, atStation, this.g.underground]
+      .map(Number)
+      .join("");
+    if (state !== this.lastMode) {
+      const wasBoat = this.world.dataset.travel === "water";
+      this.lastMode = state;
+      this.world.dataset.travel = train
+        ? "rail"
+        : mode
+          ? "car"
+          : falling
+            ? "drop"
+            : boating
+              ? "water"
+              : flying
+                ? biking
+                  ? "wing"
+                  : "jet"
+                : biking
+                  ? "bike"
+                  : "walk";
+      if (boating) this.notify("已登上摩托艇 · 可直接腾云");
+      else if (wasBoat && !flying && !mode && !train) this.notify("已靠岸 · 恢复步行");
+      el("actions").classList.toggle("flying", flying);
+      el("actions").classList.toggle("travel", !mode && !train);
+      el("flight").hidden = mode || train;
+      el("flight").querySelector("span")!.textContent = flying && !falling ? "降落" : "腾云";
+      el("bike").hidden = mode || boating || train || falling || this.g.underground;
+      el("bike").querySelector("span")!.textContent = flying
+        ? biking
+          ? "背包"
+          : "飞翼"
+        : biking
+          ? "下摩托"
+          : "摩托";
+      el("rise").hidden = el("sink").hidden = !flying || falling;
+      el("perspective").hidden = !flying && !biking && !boating;
+      el("enter").querySelector("span")!.textContent = train
+        ? "下电车"
+        : atStation
+          ? "乘电车"
+          : mode
+            ? "下车"
+            : "上车";
+      el("boost").hidden = train || falling;
+      el("boost").textContent = mode
+        ? "刹车"
+        : biking
+          ? "氮气"
+          : flying || boating
+            ? "加速"
+            : "冲刺";
+      el("gas").hidden = !mode;
+      el("vehicle").hidden = !(mode || biking || boating || flying || train);
+      el("help").innerHTML = train
+        ? "<kbd>E</kbd> 就近下车 · 到站自动下车"
+        : flying
+          ? "<kbd>W A S D</kbd> 飞行 <kbd>空格</kbd> 上升 <kbd>Q</kbd> 下降 <kbd>Shift</kbd> 加速 <kbd>拖动</kbd> 环顾"
+          : mode
+            ? "<kbd>W S</kbd> 油门 / 倒车 <kbd>A D</kbd> 转向 <kbd>空格</kbd> 刹车"
+            : boating
+              ? "<kbd>W A S D</kbd> 驾艇 <kbd>Shift</kbd> 加速 · 靠岸自动下艇"
+              : "<kbd>W A S D</kbd> 移动 <kbd>Shift</kbd> 加速 <kbd>拖动</kbd> 环顾 <kbd>T</kbd> 换装 <kbd>N</kbd> 时段";
+      el("help").insertAdjacentHTML("beforeend", " <kbd>M</kbd> 地图");
+    }
+    if (flying || boating || biking)
+      el("perspective").querySelector("span")!.textContent = this.g.firstPerson
+        ? "第三人称"
+        : "第一人称";
+    el("enter").hidden = !train && !atStation && !mode && !this.g.canEnter;
+    if (time - this.mapTime < 0.08) return;
+    this.mapTime = time;
+    const closest = stops[this.g.underground ? 16 : this.g.nearest()]!;
+    el("location").textContent = train
+      ? "开往" + tram.destination
+      : atStation
+        ? "观光电车站"
+        : closest.name;
+    el("english").textContent =
+      (train
+        ? "滨海线 " + Math.round(100 * tram.progress) + "%"
+        : falling
+          ? "降落中"
+          : flying
+            ? biking
+              ? "飞翼"
+              : "腾云"
+            : boating
+              ? "水上摩托"
+              : biking
+                ? "摩托"
+                : closest.en.toUpperCase()) +
+      (this.g.height > 1 ? "  ·  ↑ " + Math.round(this.g.height) + " m" : "");
+    el("count").textContent = this.g.visited.size + " / " + stops.length;
+    guide(this.g, this.goal);
+    el("speed").textContent =
+      (this.g.speed < 0 ? "R " : "") + Math.round(Math.abs(this.g.speed) * 3.6);
+    drawMap(this.g, false);
+    if (!el("compact").hidden) drawMap(this.g, true, true);
+  }
+  interact = () => {
+    const msg = this.g.interact();
+    if (this.g.tram.active) this.clearInput();
+    if (msg) this.notify(msg);
+    this.refresh(performance.now() / 1000);
+  };
+  clearInput = () => {
+    this.pointer = this.look = -1;
+    this.h = this.v = 0;
+    this.keys.clear();
+    this.knob.style.transform = "";
+    document.querySelectorAll(".held").forEach((node) => node.classList.remove("held"));
+  };
+  jump(point: Point, id = -1) {
+    const result = travelTo(this.g, point, id);
+    if (!result) {
+      const message = "附近没有安全落点，请重新选择陆地";
+      if (this.menu.open) el("mapHint").textContent = message;
+      else this.notify(message);
+      return;
+    }
+    this.finishTravel(result);
+  }
+  finishTravel(result: string, goal = -1) {
+    this.clearInput();
+    this.goal = goal;
+    this.mapTime = -1;
+    this.menu.close();
+    el("compact").hidden = true;
+    this.refresh(performance.now() / 1000);
+    this.notify(result);
+  }
+  bindTravel() {
+    el("visitSite").onclick = () => {
+      const name = (el("placeStudy") as HTMLSelectElement).value;
+      const start: Record<string, [Point, number, number]> = {
+        "艺术学院 · 穿楼通道": [artsWalk[0]!, -artsCourt.yaw, 0.05],
+        艺术学院: [{ x: 488, z: 466 }, -0.04, -0.31],
+        厦门软件园一期: [{ x: 979, z: 477 }, 1.66, -0.15],
+        大南校门公交场站: [{ x: -774.268, z: -555.198 }, 2.35, -0.09],
+      };
+      const point = start[name] ?? start[name.split(" · ")[0]!];
+      if (!point) return;
+      if (this.g.driving) {
+        el("endView").click();
+        this.notify("请先下车，再步行出发");
+        return;
+      }
+      if (this.g.teleport(...point)) {
+        el("endView").click();
+        this.finishTravel(
+          name === "艺术学院 · 穿楼通道" ? "沿通道直走，出楼右转去东区校门" : name + " · 步行出发",
+        );
+      }
+    };
+    const visitGate = el("visitGate");
+    visitGate.onclick = () => {
+      const gate = gates.find((entry) => entry.id === visitGate.dataset.gate);
+      if (!gate) return;
+      if (this.g.driving) {
+        el("endView").click();
+        this.notify("请先下车，再步行前往校门");
+        return;
+      }
+      if (this.g.teleport(gatePoint(gate, 0, 4), -gate.yaw)) {
+        el("endView").click();
+        this.finishTravel(gate.name + " · 步行出发");
+      }
+    };
+    el("visitDock").onclick = () => {
+      if (this.g.driving) {
+        this.notify("请先下车，再前往浮桥");
+        return;
+      }
+      if (this.g.teleport(dockOrigin, dockHeading, 0.35)) {
+        el("endView").click();
+        this.finishTravel("思源谷水上训练基地 · 从桥侧下水，按 F 腾云");
+      }
+    };
+    for (const [name, path] of [
+      ["lingyun", west],
+      ["law", east],
+    ] as const) {
+      el(name).onclick = () => {
+        const [x, z] = path[0]!,
+          [tx, tz] = path[name === "law" ? 2 : 1]!;
+        if (this.g.teleport({ x, z }, Math.atan2(tx - x, z - tz)))
+          this.finishTravel("沿橙色路线前往情人谷", 13);
+      };
+    }
+    for (const name of ["compact", "atlas"]) {
+      const canvas = el(name) as HTMLCanvasElement;
+      if (name === "atlas") previewTravel(canvas, this.g);
+      // A click rounds CSS pixels to integers. Keep subpixel release coordinates
+      // for the compact map, where one pixel can span several metres.
+      let release: PointerEvent | undefined;
+      canvas.onpointerup = (e) => {
+        release = e;
+      };
+      canvas.onclick = (event) => {
+        const { point, id } = mapSelection(canvas, release ?? event, this.g);
+        release = undefined;
+        this.jump(point, id);
+      };
+    }
+    for (const [i, id] of ["baichengRail", "yanwuRail"].entries()) {
+      el(id).onclick = () => {
+        const station = tramStops[i]!;
+        if (this.g.driving) {
+          el("mapHint").textContent = "请先下车再去站台";
+          return;
+        }
+        if (this.g.teleport(station, station.yaw))
+          this.finishTravel("抵达" + station.name + "站 · 选择乘电车");
+      };
+    }
+    el("parked").onclick = () => this.jump(this.g.car);
+  }
+  openMap = () => {
+    this.clearInput();
+    el("compact").hidden = true;
+    el("travelPreview").hidden = true;
+    el("parked").hidden = this.g.driving;
+    el("mapHint").textContent = this.g.driving
+      ? "点击地图，连人带车传送到选中位置"
+      : "点击地图传送到选中位置，红点是停车处";
+    drawMap(this.g, true);
+    el("places").replaceChildren(
+      ...stops.map((stop, i) => {
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.textContent = i + 1 + "  " + stop.name;
+        btn.onclick = () => {
+          this.goal = i;
+          this.menu.close();
+        };
+        btn.title = "导航到" + stop.name;
+        const jump = document.createElement("button");
+        jump.textContent = "传送";
+        jump.setAttribute("aria-label", "传送到" + stop.name);
+        jump.onclick = () => this.jump(stop, i);
+        li.append(btn, jump);
+        if (this.g.visited.has(i)) {
+          li.className = "done";
+          btn.textContent += " ✓";
+          btn.disabled = true;
+        }
+        return li;
+      }),
+    );
+    el("instructions").textContent = this.mobile
+      ? "左摇杆移动，滑动环顾。点腾云起飞，按住上升或下降，松开悬停。近水自动上艇，水面也可腾云。骑摩托腾云可展开飞翼。靠近红车可上车，停稳后下车。"
+      : "B 摩托和飞翼，F 腾云或降落，入水自动上艇。空格上升，Q 下降，V 切换人称。WASD 移动，Shift 加速，拖动环顾，C 回正。E 上下车，空格刹车。M 小地图，Esc 暂停。";
+    this.refreshOptions();
+    this.menu.showModal();
+  };
+  moveStick = (e: PointerEvent) => {
+    if (this.pointer !== e.pointerId) return;
+    const b = this.stick.getBoundingClientRect(),
+      r = b.width * 0.36;
+    const dx = (e.clientX - b.left - b.width / 2) / r,
+      dy = (e.clientY - b.top - b.height / 2) / r;
+    const mag = Math.max(1, Math.hypot(dx, dy));
+    this.h = dx / mag;
+    this.v = -dy / mag;
+    this.knob.style.transform = "translate(" + this.h * r + "px," + -this.v * r + "px)";
+  };
+  refreshOptions() {
+    el("appearance").textContent = "换装 · " + ["海盐橙", "极光蓝", "落日红"][this.g.outfit];
+    el("hour").textContent = "时段 · " + ["晴天", "日落", "夜景", "阴天"][this.g.daylight];
+  }
+  bindKeys() {
+    const bike = () => {
+      this.notify(this.g.toggleBike());
+      this.refresh(performance.now() / 1000);
+    };
+    el("bike").onclick = bike;
+    const outfit = () => {
+      this.g.outfit = (this.g.outfit + 1) % 3;
+      this.menu.close();
+      this.refreshOptions();
+      this.notify(el("appearance").textContent!);
+    };
+    const sky = () => {
+      this.g.daylight = (this.g.daylight + 1) % 4;
+      this.menu.close();
+      this.refreshOptions();
+      this.notify(el("hour").textContent!);
+    };
+    el("appearance").onclick = outfit;
+    el("hour").onclick = sky;
+    for (const id of ["tour", "mapButton", "pause"]) el(id).onclick = this.openMap;
+    el("close").onclick = el("resume").onclick = () => this.menu.close();
+    el("reset").onclick = () => {
+      this.g.reset();
+      this.menu.close();
+      this.notify("已返回校门 · 保留打卡记录");
+    };
+    el("center").onclick = () => this.g.recenter();
+    el("enter").onclick = this.interact;
+    const flight = () => {
+      const wasFlying = this.g.flying;
+      const notice = this.g.toggleFlight();
+      if (wasFlying !== this.g.flying) this.clearInput();
+      this.notify(notice);
+      this.mapTime = -1;
+      this.refresh(performance.now() / 1000);
+    };
+    const perspective = () => {
+      if (this.g.flying || this.g.biking || this.g.boating)
+        this.g.firstPerson = !this.g.firstPerson;
+    };
+    el("flight").onclick = flight;
+    el("perspective").onclick = perspective;
+    window.onkeydown = (e) => {
+      if (!el("viewfinder").hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (document.querySelector("dialog[open]")) {
+        if (e.code === "KeyM" && !e.repeat) this.menu.close();
+        return;
+      }
+      if (e.code === "Space" || e.code.startsWith("Arrow")) e.preventDefault();
+      if (e.repeat) return;
+      if (e.code === "KeyB") return bike();
+      if (e.code === "KeyT") return outfit();
+      if (e.code === "KeyN") return sky();
+      if (e.code === "KeyF") return flight();
+      if (e.code === "KeyV") return perspective();
+      this.keys.add(e.code);
+      if (e.code === "KeyE") this.interact();
+      if (e.code === "KeyC") this.g.recenter();
+      if (e.code === "KeyM") {
+        e.preventDefault();
+        el("compact").hidden = !el("compact").hidden;
+        if (!el("compact").hidden) drawMap(this.g, true, true);
+      }
+      if (e.code === "Escape") {
+        e.preventDefault();
+        this.openMap();
+      }
+    };
+    window.onkeyup = (e) => this.keys.delete(e.code);
+    window.onblur = this.clearInput;
+    document.onvisibilitychange = this.clearInput;
+  }
+  bindStick() {
+    this.stick.onpointerdown = (e) => {
+      if (this.pointer !== -1) return;
+      this.pointer = e.pointerId;
+      this.stick.setPointerCapture(this.pointer);
+      this.moveStick(e);
+    };
+    this.stick.onpointermove = this.moveStick;
+    this.stick.onlostpointercapture = (e) => {
+      if (e.pointerId === this.pointer) {
+        this.pointer = -1;
+        this.h = this.v = 0;
+        this.knob.style.transform = "";
+      }
+    };
+    for (const id of ["boost", "gas", "rise", "sink"]) {
+      const btn = el(id);
+      btn.onpointerdown = (e) => {
+        btn.setPointerCapture(e.pointerId);
+        this.keys.add(id);
+        btn.classList.add("held");
+      };
+      btn.onlostpointercapture = () => {
+        this.keys.delete(id);
+        btn.classList.remove("held");
+      };
+    }
+  }
+  bindLook() {
+    this.world.onpointerdown = (e) => {
+      if (this.look !== -1 || !el("viewfinder").hidden) return;
+      this.look = e.pointerId;
+      this.px = e.clientX;
+      this.py = e.clientY;
+      this.world.setPointerCapture(this.look);
+    };
+    this.world.onpointermove = (e) => {
+      if (e.pointerId !== this.look) return;
+      this.g.view -= (e.clientX - this.px) * 0.0075;
+      const pitch = this.g.pitch + (e.clientY - this.py) * 0.005;
+      this.g.pitch = this.g.flying
+        ? Math.max(-orbitLimit, Math.min(orbitLimit, pitch))
+        : Math.max(-0.7, Math.min(0.85, pitch));
+      this.px = e.clientX;
+      this.py = e.clientY;
+      this.g.manualView = 1.8;
+    };
+    this.world.onlostpointercapture = () => (this.look = -1);
+  }
+  listen() {
+    this.bindTravel();
+    this.bindKeys();
+    this.bindStick();
+    this.bindLook();
+    document.body.classList.toggle("mobile", this.mobile);
+    const pressed = (...names: string[]) => Number(names.some((name) => this.keys.has(name)));
+    el("hud").hidden = false;
+    el("status").hidden = true;
+    this.refresh(0);
+    return (dt: number, time: number) => {
+      if (document.querySelector("dialog[open]") || document.hidden) return false;
+      const x = pressed("KeyD", "ArrowRight") - pressed("KeyA", "ArrowLeft") || this.h;
+      const y = pressed("KeyW", "ArrowUp", "gas") - pressed("KeyS", "ArrowDown") || this.v;
+      const sprint = !!pressed("ShiftLeft", "ShiftRight", "boost");
+      const lift = pressed("Space", "rise") - pressed("KeyQ", "sink");
+      const brake = !!pressed("Space", "boost");
+      // Subdivide slow frames to prevent tunneling through walls on mobile GPUs.
+      // Ignore subtraction residue. A zero-distance tick cancels running.
+      while (dt > 1e-8) {
+        const step = Math.min(1 / 60, dt);
+        const i = this.g.tick(step, x, y, sprint, brake, lift);
+        if (i !== -1)
+          this.notify(
+            this.g.visited.size === stops.length
+              ? "全部打卡完成 · 鹭岛漫游"
+              : "已打卡 · " + stops[i]!.name,
+          );
+        dt -= step;
+      }
+      this.refresh(time);
+      return true;
+    };
+  }
+}
+export function controls(game: Game) {
+  return new Input(game).listen();
+}

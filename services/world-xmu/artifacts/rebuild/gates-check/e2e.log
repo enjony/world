@@ -1,0 +1,11 @@
+
+Running 4 tests using 1 worker
+
+(node:61881) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 source-code/frontend-web-ux/tests/campus-gates.e2e.ts:4:1 › 校门索引按名称、别名和片区检索，逐门定位并连接对应漫游入口 (5.5s)
+  ✓  2 source-code/frontend-web-ux/tests/campus-gates.e2e.ts:84:1 › 校门直达可复位、切回建筑白模和恢复专题 (1.8s)
+  ✓  3 source-code/frontend-web-ux/tests/gates.e2e.ts:6:1 › 每处校门三机位可切换，浏览保留存档并可从门外步行出发 (43.6s)
+  ✓  4 source-code/frontend-web-ux/tests/gates.e2e.ts:110:1 › 从双塔前坪走入学生公寓并原路返回，公交场站和软件园可下地步行 (2.9s)
+
+  4 passed (56.1s)

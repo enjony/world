@@ -1,0 +1,511 @@
+{
+  "file": "xmu-sandbox.blend",
+  "blender": "4.5.18 LTS",
+  "scenes": [
+    {
+      "name": "厦门大学 · 思明与海韵沙盘",
+      "render_engine": "CYCLES",
+      "frame_range": [
+        1,
+        43
+      ],
+      "fps": 24.0,
+      "pixels": [
+        1920,
+        1200
+      ],
+      "camera": "全景 · 思明与海韵",
+      "markers": [
+        [
+          1,
+          "全景 · 思明与海韵"
+        ],
+        [
+          2,
+          "芙蓉湖 · 嘉庚楼群"
+        ],
+        [
+          3,
+          "建南大会堂与上弦场"
+        ],
+        [
+          4,
+          "群贤与演武"
+        ],
+        [
+          5,
+          "海韵 · 学生公寓及教工区"
+        ],
+        [
+          6,
+          "海韵 · 教学楼群"
+        ],
+        [
+          7,
+          "芙蓉隧道 · 西口"
+        ],
+        [
+          8,
+          "白城天桥与海岸"
+        ],
+        [
+          9,
+          "艺术与法学"
+        ],
+        [
+          10,
+          "情人谷 · 山地"
+        ],
+        [
+          11,
+          "思明及周边 · 总平面"
+        ],
+        [
+          12,
+          "芙蓉隧道 · 海韵侧"
+        ],
+        [
+          13,
+          "海韵 · 学生公寓细部"
+        ],
+        [
+          14,
+          "海韵 · 北区住宅背面"
+        ],
+        [
+          15,
+          "南普陀与五老峰"
+        ],
+        [
+          16,
+          "演武大桥与双子塔"
+        ],
+        [
+          17,
+          "海韵园 · 东侧主门"
+        ],
+        [
+          18,
+          "法学院 · 东北翼"
+        ],
+        [
+          19,
+          "建筑与土木工程学院 · 曾呈奎楼"
+        ],
+        [
+          20,
+          "情人谷 · 思源谷水上训练基地"
+        ],
+        [
+          21,
+          "思源谷 · 码头与龙舟"
+        ],
+        [
+          22,
+          "思源谷 · 水库与浮标"
+        ],
+        [
+          23,
+          "法学院与艺术学院周边"
+        ],
+        [
+          24,
+          "上弦场 · 看台阶梯"
+        ],
+        [
+          25,
+          "艺术学院 · 临海题字墙"
+        ],
+        [
+          26,
+          "艺术学院 · 西院台阶与连廊"
+        ],
+        [
+          27,
+          "艺术学院 · 海岸与东区校门"
+        ],
+        [
+          28,
+          "大南校门"
+        ],
+        [
+          29,
+          "群贤校门"
+        ],
+        [
+          30,
+          "厦大南门"
+        ],
+        [
+          31,
+          "大学路校门"
+        ],
+        [
+          32,
+          "白城校门"
+        ],
+        [
+          33,
+          "海滨校门"
+        ],
+        [
+          34,
+          "东区校门"
+        ],
+        [
+          35,
+          "海韵园东侧主门"
+        ],
+        [
+          36,
+          "学生公寓主入口"
+        ],
+        [
+          37,
+          "学生公寓西门"
+        ],
+        [
+          38,
+          "海韵北区门"
+        ],
+        [
+          39,
+          "山道闸门"
+        ],
+        [
+          40,
+          "厦门软件园一期 · 海韵园对街"
+        ],
+        [
+          41,
+          "大南校门 · 公交场站"
+        ],
+        [
+          42,
+          "海韵园 · 教学区外围"
+        ],
+        [
+          43,
+          "思明与海滨 · 园区边界"
+        ]
+      ],
+      "sequencer_enabled": false,
+      "media": [],
+      "mesh_objects": 8037,
+      "hidden_mesh_objects": 0,
+      "whitebox_heights": {},
+      "whitebox_source_ids": 0,
+      "whitebox_holes": 0
+    }
+  ],
+  "datablock_faces": 1100679,
+  "images": [
+    {
+      "name": "01.jpg",
+      "status": "external"
+    },
+    {
+      "name": "01.jpg.001",
+      "status": "external"
+    },
+    {
+      "name": "01.jpg.002",
+      "status": "external"
+    },
+    {
+      "name": "01.jpg.003",
+      "status": "external"
+    },
+    {
+      "name": "01.jpg.004",
+      "status": "external"
+    },
+    {
+      "name": "01.jpg.005",
+      "status": "external"
+    },
+    {
+      "name": "01.jpg.006",
+      "status": "external"
+    },
+    {
+      "name": "01.jpg.007",
+      "status": "external"
+    },
+    {
+      "name": "01.jpg.008",
+      "status": "external"
+    },
+    {
+      "name": "01.jpg.009",
+      "status": "external"
+    },
+    {
+      "name": "01.jpg.010",
+      "status": "external"
+    },
+    {
+      "name": "01.jpg.011",
+      "status": "external"
+    },
+    {
+      "name": "01.jpg.012",
+      "status": "external"
+    },
+    {
+      "name": "01.jpg.013",
+      "status": "external"
+    },
+    {
+      "name": "01.jpg.014",
+      "status": "external"
+    },
+    {
+      "name": "02.jpg",
+      "status": "external"
+    },
+    {
+      "name": "02.jpg.001",
+      "status": "external"
+    },
+    {
+      "name": "02.jpg.002",
+      "status": "external"
+    },
+    {
+      "name": "02.jpg.003",
+      "status": "external"
+    },
+    {
+      "name": "02.jpg.004",
+      "status": "external"
+    },
+    {
+      "name": "02.jpg.005",
+      "status": "external"
+    },
+    {
+      "name": "02.jpg.006",
+      "status": "external"
+    },
+    {
+      "name": "02.jpg.007",
+      "status": "external"
+    },
+    {
+      "name": "02.jpg.008",
+      "status": "external"
+    },
+    {
+      "name": "02.jpg.009",
+      "status": "external"
+    },
+    {
+      "name": "02.jpg.010",
+      "status": "external"
+    },
+    {
+      "name": "02.jpg.011",
+      "status": "external"
+    },
+    {
+      "name": "02.webp",
+      "status": "external"
+    },
+    {
+      "name": "02.webp.001",
+      "status": "external"
+    },
+    {
+      "name": "02.webp.002",
+      "status": "external"
+    },
+    {
+      "name": "03.jpg",
+      "status": "external"
+    },
+    {
+      "name": "03.jpg.001",
+      "status": "external"
+    },
+    {
+      "name": "03.jpg.002",
+      "status": "external"
+    },
+    {
+      "name": "03.jpg.003",
+      "status": "external"
+    },
+    {
+      "name": "03.jpg.004",
+      "status": "external"
+    },
+    {
+      "name": "03.jpg.005",
+      "status": "external"
+    },
+    {
+      "name": "03.jpg.006",
+      "status": "external"
+    },
+    {
+      "name": "03.jpg.007",
+      "status": "external"
+    },
+    {
+      "name": "03.jpg.008",
+      "status": "external"
+    },
+    {
+      "name": "03.jpg.009",
+      "status": "external"
+    },
+    {
+      "name": "03.jpg.010",
+      "status": "external"
+    },
+    {
+      "name": "03.webp",
+      "status": "external"
+    },
+    {
+      "name": "03.webp.001",
+      "status": "external"
+    },
+    {
+      "name": "03.webp.002",
+      "status": "external"
+    },
+    {
+      "name": "04.jpg",
+      "status": "external"
+    },
+    {
+      "name": "04.jpg.001",
+      "status": "external"
+    },
+    {
+      "name": "04.jpg.002",
+      "status": "external"
+    },
+    {
+      "name": "04.jpg.003",
+      "status": "external"
+    },
+    {
+      "name": "04.jpg.004",
+      "status": "external"
+    },
+    {
+      "name": "04.jpg.005",
+      "status": "external"
+    },
+    {
+      "name": "04.jpg.006",
+      "status": "external"
+    },
+    {
+      "name": "04.jpg.007",
+      "status": "external"
+    },
+    {
+      "name": "04.jpg.008",
+      "status": "external"
+    },
+    {
+      "name": "04.webp",
+      "status": "external"
+    },
+    {
+      "name": "05.jpg",
+      "status": "external"
+    },
+    {
+      "name": "05.jpg.001",
+      "status": "external"
+    },
+    {
+      "name": "05.jpg.002",
+      "status": "external"
+    },
+    {
+      "name": "05.jpg.003",
+      "status": "external"
+    },
+    {
+      "name": "art.png",
+      "status": "external"
+    },
+    {
+      "name": "danan.png",
+      "status": "external"
+    },
+    {
+      "name": "furong.png",
+      "status": "external"
+    },
+    {
+      "name": "haiyun-staff.png",
+      "status": "external"
+    },
+    {
+      "name": "haiyun-student.png",
+      "status": "external"
+    },
+    {
+      "name": "haiyun-teaching.png",
+      "status": "external"
+    },
+    {
+      "name": "jiannan.png",
+      "status": "external"
+    },
+    {
+      "name": "law.png",
+      "status": "external"
+    },
+    {
+      "name": "library.png",
+      "status": "external"
+    },
+    {
+      "name": "mingpei.png",
+      "status": "external"
+    },
+    {
+      "name": "pool.png",
+      "status": "external"
+    },
+    {
+      "name": "qunxian.png",
+      "status": "external"
+    },
+    {
+      "name": "science.png",
+      "status": "external"
+    },
+    {
+      "name": "songen.png",
+      "status": "external"
+    },
+    {
+      "name": "ziqin.png",
+      "status": "external"
+    },
+    {
+      "name": "思源谷 · 岸水渐变",
+      "status": "packed"
+    },
+    {
+      "name": "花岗岩 · 凿痕",
+      "status": "packed"
+    },
+    {
+      "name": "花岗岩 · 晶粒",
+      "status": "packed"
+    }
+  ],
+  "libraries": [],
+  "coverage": "Stored meshes before modifiers, not evaluated instances. Checks file images, libraries, movie and sound strips only.",
+  "missing": []
+}

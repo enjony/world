@@ -1,0 +1,270 @@
+{
+  "blocks_sha256": "eccddbf9577888857e5ec2be628ac3dc5579056a40176bf833a60e742c9ea181",
+  "zones_sha256": null,
+  "total": 224,
+  "selected": 16,
+  "scope": "Only candidates for review. Names and intersected zones are hints, not proof. Fractions are planar. No input geometry or height was changed.",
+  "overlap_min": 0.5,
+  "floor_range": [
+    2.0,
+    6.0
+  ],
+  "review": [
+    {
+      "id": "1110997838",
+      "name": "华侨博物院",
+      "kind": "yes",
+      "height_m": 17.0,
+      "height_source": "legacy estimate",
+      "levels": null,
+      "uncertain_source": true,
+      "reasons": [
+        "special_use_or_heritage"
+      ],
+      "zones": [],
+      "decision": "",
+      "reference": "",
+      "change": ""
+    },
+    {
+      "id": "1289670438",
+      "name": "小白鹭艺术中心",
+      "kind": "yes",
+      "height_m": 12.0,
+      "height_source": "default estimate",
+      "levels": null,
+      "uncertain_source": true,
+      "reasons": [
+        "special_use_or_heritage"
+      ],
+      "zones": [],
+      "decision": "",
+      "reference": "",
+      "change": ""
+    },
+    {
+      "id": "1362798450",
+      "name": "群贤校门",
+      "kind": "gatehouse",
+      "height_m": 6.0,
+      "height_source": "default estimate",
+      "levels": null,
+      "uncertain_source": true,
+      "reasons": [
+        "special_use_or_heritage"
+      ],
+      "zones": [],
+      "decision": "",
+      "reference": "",
+      "change": ""
+    },
+    {
+      "id": "1486350758",
+      "name": "厦门大学艺术学院",
+      "kind": "university",
+      "height_m": 19.0,
+      "height_source": "legacy estimate",
+      "levels": null,
+      "uncertain_source": true,
+      "reasons": [
+        "special_use_or_heritage"
+      ],
+      "zones": [],
+      "decision": "",
+      "reference": "",
+      "change": ""
+    },
+    {
+      "id": "1520559236",
+      "name": "南普陀寺万寿塔",
+      "kind": "yes",
+      "height_m": 17.0,
+      "height_source": "legacy estimate",
+      "levels": null,
+      "uncertain_source": true,
+      "reasons": [
+        "special_use_or_heritage"
+      ],
+      "zones": [],
+      "decision": "",
+      "reference": "",
+      "change": ""
+    },
+    {
+      "id": "154987224",
+      "name": "南光餐厅",
+      "kind": "yes",
+      "height_m": 12.0,
+      "height_source": "legacy estimate",
+      "levels": null,
+      "uncertain_source": true,
+      "reasons": [
+        "special_use_or_heritage"
+      ],
+      "zones": [],
+      "decision": "",
+      "reference": "",
+      "change": ""
+    },
+    {
+      "id": "154987231",
+      "name": "科学与艺术中心",
+      "kind": "yes",
+      "height_m": 15.0,
+      "height_source": "legacy estimate",
+      "levels": null,
+      "uncertain_source": true,
+      "reasons": [
+        "special_use_or_heritage"
+      ],
+      "zones": [],
+      "decision": "",
+      "reference": "",
+      "change": ""
+    },
+    {
+      "id": "156122776",
+      "name": "嘉庚楼群",
+      "kind": "yes",
+      "height_m": 13.0,
+      "height_source": "legacy estimate",
+      "levels": null,
+      "uncertain_source": true,
+      "reasons": [
+        "special_use_or_heritage"
+      ],
+      "zones": [],
+      "decision": "",
+      "reference": "",
+      "change": ""
+    },
+    {
+      "id": "156122777",
+      "name": "群贤二",
+      "kind": "yes",
+      "height_m": 18.0,
+      "height_source": "legacy estimate",
+      "levels": null,
+      "uncertain_source": true,
+      "reasons": [
+        "special_use_or_heritage"
+      ],
+      "zones": [],
+      "decision": "",
+      "reference": "",
+      "change": ""
+    },
+    {
+      "id": "156122784",
+      "name": "群贤楼群",
+      "kind": "yes",
+      "height_m": 12.0,
+      "height_source": "legacy estimate",
+      "levels": null,
+      "uncertain_source": true,
+      "reasons": [
+        "special_use_or_heritage"
+      ],
+      "zones": [],
+      "decision": "",
+      "reference": "",
+      "change": ""
+    },
+    {
+      "id": "409154036",
+      "name": "厦门大学图书馆",
+      "kind": "yes",
+      "height_m": 17.0,
+      "height_source": "legacy estimate",
+      "levels": null,
+      "uncertain_source": true,
+      "reasons": [
+        "special_use_or_heritage"
+      ],
+      "zones": [],
+      "decision": "",
+      "reference": "",
+      "change": ""
+    },
+    {
+      "id": "560033573",
+      "name": "建南大礼堂",
+      "kind": "school",
+      "height_m": 18.0,
+      "height_source": "legacy estimate",
+      "levels": null,
+      "uncertain_source": true,
+      "reasons": [
+        "special_use_or_heritage"
+      ],
+      "zones": [],
+      "decision": "",
+      "reference": "",
+      "change": ""
+    },
+    {
+      "id": "693346280",
+      "name": "厦门市科技中学篮球场",
+      "kind": "stadium",
+      "height_m": 12.0,
+      "height_source": "default estimate",
+      "levels": null,
+      "uncertain_source": true,
+      "reasons": [
+        "special_use_or_heritage"
+      ],
+      "zones": [],
+      "decision": "",
+      "reference": "",
+      "change": ""
+    },
+    {
+      "id": "564921671",
+      "name": "B塔",
+      "kind": "yes",
+      "height_m": 261.0,
+      "height_source": "height",
+      "levels": 55.0,
+      "uncertain_source": false,
+      "reasons": [
+        "special_use_or_heritage"
+      ],
+      "zones": [],
+      "decision": "",
+      "reference": "",
+      "change": ""
+    },
+    {
+      "id": "564921672",
+      "name": "A塔",
+      "kind": "yes",
+      "height_m": 300.0,
+      "height_source": "height",
+      "levels": 64.0,
+      "uncertain_source": false,
+      "reasons": [
+        "special_use_or_heritage"
+      ],
+      "zones": [],
+      "decision": "",
+      "reference": "",
+      "change": ""
+    },
+    {
+      "id": "588107416",
+      "name": "1",
+      "kind": "apartments",
+      "height_m": 24.0,
+      "height_source": "height",
+      "levels": 3.0,
+      "uncertain_source": false,
+      "reasons": [
+        "check_height_per_storey"
+      ],
+      "zones": [],
+      "decision": "",
+      "reference": "",
+      "change": ""
+    }
+  ]
+}

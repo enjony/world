@@ -1,0 +1,425 @@
+[
+  {
+    "id": "haiyun-gate",
+    "name": "海韵园东侧主门",
+    "target": [
+      940,
+      5,
+      473
+    ],
+    "eyeForDirection": [
+      1000,
+      31,
+      481.43
+    ],
+    "widthMetres": 120,
+    "angleFromSouthDeg": 82.002,
+    "url": "/campus.html?mode=sandbox&topic=haiyun-gate",
+    "file": "e2e/campus-topics.e2e.ts-专题定位独立于实景索引，复位可恢复视角和山体/haiyun-gate.png",
+    "sha256": "3488fe18ef378c3577cfa223fef94b03bfb6836bd80e45d334e7cb276edec2a4",
+    "relativeRegion": [
+      0.31,
+      0.29,
+      0.69,
+      0.69
+    ],
+    "metrics": {
+      "mean": [
+        137.4,
+        134.9,
+        115.6
+      ],
+      "pct": {
+        "p1": 53.4,
+        "p5": 71.2,
+        "p25": 121.4,
+        "p50": 132.0,
+        "p75": 171.0,
+        "p95": 183.9,
+        "p99": 192.6
+      },
+      "sat": 0.237,
+      "local": 0.4,
+      "clipped": 0.0
+    }
+  },
+  {
+    "id": "law-ne",
+    "name": "法学院东北翼",
+    "target": [
+      312,
+      10,
+      277
+    ],
+    "eyeForDirection": [
+      372,
+      66,
+      217
+    ],
+    "widthMetres": 125,
+    "angleFromSouthDeg": 135.0,
+    "url": "/campus.html?mode=sandbox&topic=law-ne",
+    "file": "e2e/campus-topics.e2e.ts-专题定位独立于实景索引，复位可恢复视角和山体/law-ne.png",
+    "sha256": "56442e0dbdbadc0f33845a3de615c1c7c0a4411aab654d466755dcc64fdcb351",
+    "relativeRegion": [
+      0.31,
+      0.29,
+      0.69,
+      0.69
+    ],
+    "metrics": {
+      "mean": [
+        151.1,
+        149.8,
+        141.7
+      ],
+      "pct": {
+        "p1": 44.5,
+        "p5": 53.0,
+        "p25": 117.2,
+        "p50": 169.3,
+        "p75": 187.5,
+        "p95": 233.5,
+        "p99": 241.1
+      },
+      "sat": 0.155,
+      "local": 9.55,
+      "clipped": 0.0
+    }
+  },
+  {
+    "id": "east-neighbors",
+    "name": "法学院与艺术学院周边",
+    "target": [
+      333,
+      12,
+      240
+    ],
+    "eyeForDirection": [
+      333,
+      102,
+      340
+    ],
+    "widthMetres": 620,
+    "angleFromSouthDeg": 0.0,
+    "url": "/campus.html?mode=sandbox&topic=east-neighbors",
+    "file": "e2e/campus-topics.e2e.ts-专题定位独立于实景索引，复位可恢复视角和山体/east-neighbors.png",
+    "sha256": "2092d88037a2772d49e8f69494283592bf7e4e404275ec1bed2848d5de38b9de",
+    "relativeRegion": [
+      0.31,
+      0.29,
+      0.69,
+      0.69
+    ],
+    "metrics": {
+      "mean": [
+        156.0,
+        164.8,
+        141.0
+      ],
+      "pct": {
+        "p1": 63.0,
+        "p5": 87.8,
+        "p25": 132.1,
+        "p50": 161.9,
+        "p75": 177.0,
+        "p95": 241.1,
+        "p99": 241.1
+      },
+      "sat": 0.177,
+      "local": 12.42,
+      "clipped": 0.0002
+    }
+  },
+  {
+    "id": "arts-passage",
+    "name": "艺术学院临海侧与东区门",
+    "target": [
+      499,
+      8,
+      421
+    ],
+    "eyeForDirection": [
+      533,
+      42,
+      493
+    ],
+    "widthMetres": 150,
+    "angleFromSouthDeg": 25.278,
+    "url": "/campus.html?mode=sandbox&topic=arts-passage",
+    "file": "e2e/campus-topics.e2e.ts-专题定位独立于实景索引，复位可恢复视角和山体/arts-passage.png",
+    "sha256": "e92a4befd3986226f49aca07b5b384fc899e6b389d37b1044face3ee443e4a09",
+    "relativeRegion": [
+      0.31,
+      0.29,
+      0.69,
+      0.69
+    ],
+    "metrics": {
+      "mean": [
+        162.9,
+        164.4,
+        155.7
+      ],
+      "pct": {
+        "p1": 44.3,
+        "p5": 50.1,
+        "p25": 137.1,
+        "p50": 178.1,
+        "p75": 193.7,
+        "p95": 234.8,
+        "p99": 246.0
+      },
+      "sat": 0.14,
+      "local": 6.97,
+      "clipped": 0.0
+    }
+  },
+  {
+    "id": "software-park",
+    "name": "厦门软件园一期",
+    "target": [
+      1059,
+      17,
+      340
+    ],
+    "eyeForDirection": [
+      947,
+      103,
+      535
+    ],
+    "widthMetres": 320,
+    "angleFromSouthDeg": -29.871,
+    "url": "/campus.html?mode=sandbox&topic=software-park",
+    "file": "e2e/campus-topics.e2e.ts-专题定位独立于实景索引，复位可恢复视角和山体/software-park.png",
+    "sha256": "e207c2b36292d935941a1b2e7532d84e125ae3e0a51e7288d1c5d6193338e846",
+    "relativeRegion": [
+      0.31,
+      0.29,
+      0.69,
+      0.69
+    ],
+    "metrics": {
+      "mean": [
+        138.8,
+        149.7,
+        137.4
+      ],
+      "pct": {
+        "p1": 63.5,
+        "p5": 72.7,
+        "p25": 84.9,
+        "p50": 169.2,
+        "p75": 190.0,
+        "p95": 217.5,
+        "p99": 242.6
+      },
+      "sat": 0.182,
+      "local": 29.94,
+      "clipped": 0.0
+    }
+  },
+  {
+    "id": "danan-bus",
+    "name": "大南校门公交场站",
+    "target": [
+      -757,
+      3,
+      -540
+    ],
+    "eyeForDirection": [
+      -800,
+      33,
+      -520
+    ],
+    "widthMetres": 102,
+    "angleFromSouthDeg": -65.056,
+    "url": "/campus.html?mode=sandbox&topic=danan-bus",
+    "file": "e2e/campus-topics.e2e.ts-专题定位独立于实景索引，复位可恢复视角和山体/danan-bus.png",
+    "sha256": "20f36fd73431c1535b2ca5371a64341122a327cb14f9199ad9ff402bc2bf0097",
+    "relativeRegion": [
+      0.31,
+      0.29,
+      0.69,
+      0.69
+    ],
+    "metrics": {
+      "mean": [
+        131.4,
+        139.3,
+        125.3
+      ],
+      "pct": {
+        "p1": 45.4,
+        "p5": 80.3,
+        "p25": 118.1,
+        "p50": 126.1,
+        "p75": 169.4,
+        "p95": 179.8,
+        "p99": 200.6
+      },
+      "sat": 0.155,
+      "local": 0.56,
+      "clipped": 0.0107
+    }
+  },
+  {
+    "id": "shangxian-steps",
+    "name": "上弦场 · 看台阶梯",
+    "target": [
+      -731,
+      4,
+      40
+    ],
+    "eyeForDirection": [
+      -669,
+      27,
+      86
+    ],
+    "widthMetres": 115,
+    "angleFromSouthDeg": 53.427,
+    "url": "/campus.html?mode=sandbox&topic=shangxian-steps",
+    "file": "e2e/campus-topics.e2e.ts-专题定位独立于实景索引，复位可恢复视角和山体/shangxian-steps.png",
+    "sha256": "7e497b7cc1563edba8ddb94fc6103667ffc51b507e63de52e2128824b1bbfefb",
+    "relativeRegion": [
+      0.31,
+      0.29,
+      0.69,
+      0.69
+    ],
+    "metrics": {
+      "mean": [
+        174.8,
+        161.7,
+        139.6
+      ],
+      "pct": {
+        "p1": 61.4,
+        "p5": 101.4,
+        "p25": 151.8,
+        "p50": 170.1,
+        "p75": 186.1,
+        "p95": 196.1,
+        "p99": 227.8
+      },
+      "sat": 0.226,
+      "local": 10.6,
+      "clipped": 0.0
+    }
+  },
+  {
+    "id": "zeng-chengkui",
+    "name": "建筑与土木工程学院 · 曾呈奎楼",
+    "target": [
+      -982,
+      8,
+      152
+    ],
+    "eyeForDirection": [
+      -922,
+      68,
+      212
+    ],
+    "widthMetres": 145,
+    "angleFromSouthDeg": 45.0,
+    "url": "/campus.html?mode=sandbox&topic=zeng-chengkui",
+    "file": "e2e/campus-topics.e2e.ts-专题定位独立于实景索引，复位可恢复视角和山体/zeng-chengkui.png",
+    "sha256": "a3aad38ef51779783ee99439f2f60315180db367b2d8ae32b70cf601824cb82b",
+    "relativeRegion": [
+      0.31,
+      0.29,
+      0.69,
+      0.69
+    ],
+    "metrics": {
+      "mean": [
+        186.2,
+        163.3,
+        141.1
+      ],
+      "pct": {
+        "p1": 57.9,
+        "p5": 91.6,
+        "p25": 133.7,
+        "p50": 164.3,
+        "p75": 189.0,
+        "p95": 252.9,
+        "p99": 253.8
+      },
+      "sat": 0.291,
+      "local": 6.39,
+      "clipped": 0.0853
+    }
+  },
+  {
+    "id": "watersports",
+    "name": "思源谷 · 水上训练基地",
+    "target": [
+      67,
+      41.6,
+      -328
+    ],
+    "eyeForDirection": [
+      41,
+      58,
+      -309
+    ],
+    "widthMetres": 65,
+    "angleFromSouthDeg": -53.842,
+    "url": "/campus.html?mode=sandbox&topic=watersports",
+    "file": "e2e/campus-topics.e2e.ts-专题定位独立于实景索引，复位可恢复视角和山体/watersports.png",
+    "sha256": "c008fe3f0dad20d8b891c0495783b63066abdf148100448a79311a1b9d284036",
+    "relativeRegion": [
+      0.31,
+      0.29,
+      0.69,
+      0.69
+    ],
+    "metrics": {
+      "mean": [
+        90.0,
+        131.7,
+        117.9
+      ],
+      "pct": {
+        "p1": 66.7,
+        "p5": 96.8,
+        "p25": 105.6,
+        "p50": 113.7,
+        "p75": 130.1,
+        "p95": 192.6,
+        "p99": 192.6
+      },
+      "sat": 0.524,
+      "local": 1.89,
+      "clipped": 0.002
+    },
+    "dockDetail": {
+      "relativeRegion": [
+        0.38,
+        0.365,
+        0.626,
+        0.62
+      ],
+      "metrics": {
+        "mean": [
+          95.8,
+          126.3,
+          121.1
+        ],
+        "pct": {
+          "p1": 53.2,
+          "p5": 85.5,
+          "p25": 106.4,
+          "p50": 113.0,
+          "p75": 125.9,
+          "p95": 192.6,
+          "p99": 220.4
+        },
+        "sat": 0.584,
+        "local": 7.12,
+        "clipped": 0.0042
+      }
+    }
+  }
+]

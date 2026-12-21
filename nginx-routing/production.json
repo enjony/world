@@ -1,0 +1,17 @@
+{
+  "root": "/srv/world",
+  "bun": "/usr/local/bin/bun",
+  "frontends": [],
+  "services": {
+    "world-xmu": {
+      "mode": "backend",
+      "hostname": "world-xmu.leikunx.com",
+      "port": 3022,
+      "unit": "world-xmu.service",
+      "originVariable": "WORLD_XMU_ORIGIN",
+      "health": "/api/health",
+      "data": "/var/lib/world-xmu"
+    }
+  },
+  "jobs": {}
+}

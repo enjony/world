@@ -1,0 +1,94 @@
+import { sunVector } from "./light-study";
+import * as T from "three";
+import { CSM } from "three/addons/csm/CSM.js";
+import { screenPass } from "./screen-pass";
+import { surfaceMaps } from "./surface-maps";
+import { grass } from "./grass";
+
+function shadows(
+  scene: T.Scene,
+  camera: T.PerspectiveCamera,
+  sun: T.DirectionalLight,
+  renderer: T.WebGLRenderer,
+) {
+  const csm = new CSM({
+    parent: scene,
+    camera,
+    cascades: 3,
+    maxFar: 430,
+    shadowMapSize: 2048,
+    shadowBias: -0.00012,
+    lightMargin: 310,
+    lightFar: 2100,
+    lightIntensity: sun.intensity,
+    lightDirection: new T.Vector3(-14, -43, -49).normalize(),
+    mode: "custom",
+    customSplitsCallback: (_, near, far, breaks) => {
+      breaks.push(near > 10 ? 0.38 : 18 / far, near > 10 ? 0.7 : 92 / far, 1);
+    },
+  });
+  csm.fade = true;
+  for (const [i, light] of csm.lights.entries()) {
+    light.color.copy(sun.color);
+    light.shadow.normalBias = [0.015, 0.063, 0.18][i]!;
+  }
+  scene.remove(sun, sun.target);
+  prepareMaterials(scene, csm, renderer);
+  return csm;
+}
+
+function prepareMaterials(scene: T.Scene, csm: CSM, renderer: T.WebGLRenderer) {
+  const apply = surfaceMaps(renderer);
+  const seen = new Set<T.Material>();
+  const register = (root: T.Object3D) =>
+    root.traverse((child) => {
+      if (!(child instanceof T.Mesh)) return;
+      const materials: T.Material[] = Array.isArray(child.material)
+        ? child.material
+        : [child.material];
+      for (const mat of materials) {
+        if (seen.has(mat) || mat instanceof T.ShaderMaterial || mat instanceof T.MeshBasicMaterial)
+          continue;
+        seen.add(mat);
+        const key = mat.customProgramCacheKey() + String(mat.userData.surface);
+        const original = mat.onBeforeCompile.bind(mat);
+        csm.setupMaterial(mat);
+        const setup = mat.onBeforeCompile.bind(mat);
+        mat.customProgramCacheKey = () => key;
+        mat.onBeforeCompile = (shader, renderer) => {
+          original(shader, renderer);
+          setup(shader, renderer);
+          if (mat.userData.surface) apply(shader, mat.userData.surface);
+        };
+      }
+    });
+  register(scene);
+  scene.userData.lightAddedMeshes = register;
+}
+export function desktop(
+  scene: T.Scene,
+  camera: T.PerspectiveCamera,
+  sun: T.DirectionalLight,
+  renderer: T.WebGLRenderer,
+) {
+  const compose = screenPass(renderer, camera);
+  grass(scene);
+  const csm = shadows(scene, camera, sun, renderer);
+  const projection = new T.Matrix4();
+  return (sky: () => void) => {
+    camera.updateMatrixWorld();
+    if (!projection.equals(camera.projectionMatrix)) {
+      projection.copy(camera.projectionMatrix);
+      csm.maxFar = camera.near > 10 ? 1550 : 430;
+      csm.updateFrustums();
+    }
+    csm.lightDirection.copy(sunVector).negate();
+    for (const light of csm.lights) {
+      light.color.copy(sun.color);
+      light.intensity = sun.intensity;
+    }
+    csm.update();
+    sky();
+    compose(scene);
+  };
+}

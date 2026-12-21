@@ -1,0 +1,269 @@
+import { dockOrigin } from "./training-dock";
+import { protagonist } from "./hero";
+import { tram } from "./tram";
+import { setLight, sunVector } from "./light-study";
+import { streamFinishes } from "./daylight";
+import { loadBuildings, loadWaterTraining } from "./blender-buildings";
+import { detect, resolution, graphics } from "./quality";
+import { terrainHeight, slopeAlong, tunnelZ } from "./relief";
+import { viewpoints } from "./viewpoints";
+import { audio } from "./sound";
+import { drifting } from "./details";
+import { atmosphere } from "./atmosphere";
+import { connectSaves } from "./persistence";
+import * as T from "three";
+import { Game } from "./game";
+import { buildWorld } from "./scenery";
+import { actors, pedestrians } from "./actors";
+import { controls } from "./hud";
+
+let canvas: HTMLCanvasElement;
+let status: HTMLElement;
+
+function lighting(scene: T.Scene) {
+  scene.background = new T.Color("#70c1f1");
+  scene.fog = new T.FogExp2("#b0cfe4", 0.00142);
+  const sun = new T.DirectionalLight(0xffebcd, 3.46);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, {
+    left: -21,
+    right: 21,
+    top: 21,
+    bottom: -21,
+    near: 1,
+    far: 115,
+  });
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.normalBias = 0.04;
+  sun.shadow.bias = -0.00032;
+  scene.add(new T.HemisphereLight(0xd7e7ff, 0xc2b3a9, 1.29), sun, sun.target);
+  return sun;
+}
+function follow(game: Game, camera: T.PerspectiveCamera, sun: T.DirectionalLight) {
+  // Keep the foreground and skyline in frame when looking up a tall façade.
+  const wide = game.flying ? 0 : T.MathUtils.smoothstep(-game.pitch, 0.22, 0.52);
+  const fov =
+    (camera.aspect < 1 ? 66 : 61) +
+    20 * wide +
+    (game.flying ? 0 : 6 * T.MathUtils.smoothstep(-game.pitch, 0.51, 0.56));
+  if (fov !== camera.fov) {
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
+  }
+  const { x, z } = game.subject;
+  const fx = Math.sin(game.view),
+    fz = -Math.cos(game.view);
+  const under = game.underground;
+  const pitch =
+    game.pitch +
+    (game.firstPerson && game.boating ? 0.15 : 0) -
+    (under || game.flying || game.boating ? 0 : Math.atan(slopeAlong(x, z, game.view)) * 0.82);
+  const focus =
+    game.height +
+    (game.firstPerson
+      ? game.biking
+        ? 1.39
+        : game.boating
+          ? 1.45
+          : 1.62
+      : game.flying
+        ? game.falling
+          ? 1.84
+          : 1.32
+        : game.driving
+          ? 1.6
+          : game.boating
+            ? 1.42
+            : game.biking
+              ? 1.3
+              : 1.56);
+  const horizontal = game.flying ? Math.cos(pitch) : 1;
+  const vertical = game.flying ? Math.sin(pitch) : Math.tan(pitch);
+  let dist = game.flying
+    ? game.falling
+      ? 7.9
+      : game.biking
+        ? 6.7
+        : 4.75
+    : game.driving
+      ? 7.3
+      : game.biking || game.boating
+        ? 4.27
+        : 3.06;
+  if (camera.aspect < 0.75) dist += 1.03 / camera.aspect;
+  if (game.firstPerson) dist = 0;
+  for (let i = 0.5; i < dist; i += 0.24) {
+    const cx = x - fx * i * horizontal,
+      cz = z - fz * i * horizontal;
+    const y = focus + i * vertical;
+    const clearance = y - terrainHeight(cx, cz);
+    if (
+      under
+        ? Math.abs(cz - tunnelZ(cx)) > 3.52 || y > 3.94 || y < 0.3
+        : clearance < 0.28 ||
+          (game.flying && y < (game.roofHeight?.(cx, cz) ?? 0) + 0.35) ||
+          game.solid(cx, cz, 0.16, clearance)
+    ) {
+      dist = Math.max(0.48, i - 0.22);
+      break;
+    }
+  }
+  const eyeY = Math.max(0.45, focus + dist * vertical);
+  camera.position.set(x - fx * dist * horizontal, eyeY, z - fz * dist * horizontal);
+  camera.lookAt(x + fx * horizontal, eyeY - (dist + 1) * vertical, z + fz * horizontal);
+  sun.target.position.set(Math.round(x), Math.round(game.height), Math.round(z));
+  sun.position.copy(sun.target.position).add(lightOffset);
+}
+const lightOffset = new T.Vector3(14, 43, 49);
+function contextEvents(renderer: T.WebGLRenderer, frame: (now: number) => void) {
+  canvas.addEventListener("webglcontextlost", () => {
+    renderer.setAnimationLoop(null);
+    status.hidden = false;
+    status.textContent = "正在恢复画面…";
+  });
+  canvas.addEventListener("webglcontextrestored", () => {
+    status.hidden = true;
+    renderer.setAnimationLoop(frame);
+  });
+  renderer.setAnimationLoop(frame);
+}
+async function start(context: WebGL2RenderingContext) {
+  const { game, autosave } = session();
+  const renderer = createRenderer(context);
+  const camera = new T.PerspectiveCamera(60, 1, 0.19, 2400);
+  const scene = new T.Scene();
+  const buildings = loadBuildings(scene);
+  const playerModel = protagonist(scene);
+  const tier = detect(context);
+  if (tier === "high") void import("./desktop").catch(() => {});
+  const sky = atmosphere(scene, tier);
+  const sun = lighting(scene);
+  if (tier === "mobile") sun.shadow.mapSize.set(768, 768);
+  const adapt = resolution(renderer, camera, tier);
+  buildWorld(scene, game, tier === "high");
+  const campus = await buildings;
+  streamFinishes();
+  scene.add(campus.scene);
+  game.roofHeight = campus.roofHeight;
+  canvas.dataset.buildingParts = String(campus.count);
+  const updateActors = actors(scene, await playerModel);
+  const railway = tram(scene, game);
+  let skyMode = -1;
+  const walk = pedestrians(scene),
+    petals = drifting(scene);
+
+  const draw = await graphics(scene, camera, sun, renderer, tier);
+  const advance = controls(game),
+    sound = audio();
+  const photograph = viewpoints(camera, sun, scene);
+  let elapsed = 0,
+    first = true;
+  let last = performance.now();
+  function frame(now: number) {
+    const dt = Math.max(0, now - last);
+    last = now;
+    const t = now / 1000;
+    const photo = photograph.update();
+    const playing = !photo && advance(Math.min(dt / 1000, 0.12), t);
+    autosave(t);
+    sound(game, !playing);
+    if (!playing && !photo) return;
+    adapt(t, dt);
+    elapsed += Math.min(dt / 1000, 0.12);
+    updateActors(game, elapsed, photo);
+    walk(elapsed, photo);
+    petals(elapsed, game);
+    railway.update(elapsed, photo);
+    if (!photo) {
+      if (skyMode !== game.daylight) {
+        skyMode = game.daylight;
+        setLight(scene, sun, skyMode);
+        lightOffset.copy(sunVector).multiplyScalar(67);
+      }
+      follow(game, camera, sun);
+      if (game.tram.active) railway.follow(camera);
+    } else skyMode = -1;
+    draw(() => sky(elapsed, camera, renderer));
+    if (photo) photograph.capture();
+    if (first) {
+      first = markPlayable();
+    }
+    // Load the independent Blender collection when approaching Siyuan Valley.
+    if (
+      !canvas.dataset.watersports &&
+      Math.hypot(camera.position.x - dockOrigin.x, camera.position.z - dockOrigin.z) < 680
+    ) {
+      canvas.dataset.watersports = "loading";
+      void loadWaterTraining(scene)
+        .then(() => {
+          canvas.dataset.watersports = "ready";
+        })
+        .catch((error) => {
+          canvas.dataset.watersports = "error";
+          console.error(error);
+        });
+    }
+    // Leave initial bandwidth to the campus textures, unless the visitor
+    // is already viewing the monuments. Balanced mode has no detail atlases.
+    if (
+      !canvas.dataset.monuments &&
+      (canvas.dataset.quality !== "high" ||
+        canvas.dataset.materials ||
+        photo ||
+        (camera.position.x < -705 && Math.abs(camera.position.z + 154) < 145) ||
+        elapsed > 9)
+    ) {
+      canvas.dataset.monuments = "loading";
+      void import("./monuments")
+        .then(({ loadMonuments }) => loadMonuments(scene))
+        .then(() => {
+          canvas.dataset.monuments = "ready";
+        })
+        .catch((error) => {
+          canvas.dataset.monuments = "error";
+          console.error(error);
+        });
+    }
+  }
+  contextEvents(renderer, frame);
+  if (import.meta.env.DEV) Object.assign(window, { game });
+}
+
+export function boot() {
+  canvas = document.querySelector<HTMLCanvasElement>("#world")!;
+  status = document.querySelector<HTMLElement>("#status")!;
+  const gl = canvas.getContext("webgl2", {
+    antialias: true,
+    alpha: false,
+    powerPreference: "high-performance",
+  });
+  if (gl)
+    void start(gl).catch((error) => {
+      status.hidden = false;
+      status.textContent = "校园加载失败，请刷新重试";
+      console.error(error);
+    });
+  else status.textContent = "需要 WebGL 2 支持，请启用浏览器硬件加速。";
+}
+
+function session() {
+  const game = new Game();
+  let autosave: (time: number) => void = () => {};
+  void connectSaves(game).then((save) => {
+    autosave = save;
+  });
+  return { game, autosave: (t: number) => autosave(t) };
+}
+
+function markPlayable() {
+  requestAnimationFrame(() => performance.mark("xmu-playable"));
+  return false;
+}
+
+function createRenderer(context: WebGL2RenderingContext) {
+  const renderer = new T.WebGLRenderer({ canvas, context, antialias: true });
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFShadowMap;
+  return renderer;
+}

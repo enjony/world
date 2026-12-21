@@ -1,0 +1,66 @@
+{
+  "name": "厦门大学建筑与土木工程学院 · 曾呈奎楼",
+  "address": "福建省厦门市思明区大学路 182 号曾呈奎楼 A 座",
+  "addressSource": "https://archt.xmu.edu.cn/xygk/lxfs.htm",
+  "map": "real-world/maps/思明校区官方地图.png",
+  "overhead": {
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+    "credit": "Esri, Vantor, Earthstar Geographics, and the GIS User Community",
+    "note": "仅目视核对地块、庭院开口和屋面轮廓。图像未内嵌，建筑尺寸为推估。"
+  },
+  "publisher": "厦门大学建筑与土木工程学院",
+  "usage": "只供本地建模比对。图片及视频帧再发布和商用授权未核实，不进入模型贴图或实拍图册。",
+  "references": [
+    {
+      "file": "hall.jpg",
+      "published": "2019-04-17",
+      "observation": "曾呈奎楼大厅，木铺地、白色走廊、浅色窗框和弧形门洞。",
+      "source": "https://archt.xmu.edu.cn/info/1030/1721.htm",
+      "url": "https://archt.xmu.edu.cn/virtual_attach_file.vsb?afc=9M4MAfL7CaL7-iU1zrkL77YUzNsLlrmkUzQkLRUiUzUDL4-0gihFp2hmCIa0USyDL1hkokh7LRliMmNPL4lsnNQRnzV7nlUio7rkUmL4oRMFolCan7UaL4AFM7-bL1b/v2veo4OeC5WmqdU0qIbtpYyPLRLag47sLm7JqdNnx&oid=1536669093&tid=1030&nid=1721&e=.jpg",
+      "sha256": "734fe94e7dc81e10608ff638e72cc6f801c79ff001c632e9b128682733705920"
+    },
+    {
+      "file": "gallery.png",
+      "published": "2020-10-30",
+      "observation": "中庭可见白色立柱与走廊、多道细横栏杆和连续高窗。",
+      "source": "https://archt.xmu.edu.cn/info/1030/4103.htm",
+      "url": "https://archt.xmu.edu.cn/virtual_attach_file.vsb?afc=Gnm7fbn7-iM4vinkm-ZM47PoRTVL4-RiMmLZnNMkLmV2U4L0gihFp2hmCIa0LkyYnkybokyZLzM2nzQfoRQkMNnVU4l4MRMfUmTVMzn7UNWFnzlaMRLPoznFnz7aLmvJv2bjo4OeoDVYCDA8gDTJQty0LzG4Lky8LzG4gtA8pU7cc&oid=1536669093&tid=1030&nid=4103&e=.png",
+      "sha256": "b8ecab027cbd333f179f8eb0c29a0db54f128ac44607053c83d7587358a1cdd4"
+    },
+    {
+      "file": "arch.png",
+      "published": "2024-10-28",
+      "observation": "大厅另一方向，左侧浅拱门洞，右侧木构小檐。",
+      "source": "https://archt.xmu.edu.cn/info/1030/13693.htm",
+      "url": "https://archt.xmu.edu.cn/virtual_attach_file.vsb?afc=Lo7UMZLmLinN74noN-aM8UPLRN8M7MufMNUPLmAVn7UYU4l0gihFp2hmCIa0U1ybU1yaLSyaM8U8L7-4MRVfnmT2nmC4U49sn7V7LNV7LmAFM8LsnNL4LNQFU4MVUlCJv2bjo4OeoDVYCDA8gDTJQty0LzG4LkyPL4CbLYbw62U8c&oid=1536669093&tid=1030&nid=13693&e=.png",
+      "sha256": "f503ff2b216f5ff0c8af769bbb874269cff7b50c519590ea84b76b4892c8ecbe"
+    },
+    {
+      "file": "sign.jpg",
+      "published": "2024-05-30",
+      "observation": "学院片名《筑梦基石，共筑未来》，00:27 截帧，浅色墙面上有铜色红字铭牌。",
+      "source": "https://archt.xmu.edu.cn/info/1422/12303.htm",
+      "url": "https://archt.xmu.edu.cn/virtual_attach_file.vsb?afc=2MNMd2UmUZoRv8M-z7sLRM2UNQfnRnWVnzMkUzfVUmr2U4N0gihFp2hmCIa0Mkh7nky4nkyaLlnkUmV7UllDnNMRLlMVoR-YM7U8U49PLmVFUzVVLlQRo7WFM4Nsoz-PLSbxvRUeo4OeC5WmqdU0qIbtpYyPMR-Yg47YL4G4gtA8pUHcc&oid=1536669093&tid=1422&nid=12303&e=.mp4",
+      "frameSeconds": 27,
+      "sha256": "5066ba6a8cb9edf4d8714826930bd73d6a75799030f26d93123654cde9838b2c"
+    },
+    {
+      "file": "east.jpg",
+      "published": "2025-07-02",
+      "observation": "从东向西沿演武大桥看曾呈奎楼，东立面五层，两端山墙，白色膜顶，北侧外廊。",
+      "source": "https://archt.xmu.edu.cn/info/1422/18724.htm",
+      "url": "https://archt.xmu.edu.cn/virtual_attach_file.vsb?afc=MM4vosMzvinmVVMulLaozNDn7VVLR9UPU4UPnR6kMz-bnll0gihFp2hmCIa0MYyanSyiLkhkL8liUzL4L4fRo7UDM87iLzQRUmL8M4Ubo7QFUll8MlLZUNWFUNQ2UNWkMSbxvRUeo4OeC5WmqdU0qIbtpYyPMR-Yg47ZM4-8gtA8pUncc&oid=1536669093&tid=1422&nid=18724&e=.mp4",
+      "frameSeconds": 7.3,
+      "sha256": "757dd76f98344f2ce4ff0e6143f40ea3d2341bfaf9a4103a9eb403316fd17f6a"
+    },
+    {
+      "file": "corner.jpg",
+      "published": "2025-07-02",
+      "observation": "斜俯视东墙和东北角，山墙圆饰、竖向白色格栅、白色斜撑、旁侧道路与车位。",
+      "source": "https://archt.xmu.edu.cn/info/1422/18724.htm",
+      "url": "https://archt.xmu.edu.cn/virtual_attach_file.vsb?afc=MM4vosMzvinmVVMulLaozNDn7VVLR9UPU4UPnR6kMz-bnll0gihFp2hmCIa0MYyanSyiLkhkL8liUzL4L4fRo7UDM87iLzQRUmL8M4Ubo7QFUll8MlLZUNWFUNQ2UNWkMSbxvRUeo4OeC5WmqdU0qIbtpYyPMR-Yg47ZM4-8gtA8pUncc&oid=1536669093&tid=1422&nid=18724&e=.mp4",
+      "frameSeconds": 8.5,
+      "sha256": "96e7c0416479f54fde907257d22545f1473ac99668133b8b75d45fce295fb0b7"
+    }
+  ]
+}

@@ -1,0 +1,1046 @@
+{
+  "version": "d4f99f585bf8e401858cc090ac82581eda1a98594a25230854b10b442a98940c",
+  "url": "http://127.0.0.1:5396/campus.html?mode=sandbox",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deviceScaleFactor": 1,
+  "locale": "zh-CN",
+  "inputSHA256": {
+    "public/assets/campus-white.glb": "e5c993af17dba37a89c2b5c5c5cb270ac53502304442e3dc784c2e0d9ad7deec",
+    "public/assets/siming.glb": "fa1a387548590d14babd5893737ce5139f3dea7ebbd319cadceca9a22f97340a",
+    "public/assets/campus-site.glb": "22ca4b9dd9c26a4e80fd3f117d599f5ab0863f1e61c52dbdf2601d0d8fff3a53",
+    "public/assets/projections.json": "57debf34f423695d47d0ab7529559b2b1cf8d15ea0c3866487d3aa6497822aca",
+    "campus.html": "1f649ce10ed7692cbb3834eca4f70eba7a84a25252410693162b88c87a7d3a0a",
+    "src/campus/main.ts": "3b4040e1f609f1384e778c16714452f36f1b1de1c475162b1b817498b411f40c",
+    "src/campus/scenes.ts": "c5ae71ad71fc4ac9ab2bef335e49849f6b9b2fef66fb3e2592233362dc85f8d2",
+    "src/campus/style.css": "054e4dd92dc694fa5e39e894a40d59379be7b2fce5a16a547307daccda7dc3db",
+    "tests/inspect-sandbox.mjs": "4b390ad6fc035d4315268202131778f6c20ccef0aed3b8dac5e0c1d1c68f80e8",
+    "src/pages/home/reference-views.json": "2543c87523afe06e64f66d4e2f154178166dfc18654c81b9661a2e55a6b6c12b"
+  },
+  "auditSHA256": "b3262680538eb518538238e4e1923f643db0c02908febf592a7ddee1df55f13c",
+  "servedSHA256": {
+    "campus-white.glb": "e5c993af17dba37a89c2b5c5c5cb270ac53502304442e3dc784c2e0d9ad7deec",
+    "projections.json": "57debf34f423695d47d0ab7529559b2b1cf8d15ea0c3866487d3aa6497822aca",
+    "siming.glb": "fa1a387548590d14babd5893737ce5139f3dea7ebbd319cadceca9a22f97340a",
+    "campus-site.glb": "22ca4b9dd9c26a4e80fd3f117d599f5ab0863f1e61c52dbdf2601d0d8fff3a53"
+  },
+  "expected": 52,
+  "scope": "Desktop UI stills. The sandbox uses orthographic cameras above ground. The tunnel bookmark automatically hides the mountain for inspection. Frame integrity checks do not measure likeness or motion.",
+  "frames": [
+    {
+      "filename": "0001.png",
+      "title": "全景沙盘 · 全校鸟瞰",
+      "button": "overview",
+      "trees": true,
+      "commands": [
+        "overview"
+      ],
+      "bearing": -1.718357723376852,
+      "pixelsPerMeter": 0.503497
+    },
+    {
+      "filename": "0002.png",
+      "title": "湖区 · 芙蓉湖与嘉庚楼群",
+      "button": "lake",
+      "trees": true,
+      "commands": [
+        "lake"
+      ],
+      "bearing": 22.782406216227894,
+      "pixelsPerMeter": 2.135895
+    },
+    {
+      "filename": "0003.png",
+      "title": "海韵园 · 教学与实验区鸟瞰",
+      "place": "海韵园一期教学与实验楼群",
+      "angle": 1,
+      "steps": -1,
+      "elevation": 56,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "海韵园一期教学与实验楼群"
+        ],
+        "previous",
+        [
+          "drag",
+          0,
+          40
+        ],
+        "minus"
+      ],
+      "bearing": 127.39029025379699,
+      "pixelsPerMeter": 2.9082149999999998
+    },
+    {
+      "filename": "0004.png",
+      "title": "芙蓉隧道西口",
+      "place": "芙蓉隧道西口",
+      "angle": 1,
+      "elevation": 21,
+      "steps": 1,
+      "trees": false,
+      "commands": [
+        "trees",
+        "browse",
+        [
+          "scene",
+          "芙蓉隧道西口"
+        ],
+        [
+          "drag",
+          0,
+          -41
+        ],
+        "plus"
+      ],
+      "bearing": -85.08365961913212,
+      "pixelsPerMeter": 26.03125
+    },
+    {
+      "filename": "0005.png",
+      "title": "芙蓉隧道东口",
+      "place": "芙蓉隧道东口",
+      "angle": 1,
+      "elevation": 21,
+      "steps": 1,
+      "trees": false,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "芙蓉隧道东口"
+        ],
+        [
+          "drag",
+          0,
+          -41
+        ],
+        "plus"
+      ],
+      "bearing": 95.16714385563947,
+      "pixelsPerMeter": 26.03125
+    },
+    {
+      "filename": "0006.png",
+      "title": "芙蓉隧道内部 · 山体剖开与西口",
+      "place": "芙蓉隧道内部",
+      "angle": 2,
+      "azimuth": -34,
+      "elevation": 57,
+      "steps": -1,
+      "note": "山体剖开与西口",
+      "trees": true,
+      "commands": [
+        "trees",
+        "browse",
+        [
+          "scene",
+          "芙蓉隧道内部"
+        ],
+        "next",
+        [
+          "drag",
+          -120,
+          42
+        ],
+        "minus"
+      ],
+      "bearing": -34.184151747772255,
+      "pixelsPerMeter": 6.05799
+    },
+    {
+      "filename": "0007.png",
+      "title": "艺术学院 · 临海题字墙",
+      "place": "艺术学院",
+      "angle": 1,
+      "elevation": 23,
+      "trees": false,
+      "note": "临海题字墙",
+      "commands": [
+        "trees",
+        "browse",
+        [
+          "scene",
+          "艺术学院"
+        ],
+        [
+          "drag",
+          0,
+          -36
+        ]
+      ],
+      "bearing": -4.360151525166052,
+      "pixelsPerMeter": 17.35416
+    },
+    {
+      "filename": "0008.png",
+      "title": "法学院",
+      "place": "法学院",
+      "angle": 1,
+      "trees": true,
+      "commands": [
+        "trees",
+        "browse",
+        [
+          "scene",
+          "法学院"
+        ]
+      ],
+      "bearing": 179.99984796050427,
+      "pixelsPerMeter": 13.72506
+    },
+    {
+      "filename": "0009.png",
+      "title": "凌云隧道",
+      "place": "凌云隧道",
+      "angle": 2,
+      "steps": -1,
+      "trees": false,
+      "commands": [
+        "trees",
+        "browse",
+        [
+          "scene",
+          "凌云隧道"
+        ],
+        "next",
+        "minus"
+      ],
+      "bearing": -155.06816246318164,
+      "pixelsPerMeter": 11.56944
+    },
+    {
+      "filename": "0010.png",
+      "title": "情人谷（思源谷）",
+      "place": "情人谷（思源谷）",
+      "angle": 1,
+      "trees": true,
+      "commands": [
+        "trees",
+        "browse",
+        [
+          "scene",
+          "情人谷（思源谷）"
+        ]
+      ],
+      "bearing": -66.61493805088516,
+      "pixelsPerMeter": 6.516500000000001
+    },
+    {
+      "filename": "0011.png",
+      "title": "海滨东区教工住宅",
+      "place": "海滨东区教工住宅",
+      "angle": 1,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "海滨东区教工住宅"
+        ]
+      ],
+      "bearing": 25.11486010442597,
+      "pixelsPerMeter": 15.416419999999999
+    },
+    {
+      "filename": "0012.png",
+      "title": "海韵学生公寓入口与生活区",
+      "place": "海韵学生公寓入口与生活区",
+      "angle": 1,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "海韵学生公寓入口与生活区"
+        ]
+      ],
+      "bearing": -46.98981576472567,
+      "pixelsPerMeter": 17.35416
+    },
+    {
+      "filename": "0013.png",
+      "title": "海韵学生住宿楼群 · 阳台与侧墙",
+      "place": "海韵学生住宿楼群",
+      "angle": 1,
+      "azimuth": 46,
+      "elevation": 22,
+      "trees": false,
+      "note": "阳台与侧墙",
+      "commands": [
+        "trees",
+        "browse",
+        [
+          "scene",
+          "海韵学生住宿楼群"
+        ],
+        [
+          "drag",
+          -153,
+          -39
+        ]
+      ],
+      "bearing": 46.02718937312637,
+      "pixelsPerMeter": 10.7681
+    },
+    {
+      "filename": "0014.png",
+      "title": "海韵园一期教学与实验楼群",
+      "place": "海韵园一期教学与实验楼群",
+      "angle": 2,
+      "elevation": 26,
+      "trees": true,
+      "commands": [
+        "trees",
+        "browse",
+        [
+          "scene",
+          "海韵园一期教学与实验楼群"
+        ],
+        [
+          "drag",
+          0,
+          -29
+        ]
+      ],
+      "bearing": 78.84529514574771,
+      "pixelsPerMeter": 11.66778
+    },
+    {
+      "filename": "0015.png",
+      "title": "海韵学生公寓餐厅",
+      "place": "海韵学生公寓餐厅",
+      "angle": 1,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "海韵学生公寓餐厅"
+        ]
+      ],
+      "bearing": 0,
+      "pixelsPerMeter": 15.763200000000001
+    },
+    {
+      "filename": "0016.png",
+      "title": "海韵学生公寓图书馆",
+      "place": "海韵学生公寓图书馆",
+      "angle": 1,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "海韵学生公寓图书馆"
+        ]
+      ],
+      "bearing": -6.640179775109649,
+      "pixelsPerMeter": 17.35416
+    },
+    {
+      "filename": "0017.png",
+      "title": "芙蓉湖与嘉庚楼群",
+      "place": "芙蓉湖与嘉庚楼群",
+      "angle": 1,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "芙蓉湖与嘉庚楼群"
+        ]
+      ],
+      "bearing": 66.3422101404029,
+      "pixelsPerMeter": 2.5729949999999997
+    },
+    {
+      "filename": "0018.png",
+      "title": "颂恩楼",
+      "place": "颂恩楼",
+      "angle": 3,
+      "elevation": 24,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "颂恩楼"
+        ],
+        "next",
+        "next",
+        [
+          "drag",
+          0,
+          -34
+        ]
+      ],
+      "bearing": 66.46310423517549,
+      "pixelsPerMeter": 6.39118
+    },
+    {
+      "filename": "0019.png",
+      "title": "建南大会堂",
+      "place": "建南大会堂",
+      "angle": 1,
+      "elevation": 24,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "建南大会堂"
+        ],
+        [
+          "drag",
+          0,
+          -34
+        ]
+      ],
+      "bearing": -11.102145900470449,
+      "pixelsPerMeter": 11.72324
+    },
+    {
+      "filename": "0020.png",
+      "title": "上弦场",
+      "place": "上弦场",
+      "angle": 3,
+      "elevation": 60,
+      "steps": -1,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "上弦场"
+        ],
+        "previous",
+        [
+          "drag",
+          0,
+          49
+        ],
+        "minus"
+      ],
+      "bearing": 58.32882241770319,
+      "pixelsPerMeter": 4.0992049999999995
+    },
+    {
+      "filename": "0021.png",
+      "title": "三家村广场",
+      "place": "三家村广场",
+      "angle": 1,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "三家村广场"
+        ]
+      ],
+      "bearing": -91.0911221010788,
+      "pixelsPerMeter": 17.35416
+    },
+    {
+      "filename": "0022.png",
+      "title": "自钦楼",
+      "place": "自钦楼",
+      "angle": 1,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "自钦楼"
+        ]
+      ],
+      "bearing": 50.300938862786694,
+      "pixelsPerMeter": 17.35416
+    },
+    {
+      "filename": "0023.png",
+      "title": "芙蓉宿舍楼群",
+      "place": "芙蓉宿舍楼群",
+      "angle": 1,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "芙蓉宿舍楼群"
+        ]
+      ],
+      "bearing": -81.41443789911432,
+      "pixelsPerMeter": 14.9589
+    },
+    {
+      "filename": "0024.png",
+      "title": "芙蓉餐厅",
+      "place": "芙蓉餐厅",
+      "angle": 1,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "芙蓉餐厅"
+        ]
+      ],
+      "bearing": 36.21448499059784,
+      "pixelsPerMeter": 14.977780000000001
+    },
+    {
+      "filename": "0025.png",
+      "title": "勤业餐厅",
+      "place": "勤业餐厅",
+      "angle": 1,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "勤业餐厅"
+        ]
+      ],
+      "bearing": -19.103902579928988,
+      "pixelsPerMeter": 17.35416
+    },
+    {
+      "filename": "0026.png",
+      "title": "科学艺术中心 · 后侧屋面",
+      "place": "科学艺术中心",
+      "angle": 2,
+      "azimuth": 138,
+      "elevation": 36,
+      "trees": false,
+      "note": "后侧屋面",
+      "commands": [
+        "trees",
+        "browse",
+        [
+          "scene",
+          "科学艺术中心"
+        ],
+        "next",
+        [
+          "drag",
+          -74,
+          -6
+        ]
+      ],
+      "bearing": 138.0530348211816,
+      "pixelsPerMeter": 8.66252
+    },
+    {
+      "filename": "0027.png",
+      "title": "思明校区图书馆总馆 · 入口与双塔",
+      "place": "思明校区图书馆总馆",
+      "angle": 3,
+      "elevation": 24,
+      "trees": false,
+      "note": "入口与双塔",
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "思明校区图书馆总馆"
+        ],
+        "previous",
+        [
+          "drag",
+          0,
+          -34
+        ]
+      ],
+      "bearing": 0,
+      "pixelsPerMeter": 12.427760000000001
+    },
+    {
+      "filename": "0028.png",
+      "title": "鲁迅广场 · 鲁迅石雕",
+      "place": "鲁迅广场",
+      "angle": 4,
+      "elevation": 22,
+      "steps": 3,
+      "trees": false,
+      "note": "鲁迅石雕",
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "鲁迅广场"
+        ],
+        "next",
+        "next",
+        "next",
+        [
+          "drag",
+          0,
+          -39
+        ],
+        "plus",
+        "plus",
+        "plus"
+      ],
+      "bearing": -164.16214858749808,
+      "pixelsPerMeter": 50
+    },
+    {
+      "filename": "0029.png",
+      "title": "大南校门",
+      "place": "大南校门",
+      "angle": 1,
+      "trees": true,
+      "commands": [
+        "trees",
+        "browse",
+        [
+          "scene",
+          "大南校门"
+        ]
+      ],
+      "bearing": -113.00274706026687,
+      "pixelsPerMeter": 17.35416
+    },
+    {
+      "filename": "0030.png",
+      "title": "群贤校门",
+      "place": "群贤校门",
+      "angle": 1,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "群贤校门"
+        ]
+      ],
+      "bearing": -104.12763081369042,
+      "pixelsPerMeter": 17.35416
+    },
+    {
+      "filename": "0031.png",
+      "title": "白城校门",
+      "place": "白城校门",
+      "angle": 1,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "白城校门"
+        ]
+      ],
+      "bearing": 1.5622209946257513,
+      "pixelsPerMeter": 17.35416
+    },
+    {
+      "filename": "0032.png",
+      "title": "群贤楼群 · 后翼与连廊",
+      "place": "群贤楼群",
+      "angle": 5,
+      "elevation": 33,
+      "trees": false,
+      "note": "后翼与连廊",
+      "commands": [
+        "trees",
+        "browse",
+        [
+          "scene",
+          "群贤楼群"
+        ],
+        "previous",
+        [
+          "drag",
+          0,
+          -13
+        ]
+      ],
+      "bearing": -161.43716131385588,
+      "pixelsPerMeter": 17.35416
+    },
+    {
+      "filename": "0033.png",
+      "title": "演武场",
+      "place": "演武场",
+      "angle": 2,
+      "elevation": 62,
+      "trees": true,
+      "commands": [
+        "trees",
+        "browse",
+        [
+          "scene",
+          "演武场"
+        ],
+        "next",
+        [
+          "drag",
+          0,
+          54
+        ]
+      ],
+      "bearing": 93.31190651500587,
+      "pixelsPerMeter": 3.924725
+    },
+    {
+      "filename": "0034.png",
+      "title": "鲁迅纪念馆",
+      "place": "鲁迅纪念馆",
+      "angle": 1,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "鲁迅纪念馆"
+        ]
+      ],
+      "bearing": -25.037510802083307,
+      "pixelsPerMeter": 17.35416
+    },
+    {
+      "filename": "0035.png",
+      "title": "陈嘉庚铜像 · 像身与石座",
+      "place": "陈嘉庚铜像",
+      "angle": 2,
+      "elevation": 23,
+      "steps": 3,
+      "trees": false,
+      "note": "像身与石座",
+      "commands": [
+        "trees",
+        "browse",
+        [
+          "scene",
+          "陈嘉庚铜像"
+        ],
+        "next",
+        [
+          "drag",
+          0,
+          -36
+        ],
+        "plus",
+        "plus",
+        "plus"
+      ],
+      "bearing": -22.789224413989952,
+      "pixelsPerMeter": 50
+    },
+    {
+      "filename": "0036.png",
+      "title": "白城天桥",
+      "place": "白城天桥",
+      "angle": 1,
+      "trees": true,
+      "commands": [
+        "trees",
+        "browse",
+        [
+          "scene",
+          "白城天桥"
+        ]
+      ],
+      "bearing": -103.62686570074608,
+      "pixelsPerMeter": 17.35416
+    },
+    {
+      "filename": "0037.png",
+      "title": "南普陀寺",
+      "place": "南普陀寺",
+      "angle": 1,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "南普陀寺"
+        ]
+      ],
+      "bearing": 168.45761317759386,
+      "pixelsPerMeter": 2.711375
+    },
+    {
+      "filename": "0038.png",
+      "title": "五老峰",
+      "place": "五老峰",
+      "angle": 2,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "五老峰"
+        ],
+        "next"
+      ],
+      "bearing": -36.5327057500135,
+      "pixelsPerMeter": 1.3812600000000002
+    },
+    {
+      "filename": "0039.png",
+      "title": "白城沙滩",
+      "place": "白城沙滩",
+      "angle": 1,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "白城沙滩"
+        ]
+      ],
+      "bearing": 104.5046370428865,
+      "pixelsPerMeter": 3.85974
+    },
+    {
+      "filename": "0040.png",
+      "title": "世茂双子塔",
+      "place": "世茂双子塔",
+      "angle": 2,
+      "elevation": 24,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "世茂双子塔"
+        ],
+        "next",
+        [
+          "drag",
+          0,
+          -34
+        ]
+      ],
+      "bearing": -5.485091130547959,
+      "pixelsPerMeter": 1.506146
+    },
+    {
+      "filename": "0041.png",
+      "title": "环岛南路",
+      "place": "环岛南路",
+      "angle": 3,
+      "elevation": 55,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "环岛南路"
+        ],
+        "next",
+        "next",
+        [
+          "drag",
+          0,
+          38
+        ]
+      ],
+      "bearing": 91.1656066144458,
+      "pixelsPerMeter": 1.807576
+    },
+    {
+      "filename": "0042.png",
+      "title": "演武大桥",
+      "place": "演武大桥",
+      "angle": 1,
+      "steps": -2,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "演武大桥"
+        ],
+        "minus",
+        "minus"
+      ],
+      "bearing": 118.53981119241115,
+      "pixelsPerMeter": 4.4885150000000005
+    },
+    {
+      "filename": "0043.png",
+      "title": "海韵北区教工住宅",
+      "place": "海韵北区教工住宅",
+      "angle": 2,
+      "elevation": 29,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "海韵北区教工住宅"
+        ],
+        [
+          "drag",
+          0,
+          -22
+        ]
+      ],
+      "bearing": -51.11551296012418,
+      "pixelsPerMeter": 10.854519999999999
+    },
+    {
+      "filename": "0044.png",
+      "title": "海滨餐厅",
+      "place": "海滨餐厅",
+      "angle": 1,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "海滨餐厅"
+        ]
+      ],
+      "bearing": 172.1251160242263,
+      "pixelsPerMeter": 17.35416
+    },
+    {
+      "filename": "0045.png",
+      "title": "明培体育馆",
+      "place": "明培体育馆",
+      "angle": 1,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "明培体育馆"
+        ]
+      ],
+      "bearing": -69.66708422554704,
+      "pixelsPerMeter": 17.35416
+    },
+    {
+      "filename": "0046.png",
+      "title": "王清明游泳馆",
+      "place": "王清明游泳馆",
+      "angle": 1,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "王清明游泳馆"
+        ]
+      ],
+      "bearing": 59.06106247988039,
+      "pixelsPerMeter": 17.35416
+    },
+    {
+      "filename": "0047.png",
+      "title": "思源谷 · 水上训练基地 · 龙舟",
+      "place": "思源谷 · 水上训练基地",
+      "angle": 4,
+      "note": "龙舟",
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "思源谷 · 水上训练基地"
+        ]
+      ],
+      "bearing": 125.76824673578162,
+      "pixelsPerMeter": 17.35416
+    },
+    {
+      "filename": "0048.png",
+      "title": "厦门软件园一期",
+      "place": "厦门软件园一期",
+      "angle": 1,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "厦门软件园一期"
+        ]
+      ],
+      "bearing": -48.778188930667504,
+      "pixelsPerMeter": 4.721145
+    },
+    {
+      "filename": "0049.png",
+      "title": "厦大南门",
+      "place": "厦大南门",
+      "angle": 1,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "厦大南门"
+        ]
+      ],
+      "bearing": -25.211632676023562,
+      "pixelsPerMeter": 17.35416
+    },
+    {
+      "filename": "0050.png",
+      "title": "东区校门",
+      "place": "东区校门",
+      "angle": 1,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "东区校门"
+        ]
+      ],
+      "bearing": 6.262199517661847,
+      "pixelsPerMeter": 17.35416
+    },
+    {
+      "filename": "0051.png",
+      "title": "大南校门公交场站",
+      "place": "大南校门公交场站",
+      "angle": 1,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "大南校门公交场站"
+        ]
+      ],
+      "bearing": -134.80493708058498,
+      "pixelsPerMeter": 17.35416
+    },
+    {
+      "filename": "0052.png",
+      "title": "海韵北区住宅门",
+      "place": "海韵北区住宅门",
+      "angle": 1,
+      "trees": true,
+      "commands": [
+        "browse",
+        [
+          "scene",
+          "海韵北区住宅门"
+        ]
+      ],
+      "bearing": 30.349287929182143,
+      "pixelsPerMeter": 17.35416
+    }
+  ],
+  "errors": [],
+  "browser": "159.0.8154.110",
+  "layers": {
+    "engine": "three.js r187",
+    "perimeterBatches": "94",
+    "treeInstances": "5209",
+    "treeBatches": "6",
+    "mountainNodes": "2"
+  },
+  "previewSHA256": "1af578569d7bc91b04534cc2a9e4ad44aa12933113f076a08fc7b2f25da57c8e"
+}

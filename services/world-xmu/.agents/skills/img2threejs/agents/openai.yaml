@@ -1,0 +1,8 @@
+# World XMU project settings
+interface:
+  display_name: "Image to Three.js"
+  short_description: "Reconstruct an editable model from one photo"
+  default_prompt: "Use $img2threejs to reconstruct an editable procedural Three.js object from the supplied photograph."
+
+policy:
+  allow_implicit_invocation: true

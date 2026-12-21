@@ -1,0 +1,100 @@
+{
+  "blend": "models/xmu-sandbox.blend",
+  "sha256": "cfe89d728efefcd7ea8c635c1043401f1e1b4a5da5dfb383ea3c94dd10c320bc",
+  "lot": "艺术学院 · 1486350758",
+  "blender": "4.5.18 LTS",
+  "instances": 2750,
+  "triangles": 84104,
+  "method": "Evaluated lot triangles, local coordinates of artsCourt. Vertical rays sampled every 4 cm at centre and ±40 cm from a height of 0.26 m, to test overhead clearance for 1.91 m. Side rays at 0.38, 1.12 and 1.88 m. Independent of collision proxies. Does not cover exterior roads, vegetation or other lots.",
+  "steps": {
+    "u": -26.08,
+    "v": [
+      23,
+      -11.4
+    ],
+    "samples": 861,
+    "blockedSamples": 0,
+    "firstBlocked": [],
+    "headroomM": 3.874,
+    "sampledFloorToCeilingM": 3.86,
+    "shortestSideDistanceM": 1.3521,
+    "limitingV": 1.2,
+    "checkFootSamples": 2583,
+    "floorAtOrAboveBaseM": [
+      0.006,
+      0.171
+    ]
+  },
+  "underSign": {
+    "u": -26.08,
+    "v": [
+      5.98,
+      5.51
+    ],
+    "samples": 13,
+    "blockedSamples": 0,
+    "firstBlocked": [],
+    "headroomM": 3.874,
+    "sampledFloorToCeilingM": 3.86,
+    "shortestSideDistanceM": 2.745,
+    "limitingV": 5.7058,
+    "checkFootSamples": 39,
+    "floorAtOrAboveBaseM": [
+      0.014,
+      0.014
+    ]
+  },
+  "coveredPassage": {
+    "u": 11.76,
+    "v": [
+      15,
+      -46
+    ],
+    "samples": 1526,
+    "blockedSamples": 0,
+    "firstBlocked": [],
+    "headroomM": 3.536,
+    "sampledFloorToCeilingM": 3.473,
+    "shortestSideDistanceM": 0.9871,
+    "limitingV": -39.68,
+    "checkFootSamples": 4578,
+    "floorAtOrAboveBaseM": [
+      0.03,
+      0.063
+    ]
+  },
+  "treadsM": [
+    0.171,
+    0.336,
+    0.501,
+    0.666,
+    0.831,
+    0.996,
+    1.161,
+    1.326,
+    1.491,
+    1.656,
+    1.821,
+    1.986,
+    2.151,
+    2.316,
+    2.481,
+    2.646,
+    2.811,
+    2.976,
+    3.141,
+    3.306,
+    3.471,
+    3.636,
+    3.801,
+    3.966,
+    4.131,
+    4.296,
+    4.461,
+    4.626,
+    4.791,
+    4.956,
+    5.121,
+    5.286
+  ]
+}

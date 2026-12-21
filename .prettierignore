@@ -1,0 +1,7 @@
+**/source-code/frontend-web-ux/public/
+**/dist/
+**/bun.lock
+**/.agents/
+**/.deployment/
+**/artifacts/
+**/not-code/runtime/

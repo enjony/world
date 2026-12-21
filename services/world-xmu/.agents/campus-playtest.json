@@ -1,0 +1,20 @@
+{
+  "viewport": [1440, 900],
+  "steps": [
+    { "visible": "#world[data-materials='ready']" },
+    { "visible": "#enter" },
+    { "capture": "start" },
+    { "press": "e" },
+    { "visible": "#vehicle" },
+    { "press": "Escape" },
+    { "click": "#places li:nth-child(14) button:last-child" },
+    { "expectText": ["#location", "情人谷"] },
+    { "capture": "valley" },
+    { "press": "e" },
+    { "visible": "#enter" },
+    { "press": "Escape" },
+    { "click": "#places li:nth-child(1) button:last-child" },
+    { "expectText": ["#location", "大南校门"] },
+    { "capture": "gate" }
+  ]
+}
