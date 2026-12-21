@@ -429,6 +429,27 @@ def solve(source, plane, pads, course, limits, dist, cover, off):
     return np.round(np.maximum(0, out).astype("f8"), 2)
 
 
+def daxue_underpass(y):
+    # The DSM blends the north Baicheng ramp (177433002) with Daxue
+    # Road (183328694) underneath. Estimate the lower road profile, keeping
+    # the pavement and adjacent footway continuous through the underpass.
+    # Taper into the existing banks before reaching any building platforms.
+    def ease(t):
+        u = np.clip(t, 0, 1)
+        return u * u * (3 - 2 * u)
+
+    centre = 148.7 + (X + 534.7) * 18.9 / 144.8
+    width = Z - centre
+    fall = ease((X + 536) / 80)
+    rise = ease((X + 438) / 58)
+    level = 10.58 - fall * 3.04 + rise * 0.92
+    crown = level - width * 0.014
+    edge = np.where(width < 0, 11.0, 8.0)
+    mask = ease((X + 536) / 26) * ease((-376 - X) / 36)
+    mask *= 1 - ease((abs(width) - edge) / 10)
+    return np.round(y + mask * (crown - y), 2)
+
+
 def fit(folder):
     elev, ref = coarse(folder)
     limits, dist = road_masks()
@@ -436,7 +457,7 @@ def fit(folder):
     result = solve(base, plane, pads, course, limits, dist, cover, off)
     from jiannan import grade
 
-    return grade(result), ref
+    return daxue_underpass(grade(result)), ref
 
 
 if __name__ == "__main__":

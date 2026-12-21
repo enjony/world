@@ -463,7 +463,11 @@ class Input {
     window.onkeydown = (e) => {
       if (!el("viewfinder").hidden || e.ctrlKey || e.metaKey || e.altKey) return;
       if (document.querySelector("dialog[open]")) {
-        if (e.code === "KeyM" && !e.repeat && !document.querySelector("#slopeMap[open]"))
+        if (
+          e.code === "KeyM" &&
+          !e.repeat &&
+          !document.querySelector("#slopeMap[open], #busMap[open]")
+        )
           this.menu.close();
         return;
       }
@@ -621,6 +625,7 @@ export function controls(game: Game) {
   const input = new Input(game);
   return {
     advance: input.listen(),
+    arrived: input.finishTravel.bind(input),
     bindGuide: input.bindGuide.bind(input),
     followPoint: input.followPoint,
   };

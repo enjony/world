@@ -101,7 +101,8 @@ def publish(y):
                 kind = "upper tunnel"
             if bridge:
                 # Reference the separate deck design, not the bathymetry below.
-                kind = "footbridge" if id in (308027982, 300926349) else "viaduct"
+                lookout = id in (488970153, 488970155, 1178645233)
+                kind = "footbridge" if lookout or id in (308027982, 300926349) else "viaduct"
                 if id == 308027982:
                     # Continuous stringer grade, excluding vertical riser faces.
                     bridge = SITES["baicheng"]
@@ -110,7 +111,7 @@ def publish(y):
                     base = np.where(s < s[-1] / 2, arr[0], arr[-1]) + bridge["paving"]
                     arr = base + (bridge["crest"] - base) * rise
                 else:
-                    arr[:] = 11.2 if id == 300926349 else 14.2
+                    arr[:] = 11.2 if id == 300926349 else 3.8 if lookout else 14.2
             diff = np.diff(arr)
             max_grade = np.max(np.abs(diff) / np.maximum(1e-5, np.diff(s))) * 100
             stats = [

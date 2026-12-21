@@ -101,6 +101,7 @@ export function streamCampus(
     stagedScene.add(rest.scene);
     await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
     scene.userData.completeGrass?.(stagedScene);
+    scene.userData.clearGrass = stagedScene.userData.clearGrass;
     scene.userData.lightAddedMeshes?.(stagedScene);
     await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
     releaseGate(campus.temporary);

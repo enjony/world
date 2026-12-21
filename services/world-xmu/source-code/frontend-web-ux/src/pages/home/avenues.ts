@@ -1,3 +1,4 @@
+import { platforms } from "./transit-stops";
 import { distantShapes } from "./detail-shapes";
 import * as T from "three";
 import { Campus, post, disk } from "./campus";
@@ -38,6 +39,13 @@ clump.setAttribute("position", new T.Float32BufferAttribute(tips, 3));
 clump.computeVertexNormals();
 distantShapes.set(tuft, clump);
 
+// Leave the shoulder open for each waiting area. The small patch of
+// kerbside planting uses physical meshes independent of the lawn shader.
+// Use only the anchors while the district loads, not the routes or fleet.
+const stops = Object.values(platforms);
+function waitingArea(x: number, z: number) {
+  return stops.some(([, , u, v, offset]) => (u - x) ** 2 + (v - z) ** 2 < (offset > 0 ? 110 : 34));
+}
 function verge(c: Campus, length: number, w: number, road: number) {
   for (const s of [-1, 1]) {
     const border = s * (w * 0.5 + 0.06);
@@ -51,7 +59,11 @@ function verge(c: Campus, length: number, w: number, road: number) {
       const z = border + s * (1.48 + 0.39 * c.rnd());
       const h = 0.59 + c.rnd() * 0.39;
       const plant = c.project(x, z);
-      if (!crossesRoad(plant.x, plant.z, road, 1.6) && !inGateApproach(plant, 0.7))
+      if (
+        !crossesRoad(plant.x, plant.z, road, 1.6) &&
+        !inGateApproach(plant, 0.7) &&
+        !waitingArea(plant.x, plant.z)
+      )
         c.add(tuft, x, -0.061, z, 1.54, h, 1.41, "#62702f", u);
     }
     for (let i = 4; i < length; i += 19) {
@@ -181,7 +193,7 @@ export function avenues(c: Campus) {
       if (len < 8) return;
       c.place(x, z, a);
       if (c.high) verge(c, len, w, id);
-      if (x < -1160 || id === 183328694) streetTrees(c, len, w);
+      if (x < -1160 || id === 183328694) streetTrees(c, len, w, id);
       c.place();
     });
   }
@@ -193,7 +205,7 @@ export function avenues(c: Campus) {
   plazaGarden(c);
   waterline(c);
 }
-function streetTrees(c: Campus, len: number, w: number) {
+function streetTrees(c: Campus, len: number, w: number, id: number) {
   for (const s of [-1, 1]) {
     for (let j = 6; j < len; j += 11.68) {
       const x = j - len / 2,
@@ -205,7 +217,17 @@ function streetTrees(c: Campus, len: number, w: number) {
       if (Math.hypot(at.x + 283, at.z - 155) < 22) continue;
       // Sample before culling so the rest of campus keeps the same seed.
       const heights = Array.from({ length: 8 }, () => 4.65 + c.rnd() * 1.82);
-      if (inGateApproach(at, 2)) continue;
+      // A tree eight metres from one centreline can be in the other
+      // carriageway on a divided road. Test the lamp position as well.
+      const light = c.project(x + 4, z);
+      const honeyTurn = id === 436816940 && Math.hypot(at.x + 1776.4, at.z + 626.4) < 11;
+      if (
+        honeyTurn ||
+        inGateApproach(at, 2) ||
+        crossesRoad(at.x, at.z, id, 0.7) ||
+        crossesRoad(light.x, light.z, id, 0.32)
+      )
+        continue;
       // The inland avenue passes below the two main decks and the northern
       // approach. Check the crown and neighbouring light, not only the trunk.
       if (

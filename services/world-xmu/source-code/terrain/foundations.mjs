@@ -29,6 +29,16 @@ function isSupport(name, datum, kind, bottom, w, h, d) {
     if (kind === "wall" && name.startsWith("海韵教学实验楼") && h > 12 && bottom <= datum + 0.51)
       return true;
     if (kind !== "block") return false;
+    // The full-height party walls between projecting balconies extend
+    // beyond the main footing on the downhill side of Haibin Road.
+    if (
+      name.startsWith("海滨周边住宅") &&
+      bottom <= datum + 0.55 &&
+      h > 8 &&
+      w <= 0.23 &&
+      Math.abs(d - 1.18) < 0.01
+    )
+      return true;
     if (
       name.startsWith("厦门软件园一期") &&
       bottom <= datum + 0.31 &&

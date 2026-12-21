@@ -1,0 +1,189 @@
+#busMap {
+  width: min(960px, 95vw);
+  max-width: 95vw;
+  max-height: 94dvh;
+  padding: 20px;
+  color: #edf7f5;
+  background: #102e38;
+  overflow: auto;
+  line-height: 1.45;
+  box-sizing: border-box;
+}
+#busMap h2,
+#busMap h3,
+#busMap p {
+  margin: 0;
+}
+#busMap h2 {
+  font-size: 22px;
+  letter-spacing: 0.06em;
+}
+#busMap h3 {
+  font-size: 18px;
+}
+#busMap p,
+#busServices small {
+  color: #b9d8d7;
+  font-size: 13px;
+}
+#busMap button,
+#busMap select {
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.busHeader,
+.busSelect,
+.busFooter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+.busSelect {
+  margin: 16px 0 12px;
+}
+.busSelect select {
+  min-width: 0;
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #52827d;
+  border-radius: 9px;
+  background: #143d45;
+  color: #ddf8ec;
+  font: inherit;
+  font-size: 14px;
+}
+.busSelect #busPlatform {
+  flex: 1.8;
+}
+#busClose {
+  font-size: 27px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #214c57;
+}
+.busBody {
+  display: grid;
+  grid-template-columns: minmax(0, 2.1fr) minmax(230px, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+.busPlot {
+  align-self: center;
+}
+#busNetwork {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  cursor: crosshair;
+  margin-bottom: 5px;
+}
+.busBody section {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+#busServices {
+  overflow: auto;
+  margin-top: 9px;
+  flex: 1 1 0;
+  min-height: 132px;
+  overscroll-behavior: contain;
+}
+#busServices button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border-radius: 9px;
+  color: #eef8f7;
+  background: #193e48;
+  padding: 9px 8px;
+  text-align: left;
+  font-size: 13px;
+  border: 1px solid transparent;
+  margin-bottom: 5px;
+}
+#busServices button:is([aria-pressed="true"], :hover) {
+  border-color: #73daba;
+  background: #22514d;
+}
+#busServices strong {
+  min-width: 42px;
+  max-width: 45%;
+  color: #9df2d2;
+  font-size: 15px;
+}
+#busServices span {
+  flex: 1;
+}
+#busServices small {
+  display: block;
+  font-size: 11px;
+}
+.busFooter {
+  padding: 13px 0 8px;
+  border-top: 1px solid #28565c;
+  margin-top: 13px;
+}
+#busGo {
+  border-radius: 12px;
+  background: #ffcf68;
+  color: #1b353c;
+  padding: 12px 22px;
+  font-size: 15px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+#busMap .busNote {
+  font-size: 11px;
+  color: #92aeaf;
+}
+@media (max-width: 680px) {
+  #busMap {
+    padding: 14px;
+    max-height: 94dvh;
+  }
+  .busSelect {
+    margin-top: 10px;
+    gap: 6px;
+  }
+  .busSelect select {
+    padding: 9px 5px;
+    font-size: 13px;
+  }
+  .busBody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .busPlot {
+    width: 100%;
+  }
+  #busServices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: 18dvh;
+  }
+  #busServices button {
+    margin: 0;
+    font-size: 12px;
+    gap: 6px;
+  }
+  #busServices strong {
+    min-width: 30px;
+    font-size: 14px;
+  }
+  .busFooter {
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+  #busGo {
+    padding: 10px 14px;
+  }
+}

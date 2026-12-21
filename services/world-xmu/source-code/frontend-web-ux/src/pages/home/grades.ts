@@ -4,7 +4,7 @@ import * as T from "three";
 import { grid, gridHeights, steppedPaths } from "./heightmap";
 import { tunnelZ } from "./relief";
 import { map, type Outline } from "./geography";
-import { surfaceRoads as roads, isFootpath } from "./paving";
+import { paving as roads, isFootpath } from "./paving";
 
 // The road paint shares the cut-and-fill triangles with the grass and sand.
 // Keep a single colour pass and a single set of vertices even at junctions.

@@ -6,6 +6,10 @@ Explore the Siming campus and nearby Xiamen waterfront on foot or by car. The 20
 
 Open the [aerial view](https://world-xmu.leikunx.com/?place=思明鸟瞰) or choose **鸟瞰 · 查楼** in the Esc menu. Search for a college, building or landmark. Choose **在此步行** to start nearby or **指引方向** to keep your position. The [map and terrain notes](siming-map.md) describe the source catalog, placement uncertainty and contact tests for sloping sites.
 
+## Find a bus stop
+
+Open **公交** from the Esc menu or touch map. Choose a direction or line, then **步行到站** to walk from that stop while your car stays parked. The [Siming transit guide](transit.md) lists 40 simulated lines, their sources, special services, the Blender kit and ways to test the fleet. Buses follow local road segments and stop along the way. The game does not provide live arrivals or passenger boarding.
+
 ## Visit the Water Sports Center
 
 Press **Esc** to open the map. If the pointer is locked, press Esc once to release it and again to open the map. On a touchscreen, tap the radar. Scroll to **20 水上运动中心** and choose **传送**. On foot, you arrive on the floating dock. If you are driving, you arrive in the stopped car on the east bank. Press **E** or tap **下车** to walk to the dock. Selecting the name of an unvisited stop sets directions.

@@ -23,6 +23,8 @@ const service = "services/world-xmu/";
 const runtime = service + "source-code/backend-service/";
 const client = service + "dist/client/";
 const source = service + "source-code/frontend-web-ux/public/";
+const transit = "assets/transit-9_aB-q02.glb";
+const transitSource = service + "source-code/frontend-web-ux/src/pages/home/transit.glb";
 const scratch: string[] = [];
 afterEach(() => {
   for (const path of scratch.splice(0)) rmSync(path, { recursive: true, force: true });
@@ -64,8 +66,8 @@ function fixture() {
   glb.writeUInt32LE(glb.length, 8);
   glb.writeUInt32LE(4, 12);
   glb.write("JSON{}  ", 16);
-  for (const name of ["assets/watersports.glb", "assets/campus-site.glb"]) {
-    put(source + name, glb);
+  for (const name of ["assets/watersports.glb", "assets/campus-site.glb", transit]) {
+    put(name === transit ? transitSource : source + name, glb);
     put(client + name, glb);
     put(client + name + ".gz", gzipSync(glb));
     put(client + name + ".br", brotliCompressSync(glb));
@@ -95,7 +97,9 @@ test("release output is deterministic, checksummed and contains only the static 
   const files = await new Bun.Archive(bytes).files();
   const sums = await files.get("SHA256SUMS")!.text();
   files.delete("SHA256SUMS");
-  expect(files.size).toBe(29);
+  expect(files.size).toBe(32);
+  for (const encoding of ["", ".br", ".gz"])
+    expect(files.has("release/dist/client/" + transit + encoding)).toBe(true);
   expect(files.has("release/dist/client/assets/hero-v1.bin.br")).toBe(true);
   expect([...files.keys()].filter((path) => path.endsWith(".ts"))).toHaveLength(6);
   expect(files.has("release/source-code/backend-service/pages.ts")).toBe(false);
@@ -117,6 +121,24 @@ test("release output is deterministic, checksummed and contains only the static 
   expect(readFileSync(a.archive).equals(bytes)).toBe(true);
 });
 
+test("requires one versioned transit model, source-identical bytes and both encodings", () => {
+  const { root, put, contents } = fixture();
+  const load = () => contents().get("release/dist/client/" + transit)!();
+  const model = readFileSync(join(root, transitSource));
+  expect(load()).toEqual(model);
+  put(client + transit, "changed");
+  expect(load).toThrow("Transit model changed");
+  put(client + transit, model);
+  const extra = client + "assets/transit-22222222.glb";
+  put(extra, model);
+  expect(contents).toThrow("Expected one versioned transit model");
+  unlinkSync(join(root, extra));
+  unlinkSync(join(root, client + transit + ".br"));
+  expect(contents).toThrow("Missing compressed file");
+  unlinkSync(join(root, client + transit));
+  expect(contents).toThrow("Expected one versioned transit model");
+});
+
 test("rejects private, unexpected or linked output and non-API imports", () => {
   const { root, put, contents } = fixture();
   for (const name of [
@@ -124,6 +146,8 @@ test("rejects private, unexpected or linked output and non-API imports", () => {
     "assets/saves.json",
     "assets/debug.js.map",
     "assets/server.ts",
+    "assets/transit.glb",
+    "assets/unrelated-9_aB-q02.glb",
     "privkey.pem",
   ]) {
     put(client + name, "unwanted");

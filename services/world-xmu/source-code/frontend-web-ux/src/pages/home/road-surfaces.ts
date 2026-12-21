@@ -96,7 +96,7 @@ export function roadFinish(scene: T.Scene, high: boolean) {
 // outline passed in here already includes the Baicheng headwall correction.
 const viaduct = new Set([
   152446094, 152446096, 1551188283, 177861871, 1551188281, 1551188286, 1551188288, 127162288,
-  177433002, 1551188289,
+  177433002, 1551188289, 127162259, 1551188280,
 ]);
 
 function asphalt() {

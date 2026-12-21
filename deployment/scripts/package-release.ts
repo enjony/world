@@ -48,6 +48,10 @@ function addClient(contents: Contents, service: string) {
   const source = join(service, "source-code/frontend-web-ux/public");
   const publicNames = staticNames(source);
   const names = staticNames(client);
+  // Vite imports the bus kit by URL, so it has a content hash and no public/ copy.
+  const kits = [...names].filter((name) => /^assets\/transit-[A-Za-z0-9_-]{8}\.glb$/.test(name));
+  assert(kits.length === 1, "Expected one versioned transit model");
+  const transit = kits[0]!;
   const pages = ["index.html", "campus.html", "404.html", "robots.txt", "sitemap.xml"];
   for (const name of [...pages, ...publicNames, "assets/campus-site.glb", "assets/watersports.glb"])
     assert(names.has(name), "Missing client file: " + name);
@@ -71,6 +75,7 @@ function addClient(contents: Contents, service: string) {
     const name = file.replace(/\.(br|gz)$/, "");
     const allowed =
       pages.includes(name) ||
+      name === transit ||
       (publicNames.has(name) &&
         (/^(apple-touch-icon\.png|favicon(-192\.png|\.svg|\.ico))$/.test(name) ||
           name === verification ||
@@ -100,6 +105,11 @@ function addClient(contents: Contents, service: string) {
           "Mismatched compression: " + file,
         );
       } else {
+        if (file === transit)
+          assert(
+            bytes.equals(read(service, "source-code/frontend-web-ux/src/pages/home/transit.glb")),
+            "Transit model changed: " + file,
+          );
         if (publicNames.has(file))
           assert(bytes.equals(read(source, file)), "Public asset changed: " + file);
         if (file === verification) assert(bytes.length === 40, "Invalid verification file");

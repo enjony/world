@@ -1,3 +1,4 @@
+import { yanwuOpening } from "./yanwu-ramps";
 import * as T from "three";
 import { distanceToSegment, inside, map, type Outline, type Pair } from "./geography";
 import { road, terrainHeight } from "./relief";
@@ -14,7 +15,10 @@ export const baichengRamp = (id: number) =>
 // The first three spans of 152446096 end at (-510,246.5). The complete
 // 41 m span of 1551188283 borders the other merge.
 export function openRampRail(id: number, side: number, x: number) {
-  return side === 1 && (id === 1551188283 || (id === 152446096 && x < -510));
+  return (
+    yanwuOpening(id, side, x) ||
+    (side === 1 && (id === 1551188283 || (id === 152446096 && x < -510)))
+  );
 }
 
 type Section = {
@@ -50,6 +54,9 @@ export function rampSections(south: boolean) {
     : [...road(1551188289).slice().reverse(), ...road(177433002).slice(0, -1).reverse()];
   const main = south ? road(152446096) : [...road(152446094), ...road(1551188283).slice(1)];
   const merge = south ? 54 : 43;
+  // Carry the north slip over Daxue Road before dropping toward the
+  // eastern tie-in. A descent at the fork clips the traffic underneath.
+  const gradeStart = south ? merge : 115;
   const side = south ? 1 : -1;
   const lengths = points
     .slice(1)
@@ -77,7 +84,7 @@ export function rampSections(south: boolean) {
       const nx = side * (j ? ax : (ax + bx) * miter),
         nz = side * (j ? az : (az + bz) * miter);
       const along = s + t * lengths[k]!;
-      const h = 14.891 + (target - 14.891) * descent(along - merge, total - merge);
+      const h = 14.891 + (target - 14.891) * descent(along - gradeStart, total - gradeStart);
       // Only the widening part beyond the main carriageway is surfaced.
       let inner = -4;
       if (along < merge) {

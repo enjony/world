@@ -7,6 +7,10 @@
 3. 在 `nginx-routing/production.json` 配置唯一的 hostname、port、unit、data、staticRoot、health、originVariable 及 `mode: api`。同步站点、启用链接、systemd、清单测试与根 README。开发、API 和 Playwright 用独立端口组。服务专属的环境变量、数据库、存档键、cookie 和 schema 版本防止串档。Nginx 直出 HTML、JS、模型与预压缩文件，入口可重新验证，有版本的资产长缓存，缺失资产返回 404。仅 `/api/` 转发本机 Bun，无 SSR。登记不等于开通域名或变更云主机。
 4. 从根目录复查 `bun run build:plan`，用 `bun run --cwd services/<name> dev` 分别启动两端服务，核对 `/api/health` 和 `/api/version`，完成同一路线的键鼠与触屏验证。使用临时数据目录，思明为 `WORLD_XMU_DATA_DIRECTORY`。运行 `bun run --cwd services/<name> test:e2e` 和受影响的兄弟服务用例。根默认 `dev` 可能仍指向思明。新服务的 `build:dev` 要含类型、格式、构建、单测和产物检查。
 
+### 新增按需模型时
+
+在本机核对构建后的实际文件名。Vite 导入的 GLB 带哈希，`public/` 文件保留原名。对照[打包器](../../../../../../deployment/scripts/package-release.ts)和[接收器](../../../../../../deployment/scripts/receive-release.py)的允许清单，逐项验证源文件、产物和两种解压结果。参考[公交模型用例](../../../../../../deployment/scripts/tests/package-release.test.ts)，测试缺件、重复、内容不符和无关文件。首屏能玩也要实测延迟加载和失败重试。
+
 ### 只有本次授权发布时
 
 - 按完成的场景分批。先看[发布与回退手册](../../../../../../nginx-routing/README.md)，逐一检查 `deployment/scripts/` 的服务选择、产物白名单、接收、激活和回退。思明专用脚本不能直接发布另一个服务。先在本机测试目标选择和失败回退。确认仓库、当前分支、远端和线上 SHA，保留他人工作，普通快进推送。文档或技能变更无需切换游戏版本。

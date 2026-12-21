@@ -20,6 +20,23 @@ type Survey = {
 // grades, bridge widths and cut points to preserve routes and existing saves.
 const northFork: Pair = [-113.9, -679.22];
 function campusRoad(id: number, points: Outline): Outline {
+  // The coastal dormitory footprint straddled way 129281220 in the
+  // generalised base map. Follow its southern frontage on the upper road.
+  if (id === 129281220)
+    return [
+      ...points.slice(0, 11),
+      [-32, 202.7],
+      [-13, 203.4],
+      [10, 209],
+      [34, 209.7],
+      [49, 210.8],
+      ...points.slice(13, -2),
+      // The law school's entrance apron, lamps and trees occupy the south verge.
+      [234, 226],
+      [256, 227.5],
+      [284, 234.5],
+      ...points.slice(-2),
+    ];
   // Continue the last flight to the paved beach path. Share this endpoint
   // with the walking surface, aerial clearance test and mini-map.
   if (id === 308027982) return [...points, [-277.3, 216.8]];
@@ -220,18 +237,19 @@ export function waterHeight(x: number, z: number) {
   return inside(map.land, x, z) ? undefined : -0.15;
 }
 
+// Carry the two viaducts round the footbridge stairs. Reuse this small
+// realignment for deck geometry, collision queries and the express bus.
+export function coastalDeck(id: number, path: Outline): Outline {
+  return id === 152446094 || id === 152446096
+    ? path.map(([x, z]) => [x, z + 12 * Math.max(0, Math.min(1, (x + 350) / 38, (-248 - x) / 24))])
+    : path;
+}
 // Match the shifted coastal viaducts in scenery.ts. Boats can pass beneath
 // the spans but a vertical descent from above must not cross the deck.
 const spans = map.roads
   .filter(([, , elevated]) => elevated)
   .map(([id, w, , path]) => {
-    const points: Outline =
-      id === 152446094 || id === 152446096
-        ? path.map(([x, z]) => [
-            x,
-            z + 12 * Math.max(0, Math.min(1, (x + 350) / 38, (-248 - x) / 24)),
-          ])
-        : path;
+    const points = coastalDeck(id, path);
     return { points, radius: w / 2 + 1, ...span(points) };
   });
 export function underBridge(x: number, z: number) {

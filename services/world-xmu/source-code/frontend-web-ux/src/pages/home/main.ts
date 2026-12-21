@@ -239,7 +239,7 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
   const guideModules = () => Promise.all([import("./viewpoints"), import("./scene-guide")]);
   const initialGuide = directView() || import.meta.env.DEV ? await guideModules() : undefined;
   if (import.meta.env.DEV) Object.assign(window, { game });
-  const { advance, bindGuide, followPoint } = controls(game),
+  const { advance, arrived, bindGuide, followPoint } = controls(game),
     sound = audio();
   let photograph: ReturnType<typeof import("./viewpoints").viewpoints> | undefined;
   let tour: Promise<void> | undefined;
@@ -311,7 +311,7 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
       const target = e.target;
       if (!(target instanceof Element)) return;
       const trigger = target.closest<HTMLElement>(
-        "#birdOpen,#photos,#collegeTour,#sceneTour,#atlas,#compact,#places button[aria-label],#slopeOpen,#lingyun,#law,#parked",
+        "#birdOpen,#photos,#collegeTour,#sceneTour,#atlas,#compact,#places button[aria-label],#slopeOpen,#busOpen,#lingyun,#law,#parked",
       );
       if (!trigger) return;
       const view = trigger.matches("#birdOpen,#photos,#collegeTour,#sceneTour");
@@ -329,6 +329,35 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
   );
   let forest: ReturnType<typeof import("./aerial-forest").aerialForest> | undefined;
   let preparing = false;
+  let buses: import("./transit").Transit | undefined;
+  let loading: Promise<void> | undefined;
+  let retryBuses = 0;
+  function loadBuses() {
+    if (loading) return loading;
+    canvas.dataset.transit = "loading";
+    return (loading = import("./transit")
+      .then((m) => m.transit(scene, game, tier === "high"))
+      .then((t) => {
+        buses = t;
+        canvas.dataset.transit = "ready";
+      })
+      .catch((e) => {
+        loading = undefined;
+        retryBuses = performance.now() + 30000;
+        canvas.dataset.transit = "error";
+        throw e;
+      }));
+  }
+  document.getElementById("busOpen")!.onclick = () => {
+    if (waiting || !menu.open) return;
+    const request = generation;
+    const panel = import("./transit-map");
+    waitFor(
+      Promise.all([loadBuses(), panel]).then(([, m]) => {
+        if (request === generation && menu.open && buses) m.openTransit(game, buses, arrived);
+      }),
+    );
+  };
   let retryForest = 0;
   let elapsed = 0,
     first = true;
@@ -375,6 +404,11 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
           retryForest = performance.now() + 30000;
         });
     }
+    // Keep the fleet and its model out of the first interactive frame and
+    // out of the gate-only world. The full district owns station collisions.
+    if (buses) buses.update(camera, Math.min(dt / 1000, 0.12));
+    else if (!loading && elapsed > 5 && now > retryBuses && canvas.dataset.buildings === "ready")
+      void loadBuses().catch(console.warn);
     draw(() => sky(elapsed, camera, renderer));
     if (photo) photograph?.capture();
     if (first) {

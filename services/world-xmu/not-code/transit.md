@@ -1,0 +1,45 @@
+# 在厦大周边看公交
+
+在[厦大漫游](https://world-xmu.leikunx.com/)中按 Esc 或轻触地图，选择 **公交**。如果鼠标已锁定，先按一次 Esc 释放。点地图上的站台或用下拉框选站，点线路可以查看沿途站台。蓝点是玩家，黄圈是所选站台，白点是打开地图时的模拟车辆。选择 **步行到站** 会把人物放在候车处，汽车停在原地。关闭菜单后时间继续。
+
+试试在厦大西村切换两个方向，或沿思明校区环线找到思源谷。站台和公交车辆可以在场景中看到，游戏目前没有乘车操作。线路、停站和发车间隔用来演示，出行请查[厦门公交集团](https://www.xmbus.com/)当天的公告。
+
+## 范围与取舍
+
+2026 年 12 月 21 日至 22 日核对思明校区、海滨、海韵和学生公寓，沿校门外的思明南路、演武路、大学路和环岛南路延伸到沙坡尾、胡里山、珍珠湾。场景内共 **33 个站名、45 个方向站台**。19 处有候车亭，26 处用单杆站牌。站牌样式、候车位置、场站转弯和车辆数量是游戏设计。可查[各站名称、站向和近似位置](../source-code/frontend-web-ux/src/pages/home/transit-stops.ts)与[每个方向的停靠顺序](../source-code/frontend-web-ux/src/pages/home/transit-lines.ts)。
+
+| 演示线路 | 线路名 | 每线车辆数 |
+| --- | --- | ---: |
+| 常规 | 1、2、20、21、22、29、32、45、47、48、52、71、86、87、92、96、100、198、759 快线 | 3 |
+| 校内 | 思明校区环线、海韵高峰专线 | 3 |
+| 定制及上课日 | 310、318、D100、D520、314 | 2 |
+| 接驳及节假日 | B1、B3、B5、B6、B7、B9、B11、B100、北站快线 | 2 |
+| 观光 | J101、J103、J105、鹭岛观光旅游 2 线、鹭岛观光夜游线 | 2 |
+
+40 条线路共 101 辆车，两个方向共用车队。高峰和节假日班次一起展示，1、2、20、71 的限行方案只在图中用虚线标出。按道路边界截取在厦大附近可见的区间。驶离地图的车在场外等待，再从下一段入口发车。100、198、314 等的场外回路没有用直线穿城连接，759 快线只呈现思明一端。一次性赛事专车、临时接驳和未查到明确站序的服务未纳入。无法保证覆盖每个日期的全部班次。
+
+## 证据与不确定性
+
+[厦门大学地图](https://map.xmu.edu.cn/)的[思明地点表](../data/survey/xmu-map/places.json)有七个交通点。把校图位置与[百度地图](https://map.baidu.com/)的站名、站牌列线和线路逐站顺序交叉核对，再结合下列公告。校图的胡里山炮台附近要区分胡里山路边站和胡里山公交场站。名仕旧点与现在厦大艺术学院一带接近，按公告另设往珍珠湾的名仕站。海韵高峰专线采用完整环线顺序，站名搜索结果还会关联曾厝垵西路，因线路详情未列该站，暂不单独停靠。图形按 [OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright)道路和游戏现有校门、楼体配准，各站有位置误差。
+
+| 公交集团资料 | 场景中的处理 |
+| --- | --- |
+| [2 月 2 日沙坡尾调整](https://www.xmbus.com/article/3913/14.html)、[2 月 12 日后续调整](https://www.xmbus.com/article/3951/14.html) | 区分思明南路单向通行、演武大桥和大学路。厦大北村按 1、45、87 停靠。100、198 采用后来可见的线路站序。 |
+| [4 月 15 日沙坡尾临时迁站](https://www.xmbus.com/article/4082/14.html)、[5 月 16 日 B3 和 B5](https://www.xmbus.com/article/4153/14.html) | 向演武路方向迁移约 180 米，保留限行绕行信息。B5 标明节假日。 |
+| [D520 开行](https://www.xmbus.com/article/3931/14.html)、[4 月 20 日增停](https://www.xmbus.com/article/4087/14.html) | 补上西边社。往南普陀方向保留开行公告中的厦大白城，地图查询未一致列出。 |
+| [4 月 6 日 318 调整](https://www.xmbus.com/article/4057/14.html)、[4 月 25 日名仕站](https://www.xmbus.com/article/4105/14.html) | 318 从珍珠湾经曾厝垵西路、思明交警出图。名仕只设南侧，2、29、47、48、87、92、310 停靠。 |
+| [5 月 25 日调整](https://www.xmbus.com/article/4181/14.html)、[9 月 7 日调整](https://www.xmbus.com/article/4491/14.html)、[11 月 22 日调整](https://www.xmbus.com/article/4636/14.html) | 199 按上课日高峰专线 314 展示，B11 终点改为溪头下，B100 终点改为霞溪路。 |
+
+## 修改与回归
+
+- [Blender 脚本](../source-code/blender/transit.py)生成[可编辑场景](../models/transit.blend)和[游戏模型](../source-code/frontend-web-ux/src/pages/home/transit.glb)。按米建模，导入网页后沿 +X 行驶，车门朝 +Z。站名、线路和车身方向共用一张贴图，近处另画旋转车轮和电子牌。完整校区就绪且游玩超过 5 秒后再加载，也可从菜单主动打开。
+- [行车路径](../source-code/frontend-web-ux/src/pages/home/transit-roads.ts)按右侧车道偏移、路口曲线和分层高程连接。[演武匝道](../source-code/frontend-web-ux/src/pages/home/yanwu-ramps.ts)与[白城匝道](../source-code/frontend-web-ux/src/pages/home/baicheng-ramps.ts)分别放样。大学路下穿段使用[地形拟合](../source-code/terrain/fit.py)的局部缓坡。骨架和网格共享纵断面，跨层处向上检测实际梁底。公交经过的两处交叉净高按超过 4.1 米验收，实际标高待实测。
+- [模拟](../source-code/frontend-web-ux/src/pages/home/transit-fleet.ts)在浏览器以 0.1 秒固定步长推进，画面在相邻状态之间插值。车辆会在弯道前减速，到站停车，在路口排队并避让玩家。测试同时检查车型尺寸、站序、键鼠和触屏选站、保留车位、本机存档及模型失败重试。
+
+从服务目录在工作站运行下列命令。第一条会覆盖两个模型文件，修改生成脚本后才需要执行。安装见 [setup-project](../.agents/skills/setup-project/SKILL.md)。将测试进程的 `XMU_BUS_SECONDS` 环境变量设为 `10800` 可模拟三小时并逐条检查到站及每辆车的行程。
+
+```sh
+blender --background --factory-startup --python-exit-code 1 --python source-code/blender/transit.py
+bun test source-code/frontend-web-ux/tests/transit.test.ts
+bun run test:e2e transit.e2e.ts slopes.e2e.ts
+```

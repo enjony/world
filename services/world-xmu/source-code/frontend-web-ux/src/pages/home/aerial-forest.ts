@@ -4,7 +4,7 @@ import { grid, terrainHeight } from "./relief";
 import { map, type Outline } from "./geography";
 import { sections, stand, standPoint } from "./shangxian";
 import { reservoirLink } from "./reservoir-loop";
-import { surfaceRoads } from "./paving";
+import { paving } from "./paving";
 import { overviewShade } from "./terrain";
 import { studyLight } from "./light-study";
 
@@ -44,7 +44,7 @@ function planting(game: Game, high: boolean) {
   for (const p of map.sand) clear(p, 6);
   for (const [id, p] of map.water) clear(p, id === 152570681 ? 5.6 : 2.7);
   for (const [id, p] of map.fields) clear(p, id === 152570610 ? 9 : 6);
-  for (const [id, width, , line] of surfaceRoads) {
+  for (const [id, width, , line] of paving) {
     if (id === 151338217) continue;
     path(line);
     // At this scale a single broad crown can hide a whole bend. Keep

@@ -1,3 +1,5 @@
+import { crossesRoad } from "./paving";
+import { deckCenter, yanwuApproaches, yanwuRamp } from "./yanwu-ramps";
 import { baichengPortals } from "./baicheng-portals";
 import { baichengRamp, baichengApproaches, openRampRail } from "./baicheng-ramps";
 import { CoastalAsphalt, roadFinish } from "./road-surfaces";
@@ -34,7 +36,7 @@ import * as T from "three";
 import { buildings, nanputuo } from "./architecture";
 import { Campus, post, round, ridge, disk } from "./campus";
 import { entrances } from "./entrances";
-import { map, span, distanceToSegment, type Outline } from "./geography";
+import { coastalDeck, map, span, distanceToSegment, type Outline } from "./geography";
 import type { Game } from "./game";
 import { groundSections, segments } from "./terrain";
 
@@ -48,7 +50,11 @@ function bridge(c: Campus, w: number, points: Outline, deck: number, id: number)
         c.box(0, deck + 0.83, s * w * 0.5, len + 1, 0.51, 0.31, "#ece3d4");
     for (let i = 0; i < len; i += 35) {
       const support = c.project(i - len / 2, 0);
-      if (Math.abs(support.x + 283) < 18) continue;
+      if (
+        Math.abs(support.x + 283) < 18 ||
+        (support.x < -310 && support.x > -520 && crossesRoad(support.x, support.z, -1, 1.8))
+      )
+        continue;
       // Move the pier within its carriageway, clear of the curved stair
       // and the path that runs underneath the taller span.
       const entrance = Math.abs(support.x + 259.2) < 0.2 && Math.abs(support.z - 177.6) < 0.2;
@@ -212,21 +218,16 @@ export function* worldSections(scene: T.Scene, game: Game, high: boolean) {
   for (const [id, w, elevated, path] of map.roads)
     if (id === 308027982) baichengBridge(c);
     else if (elevated) {
-      const seaside = id === 152446094 || id === 152446096;
-      const deck: Outline = seaside
-        ? path.map(([x, z]) => [
-            x,
-            z + 12 * Math.max(0, Math.min(1, (x + 350) / 38, (-248 - x) / 24)),
-          ])
-        : path;
-      const deckY = id === 300926349 ? 11.2 : 14.2;
-      if (asphalt && baichengRamp(id)) continue;
+      const deck = coastalDeck(id, path);
+      const deckY = deckCenter(id);
+      if (asphalt && (baichengRamp(id) || yanwuRamp(id))) continue;
       bridge(c, w, deck, deckY, asphalt ? id : 0);
       asphalt?.add(id, w, deck, deckY);
     } else if (!graded.has(id) && id !== 151338217) street(c, id, w, path);
   asphalt?.finish(scene);
   if (asphalt) {
     baichengApproaches(scene);
+    yanwuApproaches(scene);
     baichengPortals(scene);
   }
   for (const [id, p] of map.fields) if (id === 1485932619 || id === 1485989280) track(c, p);
@@ -349,15 +350,17 @@ function waterfront(c: Campus) {
 }
 function shoreline(c: Campus) {
   for (let i = 0; i < 90; i++) {
-    const z = 361 + i * 2.58;
+    // The wooded fort sits beyond the bus yard. Leave its apron at
+    // street level, including the full radius of the foreground hills.
+    const z = 443 + i * 1.66;
     const x = 42 + 0.13 * (z - 361) + c.rnd() * 46;
-    const y = (17 + 22 * Math.sin(i * 0.036)) * Math.min(1, (z - 361) * 0.018);
+    const y = (17 + 22 * Math.sin(i * 0.036)) * Math.min(1, (z - 443) * 0.023);
     c.add(ridge, x, y * 0.26, z, 26, 1 + y * 0.72, 28, "#485636", i);
     c.add(canopy, x - 16, y * 0.83, z, 36, 24, 1, "#65704b", i);
   }
   // The coast curves away towards Hulishan, with granite boulders on the waterline.
   for (let i = 0; i < 92; i++) {
-    const z = 347 + i * 2.48,
+    const z = 428 + i * 1.6,
       x = 67 + c.rnd() * 52;
     c.add(ridge, x, -5, z, 12, 6 + c.rnd() * 12, 13, "#4e6335", i);
     c.add(canopy, x, 6, z, 28, 18 + c.rnd() * 15, 1, "#819763", i);

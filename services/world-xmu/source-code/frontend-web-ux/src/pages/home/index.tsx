@@ -314,6 +314,9 @@ function TravelMap() {
         aria-label="厦门大学与周边景点地图，点击传送"
       ></canvas>
       <div className="climbRoutes">
+        <button id="busOpen" aria-haspopup="dialog">
+          公交
+        </button>
         <button id="slopeOpen" aria-haspopup="dialog">
           坡度图
         </button>

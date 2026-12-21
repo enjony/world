@@ -1,3 +1,4 @@
+import { deckCenter, yanwuRamp, lookout } from "./yanwu-ramps";
 import { baichengRamp, openRampRail } from "./baicheng-ramps";
 import * as T from "three";
 import { Campus, disk, post, roof, round, ridge } from "./campus";
@@ -220,10 +221,17 @@ function waterfront(c: Campus) {
   const cap = new T.CylinderGeometry(1, 0.34, 1, 12);
   const ramps = !c.scene.userData.recordLot && typeof HTMLCanvasElement !== "undefined";
   for (const [id, w, raised, p] of map.roads) {
-    if (ramps && baichengRamp(id)) continue;
-    if (!raised || id === 152446094 || id === 152446096 || p[0]![0] > -350 || p[0]![1] < -300)
+    if (ramps && (baichengRamp(id) || yanwuRamp(id))) continue;
+    if (
+      !raised ||
+      lookout(id) ||
+      id === 152446094 ||
+      id === 152446096 ||
+      p[0]![0] > -350 ||
+      p[0]![1] < -300
+    )
       continue;
-    const y = id === 300926349 ? 11.2 : 14.2;
+    const y = deckCenter(id);
     segments(p, (x, z, len, a) => {
       c.place(x, z, a);
       for (const s of [-1, 1]) {
@@ -306,7 +314,18 @@ function waterfront(c: Campus) {
         const h = 6 + c.rnd() * 3;
         // The exposed retaining wall directly borders the north lanes.
         // Preserve the flanking trees and the palms across the boulevard.
-        if (id === 1329802045 && at.x > -197 && at.x < -130) continue;
+        if (id === 1329802045 && ((at.x > -197 && at.x < -114) || Math.abs(at.x - 44) < 13))
+          continue;
+        // Put the root and crown on the actual verge, above sea level.
+        // Leave the boarding apron and the exit of the bus yard open.
+        c.base = terrainHeight(at.x, at.z);
+        const yard = id === 1329802046 && at.x > 16 && at.x < 136;
+        if (yard) {
+          // Preserve the random stream used by the next palms.
+          for (let k = 0; k < 12; k++) c.rnd();
+          c.base = 0;
+          continue;
+        }
         if (!inGateApproach(at, 2)) tree(c, u, v, h, id === 1329802046);
         if (id === 1329802045)
           for (let j = 0; j < 4; j++) {
@@ -315,6 +334,7 @@ function waterfront(c: Campus) {
             if (!inGateApproach(c.project(x, z), 2.5))
               c.add(canopy, x, 1, z, 5, 2.5, 1, "#6d893e", j);
           }
+        c.base = 0;
       }
       if (markedLane(id, x)) {
         // The divided road below the kindergarten has three lanes each way.

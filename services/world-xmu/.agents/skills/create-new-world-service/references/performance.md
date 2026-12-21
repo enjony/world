@@ -9,7 +9,9 @@ bun run build --service world-xmu
 bun .agents/skills/create-new-world-service/scripts/bench.ts world-xmu all 3
 ```
 
-[本地脚本](../scripts/bench.ts)从 `dist/client` 的随机回环端口提供预压缩资源，退出即停。无需登录或访问线上 API。可把 `all` 换成 `desktop`、`cold` 或 `streaming`。最后一项只跑一次六个交互场景。Windows 未启用 Git 符号链接时把命令中的 `.agents/` 换成 `services/world-xmu/.agents/`。新服务先适配自己 `source-code/frontend-web-ux/tests/` 下的三个脚本、游戏标记、资源名和操作，再换服务名。失败时看原始断言、瀑布图与最长帧。
+[本地脚本](../scripts/bench.ts)在随机回环端口提供预压缩资源，退出即停。无需登录或访问线上 API。把 `all` 换成 `desktop`、`cold` 或 `streaming` 可单测，最后一项每版只跑一次。Windows 未启用 Git 符号链接时把 `.agents/` 换成 `services/world-xmu/.agents/`。新服务先适配自己 `source-code/frontend-web-ux/tests/` 下的三个脚本、标记、资源和操作。
+
+怀疑回退时，在命令末尾加上同服务上一版的静态目录，如 `../previous/dist/client`。两版用相同测试，逐轮交换先后顺序。表中保留失败数据，任一版失败都返回非零。设 `WORLD_BENCH_VERBOSE=1` 可看原始数据。两版同时变慢时，先查本机 GPU 占用，再按网络瀑布和最慢帧时间分清入口、校区切换和新模型首次绘制。
 
 | 现有测试 | 怎样判定，阈值以当前测试为准 |
 | --- | --- |
@@ -28,5 +30,6 @@ bun .agents/skills/create-new-world-service/scripts/bench.ts world-xmu all 3
 - **下载完仍不能玩。** 录制主线程的解码、几何创建、编译、首帧上传。按 `development-automation/{split-campus,starting-ground}.ts` 把真实入口、主角、首段地面与碰撞一起切出。`home/{main,stream-campus,daylight}.ts` 在首帧与输入就绪后加载远区、高清材质、地标、图鉴和按需地图。提前准备读档或直达目标，过界前保证碰撞可用。逐字节验证还原，版本化二进制。不要通过提前打点、空画布或隐藏控制掩盖延迟。
 - **开车或切鸟瞰卡顿。** 锁定机位、焦距和实际绘制尺寸。多遍渲染时临时将 Three.js 的 `renderer.info.autoReset` 设为 `false`，每帧开始手动重置，合成后读 `render.calls` 和 `triangles`。诊断结束恢复设置。只在本地单独关闭阴影对照，分清主画面与投影成本。静止帧和高速行驶分别测，三角形降幅不能直接换算为帧率提升。
 - **绘制调用少、三角形仍多。** 按视锥内的几何类型和距离统计面数乘实例数。参照 `home/distance-detail.ts` 按最近边界、分辨率和焦距简化窗框、栏杆与草丛。拉开切换距离防闪烁，保留原碰撞和屋顶索引。参照 `home/actors.ts` 保持远处人群的姿态与颜色，省去小物件的多次投影。`home/desktop.ts` 保留实时近影，远影错帧更新，转向、传送、光源或场景变化时刷新。对照近景、长焦、鸟瞰、行驶 P95 和 `distance-detail.test.ts`。
+- **移动和跟随镜头占用主线程。** 若 CPU 采样指向 `Game.collides`，参考 `home/obstacle-grid.ts` 按区域筛选静态物体，再保留原有的高度、轮廓与水面判定。整区替换、追加站台和行驶车辆分别处理。用相同坐标与半径对照全表扫描，核对结果和耗时，跑 `obstacle-grid.test.ts`。
 - **手机过热或卡死。** `frontend-web-ux/src/shared/quality.ts` 区分手机、伪装桌面的 iPad 和触控电脑，控制像素、阴影和材质。`home/aerial-forest.ts` 可参考低成本树冠。iOS 卡在贴图时单独计时 `texSubImage2D`，比较直接上传画布与像素数组，检查上下文丢失与恢复。两档保留相同地面、碰撞和可达性。
 - **请求多或 VM 忙。** 对齐网络发起者、访问日志和 CPU 时间窗。静态入口由 Nginx 发送，Bun 只处理 API。`home/persistence.ts` 用服务专属版本键、本地校验、变化检测与多标签冲突保护。禁止常规启动、移动和退出自动访问 `/api/save`。旧档按玩家选择导入，校验失败、配额不足时提示并保护旧值。运行 `persistence.e2e.ts` 检查重开、离线和冲突，勿上传存档到统计系统。

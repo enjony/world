@@ -1,3 +1,4 @@
+import { shuttleLots } from "./transit-lots";
 import { map, distanceToSegment, inside, type Pair } from "./geography";
 import { eastPaths } from "./east-plan";
 import { artsApproach } from "./haibin-plan";
@@ -16,8 +17,18 @@ export const surfaceRoads: typeof map.roads = [
   artsApproach,
   ...eastPaths.map((p, i): (typeof map.roads)[number] => [-201 - i, 7.5, 0, p]),
 ];
+// Depot hardstanding is not an additional campus road in the slope survey.
+export const paving: typeof map.roads = [
+  ...surfaceRoads,
+  ...shuttleLots.map((path, i): (typeof map.roads)[number] => [
+    -401 - i,
+    i === 0 ? 9 : 7.2,
+    0,
+    path,
+  ]),
+];
 
-for (const [id, width, bridge, path] of surfaceRoads) {
+for (const [id, width, bridge, path] of paving) {
   if (bridge) continue;
   const margin = width / 2 + 3;
   for (let i = 1; i < path.length; i++) {

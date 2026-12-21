@@ -1,6 +1,6 @@
 import * as T from "three";
 import { map, type Outline } from "./geography";
-import { surfaceRoads } from "./paving";
+import { paving } from "./paving";
 import { gridHeights, grid } from "./heightmap";
 
 // One pixel per two metres. This stays on the GPU, independent of the HUD.
@@ -39,7 +39,7 @@ function plantingMask(scene: T.Scene) {
       path(island);
       ctx.fill();
     }
-  for (const [, width, bridge, road] of surfaceRoads) {
+  for (const [, width, bridge, road] of paving) {
     if (bridge) continue;
     path(road);
     ctx.lineWidth = width + 2.3;
@@ -49,6 +49,19 @@ function plantingMask(scene: T.Scene) {
   texture.flipY = false;
   texture.generateMipmaps = false;
   texture.minFilter = T.LinearFilter;
+  // Stop furniture may arrive after the first upload. Add its footprint
+  // to the same mask in a single pass, without rebuilding the lawn.
+  scene.userData.clearGrass = (footprints: Outline[]) => {
+    ctx.fillStyle = "#000";
+    ctx.lineWidth = 2.4;
+    for (const ring of footprints) {
+      path(ring);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    texture.needsUpdate = true;
+  };
   return texture;
 }
 

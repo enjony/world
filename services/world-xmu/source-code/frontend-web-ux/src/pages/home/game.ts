@@ -1,4 +1,5 @@
 import type { BaichengWalk } from "./baicheng-walk";
+import { nearbyObstacles } from "./obstacle-grid";
 import { stairSurface } from "./hillside-steps";
 import { kindergartenSurface, onEntranceSteps } from "./kindergarten-steps";
 import { pathHeight, trailLevels } from "./reservoir-path";
@@ -127,7 +128,10 @@ export class Game {
   relocations = 0;
   private arrivalView = false;
   visited = new Set<number>();
+  // Append static footprints or replace the array when swapping districts.
   obstacles: Obstacle[] = [];
+  kerbHeight?: (x: number, z: number) => number | undefined;
+  busAt?: (x: number, z: number, r: number, height: number) => boolean;
   // During streaming the player may turn, climb and retreat even if the
   // next road is not loaded yet. No restriction after the district swap.
   canTravel?: (p: Point) => boolean;
@@ -161,7 +165,7 @@ export class Game {
       const deck = this.footbridge?.deck(x, z);
       if (deck) return deck.y;
     }
-    return this.underground ? tunnelFloor : groundLevel(x, z);
+    return this.underground ? tunnelFloor : (this.kerbHeight?.(x, z) ?? groundLevel(x, z));
   }
   get canEnter() {
     if (
@@ -201,6 +205,7 @@ export class Game {
     return this.collides(x, z, r, height, false);
   }
   private collides(x: number, z: number, r: number, height: number, allowWater: boolean) {
+    if (this.busAt?.(x, z, r, height)) return true;
     if (height === 0) {
       if (this.footbridge?.obstructs(x, z, r)) return true;
       if (this.driving && onEntranceSteps(x, z, r)) return true;
@@ -214,7 +219,7 @@ export class Game {
       )
         return true;
     }
-    return this.obstacles.some((b) => {
+    return nearbyObstacles(this.obstacles, x, z, r).some((b) => {
       if (b.height <= height || Math.abs(x - b.x) > b.w / 2 + r || Math.abs(z - b.z) > b.d / 2 + r)
         return false;
       // Only the two lake polygons created by ground() are traversable.
@@ -581,7 +586,7 @@ export class Game {
       groundLevel(x, z) - land,
       this.touchesCar(x, z) ? 1.6 : 0,
     );
-    for (const b of this.obstacles) {
+    for (const b of nearbyObstacles(this.obstacles, x, z, 0.86)) {
       if (
         b.height <= top ||
         Math.abs(x - b.x) > b.w / 2 + 0.86 ||

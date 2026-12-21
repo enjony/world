@@ -25,6 +25,10 @@ STRIDE = COLS + 1
 X, Z = np.meshgrid(X0 + STEP * np.arange(STRIDE), Z0 + STEP * np.arange(ROWS + 1))
 LON, LAT = [a + b / c for a, b, c in zip(CAMPUS["origin"], (X, Z), CAMPUS["scale"])]
 REAL_ROADS = CAMPUS["roads"]
+# Height anchors along the upper Haibin road use chainages on the original
+# survey. Extra bend vertices for the game must not move those observations.
+_base = SERVICE / "source-code/frontend-web-ux/src/pages/home/siming.json"
+HAIBIN_PROFILE = next(p for i, _, _, p in json.loads(_base.read_text())["roads"] if i == 129281220)
 ROADS = [
     *REAL_ROADS,
     *SITES["gatePaths"],
@@ -205,7 +209,7 @@ def profiles():
         ),
         (road[151338211], [(0, 6.9), (12, 7.6), (30, 9.1)]),
         (
-            road[129281220][:21],
+            HAIBIN_PROFILE[:21],
             [
                 (0, 17.6),
                 (30, 17.45),

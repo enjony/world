@@ -1205,6 +1205,7 @@ body.mobile #actions.travel #enter:not([hidden]) {
   }
 }
 
+.climbRoutes #busOpen,
 .climbRoutes #slopeOpen {
   flex: 0 0 auto;
   padding-inline: clamp(7px, 1.5vw, 14px);

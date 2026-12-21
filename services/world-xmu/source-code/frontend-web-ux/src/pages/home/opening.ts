@@ -52,8 +52,15 @@ export function street(c: Campus, id: number, w: number, p: Outline) {
           const moved = id === 151338226 && Math.hypot(at.x + 987.92, at.z + 220.89) < 8;
           // Keep the tree on the verge, outside the junction with 151338203.
           const junction = id === 167145465 && Math.hypot(at.x + 378.56, at.z + 37.35) < 1;
+          // The first tree after each of these two junctions stands in the
+          // turning lane of the lake road or of the upper Baicheng road.
+          const fork =
+            (id === 167145464 && Math.hypot(at.x + 1024, at.z + 648) < 12) ||
+            (id === 167145465 &&
+              (Math.hypot(at.x + 467.65, at.z + 374.59) < 1 ||
+                Math.hypot(at.x + 286.55, at.z - 71.14) < 1));
           c.tree(
-            px + (junction ? -7 : byChengfeng ? 5 : moved ? 8 : 0),
+            px + (fork ? 6 : junction ? -7 : byChengfeng ? 5 : moved ? 8 : 0),
             pz,
             id !== 167145464 && i % 3 !== 1,
             1.46,
