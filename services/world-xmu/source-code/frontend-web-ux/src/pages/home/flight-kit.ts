@@ -224,14 +224,8 @@ export function flightKit(parent: T.Group, straps: Harness) {
     for (const [i, strap] of straps.entries()) {
       const side = i ? 1 : -1;
       riser.set(side * (0.15 + q * 0.19), 1.34 + 0.55 * q, 0.33 * (1 - q) - 0.08 * q);
-      if (g.biking || g.boating) {
-        // The rescue bridle loads the chassis while the rider holds the bars.
-        cord(end.set(side * 0.25, 0.87, 0.61), riser, 0.022, ocean);
-        cord(end.set(side * 0.22, 0.84, -0.52), riser, 0.017, orange);
-      } else {
-        cord(strap.shoulder, riser, 0.022, ocean);
-        cord(strap.grip, riser, 0.012, orange);
-      }
+      cord(strap.shoulder, riser, 0.022, ocean);
+      cord(strap.grip, riser, 0.012, orange);
       for (const a of anchors) {
         if (a.side !== side) continue;
         end.fromBufferAttribute(position, a.vertex).applyMatrix4(fabric.matrix);
@@ -271,7 +265,7 @@ export function flightKit(parent: T.Group, straps: Harness) {
     if (boost && !active) onset = t;
     active = boost;
     const q = (t - onset) / 0.59;
-    ripple.visible = q <= 1 && !g.firstPerson;
+    ripple.visible = q <= 1 && !g.firstPerson && !g.falling && !g.canopy;
     if (!ripple.visible) return;
     ripple.position.set(0, g.flying ? 0.7 : 0.19, q * 1.6);
     for (const [j, ring] of rings.entries()) {

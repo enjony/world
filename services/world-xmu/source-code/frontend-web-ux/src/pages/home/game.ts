@@ -71,6 +71,9 @@ export class Game {
   }
   private boatY?: number;
   private fallSpeed?: number;
+  private resumeWing = false;
+  // Radians about the pilot's local right axis, independent of camera pitch.
+  flightTilt = 0;
   get boating() {
     return this.boatY !== undefined;
   }
@@ -267,6 +270,8 @@ export class Game {
   }
   private cancelFlight(pack = false) {
     this.flightY = undefined;
+    this.resumeWing = false;
+    this.flightTilt = 0;
     this.fallSpeed = undefined;
     this.firstPerson = false;
     this.launchTarget = 0;
@@ -282,6 +287,8 @@ export class Game {
       // Re-engage only the original powered vehicle. Accelerate smoothly even
       // when a last-second go-around begins below normal flight clearance.
       this.fallSpeed = this.approachPoint = undefined;
+      this.biking = this.resumeWing;
+      this.resumeWing = false;
       this.inflation = 0;
       const floor = this.airFloor(this.player.x, this.player.z);
       if (this.height < floor) {
@@ -308,6 +315,24 @@ export class Game {
         this.relocations++;
         return "已取消起飞";
       }
+      // Carry a little forward momentum into a clear, level approach. Keep
+      // stationary drops exact, especially on narrow docks and beside water.
+      if (!offset && this.speed > 1 && dockHeight(target.x, target.z) === undefined) {
+        const y = groundLevel(target.x, target.z);
+        const run = Math.min(5, this.speed * 0.18, (this.height - y - 2) * 0.23);
+        for (let d = 0.4; d <= run; d += 0.4) {
+          const x = this.player.x + Math.sin(this.player.yaw) * d;
+          const z = this.player.z - Math.cos(this.player.yaw) * d;
+          if (
+            Math.abs(groundLevel(x, z) - y) > 0.2 ||
+            !this.clearLanding(x, z, this.view, true, true) ||
+            this.airFloor(x, z) > this.height - 0.5
+          )
+            break;
+          target.x = x;
+          target.z = z;
+        }
+      }
       this.beginLanding(target);
       return offset > 1 ? "滑翔至附近空地降落" : "正在滑翔降落";
     }
@@ -329,6 +354,8 @@ export class Game {
     // Reveal the opening canopy even when the pilot was in the cockpit.
     // The camera eases back, and the perspective button remains available.
     this.firstPerson = false;
+    this.resumeWing = this.biking;
+    this.biking = false;
     this.launchSpeed = undefined;
     this.launchTarget = this.speed = this.fallSpeed = this.inflation = 0;
     this.approachPoint = target;
@@ -364,7 +391,7 @@ export class Game {
     let gap = this.touchdownClearance;
     if (target && offset > 0.001) {
       // Brake laterally before the final approach. Clear roofs at flying
-      // height so neither the jetpack nor a folding bike cuts through them.
+      // height before bringing the suspended pilot down.
       this.speed = approach(this.speed, Math.min(16, Math.sqrt(32 * offset)), 18 * dt);
       const fraction = Math.min(1, (dt * this.speed) / offset);
       const x = p.x + (target.x - p.x) * fraction;
@@ -404,9 +431,8 @@ export class Game {
       this.fallSpeed = 0;
       return -1;
     }
-    this.cancelFlight(true);
+    this.cancelFlight(water === undefined);
     if (water !== undefined) {
-      this.biking = false;
       this.boatY = water;
     }
     this.onOverpass = !!target && inPassage(p.x, p.z) && Math.abs(p.x - 187) < 8;
@@ -540,6 +566,7 @@ export class Game {
       ...(this.outfit ? { outfit: this.outfit } : {}),
       ...(this.daylight ? { daylight: this.daylight } : {}),
       ...(this.biking ? { biking: true } : {}),
+      ...(this.falling && this.resumeWing ? { resumeWing: true } : {}),
       ...(this.firstPerson ? { firstPerson: true } : {}),
       ...(this.boating ? { boating: true } : {}),
       ...(this.falling ? { fallSpeed: this.fallSpeed, canopyProgress: this.inflation } : {}),
@@ -610,7 +637,11 @@ export class Game {
     }
     this.player = { ...saved.player };
     this.boatY = saved.boating ? surface : undefined;
-    this.biking = !!saved.biking && (!insideTunnel || saved.flightY !== undefined);
+    // Older saves kept the motorcycle equipped throughout the descent.
+    this.biking =
+      !!saved.biking &&
+      saved.fallSpeed === undefined &&
+      (!insideTunnel || saved.flightY !== undefined);
     this.firstPerson = !!saved.firstPerson;
     this.outfit = saved.outfit ?? 0;
     this.daylight = saved.daylight ?? 0;
@@ -640,6 +671,7 @@ export class Game {
       if (land || water !== undefined) {
         this.approachPoint = land;
         this.fallSpeed = saved.fallSpeed;
+        this.resumeWing = !!(saved.resumeWing || saved.biking);
       }
       if (starting) this.launchSpeed = 0;
       this.launchTarget = saved.launchTarget ?? (starting ? floor + 16 : 0);
@@ -684,8 +716,20 @@ export class Game {
         this.pitch = approach(this.pitch, this.biking || this.boating ? 0.16 : 0.025, dt * 0.65);
     }
     if (this.tram.active) return this.tram.tick(this, dt);
-    if (this.falling) return this.descend(dt);
-    if (this.flying) return this.fly(dt, lateral, forward, sprint, lift);
+    if (this.flying) {
+      const y = this.height;
+      const stamp = this.falling ? this.descend(dt) : this.fly(dt, lateral, forward, sprint, lift);
+      if (this.flying && dt > 0) {
+        // Measure actual vertical motion so the nose levels off at a ceiling
+        // or over a roof even with the climb or descent control still held.
+        const climb = (this.height - y) / dt;
+        const target = this.falling
+          ? -0.085 * this.canopy * Math.min(1, this.touchdownClearance / 3)
+          : 0.21 * Math.tanh(climb / 15);
+        this.flightTilt += (target - this.flightTilt) * (1 - Math.exp(-6.5 * dt));
+      }
+      return stamp;
+    }
     this.resumeView(dt);
     const actor = this.subject;
     let heading = actor.yaw;
@@ -765,6 +809,7 @@ export class Game {
       const water = this.underground ? undefined : waterHeight(actor.x, actor.z);
       if (this.boatY !== water) {
         this.boatY = water;
+        this.inflation = 0;
         this.biking = this.firstPerson = false;
         this.pitch = water !== undefined ? 0.16 : 0.025;
         this.stride = 0;

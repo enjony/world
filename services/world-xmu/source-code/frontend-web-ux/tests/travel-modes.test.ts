@@ -5,7 +5,7 @@ import { tramStops } from "../src/pages/home/tram-ride";
 function advance(g: Game, seconds: number, forward = 0, boost = false, lift = 0) {
   for (let t = 0; t < seconds * 60; t++) g.tick(1 / 60, 0, forward, boost, false, lift);
 }
-test("bike boosts, unfolds wings, restores in flight, lands as a bike or a boat", () => {
+test("bike boosts, unfolds wings, restores in flight, dismounts before landing on foot or water", () => {
   const g = new Game();
   g.outfit = 1;
   g.daylight = 2;
@@ -26,16 +26,22 @@ test("bike boosts, unfolds wings, restores in flight, lands as a bike or a boat"
   h.restore(state);
   expect(h.snapshot()).toEqual(state);
   h.toggleFlight();
-  expect(h.biking && h.falling).toBe(true);
+  expect(h.falling).toBe(true);
+  expect(h.biking || h.boating || h.firstPerson).toBe(false);
+  expect(h.toggleBike()).toContain("重新腾云");
   advance(h, 1);
   expect(h.canopy).toBe(1);
   advance(h, 4);
-  expect(h.biking && !h.flying).toBe(true);
+  expect(h.biking || h.flying).toBe(false);
+  h.toggleBike();
+  expect(h.biking).toBe(true);
   h.toggleFlight();
   advance(h, 1);
   Object.assign(h.player, { x: -1344, z: 540 });
   h.toggleFlight();
-  advance(h, 5);
+  advance(h, 0.8);
+  expect(h.falling && !h.biking && !h.boating).toBe(true);
+  advance(h, 4.2);
   expect([h.boating, h.flying, h.biking, h.firstPerson]).toEqual([true, false, false, false]);
   h.toggleFlight();
   expect(h.flying && !h.boating).toBe(true);

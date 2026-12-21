@@ -67,11 +67,25 @@ for (const mode of ["jet", "wing"]) {
     restored.restore(saved);
     expect(restored.snapshot()).toEqual(saved);
     expect(restored.canopy).toBeCloseTo(g.canopy);
-    expect(restored.biking).toBe(mode === "wing");
+    expect(restored.biking).toBe(false);
     expect(restored.toggleBike()).toContain("重新腾云");
+    expect(saved.biking).toBeUndefined();
+    expect(saved.resumeWing).toBe(mode === "wing" ? true : undefined);
     const old = new Game();
-    old.restore({ ...saved, canopyProgress: undefined });
+    const legacy = {
+      ...saved,
+      canopyProgress: undefined,
+      resumeWing: undefined,
+      biking: mode === "wing",
+    };
+    expect(isSaveData(legacy)).toBe(true);
+    old.restore(legacy);
+    expect(old.biking).toBe(false);
     expect(old.falling && old.canopy === 1).toBe(true);
+    old.toggleFlight();
+    expect(old.biking).toBe(mode === "wing");
+    expect(isSaveData({ ...saved, resumeWing: true, biking: true })).toBe(false);
+    expect(isSaveData({ ...hovered.snapshot(), resumeWing: true })).toBe(false);
     for (const v of [-0.01, 1.1, Infinity, NaN])
       expect(isSaveData({ ...saved, canopyProgress: v })).toBe(false);
     expect(isSaveData({ ...hovered.snapshot(), canopyProgress: 1 })).toBe(false);
@@ -92,7 +106,7 @@ for (const mode of ["jet", "wing"]) {
     expect(peak).toBeLessThan(8);
     expect(frames).toBeGreaterThan(150);
     expect(restored.flying).toBe(false);
-    expect(restored.biking).toBe(mode === "wing");
+    expect(restored.biking).toBe(false);
     expect(restored.height).toBe(y);
     expect(restored.canopy).toBe(1);
     advance(restored, 0.38);
@@ -263,4 +277,61 @@ test("car, tunnel, map and reset transitions leave only one active travel mode",
   g.toggleFlight();
   g.reset();
   expect(g.flying).toBe(false);
+});
+
+for (const wing of [false, true]) {
+  test(
+    (wing ? "wing" : "jet") + " tilts smoothly with actual climb rate, flares and levels out",
+    () => {
+      const g = new Game();
+      if (wing) g.toggleBike();
+      g.toggleFlight();
+      advance(g, 0.5);
+      expect(g.flightTilt).toBeGreaterThan(0.08);
+      expect(g.flightTilt).toBeLessThan(0.22);
+      advance(g, 2);
+      expect(Math.abs(g.flightTilt)).toBeLessThan(0.001);
+      const camera = g.pitch;
+      advance(g, 1, 0, 1);
+      expect(g.flightTilt).toBeGreaterThan(0.15);
+      advance(g, 1 / 60, 0, -1);
+      expect(g.flightTilt).toBeGreaterThan(0.12);
+      advance(g, 0.48, 0, -1);
+      expect(g.flightTilt).toBeLessThan(-0.14);
+      expect(g.pitch).toBe(camera);
+      g.toggleFlight();
+      advance(g, 1);
+      expect(g.falling).toBe(true);
+      expect(g.flightTilt).toBeLessThan(-0.05);
+      expect(g.biking || g.boating).toBe(false);
+      for (let i = 0; i < 1000 && g.touchdownClearance > 0.16 && g.flying; i++) advance(g, 1 / 60);
+      expect(Math.abs(g.flightTilt)).toBeLessThan(0.025);
+      advance(g, 1);
+      expect(g.flightTilt).toBe(0);
+      expect(g.biking || g.flying).toBe(false);
+      g.toggleFlight();
+      advance(g, 0.4);
+      g.reset();
+      expect(g.flightTilt).toBe(0);
+    },
+  );
+}
+
+test("a moving pilot glides a short distance and uses a clear landing spot even after reload", () => {
+  const g = new Game();
+  g.toggleFlight();
+  advance(g, 2);
+  advance(g, 0.025, 1);
+  const p = { ...g.player };
+  g.toggleFlight();
+  const s = g.snapshot();
+  expect(s.approachPoint).toBeDefined();
+  expect(distance(s.approachPoint!, p)).toBeGreaterThan(0.3);
+  expect(distance(s.approachPoint!, p)).toBeLessThanOrEqual(5);
+  const h = new Game();
+  h.restore(s);
+  advance(h, 7);
+  expect(h.flying).toBe(false);
+  expect(distance(s.approachPoint!, h.player)).toBeCloseTo(0);
+  expect(h.solid(h.player.x, h.player.z, 0.34)).toBe(false);
 });

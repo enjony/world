@@ -89,8 +89,15 @@ test("出生点冲刺、摩托加速与仪表、展开飞翼、换装和时段�
   await expect(world).toHaveAttribute("data-canopy", "landing");
   expect(await page.evaluate(() => window.game.height)).toBeGreaterThan(altitude - 14);
   await page.screenshot({ path: info.outputPath("wing-landing.jpg"), quality: 94 });
-  await expect(world).toHaveAttribute("data-travel", "bike", { timeout: 25000 });
+  await expect(world).toHaveAttribute("data-pose", "Drop");
+  await expect(page.locator("#bike")).toBeHidden();
+  await k.press("b");
+  expect(await page.evaluate(() => window.game.biking || window.game.boating)).toBe(false);
+  await expect(world).toHaveAttribute("data-travel", "walk", { timeout: 25000 });
   await expect(world).toHaveAttribute("data-canopy", "closed");
+  await expect(world).toHaveAttribute("data-pose", "Idle");
+  await k.press("b");
+  await expect(world).toHaveAttribute("data-travel", "bike");
   await k.press("b");
   await expect(world).toHaveAttribute("data-travel", "walk");
 });

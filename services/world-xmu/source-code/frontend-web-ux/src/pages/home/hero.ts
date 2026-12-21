@@ -78,7 +78,7 @@ function harness(hero: T.Group, root: T.Group) {
   }
   let lean = 0;
   function pose(g: Game, dt: number) {
-    const q = g.biking || g.boating ? 0 : g.canopy;
+    const q = g.canopy;
     lean = T.MathUtils.damp(lean, g.flying ? Math.min(0.18, g.speed * 0.006) : 0, 4.5, dt);
     const flare = g.falling ? 1 - T.MathUtils.smoothstep(g.touchdownClearance, 0, 3.2) : 0;
     // As the wing bites, the pilot swings forward under the shoulder straps.
@@ -221,20 +221,19 @@ export async function protagonist(scene: T.Scene) {
       return;
     }
     const wings = g.biking;
-    const pose =
-      g.falling && !wings
-        ? "Drop"
-        : g.boating
-          ? "Surf"
-          : wings
-            ? "Bike"
-            : g.flying
-              ? g.speed > 3
-                ? "Glide"
-                : "Hover"
-              : g.stride && g.speed > 0.1
-                ? "Run"
-                : "Idle";
+    const pose = g.falling
+      ? "Drop"
+      : g.boating
+        ? "Surf"
+        : wings
+          ? "Bike"
+          : g.flying
+            ? g.speed > 3
+              ? "Glide"
+              : "Hover"
+            : g.stride && g.speed > 0.1
+              ? "Run"
+              : "Idle";
     const action = clips.get(pose)!;
     if (current !== action) {
       current?.fadeOut(0.18);
@@ -287,7 +286,14 @@ export async function protagonist(scene: T.Scene) {
               : 0.022),
       g.player.z,
     );
-    root.rotation.y = -g.player.yaw;
+    // Rotate the whole assembly about the rider's hips. Keep the optical
+    // axis level in the cockpit and the lines attached throughout the flare.
+    const tilt = g.flightTilt * (seatedView ? 0.35 : 1);
+    root.rotation.set(tilt, -g.player.yaw, 0, "YXZ");
+    const shift = 0.96 * Math.sin(tilt);
+    root.position.x += Math.sin(g.player.yaw) * shift;
+    root.position.z -= Math.cos(g.player.yaw) * shift;
+    root.position.y += 0.96 * (1 - Math.cos(tilt));
     rig.pose(g, dt);
     effects(g, t, dt);
     const phase = !g.canopy

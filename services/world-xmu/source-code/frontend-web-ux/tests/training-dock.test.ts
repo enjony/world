@@ -209,7 +209,7 @@ test("a saved glide over the moored boats still touches down on the same clear d
   const rider = world();
   rider.restore({ ...saved, biking: true });
   move(rider, 480);
-  expect(rider.biking && !rider.flying && !rider.boating).toBe(true);
+  expect(rider.biking || rider.flying || rider.boating).toBe(false);
   expect(rider.height).toBeCloseTo(surface + 0.27, 5);
   move(g, 480);
   move(resumed, 480);
