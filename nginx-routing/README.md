@@ -9,15 +9,15 @@ Nginx redirects HTTP to HTTPS except for ACME challenges. The site proxies reque
 A push to GitHub updates source. Release activation is a separate operation. Use a disposable clean checkout on the prepared VM and a non-root build user with administrative permission for activation. Supply authenticated read-only Git access to the private repository. The command below builds only World XMU.
 
 ```sh
-git clone --filter=blob:none --sparse https://github.com/leikunx/world.git world-release
+git clone --filter=blob:none --no-checkout https://github.com/leikunx/world.git world-release
 cd world-release
 git sparse-checkout set deployment nginx-routing services-libraries \
-  services/world-xmu/source-code services/world-xmu/data/osm services/world-xmu/not-code
+  services/world-xmu/source-code services/world-xmu/data services/world-xmu/not-code
 git checkout --detach "$REVIEWED_COMMIT"
 bash deployment/scripts/deploy-production.sh "$REVIEWED_COMMIT"
 ```
 
-Use the full reviewed commit ID. The script installs frozen dependencies, verifies the build and stages a revision under `/srv/world/releases/world-xmu/`. It switches the `/srv/world/services/world-xmu` symlink, checks Nginx and the service and reloads routing. Failed activation restores earlier routing and the previous release if present. The VM needs no ongoing GitHub access to serve a release.
+Use the full reviewed commit ID. Include the survey data alongside OpenStreetMap data because the game imports campus footprints from both. The script installs frozen dependencies, verifies the build and stages a revision under `/srv/world/releases/world-xmu/`. It switches the `/srv/world/services/world-xmu` symlink, checks Nginx and the service and reloads routing. Failed activation restores earlier routing and the previous release if present. The VM needs no ongoing GitHub access to serve a release.
 
 ## Verify
 
