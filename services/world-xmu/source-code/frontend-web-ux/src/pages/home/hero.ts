@@ -29,39 +29,89 @@ const sets: Record<string, number>[] = [
   },
 ];
 
-function jet(socket: T.Object3D) {
-  const tail = new T.Group();
-  const plume = new T.CylinderGeometry(0.038, 0.003, 1, 14, 5, true);
-  plume.translate(0, -0.5, 0);
-  const a = plume.getAttribute("position"),
-    c = [];
-  for (let j = 0; j < a.count; j++) {
-    const fade = Math.pow(1 + a.getY(j), 1.35);
-    c.push(0.17 * fade, 0.89 * fade, fade);
-  }
-  plume.setAttribute("color", new T.Float32BufferAttribute(c, 3));
-  for (const [size, opacity] of [
-    [2.65, 0.26],
-    [1.55, 0.61],
-    [0.85, 1],
-  ] as const) {
-    const mesh = new T.Mesh(
-      plume,
-      new T.MeshBasicMaterial({
-        blending: T.AdditiveBlending,
-        vertexColors: true,
-        transparent: true,
-        opacity,
-        depthWrite: false,
-        side: T.DoubleSide,
-      }),
+// Aim both arms in the chest's local frame, preserving the original bone roll.
+// The avatar faces +Z before the game's half turn, so its left arm is at +X.
+function harness(hero: T.Group, root: T.Group) {
+  const up = new T.Vector3(0, 1, 0);
+  const aim = (rest: T.Quaternion, target: T.Vector3) =>
+    new T.Quaternion()
+      .setFromUnitVectors(up.clone().applyQuaternion(rest).normalize(), target.normalize())
+      .multiply(rest);
+  const straps = ["L", "R"].map((side, i) => {
+    const sign = i ? -1 : 1;
+    const upper = hero.getObjectByName("UpperArm_" + side)!;
+    const lower = hero.getObjectByName("Forearm_" + side)!;
+    const hand = hero.getObjectByName("Hand_" + side)!;
+    const top = aim(upper.quaternion, new T.Vector3(sign * 0.235, 0.084, 0.12));
+    const bottom = aim(
+      lower.quaternion,
+      new T.Vector3(-sign * 0.08, 0.193, 0.082).applyQuaternion(top.clone().invert()),
     );
-    mesh.scale.set(size, 1 / Math.sqrt(size), size);
-    tail.add(mesh);
+    const leg = ["Thigh_", "Shin_", "Boot_"].map((name) => {
+      const bone = hero.getObjectByName(name + side)!;
+      return { bone, rest: bone.quaternion.clone() };
+    });
+    return {
+      upper,
+      lower,
+      hand,
+      top,
+      bottom,
+      leg,
+      shoulder: new T.Vector3(),
+      grip: new T.Vector3(),
+    };
+  });
+  const inverse = new T.Matrix4(),
+    xAxis = new T.Vector3(1, 0, 0);
+  const bend = new T.Quaternion();
+  // AnimationMixer only writes tracks whose sampled value changed. Remove last
+  // frame's procedural offsets before it evaluates constant elbow and leg tracks.
+  const joints = straps
+    .flatMap((s) => [s.upper, s.lower, ...s.leg.map((j) => j.bone)])
+    .map((bone) => ({ bone, base: bone.quaternion.clone() }));
+  let adjusted = false;
+  function reset() {
+    if (!adjusted) return;
+    for (const { bone, base } of joints) bone.quaternion.copy(base);
+    adjusted = false;
   }
-  socket.add(tail);
-  return tail;
+  let lean = 0;
+  function pose(g: Game, dt: number) {
+    const q = g.canopy;
+    lean = T.MathUtils.damp(lean, g.flying ? Math.min(0.18, g.speed * 0.006) : 0, 4.5, dt);
+    hero.rotation.x = lean * q;
+    hero.position.z = 1.3 * Math.sin(hero.rotation.x);
+    const compress = !g.flying && q ? Math.sin(q * Math.PI) * 0.38 : 0;
+    hero.position.y = -0.83 * (1 - Math.cos(compress));
+    if (!q) return;
+    for (const { bone, base } of joints) base.copy(bone.quaternion);
+    adjusted = true;
+    const hold = T.MathUtils.smoothstep(q, 0.08, 0.84);
+    const feet =
+      g.groundedLaunch || !g.flying ? 1 : 1 - T.MathUtils.smoothstep(g.touchdownClearance, 0, 2.2);
+    for (const s of straps) {
+      s.upper.quaternion.slerp(s.top, hold);
+      s.lower.quaternion.slerp(s.bottom, hold);
+      if (feet > 0) {
+        for (const [i, joint] of s.leg.entries()) {
+          bend.setFromAxisAngle(xAxis, compress * (i === 1 ? 2 : -1));
+          joint.bone.quaternion.slerp(joint.rest, feet).premultiply(bend);
+        }
+      }
+    }
+    // Read both endpoints after the animation mixer and the arm adjustments.
+    hero.updateWorldMatrix(true, true);
+    inverse.copy(root.matrixWorld).invert();
+    for (const s of straps) {
+      s.shoulder.setFromMatrixPosition(s.upper.matrixWorld).applyMatrix4(inverse);
+      s.shoulder.z += 0.055;
+      s.grip.set(0, 0.055, 0).applyMatrix4(s.hand.matrixWorld).applyMatrix4(inverse);
+    }
+  }
+  return { straps, pose, reset };
 }
+
 function on(parent: T.Group) {
   const child = new T.Group();
   parent.add(child);
@@ -99,7 +149,8 @@ export async function protagonist(scene: T.Scene) {
     shadow = on(root);
   const instruments = cockpit(bike),
     armViews: ReturnType<typeof armView>[] = [];
-  const effects = flightKit(root);
+  const rig = harness(hero, root);
+  const effects = flightKit(root, rig.straps);
   const ride = moto(bike),
     skim = surf(boat);
   contact(shadow, 1.23, 0.92);
@@ -113,7 +164,6 @@ export async function protagonist(scene: T.Scene) {
       cloth.set(mat, mat.color.clone());
     }
   });
-  const plumes = ["Jet_L", "Jet_R"].map((n) => jet(hero.getObjectByName(n)!));
   const mixer = new T.AnimationMixer(hero);
   const clips = new Map(asset.animations.map((c) => [c.name, mixer.clipAction(c)]));
   for (const name of ["Bike", "Surf", "Run", "Hover", "Idle", "Glide", "Drop"])
@@ -129,7 +179,6 @@ export async function protagonist(scene: T.Scene) {
     prev = t;
     root.visible = !photo && !g.driving && !g.tram.active;
     if (!root.visible) return;
-    effects(g, t, dt);
     const wings = g.biking;
     const pose =
       g.falling && !wings
@@ -139,9 +188,7 @@ export async function protagonist(scene: T.Scene) {
           : wings
             ? "Bike"
             : g.flying
-              ? g.speed > 3
-                ? "Glide"
-                : "Hover"
+              ? "Hover"
               : g.stride && g.speed > 0.1
                 ? "Run"
                 : "Idle";
@@ -157,6 +204,7 @@ export async function protagonist(scene: T.Scene) {
     }
     action.timeScale = pose === "Run" ? 0 : pose === "Idle" ? 0.35 : 0.79;
     if (pose === "Run") action.time = (g.stride / (Math.PI * 2)) % 1;
+    rig.reset();
     mixer.update(dt);
     if (g.outfit !== old) {
       old = g.outfit;
@@ -175,27 +223,38 @@ export async function protagonist(scene: T.Scene) {
       cockpitVisible = seatedView;
     }
     instruments(g);
-    shadow.visible = !(g.flying || g.boating || wings || g.firstPerson);
+    shadow.visible = !((g.flying && !g.groundedLaunch) || g.boating || wings || g.firstPerson);
     bike.visible = wings;
     boat.visible = g.boating;
     if (wings) ride(t, g.speed, g.flying && !g.falling, g.boosted);
     if (boat.visible) skim(g.speed, t);
-    for (const [i, tail] of plumes.entries()) {
-      tail.visible = g.flying && !g.falling && !wings;
-      tail.scale.y = (0.47 + g.speed * 0.041) * (1 + 0.092 * Math.sin(t * 34 + i * 1.52));
-    }
     root.position.set(
       g.player.x,
       g.height +
         (g.boating
           ? 0.17 + 0.006 * waves
           : g.flying
-            ? 0.05 * waves
+            ? g.groundedLaunch
+              ? 0.022
+              : 0.04 * waves * Math.min(1, g.touchdownClearance)
             : g.underground
               ? 0.016
               : 0.022),
       g.player.z,
     );
     root.rotation.y = -g.player.yaw;
+    rig.pose(g, dt);
+    effects(g, t, dt);
+    const phase =
+      g.biking || !g.canopy
+        ? "closed"
+        : !g.flying
+          ? "packing"
+          : g.falling
+            ? "landing"
+            : g.canopy < 1
+              ? "opening"
+              : "open";
+    if (world.dataset.canopy !== phase) world.dataset.canopy = phase;
   };
 }

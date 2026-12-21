@@ -58,7 +58,8 @@ for (const [label, x, z, yaw, level] of [
 test("flight can resume during a drop, restore in midair and launch from water", () => {
   const g = world();
   g.toggleFlight();
-  frames(g, 60, 0, 1);
+  // Include canopy inflation and the climb to reservoir altitude.
+  frames(g, 96, 0, 1);
   Object.assign(g.player, { x: -32, z: -413 });
   const height = g.height;
   g.toggleFlight();
@@ -180,7 +181,9 @@ test("island flights touch down on land while adjacent drops end in a boat", () 
   g.toggleFlight();
   frames(g, 60);
   Object.assign(g.player, island);
-  expect(g.toggleFlight()).toBe("已落地");
+  expect(g.toggleFlight()).toBe("正在滑翔降落");
+  expect(g.falling && g.flying).toBe(true);
+  frames(g, 180);
   expect(g.player).toMatchObject(island);
   expect(g.flying || g.falling || g.boating).toBe(false);
   g.toggleFlight();

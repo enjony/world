@@ -61,11 +61,26 @@ class Input {
   stick = el("stick");
   knob = this.stick.firstElementChild as HTMLElement;
   pointer = -1;
-  look = -1;
+  look?: PointerEvent;
+  // Includes a request awaiting browser permission. A pause can cancel it.
+  mouseLook = false;
+  readonly canLock =
+    this.world.dataset.quality !== "mobile" &&
+    typeof this.world.requestPointerLock === "function" &&
+    typeof document.exitPointerLock === "function";
   h = 0;
   v = 0;
-  px = 0;
-  py = 0;
+  get locked() {
+    return document.pointerLockElement === this.world;
+  }
+  get lookHint() {
+    if (this.locked) return "<kbd>Esc</kbd> 释放鼠标";
+    return this.canLock ? "<kbd>单击画面</kbd> 锁定鼠标" : "<kbd>拖动</kbd> 环顾";
+  }
+  releaseMouse() {
+    this.mouseLook = false;
+    if (this.locked) document.exitPointerLock();
+  }
   notify(text: string) {
     const output = el("notice");
     output.textContent = text;
@@ -106,13 +121,9 @@ class Input {
       el("flight").hidden = mode || train;
       el("flight").querySelector("span")!.textContent = flying && !falling ? "降落" : "腾云";
       el("bike").hidden = mode || boating || train || falling || this.g.underground;
-      el("bike").querySelector("span")!.textContent = flying
-        ? biking
-          ? "背包"
-          : "飞翼"
-        : biking
-          ? "下摩托"
-          : "摩托";
+      const bikeAction = flying ? (biking ? "滑翔伞" : "飞翼") : biking ? "下摩托" : "摩托";
+      el("bike").querySelector("span")!.textContent = bikeAction;
+      el("bike").title = bikeAction + " (B)";
       el("rise").hidden = el("sink").hidden = !flying || falling;
       el("perspective").hidden = !flying && !biking && !boating;
       el("enter").querySelector("span")!.textContent = train
@@ -132,16 +143,22 @@ class Input {
             : "冲刺";
       el("gas").hidden = !mode;
       el("vehicle").hidden = !(mode || biking || boating || flying || train);
-      el("help").innerHTML = train
+      const movement = train
         ? "<kbd>E</kbd> 就近下车 · 到站自动下车"
-        : flying
-          ? "<kbd>W A S D</kbd> 飞行 <kbd>空格</kbd> 上升 <kbd>Q</kbd> 下降 <kbd>Shift</kbd> 加速 <kbd>拖动</kbd> 环顾"
-          : mode
-            ? "<kbd>W S</kbd> 油门 / 倒车 <kbd>A D</kbd> 转向 <kbd>空格</kbd> 刹车"
-            : boating
-              ? "<kbd>W A S D</kbd> 驾艇 <kbd>Shift</kbd> 加速 · 靠岸自动下艇"
-              : "<kbd>W A S D</kbd> 移动 <kbd>Shift</kbd> 加速 <kbd>拖动</kbd> 环顾 <kbd>T</kbd> 换装 <kbd>N</kbd> 时段";
-      el("help").insertAdjacentHTML("beforeend", " <kbd>M</kbd> 地图");
+        : falling
+          ? "<kbd>F</kbd> 重新腾云"
+          : flying
+            ? "<kbd>W A S D</kbd> 飞行 <kbd>空格</kbd> 上升 <kbd>Q</kbd> 下降 <kbd>Shift</kbd> 加速"
+            : mode
+              ? "<kbd>W S</kbd> 油门 / 倒车 <kbd>A D</kbd> 转向 <kbd>空格</kbd> 刹车"
+              : boating
+                ? "<kbd>W A S D</kbd> 驾艇 <kbd>Shift</kbd> 加速 · 靠岸自动下艇"
+                : "<kbd>W A S D</kbd> 移动 <kbd>Shift</kbd> 加速 <kbd>T</kbd> 换装 <kbd>N</kbd> 时段";
+      el("help").innerHTML =
+        (train
+          ? movement
+          : `<span class="movement">${movement}</span><span id="lookHint">${this.lookHint}</span>`) +
+        '<span class="mapShortcut"><kbd>M</kbd> 地图</span>';
     }
     if (flying || boating || biking)
       el("perspective").querySelector("span")!.textContent = this.g.firstPerson
@@ -164,7 +181,7 @@ class Input {
           : flying
             ? biking
               ? "飞翼"
-              : "腾云"
+              : "滑翔伞"
             : boating
               ? "水上摩托"
               : biking
@@ -180,12 +197,16 @@ class Input {
   }
   interact = () => {
     const msg = this.g.interact();
-    if (this.g.tram.active) this.clearInput();
+    if (this.g.tram.active) {
+      this.releaseMouse();
+      this.clearInput();
+    }
     if (msg) this.notify(msg);
     this.refresh(performance.now() / 1000);
   };
   clearInput = () => {
-    this.pointer = this.look = -1;
+    this.pointer = -1;
+    this.look = undefined;
     this.h = this.v = 0;
     this.keys.clear();
     this.knob.style.transform = "";
@@ -297,6 +318,7 @@ class Input {
     el("parked").onclick = () => this.jump(this.g.car);
   }
   openMap = () => {
+    this.releaseMouse();
     this.clearInput();
     el("compact").hidden = true;
     el("travelPreview").hidden = true;
@@ -329,8 +351,11 @@ class Input {
       }),
     );
     el("instructions").textContent = this.mobile
-      ? "左摇杆移动，滑动环顾。点腾云起飞，按住上升或下降，松开悬停。近水自动上艇，水面也可腾云。骑摩托腾云可展开飞翼。靠近红车可上车，停稳后下车。"
-      : "B 摩托和飞翼，F 腾云或降落，入水自动上艇。空格上升，Q 下降，V 切换人称。WASD 移动，Shift 加速，拖动环顾，C 回正。E 上下车，空格刹车。M 小地图，Esc 暂停。";
+      ? "左摇杆移动，滑动环顾。步行时点腾云展开滑翔伞，骑摩托时展开飞翼。按住上升或下降，松开悬停。降落中可再次腾云。近水自动上艇，水面也可腾云。靠近红车可上车，停稳后下车。"
+      : (this.canLock
+          ? "单击画面锁定鼠标，移动鼠标环顾。按 Esc 释放，再按一次暂停。"
+          : "Esc 暂停。") +
+        "拖动环顾，C 回正。WASD 移动，Shift 加速，M 小地图。F 腾云或降落，降落中再按 F 可重新腾云。B 骑摩托，空中切换飞翼和滑翔伞。空格上升，Q 下降，V 切换人称。入水自动上艇。E 上下车，空格刹车。";
     this.refreshOptions();
     this.menu.showModal();
   };
@@ -411,16 +436,22 @@ class Input {
       if (e.code === "KeyM") {
         e.preventDefault();
         el("compact").hidden = !el("compact").hidden;
-        if (!el("compact").hidden) drawMap(this.g, true, true);
+        if (!el("compact").hidden) {
+          this.releaseMouse();
+          drawMap(this.g, true, true);
+        }
       }
       if (e.code === "Escape") {
         e.preventDefault();
-        this.openMap();
+        if (this.mouseLook || this.locked) this.releaseMouse();
+        else this.openMap();
       }
     };
     window.onkeyup = (e) => this.keys.delete(e.code);
-    window.onblur = this.clearInput;
-    document.onvisibilitychange = this.clearInput;
+    window.onblur = document.onvisibilitychange = () => {
+      this.releaseMouse();
+      this.clearInput();
+    };
   }
   bindStick() {
     this.stick.onpointerdown = (e) => {
@@ -451,25 +482,61 @@ class Input {
     }
   }
   bindLook() {
-    this.world.onpointerdown = (e) => {
-      if (this.look !== -1 || !el("viewfinder").hidden) return;
-      this.look = e.pointerId;
-      this.px = e.clientX;
-      this.py = e.clientY;
-      this.world.setPointerCapture(this.look);
-    };
-    this.world.onpointermove = (e) => {
-      if (e.pointerId !== this.look) return;
-      this.g.view -= (e.clientX - this.px) * 0.0075;
-      const pitch = this.g.pitch + (e.clientY - this.py) * 0.005;
+    const turn = (yaw: number, tilt: number) => {
+      this.g.view += yaw;
+      const pitch = this.g.pitch + tilt;
       this.g.pitch = this.g.flying
         ? Math.max(-orbitLimit, Math.min(orbitLimit, pitch))
         : Math.max(-0.7, Math.min(0.85, pitch));
-      this.px = e.clientX;
-      this.py = e.clientY;
       this.g.manualView = 1.8;
     };
-    this.world.onlostpointercapture = () => (this.look = -1);
+    const denied = () => {
+      if (!this.mouseLook) return;
+      this.mouseLook = false;
+      this.notify("鼠标未锁定，可拖动画面环顾");
+    };
+    document.onpointerlockerror = denied;
+    document.onpointerlockchange = () => {
+      this.look = undefined;
+      if (!this.locked) this.mouseLook = false;
+      // The player may have opened a menu while permission was pending.
+      else if (!this.mouseLook) this.releaseMouse();
+      const hint = document.getElementById("lookHint");
+      if (hint) hint.innerHTML = this.lookHint;
+    };
+    this.world.onmousemove = (e) => {
+      if (this.mouseLook && this.locked) turn(e.movementX * 0.003, e.movementY * 0.003);
+    };
+    let click = false;
+    this.world.onpointerdown = (e) => {
+      if (this.look || this.locked || !el("viewfinder").hidden) return;
+      click = this.canLock && e.pointerType === "mouse" && e.button === 0 && e.isPrimary;
+      this.look = e;
+      this.world.setPointerCapture(e.pointerId);
+    };
+    this.world.onpointermove = (e) => {
+      if (e.pointerId !== this.look?.pointerId) return;
+      const dx = e.clientX - this.look.clientX;
+      const dy = e.clientY - this.look.clientY;
+      // A drag pans the scene. Only a stationary click enters mouse look.
+      if (click && Math.hypot(dx, dy) < 4) return;
+      click = false;
+      turn(-dx * 0.0075, dy * 0.005);
+      this.look = e;
+    };
+    this.world.onpointerup = async (e) => {
+      if (e.pointerId !== this.look?.pointerId || !click || this.mouseLook) return;
+      if (this.g.tram.active || !el("compact").hidden || !el("viewfinder").hidden) return;
+      this.mouseLook = true;
+      try {
+        await this.world.requestPointerLock();
+      } catch {
+        denied();
+      }
+    };
+    this.world.onlostpointercapture = (e) => {
+      if (e.pointerId === this.look?.pointerId) this.look = undefined;
+    };
   }
   listen() {
     this.bindTravel();

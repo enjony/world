@@ -162,11 +162,13 @@ test("a flight over the pier lands on foot and a legacy boat save on the deck is
   const g = start(0, 6);
   const deck = { ...g.player };
   g.toggleFlight();
-  move(g, 60);
+  move(g, 90);
   expect(g.flying).toBe(true);
   expect(g.height).toBeGreaterThan(surface + 10);
   const air = reload(g);
-  expect(air.toggleFlight()).toBe("已落地");
+  expect(air.toggleFlight()).toBe("正在滑翔降落");
+  expect(air.falling && !air.boating).toBe(true);
+  move(air, 180);
   expect(air.player).toEqual(deck);
   expect(air.flying || air.falling || air.boating).toBe(false);
   expect(air.height).toBeCloseTo(surface + 0.27, 5);
@@ -175,6 +177,27 @@ test("a flight over the pier lands on foot and a legacy boat save on the deck is
   expect(walk.player).toEqual(deck);
   expect(walk.boating || walk.firstPerson).toBe(false);
   expect(walk.height).toBeCloseTo(surface + 0.27, 5);
+});
+
+test("a saved glide over the moored boats still touches down on the same clear deck", () => {
+  const g = start(0, 0);
+  g.toggleFlight();
+  move(g, 180);
+  move(g, 36, 1);
+  expect(mooringBlocked(g.player.x, g.player.z, 0.34)).toBe(true);
+  expect(g.toggleFlight()).toContain("附近空地");
+  move(g, 1);
+  const saved = g.snapshot();
+  const resumed = reload(g);
+  expect(resumed.falling).toBe(true);
+  expect(isSaveData({ ...saved, approachPoint: { x: 0, z: 0 } })).toBe(false);
+  expect(isSaveData({ ...saved, biking: true })).toBe(false);
+  move(g, 480);
+  move(resumed, 480);
+  expect(resumed.flying || resumed.boating).toBe(false);
+  expect(resumed.height).toBeCloseTo(surface + 0.27, 5);
+  expect(resumed.player).toEqual(g.player);
+  expect(resumed.snapshot().approachPoint).toBeUndefined();
 });
 
 test("a drop beside the pier restores in midair, boards automatically and can fly back", () => {
@@ -199,7 +222,9 @@ test("a drop beside the pier restores in midair, boards automatically and can fl
   expect(boat.flying && !boat.boating && !boat.falling).toBe(true);
   const back = reload(boat);
   move(back, 5, 0, -1);
-  expect(back.toggleFlight()).toBe("已落地");
+  expect(back.toggleFlight()).toBe("正在滑翔降落");
+  expect(back.falling && !back.boating).toBe(true);
+  move(back, 180);
   expect(distance(back.player, at(7, 11))).toBeLessThan(0.001);
   expect(back.height).toBeCloseTo(surface + 0.27, 5);
   expect(back.boating || back.flying).toBe(false);

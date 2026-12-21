@@ -178,6 +178,10 @@ svg {
     bottom: var(--bottom);
     transform: translateX(-50%);
   }
+  body:not(.mobile) #notice {
+    top: var(--top);
+    bottom: auto;
+  }
 }
 #target,
 #help {
@@ -192,6 +196,27 @@ svg {
 }
 #help {
   left: var(--left);
+}
+#help .movement {
+  display: contents;
+}
+@media (max-width: 880px) {
+  #help .movement {
+    display: none;
+  }
+}
+@media (max-width: 520px) {
+  #help .mapShortcut {
+    display: none;
+  }
+  #help {
+    padding: 8px;
+    font-size: 12px;
+  }
+  body:not(.mobile) #target {
+    max-width: 50vw;
+    white-space: normal;
+  }
 }
 #target {
   right: var(--right);

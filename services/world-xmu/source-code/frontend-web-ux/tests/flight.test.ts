@@ -27,8 +27,137 @@ test("flight stays above roofs, holds position, respects the ceiling and avoids 
   expect(g.height).toBe(flightCeiling);
   expect(g.visited.size).toBe(0);
   g.toggleFlight();
+  expect(g.falling).toBe(true);
+  advance(g, 1);
+  expect(g.height).toBeLessThan(flightCeiling);
+  expect(g.height).toBeGreaterThan(flightCeiling - 20);
+  advance(g, 28);
   expect(g.flying).toBe(false);
   expect(g.solid(g.player.x, g.player.z, 0.34)).toBe(false);
+});
+
+test("the canopy opens before liftoff, flares on final approach and packs after contact", () => {
+  const g = new Game();
+  const y = g.height;
+  const start = { ...g.player };
+  g.toggleFlight();
+  advance(g, 0.2, 1, 1);
+  expect(g.groundedLaunch).toBe(true);
+  expect(g.canopy).toBeGreaterThan(0.25);
+  expect(g.canopy).toBeLessThan(0.75);
+  expect(g.height).toBe(y);
+  expect(g.player).toEqual(start);
+  advance(g, 0.26);
+  expect(g.canopy).toBe(1);
+  expect(g.height).toBeGreaterThan(y);
+  expect(g.height).toBeLessThan(y + 0.4);
+  advance(g, 1.5);
+  const top = g.height;
+  g.toggleFlight();
+  expect(g.height).toBe(top);
+  expect(g.falling).toBe(true);
+  let last = top,
+    peak = 0;
+  for (let i = 0; i < 300 && g.flying; i++) {
+    g.tick(1 / 60, 0, 0, false, false);
+    expect(g.height).toBeLessThanOrEqual(last);
+    peak = Math.max(peak, (last - g.height) * 60);
+    if (g.height - y < 0.1) expect((last - g.height) * 60).toBeLessThan(2.5);
+    last = g.height;
+  }
+  expect(peak).toBeGreaterThan(7);
+  expect(g.flying).toBe(false);
+  expect(g.height).toBe(y);
+  expect(g.canopy).toBe(1);
+  advance(g, 0.31);
+  expect(g.canopy).toBeCloseTo(0.5, 1);
+  advance(g, 0.4);
+  expect(g.canopy).toBe(0);
+});
+
+test("a second press cancels inflation or arrests a descent below one metre without a snap", () => {
+  const g = new Game();
+  const y = g.height;
+  g.toggleFlight();
+  advance(g, 0.21);
+  const opened = g.canopy;
+  const saved = g.snapshot();
+  expect(isSaveData(saved)).toBe(true);
+  const restored = new Game();
+  restored.restore(saved);
+  expect(restored.snapshot()).toEqual(saved);
+  g.toggleFlight();
+  expect(g.flying).toBe(false);
+  expect(g.canopy).toBe(opened);
+  advance(g, 0.5);
+  expect(g.canopy).toBe(0);
+  expect(g.height).toBe(y);
+  advance(restored, 3, 0, 1);
+  expect(restored.height).toBeGreaterThan(100);
+  restored.toggleFlight();
+  for (let i = 0; i < 1300 && restored.touchdownClearance > 0.8; i++) advance(restored, 1 / 60);
+  expect(restored.falling).toBe(true);
+  const below = restored.height;
+  expect(below - y).toBeLessThan(1);
+  const final = new Game();
+  final.restore(restored.snapshot());
+  expect(final.snapshot()).toEqual(restored.snapshot());
+  expect(final.falling).toBe(true);
+  final.toggleFlight();
+  expect(final.height).toBe(below);
+  expect(final.falling).toBe(false);
+  advance(final, 1 / 60);
+  expect(final.height).toBeGreaterThan(below);
+  expect(final.height).toBeLessThan(below + 0.1);
+  const climb = new Game();
+  climb.restore(final.snapshot());
+  expect(climb.snapshot()).toEqual(final.snapshot());
+  advance(climb, 1);
+  expect(climb.flying && !climb.falling).toBe(true);
+  expect(climb.height).toBeGreaterThan(below + 2);
+});
+
+test("restoring a climb continues to the same altitude without changing a deliberate hover", () => {
+  const g = new Game();
+  g.toggleFlight();
+  advance(g, 0.7);
+  const saved = g.snapshot();
+  expect(saved.flightY).toBeGreaterThan(1.8);
+  expect(isSaveData(saved)).toBe(true);
+  const restored = new Game();
+  restored.restore(saved);
+  expect(restored.height).toBe(g.height);
+  advance(g, 3);
+  advance(restored, 3);
+  expect(restored.height).toBeCloseTo(g.height, 5);
+  expect(restored.height).toBeGreaterThan(16);
+  expect(restored.snapshot().launchTarget).toBeUndefined();
+  for (const launchTarget of [Infinity, -1, flightCeiling + 1, saved.flightY]) {
+    expect(isSaveData({ ...saved, launchTarget })).toBe(false);
+  }
+  expect(isSaveData({ ...saved, fallSpeed: 0 })).toBe(false);
+  const hovering = { ...saved, launchTarget: undefined };
+  expect(isSaveData(hovering)).toBe(true);
+  restored.restore(hovering);
+  advance(restored, 2);
+  expect(restored.height).toBe(saved.flightY!);
+});
+
+test("a landing above an overhang first glides to clear ground", () => {
+  const g = new Game();
+  g.toggleFlight();
+  advance(g, 2);
+  const above = { ...g.player };
+  g.roofHeight = (x, z) => (distance(above, { x, z }) <= 3 ? 8 : 0);
+  g.toggleFlight();
+  expect(g.player).toEqual(above);
+  advance(g, 0.1);
+  expect(distance(g.player, above)).toBeGreaterThan(0);
+  expect(distance(g.player, above)).toBeLessThan(2);
+  expect(g.height).toBeGreaterThan(8);
+  advance(g, 5);
+  expect(g.flying).toBe(false);
+  expect(distance(g.player, above)).toBeGreaterThan(3);
 });
 test("aerial saves are backward compatible, including above the tunnel and sea", () => {
   const g = new Game();

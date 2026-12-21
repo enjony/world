@@ -65,7 +65,7 @@ function restorePrompt() {
   });
 }
 
-export async function connectSaves(game: Game) {
+export async function connectSaves(game: Game, buildings: Promise<unknown>) {
   const button = document.querySelector<HTMLButtonElement>("#save")!;
   const status = document.querySelector<HTMLElement>("#saveStatus")!;
   const snapshot = () => JSON.stringify(game.snapshot());
@@ -79,6 +79,9 @@ export async function connectSaves(game: Game) {
     revision = record.revision;
     if (record.state !== null) {
       if (!isSaveData(record.state)) throw Error("data");
+      // Read in parallel with the scene, but choose a safe landing only after
+      // roof clearances are known. A slow save must never delay first play.
+      await buildings;
       if (initial !== snapshot() && !(await restorePrompt())) {
         status.textContent = "本次游玩不保存 · 上次存档保持不变";
         return () => {};

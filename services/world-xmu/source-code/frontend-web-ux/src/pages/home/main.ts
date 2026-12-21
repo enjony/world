@@ -52,7 +52,7 @@ function follow(game: Game, camera: T.PerspectiveCamera, sun: T.DirectionalLight
     camera.fov = fov;
     camera.updateProjectionMatrix();
   }
-  const { x, z } = game.subject;
+  let { x, z } = game.subject;
   const fx = Math.sin(game.view),
     fz = -Math.cos(game.view);
   const under = game.underground;
@@ -60,6 +60,7 @@ function follow(game: Game, camera: T.PerspectiveCamera, sun: T.DirectionalLight
     game.pitch +
     (game.firstPerson && game.boating ? 0.15 : 0) -
     (under || game.flying || game.boating ? 0 : Math.atan(slopeAlong(x, z, game.view)) * 0.82);
+  const canopy = !game.biking && !game.firstPerson && (game.flying || game.canopy > 0);
   const focus =
     game.height +
     (game.firstPerson
@@ -68,31 +69,61 @@ function follow(game: Game, camera: T.PerspectiveCamera, sun: T.DirectionalLight
         : game.boating
           ? 1.45
           : 1.62
-      : game.flying
-        ? game.falling
-          ? 1.84
-          : 1.32
-        : game.driving
-          ? 1.6
-          : game.boating
-            ? 1.42
-            : game.biking
-              ? 1.3
-              : 1.56);
-  const horizontal = game.flying ? Math.cos(pitch) : 1;
-  const vertical = game.flying ? Math.sin(pitch) : Math.tan(pitch);
-  let dist = game.flying
-    ? game.falling
-      ? 7.9
-      : game.biking
-        ? 6.7
-        : 4.75
-    : game.driving
-      ? 7.3
-      : game.biking || game.boating
-        ? 4.27
-        : 3.06;
-  if (camera.aspect < 0.75) dist += 1.03 / camera.aspect;
+      : canopy
+        ? T.MathUtils.lerp(1.56, 1.98, game.canopy)
+        : game.flying
+          ? game.falling
+            ? 1.84
+            : 1.32
+          : game.driving
+            ? 1.6
+            : game.boating
+              ? 1.42
+              : game.biking
+                ? 1.3
+                : 1.56);
+  // Switch from the walking camera's horizontal distance to the pilot's
+  // orbit radius gradually while the lines extend or slacken.
+  const orbit = canopy ? game.canopy : game.flying ? 1 : 0;
+  const horizontal = T.MathUtils.lerp(1, Math.cos(pitch), orbit);
+  const vertical = T.MathUtils.lerp(Math.tan(pitch), Math.sin(pitch), orbit);
+  let dist = canopy
+    ? T.MathUtils.lerp(3.06, 7.62, game.canopy)
+    : game.flying
+      ? game.falling
+        ? 7.9
+        : game.biking
+          ? 6.7
+          : 4.75
+      : game.driving
+        ? 7.3
+        : game.biking || game.boating
+          ? 4.27
+          : 3.06;
+  if (camera.aspect < 0.75) {
+    dist += 1.03 / camera.aspect;
+    if (canopy) {
+      // The horizontal field of view shrinks on portrait screens. Reserve
+      // space at both wingtips while the pilot banks into a turn.
+      const halfView = camera.aspect * Math.tan(T.MathUtils.degToRad(fov / 2));
+      dist = Math.max(dist, (3.18 * game.canopy) / halfView + 0.65);
+    }
+    // Keep the pedestrian and the nearby car in frame on a narrow phone.
+    // Fade back to a centred view when turning away or leaving the car.
+    if (!game.driving && !game.biking && !game.boating && !game.tram.active && !game.firstPerson) {
+      const dx = game.car.x - x,
+        dz = game.car.z - z;
+      const amount =
+        (1 - T.MathUtils.smoothstep(camera.aspect, 0.46, 0.75)) *
+        (1 - T.MathUtils.smoothstep(Math.hypot(dx, dz), 4.95, 7.5)) *
+        T.MathUtils.smoothstep(dx * fx + dz * fz, 0, 2.8) *
+        (1 - game.canopy);
+      const shift = T.MathUtils.clamp((dz * fx - dx * fz) * 0.53, -1, 1) * amount;
+      x -= fz * shift;
+      z += fx * shift;
+      dist += 0.93 * amount;
+    }
+  }
   if (game.firstPerson) dist = 0;
   for (let i = 0.5; i < dist; i += 0.24) {
     const cx = x - fx * i * horizontal,
@@ -130,11 +161,18 @@ function contextEvents(renderer: T.WebGLRenderer, frame: (now: number) => void) 
   renderer.setAnimationLoop(frame);
 }
 async function start(context: WebGL2RenderingContext, tier: Tier) {
-  const { game, autosave } = session();
+  const game = new Game();
   const renderer = createRenderer(context);
   const camera = new T.PerspectiveCamera(60, 1, 0.19, 2400);
   const scene = new T.Scene();
-  const buildings = loadBuildings(scene);
+  const buildings = loadBuildings(scene).then((campus) => {
+    game.roofHeight = campus.roofHeight;
+    return campus;
+  });
+  let autosave: (time: number) => void = () => {};
+  void connectSaves(game, buildings).then((save) => {
+    autosave = save;
+  });
   const playerModel = protagonist(scene);
   if (tier === "high") void import("./desktop").catch(() => {});
   const sky = atmosphere(scene, tier);
@@ -145,7 +183,6 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
   const campus = await buildings;
   streamFinishes();
   scene.add(campus.scene);
-  game.roofHeight = campus.roofHeight;
   canvas.dataset.buildingParts = String(campus.count);
   const updateActors = actors(scene, await playerModel);
   const railway = tram(scene, game);
@@ -242,15 +279,6 @@ export function boot() {
       console.error(error);
     });
   else status.textContent = "需要 WebGL 2 支持，请启用浏览器硬件加速。";
-}
-
-function session() {
-  const game = new Game();
-  let autosave: (time: number) => void = () => {};
-  void connectSaves(game).then((save) => {
-    autosave = save;
-  });
-  return { game, autosave: (t: number) => autosave(t) };
 }
 
 function markPlayable() {

@@ -25,6 +25,10 @@ export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z)
 export const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
 export const angleDiff = (a: number, b: number) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const approach = (a: number, b: number, delta: number) => a + clamp(b - a, -delta, delta);
+function groundLevel(x: number, z: number) {
+  const deck = dockHeight(x, z);
+  return deck === undefined ? terrainHeight(x, z) + elevation(x, z) : lakeLevel + 0.018 + deck;
+}
 
 export class Game {
   player = { ...spawn.player };
@@ -46,13 +50,15 @@ export class Game {
     if (this.underground) return "请走出步行隧道再骑车";
     if (this.falling) return "请先重新腾云";
     this.biking = !this.biking;
+    this.inflation = 0;
+    this.launchSpeed = undefined;
     this.speed = this.stride = 0;
     if (!this.flying) this.firstPerson = false;
     this.recenter();
     return this.flying
       ? this.biking
         ? "飞翼已展开"
-        : "已切换喷气背包"
+        : "已切换滑翔伞"
       : this.biking
         ? "骑行中 · 腾云展开飞翼"
         : "已收起摩托";
@@ -67,6 +73,22 @@ export class Game {
   }
   private flightY?: number;
   private launchTarget = 0;
+  private launchSpeed?: number;
+  private approachPoint?: Point;
+  private inflation = 0;
+  // This opening fraction also lets the chase camera follow the canopy after touchdown.
+  get canopy() {
+    const t = this.inflation;
+    return t * t * (3 - 2 * t);
+  }
+  get groundedLaunch() {
+    return this.launchSpeed !== undefined && this.inflation < 1;
+  }
+  get touchdownClearance() {
+    return this.approachPoint
+      ? Math.max(0, this.height - groundLevel(this.approachPoint.x, this.approachPoint.z))
+      : Infinity;
+  }
   private takeoff = { ...spawn.player };
   firstPerson = false;
   roofHeight?: (x: number, z: number) => number;
@@ -98,9 +120,7 @@ export class Game {
     const { x, z } = this.subject;
     if (this.flightY !== undefined) return this.flightY;
     if (this.boatY !== undefined) return this.boatY;
-    const deck = dockHeight(x, z);
-    if (deck !== undefined) return lakeLevel + 0.018 + deck;
-    return this.underground ? 0 : terrainHeight(x, z) + elevation(x, z);
+    return this.underground ? 0 : groundLevel(x, z);
   }
   get canEnter() {
     if (this.flying || this.boating || this.underground || this.biking || this.tram.active)
@@ -194,7 +214,22 @@ export class Game {
     }
   }
 
-  private landing(point: Point, yaw: number, surfaceOnly = false) {
+  private clearLanding(x: number, z: number, yaw: number, surfaceOnly: boolean, fromAir: boolean) {
+    if (waterHeight(x, z) !== undefined) return false;
+    if (surfaceOnly && inPassage(x, z, 1.1) && Math.abs(x - 187) >= 8) return false;
+    if (this.blocked(x, z, yaw, true)) return false;
+    // A path under a cornice or viaduct may be walkable but unsafe for vertical descent.
+    if (
+      fromAir &&
+      (underBridge(x, z) ||
+        railClearance(x, z) > 0 ||
+        (this.roofHeight?.(x, z) ?? 0) > groundLevel(x, z) + 1.2)
+    )
+      return false;
+    return !this.driving || !!this.exitPoint({ x, z }, yaw);
+  }
+
+  private landing(point: Point, yaw: number, surfaceOnly = false, fromAir = false) {
     if (!Number.isFinite(point.x) || !Number.isFinite(point.z) || !Number.isFinite(yaw)) return;
     // Try the exact position first, then sample concentric rings. Cap the
     // search so a click far out at sea cannot redirect across the campus.
@@ -204,11 +239,7 @@ export class Game {
         const a = (i / steps) * Math.PI * 2 + radius;
         const x = point.x + radius * Math.cos(a);
         const z = point.z + radius * Math.sin(a);
-        if (waterHeight(x, z) !== undefined) continue;
-        if (surfaceOnly && inPassage(x, z, 1.1) && Math.abs(x - 187) >= 8) continue;
-        if (this.blocked(x, z, yaw, true)) continue;
-        if (this.driving && !this.exitPoint({ x, z }, yaw)) continue;
-        return { x, z, yaw };
+        if (this.clearLanding(x, z, yaw, surfaceOnly, fromAir)) return { x, z, yaw };
       }
     }
   }
@@ -229,11 +260,13 @@ export class Game {
     this.discover();
     return true;
   }
-  private cancelFlight() {
+  private cancelFlight(pack = false) {
     this.flightY = undefined;
     this.fallSpeed = undefined;
     this.firstPerson = false;
     this.launchTarget = 0;
+    this.launchSpeed = this.approachPoint = undefined;
+    if (!pack) this.inflation = 0;
   }
 
   toggleFlight() {
@@ -242,22 +275,43 @@ export class Game {
     if (this.underground) return "请走出隧道再腾云";
     if (this.falling) {
       this.fallSpeed = undefined;
-      this.flightY = Math.max(this.height, this.airFloor(this.player.x, this.player.z));
-      this.launchTarget = this.flightY + 4;
+      const floor = this.airFloor(this.player.x, this.player.z);
+      if (this.approachPoint && this.height < floor) {
+        // A go-around close to the ground must not jump back to the flight floor.
+        this.takeoff = { ...this.player };
+        this.launchSpeed = 0;
+      } else this.flightY = Math.max(this.height, floor);
+      this.approachPoint = undefined;
+      this.launchTarget = Math.max(this.height, floor) + 4;
       this.relocations++;
       return "已重新腾云";
     }
     if (this.flying) {
       if (this.waterBelow() !== undefined) {
+        this.launchSpeed = undefined;
         this.launchTarget = this.speed = this.fallSpeed = 0;
         this.relocations++;
         return "正在落向水面";
       }
-      const target = this.landing(this.player, this.view, true);
+      if (this.groundedLaunch) {
+        this.cancelFlight(true);
+        this.onOverpass = inPassage(this.player.x, this.player.z);
+        this.pitch = clamp(this.pitch, -0.7, 0.85);
+        this.relocations++;
+        return "已取消起飞";
+      }
+      const target = this.landing(this.player, this.view, true, !this.biking);
       const offset = target && distance(this.player, target);
-      const riding = this.biking;
+      if (!this.biking) {
+        if (!target) return "上方有遮挡，请移至空地降落";
+        this.launchSpeed = undefined;
+        this.approachPoint = target;
+        this.launchTarget = this.speed = this.fallSpeed = 0;
+        this.relocations++;
+        return offset && offset > 1 ? "滑翔至附近空地降落" : "正在滑翔降落";
+      }
       if (target && this.teleport(target, this.view)) {
-        this.biking = riding && !this.underground;
+        this.biking = !this.underground;
         if (this.biking) this.pitch = 0.16;
         return this.biking
           ? "已收翼 · 切换摩托"
@@ -269,15 +323,20 @@ export class Game {
       return "请移至陆地上空再降落";
     }
     this.takeoff = { ...this.player };
-    this.flightY = Math.max(this.height + 1.8, this.airFloor(this.player.x, this.player.z));
+    const onFoot = !this.biking && !this.boating;
+    const floor = Math.max(this.height + 1.8, this.airFloor(this.player.x, this.player.z));
+    // Keep both feet on the ground until the canopy has filled and the lines are taut.
+    this.flightY = onFoot ? this.height : floor;
+    if (onFoot) this.launchSpeed = 0;
     this.boatY = undefined;
-    this.launchTarget = this.flightY + 16;
+    this.launchTarget = floor + 16;
     this.onOverpass = false;
     this.arrivalView = false;
     this.speed = this.stride = 0;
-    this.pitch = 0.42;
+    if (!onFoot) this.pitch = 0.42;
+    this.manualView = 0;
     this.relocations++;
-    return this.biking ? "飞翼已展开 · 松开即可悬停" : "已腾云 · 松开即可悬停";
+    return this.biking ? "飞翼已展开 · 松开即可悬停" : "滑翔伞展开 · 松开即可悬停";
   }
 
   private waterBelow() {
@@ -294,7 +353,49 @@ export class Game {
     return y;
   }
 
+  private land(dt: number, target: Point) {
+    const p = this.player;
+    const offset = distance(p, target);
+    p.yaw += angleDiff(this.view, p.yaw) * (1 - Math.exp(-4 * dt));
+    if (offset > 0.001) {
+      // Glide clear of a roof before losing height. Never snap sideways to the landing spot.
+      const step = Math.min(offset, dt * Math.min(16, 1.5 + offset * 3));
+      const x = p.x + (target.x - p.x) * (step / offset);
+      const z = p.z + (target.z - p.z) * (step / offset);
+      const floor = Math.min(flightCeiling, this.airFloor(x, z));
+      if (this.height < floor) {
+        this.flightY = Math.min(floor, this.height + dt * 15);
+        this.speed = 0;
+      } else {
+        p.x = x;
+        p.z = z;
+        this.speed = step / dt;
+      }
+      return -1;
+    }
+    p.x = target.x;
+    p.z = target.z;
+    this.speed = 0;
+    const gap = this.touchdownClearance;
+    // Compress long drops, then flare to a walking pace for the last metre.
+    const limit = Math.min(34, 9 + gap * 0.14, Math.sqrt(1.1 + 24 * gap));
+    const v = this.fallSpeed!;
+    this.fallSpeed = approach(v, limit, dt * 16);
+    const step = (dt * (this.fallSpeed + v)) / 2;
+    if (gap > step) {
+      this.flightY = this.height - step;
+      return -1;
+    }
+    this.cancelFlight(true);
+    this.onOverpass = inPassage(p.x, p.z) && Math.abs(p.x - 187) < 8;
+    this.pitch = clamp(this.pitch, -0.7, 0.85);
+    this.manualView = 0;
+    this.relocations++;
+    return this.discover();
+  }
+
   private descend(dt: number) {
+    if (this.approachPoint) return this.land(dt, this.approachPoint);
     const surface = this.waterBelow();
     if (surface === undefined) {
       // A restored save may have acquired a new bridge or obstruction.
@@ -346,6 +447,15 @@ export class Game {
 
   private fly(dt: number, lateral: number, forward: number, fast: boolean, lift: number) {
     const p = this.player;
+    if (this.launchSpeed !== undefined) {
+      if (this.manualView <= 0) this.pitch = approach(this.pitch, 0.42, dt * 1.1);
+      if (this.groundedLaunch) return -1;
+      const floor = this.airFloor(p.x, p.z);
+      this.launchSpeed = Math.min(21, this.launchSpeed + 64 * dt);
+      this.flightY = Math.min(flightCeiling, this.height + dt * this.launchSpeed);
+      if (this.height >= floor || this.height >= flightCeiling) this.launchSpeed = undefined;
+      return -1;
+    }
     const strength = Math.min(1, Math.hypot(lateral, forward));
     const heading = this.view + Math.atan2(lateral, forward);
     if (strength) p.yaw += angleDiff(heading, p.yaw) * (1 - Math.exp(-dt * 9));
@@ -357,7 +467,11 @@ export class Game {
     const ascent = lift
       ? y + lift * dt * (fast ? 60 : 17)
       : this.launchTarget > y
-        ? approach(y, this.launchTarget, dt * 18)
+        ? approach(
+            y,
+            this.launchTarget,
+            dt * (this.biking ? 18 : Math.min(22, Math.sqrt(88 * (this.launchTarget - y)))),
+          )
         : y;
     if (ascent >= this.launchTarget) this.launchTarget = 0;
     const floor = this.airFloor(x, z);
@@ -425,6 +539,7 @@ export class Game {
   }
 
   snapshot(): SaveData {
+    const target = Math.min(flightCeiling, this.launchTarget);
     return {
       version: 1,
       ...(this.outfit ? { outfit: this.outfit } : {}),
@@ -433,6 +548,12 @@ export class Game {
       ...(this.firstPerson ? { firstPerson: true } : {}),
       ...(this.boating ? { boating: true } : {}),
       ...(this.falling ? { fallSpeed: this.fallSpeed } : {}),
+      ...(this.flightY !== undefined && target > this.flightY && !this.falling
+        ? { launchTarget: target }
+        : {}),
+      ...(this.approachPoint
+        ? { approachPoint: { x: this.approachPoint.x, z: this.approachPoint.z } }
+        : {}),
       ...(this.flying
         ? { flightY: this.flightY, takeoff: { ...this.takeoff }, firstPerson: this.firstPerson }
         : {}),
@@ -501,8 +622,34 @@ export class Game {
     this.onOverpass = saved.onOverpass === true;
     if (saved.flightY !== undefined) {
       const water = saved.fallSpeed === undefined ? undefined : this.waterBelow();
-      this.flightY = Math.max(saved.flightY, water ?? this.airFloor(this.player.x, this.player.z));
-      if (water !== undefined) this.fallSpeed = saved.fallSpeed;
+      const { x, z } = this.player;
+      const floor = this.airFloor(x, z);
+      // A glide to shore may cross open water. Recheck the destination against
+      // the current geometry before resuming, and recompute if it has changed.
+      const destination = saved.approachPoint;
+      let land: Point | undefined;
+      if (saved.fallSpeed !== undefined && !this.biking) {
+        if (destination && this.clearLanding(destination.x, destination.z, saved.view, true, true))
+          land = { ...destination };
+        else if (water === undefined || destination)
+          land = this.landing(this.player, saved.view, true, true);
+      }
+      const surface = groundLevel(x, z);
+      const starting =
+        !this.biking &&
+        saved.fallSpeed === undefined &&
+        saved.takeoff?.x === x &&
+        saved.takeoff.z === z &&
+        saved.flightY < floor &&
+        saved.flightY >= surface;
+      this.flightY = Math.max(saved.flightY, land || starting ? surface : (water ?? floor));
+      if (land || water !== undefined) {
+        this.approachPoint = land;
+        this.fallSpeed = saved.fallSpeed;
+      }
+      if (starting) this.launchSpeed = 0;
+      this.launchTarget = saved.launchTarget ?? (starting ? floor + 16 : 0);
+      this.inflation = this.biking || (starting && this.height === surface) ? 0 : 1;
       this.firstPerson = saved.firstPerson === true;
       const start = saved.takeoff;
       this.takeoff = (start &&
@@ -525,7 +672,14 @@ export class Game {
     }
   }
   tick(dt: number, lateral: number, forward: number, sprint: boolean, brake: boolean, lift = 0) {
-    this.boosted = sprint && Math.hypot(forward, lateral) > 0.1;
+    this.boosted =
+      !this.groundedLaunch && !this.falling && sprint && Math.hypot(forward, lateral) > 0.1;
+    if (this.driving || this.boating || this.tram.active) this.inflation = 0;
+    if (this.flying && !this.biking) this.inflation = Math.min(1, this.inflation + dt / 0.42);
+    else if (this.inflation > 0) {
+      this.inflation = Math.max(0, this.inflation - dt / 0.62);
+      if (this.manualView <= 0) this.pitch = approach(this.pitch, 0.025, dt * 1.45);
+    }
     if (this.tram.active) return this.tram.tick(this, dt);
     if (this.falling) return this.descend(dt);
     if (this.flying) return this.fly(dt, lateral, forward, sprint, lift);

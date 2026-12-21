@@ -1,6 +1,7 @@
 import { stops, bounds } from "./landmarks";
 
-type Pose = { x: number; z: number; yaw: number };
+type Position = { x: number; z: number };
+type Pose = Position & { yaw: number };
 export const flightCeiling = 650;
 export const orbitLimit = 1.56;
 export const fallLimit = 76;
@@ -14,6 +15,8 @@ export interface SaveData {
   outfit?: number;
   daylight?: number;
   fallSpeed?: number;
+  launchTarget?: number;
+  approachPoint?: Position;
   onOverpass?: boolean;
   flightY?: number;
   takeoff?: Pose;
@@ -27,18 +30,21 @@ export interface SaveRecord {
   state: SaveData | null;
 }
 
-function pose(p: unknown): p is Pose {
+function position(p: unknown): p is Position {
   if (!p || typeof p !== "object") return false;
-  const pos = p as Pose;
+  const pos = p as Position;
   return (
     Number.isFinite(pos.x) &&
     pos.x >= bounds.west &&
     pos.x <= bounds.east &&
     Number.isFinite(pos.z) &&
     pos.z >= bounds.north &&
-    pos.z <= bounds.south &&
-    Number.isFinite(pos.yaw)
+    pos.z <= bounds.south
   );
+}
+
+function pose(p: unknown): p is Pose {
+  return position(p) && "yaw" in p && Number.isFinite(p.yaw);
 }
 
 export function isSaveData(input: unknown): input is SaveData {
@@ -61,6 +67,17 @@ export function isSaveData(input: unknown): input is SaveData {
         Number.isFinite(s.fallSpeed) &&
         s.fallSpeed >= 0 &&
         s.fallSpeed <= fallLimit)) &&
+    (s.launchTarget === undefined ||
+      (s.flightY !== undefined &&
+        s.fallSpeed === undefined &&
+        Number.isFinite(s.launchTarget) &&
+        s.launchTarget > s.flightY &&
+        s.launchTarget <= flightCeiling)) &&
+    (s.approachPoint === undefined ||
+      (!s.biking &&
+        s.fallSpeed !== undefined &&
+        position(s.approachPoint) &&
+        Math.hypot(s.approachPoint.x - s.player.x, s.approachPoint.z - s.player.z) <= 80.001)) &&
     (s.onOverpass === undefined || typeof s.onOverpass === "boolean") &&
     Number.isFinite(s.view) &&
     Number.isFinite(s.pitch) &&
