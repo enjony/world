@@ -1,0 +1,30 @@
+# 先复现玩家看到的延迟
+
+### 在仓库根目录测量
+
+用 Bun 1.4.2、Node.js 22+、已安装的 Chrome 和服务自身的 Playwright。先完成工作站构建，等压缩结束。固定机型、路由、网络和浏览器版本，按顺序跑同一组测试。下例针对思明。
+
+```sh
+bun run build --service world-xmu
+bun .agents/skills/create-new-world-service/scripts/bench.ts world-xmu all 3
+```
+
+[本地脚本](../scripts/bench.ts)从 `dist/client` 的随机回环端口提供预压缩资源，退出即停。无需登录或访问线上 API。可把 `all` 换成 `desktop`、`cold` 或 `streaming`。最后一项只跑一次六个交互场景。Windows 未启用 Git 符号链接时把命令中的 `.agents/` 换成 `services/world-xmu/.agents/`。新服务先适配自己 `source-code/frontend-web-ux/tests/` 下的三个脚本、游戏标记、资源名和操作，再换服务名。失败时看原始断言、瀑布图与最长帧。
+
+| 现有测试 | 怎样判定，阈值以当前测试为准 |
+| --- | --- |
+| `desktop-load.mjs` | 新 Chrome 进程、禁缓存、4 Mbps 下行、100 ms 延迟。桌面高画质能上车加速，材质在操作后到齐。 |
+| `cold-load.mjs` | 同网络的移动触控模拟。真实按油门过门，首段传输小于 610000 字节，行驶采样小于 1900000 字节，无自动存档请求。 |
+| 两端共同检查 | 导航开始到 `xmu-playable` 小于 2000 ms，进入操作小于 2400 ms，行驶帧间隔 P95 小于 40 ms。检查每次和最慢值，保留异常样本。 |
+| `streaming.mjs` | 故意卡住或中断校区下载，逐项验证取消、传送与重开、失败重试、飞行、导览、屋顶。 |
+
+本地不含公网 DNS、TLS 和真实手机 GPU 成本。上线后在新浏览器配置中实测 HTTPS，区分默认网络和限速结果。另测直达地点、读档和进入鸟瞰。Mac 上用专用 iOS 模拟器的 Safari 验证旋转、触控、移动、加载较久后的贴图与恢复。记录浏览器是否为模拟，勿承诺任意网络均达标。
+
+### 根据最慢的一段选文件
+
+以下路径相对 `source-code/`。`home/` 指 `frontend-web-ux/src/pages/home/`。
+
+- **连接慢、下载多。** 分开读 Navigation Timing 的连接、首字节和下载。按请求起点与 `transferSize` 同时查已完成和未完成请求。核对返回的 `Content-Encoding`、缓存和资源版本。没有变化的 TLS 或服务器排队时间，不能归因于模型大小。
+- **下载完仍不能玩。** 录制主线程的解码、几何创建、编译、首帧上传。按 `development-automation/{split-campus,starting-ground}.ts` 把真实入口、主角、首段地面与碰撞一起切出。`home/{main,stream-campus,daylight}.ts` 在首帧与输入就绪后加载远区、高清材质、地标、图鉴和按需地图。提前准备读档或直达目标，过界前保证碰撞可用。逐字节验证还原，版本化二进制。不要通过提前打点、空画布或隐藏控制掩盖延迟。
+- **开车或切鸟瞰卡顿。** 对比同机位 draw calls、三角形、纹理上传、显存及长帧。分区裁剪，重复物体实例化，批量合并静态几何。`frontend-web-ux/src/shared/quality.ts` 区分手机、伪装桌面的 iPad 和触控电脑，削减像素、阴影、远景实例和材质。`home/aerial-forest.ts` 可参考低成本树冠。iOS 纹理上传卡死时单独计时 `texSubImage2D`，比较直接上传画布与像素数组，检查上下文丢失与恢复。两档保留相同地面、碰撞和可达性。
+- **请求多或 VM 忙。** 对齐网络发起者、访问日志和 CPU 时间窗。静态入口由 Nginx 发送，Bun 只处理 API。`home/persistence.ts` 用服务专属版本键、本地校验、变化检测与多标签冲突保护。禁止常规启动、移动和退出自动访问 `/api/save`。旧档按玩家选择导入，校验失败、配额不足时提示并保护旧值。运行 `persistence.e2e.ts` 检查重开、离线和冲突，勿上传存档到统计系统。

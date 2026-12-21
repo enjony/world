@@ -2,6 +2,8 @@
 
 Start with [`$setup-project`](../services/world-xmu/.agents/skills/setup-project/SKILL.md) to prepare a local checkout for contributions. Invoke it explicitly from the repository or service directory. Its commands run from the repository root.
 
+Invoke [`$create-new-world-service`](../services/world-xmu/.agents/skills/create-new-world-service/SKILL.md) to build a new service or improve performance and the accuracy of a playable route. Start with the guide for the affected task.
+
 Use [`$handoff-world-xmu-xiangan`](../services/world-xmu/.agents/skills/handoff-world-xmu-xiangan/SKILL.md) to plan, build or resume the Xiang’an campus service. It includes a local Blender-to-Three.js check with synthetic geometry.
 
 The [World XMU skills](../services/world-xmu/.agents/README.md) stay with their service.
