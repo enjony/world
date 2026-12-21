@@ -27,15 +27,30 @@ function foundationLevels() {
 // Same verified order as the Blender export, including the compressed path.
 // A null run delegates its geometry to a new terrain-dependent runtime mesh.
 // Compact the instance and colour buffers together before indexing the roofs.
-export function gradeBuildings(scene: T.Group) {
+export function gradeBuildings(scene: T.Group, partial = false) {
   const levels = foundationLevels();
   let group = 0,
     kept = 0;
   scene.traverse((node) => {
     if (!(node instanceof T.InstancedMesh)) return;
-    const runs = binding.shifts[group++];
+    const index = partial ? node.userData.surveyGroup : group;
+    group++;
+    const runs = binding.shifts[index];
     if (!runs) throw Error("建筑分组与地形不匹配");
     const matrix = node.instanceMatrix.array;
+    const moves = (binding.translations as Record<number, number[]>)[index];
+    if (moves) {
+      for (let k = 0; k < moves.length; k += 4) {
+        const start = moves[k]!,
+          end = start + moves[k + 1]!;
+        if (start < 0 || end > node.count) throw Error("建筑平面位置与模型不匹配");
+        for (let j = start; j < end; j++) {
+          const p = j * 16 + 12;
+          matrix[p] = matrix[p]! + moves[k + 2]!;
+          matrix[p + 2] = matrix[p + 2]! + moves[k + 3]!;
+        }
+      }
+    }
     const colors = node.instanceColor?.array;
     const low = levels.get(node.userData.kind);
     let read = 0,
@@ -74,6 +89,6 @@ export function gradeBuildings(scene: T.Group) {
     if (node.instanceColor) node.instanceColor.needsUpdate = true;
     kept += write;
   });
-  if (group !== binding.shifts.length) throw Error("校园地形缺少建筑");
+  if (!partial && group !== binding.shifts.length) throw Error("校园地形缺少建筑");
   return kept;
 }

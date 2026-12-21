@@ -1,3 +1,4 @@
+import { completeGrid } from "./heightmap";
 import { waterSportsCenter } from "../../../../backend-service/landmarks";
 import { dockHeading, dockOrigin } from "./training-dock";
 import {
@@ -175,8 +176,11 @@ function drawBase(c: CanvasRenderingContext2D) {
   }
 }
 let base: HTMLCanvasElement;
+let fullSurvey = false;
 function cachedMap() {
-  if (!base) {
+  // The first radar can be drawn before the rest of the terrain arrives.
+  if (!base || completeGrid !== fullSurvey) {
+    fullSurvey = completeGrid;
     base = document.createElement("canvas");
     base.width = 3240;
     base.height = 1710;

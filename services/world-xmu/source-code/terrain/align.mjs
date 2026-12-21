@@ -12,8 +12,19 @@ import manifest from "../../models/manifest.json";
 
 const groups = await Bun.file(process.argv[2]).json();
 const levels = new Map();
+const offsets = new Map();
+for (const [label, source, target] of [
+  ["海韵学生住宿", plan.masterResidences, plan.residencePlan],
+  ["海韵北区教工住宿", plan.masterStaff, plan.staffPlan],
+]) {
+  source.forEach(([a, b], i) => {
+    const [x, z] = target[i];
+    if (x !== a || z !== b) offsets.set(label + " · " + (i + 1), [x - a, z - b]);
+  });
+}
 function lot(name, x, z) {
-  levels.set(name, terrainHeight(x, z) - original(x, z));
+  const [dx, dz] = offsets.get(name) ?? [0, 0];
+  levels.set(name, terrainHeight(x, z) - original(x - dx, z - dz));
 }
 for (const [id, , poly] of map.buildings) {
   const { x, z } = span(poly);
@@ -101,10 +112,20 @@ function offset(name, x, z) {
   } else if (name !== "三家村及校门附属") throw Error("Unregistered lot " + name);
   return terrainHeight(x, z) - original(x, z);
 }
-const shifts = groups.map((group) => {
+// Sparse horizontal runs in original (pre-compaction) GLB instance order.
+const translations = {};
+const shifts = groups.map((group, index) => {
   const runs = [];
-  for (const [name, [x, , z]] of group) {
-    const dy = offset(name, x, z);
+  for (const [j, [name, [x, , z]]] of group.entries()) {
+    const move = offsets.get(name);
+    if (move) {
+      const steps = (translations[index] ??= []);
+      const [dx, dz] = move;
+      if (steps.at(-4) + steps.at(-3) === j && steps.at(-2) === dx && steps.at(-1) === dz)
+        steps[steps.length - 3]++;
+      else steps.push(j, 1, dx, dz);
+    }
+    const dy = offset(name, x + (move?.[0] ?? 0), z + (move?.[1] ?? 0));
     if (dy !== null && !Number.isFinite(dy)) throw Error(name);
     const mm = dy === null ? null : Math.round(dy * 1000);
     if (runs.length && runs.at(-1) === mm) runs[runs.length - 2]++;
@@ -118,6 +139,6 @@ if (shifts.length !== manifest.drawGroups || count !== manifest.instances)
   throw Error("Batch mismatch");
 await Bun.write(
   resolve(import.meta.dir, "../../data/survey/terrain/buildings.json"),
-  JSON.stringify({ glb: manifest.glbSHA256, shifts }) + "\n",
+  JSON.stringify({ glb: manifest.glbSHA256, shifts, translations }) + "\n",
 );
 console.log("Registered", count, shifts.length, shifts.flat().length / 2);

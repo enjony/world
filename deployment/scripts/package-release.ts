@@ -78,7 +78,7 @@ function addClient(contents: Contents, service: string) {
           name === "assets/arts-inscription-OFL.txt" ||
           name === "assets/projections.json")) ||
       /^assets\/[A-Za-z0-9_-]+-[A-Za-z0-9_-]{8}\.(css|js)$/.test(name) ||
-      /^assets\/(osm-siming\.json|siming-\d{8}\.json|campus-overview\.glb|(campus-site|siming)-v\d+\.bin)$/.test(
+      /^assets\/(osm-siming\.json|siming-\d{8}\.json|campus-overview\.glb|(campus-site|hero|siming)-v\d+\.bin)$/.test(
         name,
       );
     assert(

@@ -1,21 +1,21 @@
-import { dockRequested } from "./model-transfer";
+import { dockRequested, directView } from "./model-transfer";
 import { dockOrigin, atDockShelter } from "./training-dock";
 import { protagonist } from "./hero";
 import { tram } from "./tram";
 import { setLight, sunVector } from "./light-study";
 import { streamFinishes } from "./daylight";
-import { loadBuildings, loadWaterTraining } from "./blender-buildings";
+import { loadWaterTraining } from "./blender-buildings";
 import { resolution, graphics } from "./quality";
 import { contextOptions, detectTier, type Tier } from "../../shared/quality";
-import { terrainHeight, slopeAlong, tunnelZ, tunnelFloor } from "./relief";
-import { viewpoints } from "./viewpoints";
+import { terrainHeight, tunnelZ, tunnelFloor } from "./relief";
+import { nearGate } from "./opening";
 import { audio } from "./sound";
 import { drifting } from "./details";
 import { atmosphere } from "./atmosphere";
-import { connectSaves } from "./persistence";
+import { connectSaves, localSave } from "./persistence";
 import * as T from "three";
 import { Game } from "./game";
-import { buildWorld } from "./scenery";
+import { streamCampus, needsDistrict } from "./stream-campus";
 import { actors, pedestrians } from "./actors";
 import { controls } from "./hud";
 
@@ -42,7 +42,14 @@ function lighting(scene: T.Scene) {
   scene.add(new T.HemisphereLight(0xd7e7ff, 0xc2b3a9, 1.29), sun, sun.target);
   return sun;
 }
-type Chase = { air: number; wing: number; chute: number; reveal: number };
+type Chase = {
+  air: number;
+  wing: number;
+  chute: number;
+  reveal: number;
+  roadPitch: number;
+  location: number;
+};
 function follow(
   game: Game,
   camera: T.PerspectiveCamera,
@@ -74,12 +81,15 @@ function follow(
   const fx = Math.sin(game.view),
     fz = -Math.cos(game.view);
   const under = game.underground;
-  const pitch =
-    game.pitch +
-    (game.firstPerson && game.boating ? 0.15 : 0) -
-    (under || game.flying || game.onRoof || game.boating
-      ? 0
-      : Math.atan(slopeAlong(x, z, game.view)) * 0.82);
+  // Dampen the change in slope through crests instead of moving the
+  // eye off the ground. A teleport starts on its own tangent immediately.
+  const tangent = Math.atan(T.MathUtils.clamp(game.groundGrade(game.view), -0.42, 0.42));
+  chase.roadPitch =
+    chase.location !== game.relocations || under || game.flying || game.boating || game.onRoof
+      ? tangent
+      : damp(chase.roadPitch, tangent, 9, dt);
+  chase.location = game.relocations;
+  const pitch = game.pitch + (game.firstPerson && game.boating ? 0.15 : 0) - chase.roadPitch * 0.82;
   const seated = game.boating || game.biking;
   const eye = game.biking ? 1.39 : game.boating ? 1.45 : 1.62;
   const groundFocus = game.driving ? 1.6 : game.boating ? 1.42 : game.biking ? 1.3 : 1.56;
@@ -165,14 +175,12 @@ function contextEvents(renderer: T.WebGLRenderer, frame: (now: number) => void) 
 async function start(context: WebGL2RenderingContext, tier: Tier) {
   const game = new Game();
   const renderer = createRenderer(context);
-  const chase = { air: 0, wing: 0, chute: 0, reveal: 1 };
+  const chase = { air: 0, wing: 0, chute: 0, reveal: 1, roadPitch: 0, location: -1 };
   const camera = new T.PerspectiveCamera(60, 1, 0.19, 2400);
   const scene = new T.Scene();
-  const buildings = loadBuildings(scene).then((campus) => {
-    game.roofHeight = campus.roofHeight;
-    game.roofSurface = campus.surfaces.height;
-    return campus;
-  });
+  const record = localSave();
+  const campus = streamCampus(scene, game, tier === "high", canvas, record.state);
+  const { buildings } = campus;
   let waterTraining: Promise<void> | undefined;
   let retryDock = 0,
     retryMonuments = 0;
@@ -193,26 +201,23 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
     return waterTraining;
   };
   const initialDock = dockRequested() ? loadDock().catch(console.warn) : undefined;
-  const saves = connectSaves(game, async (state) => {
-    const { x, z } = state.approachPoint ?? state.player;
-    if (state.rooftop && atDockShelter(x, z, 1)) await loadDock();
-    else await buildings;
-  });
+  const saves = connectSaves(
+    game,
+    async (state) => {
+      const { x, z } = state.approachPoint ?? state.player;
+      await Promise.all([
+        needsDistrict(state) ? campus.ready() : buildings,
+        state.rooftop && atDockShelter(x, z, 1) && loadDock(),
+      ]);
+    },
+    record,
+  );
   const playerModel = protagonist(scene);
-  if (tier === "high") void import("./desktop").catch(() => {});
   const sky = atmosphere(scene, tier);
   const sun = lighting(scene);
   if (tier === "mobile") sun.shadow.mapSize.set(768, 768);
   const adapt = resolution(renderer, camera, tier);
-  buildWorld(scene, game, tier === "high");
-  const [campus, student, autosave] = await Promise.all([
-    buildings,
-    playerModel,
-    saves,
-    initialDock,
-  ]);
-  scene.add(campus.scene);
-  canvas.dataset.buildingParts = String(campus.count);
+  const [, student, autosave] = await Promise.all([buildings, playerModel, saves, initialDock]);
   const updateActors = actors(scene, student);
   const railway = tram(scene, game);
   let skyMode = -1;
@@ -220,9 +225,97 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
     petals = drifting(scene);
 
   const draw = await graphics(scene, camera, sun, renderer, tier);
-  const advance = controls(game),
+  const guideModules = () => Promise.all([import("./viewpoints"), import("./scene-guide")]);
+  const initialGuide = directView() || import.meta.env.DEV ? await guideModules() : undefined;
+  if (import.meta.env.DEV) Object.assign(window, { game });
+  const { advance, bindGuide } = controls(game),
     sound = audio();
-  const photograph = viewpoints(camera, sun, scene);
+  let photograph: ReturnType<typeof import("./viewpoints").viewpoints> | undefined;
+  let tour: Promise<void> | undefined;
+  function guides() {
+    return (tour ??= campus
+      .ready()
+      .then(() => initialGuide ?? guideModules())
+      .then(([{ viewpoints }, entries]) => {
+        bindGuide(entries);
+        photograph = viewpoints(camera, sun, scene);
+      })
+      .catch((error) => {
+        tour = undefined;
+        throw error;
+      }));
+  }
+  if (initialGuide) await guides();
+  let waiting = false;
+  let retryAfter = 0;
+  const hint = document.getElementById("mapHint")!;
+  const menu = document.querySelector<HTMLDialogElement>("#menu")!;
+  let generation = 0;
+  menu.addEventListener("close", () => {
+    generation++;
+  });
+  function waitFor(job: Promise<void>, action = () => {}) {
+    if (waiting) return;
+    waiting = true;
+    status.textContent = "正在载入目的地…";
+    status.hidden = false;
+    job
+      .then(() => {
+        status.hidden = true;
+        if (hint.textContent === status.textContent) hint.textContent = "点击地图传送到选中位置";
+        waiting = false;
+        retryAfter = 0;
+        action();
+      })
+      .catch((error) => {
+        console.warn(error);
+        waiting = false;
+        retryAfter = performance.now() + 5000;
+        status.textContent = "目的地载入失败，请重试";
+        if (menu.open) hint.textContent = status.textContent;
+        setTimeout(() => {
+          if (!waiting) status.hidden = true;
+        }, 2500);
+      });
+  }
+  const background = () => void campus.ready().catch(console.warn);
+  if (canvas.dataset.buildings === "gate") {
+    game.canTravel = (point) => {
+      if (nearGate(point)) return true;
+      if (!waiting && performance.now() >= retryAfter) waitFor(campus.ready());
+      return false;
+    };
+    canvas.addEventListener(
+      "districtready",
+      () => {
+        game.canTravel = undefined;
+      },
+      { once: true },
+    );
+  }
+  if (campus.staged) window.addEventListener("online", background);
+  document.addEventListener(
+    "click",
+    (e) => {
+      const target = e.target;
+      if (!(target instanceof Element)) return;
+      const trigger = target.closest<HTMLElement>(
+        "#photos,#collegeTour,#sceneTour,#atlas,#compact,#places button[aria-label],#slopeOpen,#lingyun,#law,#baichengRail,#yanwuRail,#parked",
+      );
+      if (!trigger) return;
+      const view = trigger.matches("#photos,#collegeTour,#sceneTour");
+      if (canvas.dataset.buildings === "ready" && (!view || photograph)) return;
+      e.stopImmediatePropagation();
+      if (waiting) return;
+      const visit = generation;
+      hint.textContent = "正在载入目的地…";
+      waitFor(view ? guides() : campus.ready(), () => {
+        if (visit === generation && (menu.open || (trigger.id === "compact" && !trigger.hidden)))
+          trigger.dispatchEvent(new MouseEvent("click", e));
+      });
+    },
+    true,
+  );
   let elapsed = 0,
     first = true;
   let last = performance.now();
@@ -230,7 +323,7 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
     const dt = Math.max(0, now - last);
     last = now;
     const t = now / 1000;
-    const photo = photograph.update();
+    const photo = photograph?.update() ?? false;
     const playing = !photo && advance(Math.min(dt / 1000, 0.12), t);
     autosave(t);
     sound(game, !playing);
@@ -251,9 +344,9 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
       if (game.tram.active) railway.follow(camera);
     } else skyMode = -1;
     draw(() => sky(elapsed, camera, renderer));
-    if (photo) photograph.capture();
+    if (photo) photograph?.capture();
     if (first) {
-      first = markPlayable();
+      first = markPlayable(background);
     }
     // Load the independent Blender collection when approaching Siyuan Valley.
     if (
@@ -285,7 +378,6 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
     }
   }
   contextEvents(renderer, frame);
-  if (import.meta.env.DEV) Object.assign(window, { game });
 }
 
 export function boot() {
@@ -302,9 +394,10 @@ export function boot() {
   else status.textContent = "需要 WebGL 2 支持，请启用浏览器硬件加速。";
 }
 
-function markPlayable() {
+function markPlayable(background: () => void) {
   requestAnimationFrame(() => {
     performance.mark("xmu-playable");
+    background();
     streamFinishes();
   });
   return false;

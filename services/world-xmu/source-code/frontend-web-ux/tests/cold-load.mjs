@@ -26,15 +26,28 @@ for (let trial = 0; trial < trials; trial++) {
       connectionType: "cellular4g",
     });
     const errors = [];
+    const saves = [];
+    page.on("request", (request) => {
+      if (new URL(request.url()).pathname === "/api/save") saves.push(request.method());
+    });
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (e) => {
       if (e.type() === "error") errors.push(e.text());
     });
     await page.goto(origin, { waitUntil: "commit" });
     await page.waitForFunction(() => performance.getEntriesByName("xmu-playable").length > 0);
-    const ready = await page.evaluate(
-      () => performance.getEntriesByName("xmu-playable")[0].startTime,
-    );
+    const { ready, initial, early } = await page.evaluate(() => {
+      const ready = performance.getEntriesByName("xmu-playable")[0].startTime;
+      const initial = [
+        ...performance.getEntriesByType("navigation"),
+        ...performance.getEntriesByType("resource"),
+      ].filter((r) => r.name.startsWith(location.origin) && r.responseEnd <= ready);
+      return {
+        ready,
+        initial: initial.reduce((sum, r) => sum + r.transferSize, 0),
+        early: initial.map((r) => new URL(r.name).pathname),
+      };
+    });
     await page.locator("#enter").tap();
     await page.locator("#gas").waitFor();
     const response = await page.evaluate(() => performance.now());
@@ -80,7 +93,15 @@ for (let trial = 0; trial < trials; trial++) {
         }),
     );
     await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-    const data = { ready: Math.round(ready), entered: Math.round(response), ...sample, errors };
+    const data = {
+      initial,
+      early,
+      saves,
+      ready: Math.round(ready),
+      entered: Math.round(response),
+      ...sample,
+      errors,
+    };
     console.log(JSON.stringify(data));
     results.push(data);
   } finally {
@@ -94,9 +115,20 @@ for (const result of results) {
   assert.equal(result.materials, 0);
   assert.ok(Number(result.speed) > 0 && result.progress.startsWith("1"), "Drive through gate");
   assert.ok(
-    result.ready < 3000 && result.entered < 3400,
+    result.ready < 2000 && result.entered < 2400,
     "First playable frame and touch response",
   );
-  assert.ok(result.bytes < 240000, "Cold-load budget");
+  assert.deepEqual(result.saves, []);
+  assert.ok(
+    result.initial > 0 && result.initial < 610000,
+    "Critical transfer, including renderer and models",
+  );
+  assert.ok(
+    !result.early.some((path) =>
+      /\/(?:siming-v3\.bin|scenery-|ground-|slope-map-|viewpoints-|watersports\.glb)/.test(path),
+    ),
+    "Optional assets deferred",
+  );
+  assert.ok(result.bytes < 1900000, "Critical and streamed assets while driving");
   assert.ok(result.p95 < 40, "Sustained rendering in this Chrome environment");
 }

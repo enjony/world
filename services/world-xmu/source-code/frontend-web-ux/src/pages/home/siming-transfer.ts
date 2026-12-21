@@ -1,7 +1,9 @@
 // Siming's exporter stores instanced translations as float32 metres rounded to
 // millimetres. Per-axis integer deltas compress better than adjacent floats.
 // The build verifies that every byte is restored before publishing the file.
-export const simingTransfer = "siming-v1.bin";
+export const gateRadius = 106;
+export const simingTransfer = "siming-v2.bin";
+export const districtTransfer = "siming-v3.bin";
 
 function translations(bytes: ArrayBuffer, visit: (ints: Int32Array, values: Float32Array) => void) {
   const header = new DataView(bytes).getUint32(12, true);

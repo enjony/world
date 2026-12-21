@@ -40,8 +40,9 @@ def payload(script=b"#!/bin/bash\nexit 1\n"):
     for page in ("index.html", "campus.html"):
         files[rx.CLIENT + page] = (SITE + '<script src="/' + ENTRY + '"></script>').encode()
     files[rx.CLIENT + ENTRY] = b"export {}"
+    files[rx.CLIENT + "assets/hero-v1.bin"] = b"character"
     for name in list(files):
-        if name.endswith((".js", ".glb")):
+        if name.endswith((".js", ".glb", ".bin")):
             files[name + ".br"] = b"compressed"
             files[name + ".gz"] = gzip.compress(files[name])
     return files

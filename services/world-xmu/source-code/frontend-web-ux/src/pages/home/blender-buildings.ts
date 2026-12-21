@@ -6,7 +6,7 @@ import * as T from "three";
 import { masonry } from "./atmosphere";
 import { enamel } from "./details";
 import { gateFinish } from "./gate-stone";
-import { campusFile, dockFile, MissingTransfer, modelBytes } from "./model-transfer";
+import { campusFile, dockFile, modelBytes } from "./model-transfer";
 import { simingTransfer, unpackSiming } from "./siming-transfer";
 import { lakeLevel } from "./geography";
 
@@ -29,38 +29,49 @@ export async function loadWaterTraining(world: T.Scene, campus: ReturnType<typeo
   world.add(scene);
 }
 
-async function loadCampus() {
-  const loader = new GLTFLoader();
-  try {
-    const bytes = await modelBytes(campusFile);
-    return loader.parseAsync(
-      campusFile === simingTransfer ? unpackSiming(bytes) : bytes,
-      "/assets/",
-    );
-  } catch (error) {
-    if (!(error instanceof MissingTransfer)) throw error;
-    return loader.parseAsync(await modelBytes("siming.glb"), "/assets/");
-  }
-}
-
-// The scene's footprints also drive navigation and labels. Its architecture is
-// loaded from the Blender master, including the per-instance paint and tint.
-export async function loadBuildings(world: T.Scene) {
-  const { scene } = await loadCampus();
-  gradeBuildings(scene);
-  const roofs = roofMap();
+export async function loadBuildings(
+  world: T.Scene,
+  file = campusFile,
+  roofs = roofMap(),
+  stream?: HTMLCanvasElement,
+) {
+  const bytes = await modelBytes(file);
+  // Optional detail can now share bandwidth with neither the entry nor the district.
+  stream?.dispatchEvent(new Event("districtdownload"));
+  const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+  const packed = file.endsWith(".bin");
+  const { scene } = await new GLTFLoader().parseAsync(
+    packed ? unpackSiming(bytes) : bytes,
+    "/assets/",
+  );
+  if (stream) await nextFrame();
+  gradeBuildings(scene, packed);
   // Runtime additions share draw batches with paths and plants. Only opt in
   // the roof pieces so foliage and pavement never catch a parachute.
-  world.traverse((child) => {
-    if (child instanceof T.InstancedMesh && child.userData.roofs)
-      roofs.index(child, child.userData.roofs);
-  });
+  // The v2 layer is the permanent gate GLB. Temporary gate vegetation
+  // and the full runtime structures are replaced/indexed with the district.
+  if (file !== simingTransfer)
+    world.traverse((child) => {
+      if (child instanceof T.InstancedMesh && child.userData.roofs)
+        roofs.index(child, child.userData.roofs);
+    });
   const materials = new Map<string, T.MeshLambertMaterial | T.MeshPhongMaterial>();
   let count = 0;
   const tunnel: T.Mesh[] = [];
+  const batches: T.InstancedMesh[] = [];
   scene.traverse((child) => {
-    if (!(child instanceof T.InstancedMesh)) return;
+    if (child instanceof T.InstancedMesh) batches.push(child);
+  });
+  let start = performance.now();
+  for (const child of batches) {
+    if (stream && performance.now() - start > 5) {
+      await nextFrame();
+      start = performance.now();
+    }
     roofs.index(child);
+    // Three would otherwise calculate every instance bound on the first
+    // full-campus frame. Spread that work over the same slices as the roofs.
+    if (stream) child.computeBoundingSphere();
     const finish = child.userData.finish || "";
     const custom = world.userData.tunnelFinishes?.[finish];
     if (custom) {
@@ -78,7 +89,7 @@ export async function loadBuildings(world: T.Scene) {
       tunnel.push(part);
       child.visible = false;
       count++;
-      return;
+      continue;
     }
     const colors = !!child.geometry.getAttribute("color");
     const key = finish + ":" + colors;
@@ -97,11 +108,11 @@ export async function loadBuildings(world: T.Scene) {
     child.castShadow = child.userData.kind !== "disk";
     child.receiveShadow = true;
     count += child.count;
-  });
-  scene.add(...tunnel);
-  if (tunnel.length !== 5) throw new Error("芙蓉隧道模型不完整");
+  }
+  if (tunnel.length) scene.add(...tunnel);
+  if (file !== simingTransfer && tunnel.length !== 5) throw new Error("芙蓉隧道模型不完整");
   if (!count) throw new Error("校园模型没有可加载的建筑");
-  return { scene, count, roofHeight: roofs.height, surfaces: roofs.surfaces };
+  return { scene, count, roofs, roofHeight: roofs.height, surfaces: roofs.surfaces };
 }
 
 // The ground map records walkable gate openings and building walls. For flight,

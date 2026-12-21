@@ -138,6 +138,9 @@ export class Game {
   private arrivalView = false;
   visited = new Set<number>();
   obstacles: Obstacle[] = [];
+  // During streaming the player may turn, climb and retreat even if the
+  // next road is not loaded yet. No restriction after the district swap.
+  canTravel?: (p: Point) => boolean;
   get subject() {
     return this.driving ? this.car : this.player;
   }
@@ -332,6 +335,15 @@ export class Game {
         if (this.clearLanding(x, z, yaw, surfaceOnly, fromAir)) return { x, z, yaw };
       }
     }
+  }
+  // A footpath arrival leaves the car where it was. A failed search
+  // must not change the player, current vehicle, or the saved position.
+  walkTo(point: Point, yaw: number) {
+    const driving = this.driving;
+    this.driving = false;
+    if (this.teleport(point, yaw)) return true;
+    this.driving = driving;
+    return false;
   }
   teleport(point: Point, yaw = this.subject.yaw, pitch?: number) {
     const landing = this.landing(point, yaw);
@@ -638,6 +650,10 @@ export class Game {
         z = nz;
       }
     }
+    if (this.canTravel && !this.canTravel({ x, z })) {
+      x = p.x;
+      z = p.z;
+    }
     const floor = this.airFloor(x, z);
     // Stop at a façade and climb along it, instead of clipping or jumping to the roof.
     if (floor > Math.max(y, ascent) + dt * 45 && step > 0) {
@@ -929,9 +945,13 @@ export class Game {
     if (this.driving) {
       const v = this.speed;
       const drag = brake ? 21 : forward === 0 ? 4.6 : 0;
+      // Resolve gravity along the chassis. Regenerative braking holds
+      // the car at rest on steep slopes, including when reversing uphill.
+      const grade = clamp(this.groundGrade(heading), -0.32, 0.32);
+      const gravity = (9.81 * grade) / Math.hypot(1, grade);
       this.speed = drag
-        ? approach(v, 0, dt * drag)
-        : clamp(v + forward * dt * (forward * v < 0 ? 15 : 8.4), -7.5, 23);
+        ? approach(v, 0, dt * (drag + Math.sign(v) * gravity))
+        : clamp(v + dt * (forward * (forward * v < 0 ? 15 : 8.4) - gravity), -7.5, 23);
       this.steer = approach(this.steer, lateral, dt * 4.1);
       const change = this.steer * clamp(this.speed / 5, -1, 1) * dt * 1.72;
       if (!this.blocked(actor.x, actor.z, actor.yaw + change)) actor.yaw += change;
@@ -953,23 +973,42 @@ export class Game {
           : sprint
             ? 10
             : 4.35;
-      this.speed = approach(this.speed, strength * limit, dt * 29);
       if (strength > 0) {
         heading = this.view + Math.atan2(lateral, forward);
         actor.yaw += angleDiff(heading, actor.yaw) * (1 - Math.exp(-dt * 17));
       }
+      // Use actual input direction for sidesteps. Uphill costs more
+      // effort, while a steep descent calls for shorter, careful steps.
+      const grade = strength ? this.groundGrade(heading) : 0;
+      const effort = this.biking
+        ? clamp(1 - grade * 0.55, 0.75, 1.055)
+        : clamp(1 - grade * 1.65 - Math.max(0, -grade - 0.05) * 3.1, 0.5, 1.07);
+      this.speed = approach(this.speed, strength * limit * effort, dt * 29);
     }
     return this.travel(dt, heading);
+  }
+  // Use the same two contact samples as the vehicle mesh. The grade of
+  // the hills over a tunnel and under a roof is unrelated to the rider.
+  groundGrade(heading: number) {
+    if (this.flying || this.underground || this.onRoof || this.boating || this.tram.active)
+      return 0;
+    const { x, z } = this.subject;
+    if (dockHeight(x, z) !== undefined) return 0;
+    return slopeAlong(x, z, heading);
   }
   private travel(dt: number, heading: number) {
     const actor = this.subject;
     const below = this.underground;
-    const slope = below || this.boating || this.onRoof ? 0 : slopeAlong(actor.x, actor.z, heading);
+    const slope = this.groundGrade(heading);
     const step = (this.speed * dt) / Math.hypot(1, slope);
     const dx = Math.sin(heading) * step,
       dz = -Math.cos(heading) * step;
     const oldX = actor.x,
       oldZ = actor.z;
+    if (this.canTravel && !this.canTravel({ x: actor.x + dx, z: actor.z + dz })) {
+      this.speed = this.stride = 0;
+      return -1;
+    }
     if (this.onRoof) {
       if (!step) {
         this.stride = 0;
@@ -1038,7 +1077,7 @@ export class Game {
         if (!this.boating) this.speed = Math.min(10, this.speed);
       }
     }
-    const travel = Math.hypot(actor.x - oldX, actor.z - oldZ);
+    const travel = Math.hypot(actor.x - oldX, actor.z - oldZ) * Math.hypot(1, slope);
     if (this.driving) this.wheel += (travel * Math.sign(this.speed)) / 0.38;
     // At sprint speed lengthen each step instead of doubling the footfall rate.
     else if (!this.boating && !this.biking && travel > 0)

@@ -72,12 +72,24 @@ export function desktop(
   renderer: T.WebGLRenderer,
 ) {
   const compose = screenPass(renderer, camera);
-  grass(scene);
+  if (scene.userData.streamingGate) scene.userData.completeGrass = grass;
+  else grass(scene);
   const csm = shadows(scene, camera, sun, renderer);
+  // Near shadows follow the player every frame. Reuse the two larger
+  // maps briefly on a steady view. Turns, teleports, new meshes and sun
+  // changes refresh all three immediately, at their original resolution.
   const projection = new T.Matrix4();
+  const view = camera.quaternion.clone();
+  const eye = camera.position.clone();
+  const direction = new T.Vector3();
+  let frame = 0,
+    objects = 0;
+  const distant = csm.lights.slice(1);
+  for (const light of distant) light.shadow.autoUpdate = false;
   return (sky: () => void) => {
     camera.updateMatrixWorld();
-    if (!projection.equals(camera.projectionMatrix)) {
+    const resized = !projection.equals(camera.projectionMatrix);
+    if (resized) {
       projection.copy(camera.projectionMatrix);
       csm.maxFar = camera.near > 10 ? 1550 : 430;
       csm.updateFrustums();
@@ -87,6 +99,23 @@ export function desktop(
       light.color.copy(sun.color);
       light.intensity = sun.intensity;
     }
+    const refresh =
+      resized ||
+      !direction.equals(sunVector) ||
+      objects !== scene.children.length ||
+      camera.position.distanceToSquared(eye) > 9 ||
+      camera.quaternion.angleTo(view) > 0.03;
+    if (refresh) {
+      direction.copy(sunVector);
+      objects = scene.children.length;
+      view.copy(camera.quaternion);
+      eye.copy(camera.position);
+    }
+    for (let i = 0; i < distant.length; i++) {
+      const shadow = distant[i]!.shadow;
+      shadow.needsUpdate = refresh || !shadow.map || frame % 2 === i;
+    }
+    frame++;
     csm.update();
     sky();
     compose(scene);

@@ -17,17 +17,31 @@ type Survey = {
 };
 // Imported from the saved Blender meshes. Streets keep their calibrated
 // grades, bridge widths and cut points to preserve routes and existing saves.
+function campusRoad(id: number, points: Outline): Outline {
+  // Take the path around the western headwall to leave the bore clear.
+  if (id === 155228882) return [points[0]!, [-206.5, -109], [-206.5, -122], ...points.slice(1)];
+  // Stay in the lane between the end wall of 156122782 and the next
+  // building. Keep the intersection and both original tie-ins.
+  if (id === 300925942)
+    return [
+      points[0]!,
+      points[1]!,
+      [-995.4, -324],
+      [-992.6, -332.1],
+      points[2]!,
+      ...points.slice(3),
+    ];
+  return points;
+}
 export const map = {
   ...siming,
   ...layout,
   ...coastalOutlines(siming.land as Outline, siming.sand as Outline[]),
-  // At the west portal the surveyed line crosses a vertical cut. Take the
-  // pavement around the front of the headwall, leaving the bore clear.
   roads: (siming.roads as Survey["roads"]).map(([id, w, b, points]) => [
     id,
     w,
     b,
-    id === 155228882 ? [points[0]!, [-206.5, -109], [-206.5, -122], ...points.slice(1)] : points,
+    campusRoad(id, points),
   ]),
   water: (siming.water as Survey["water"]).map(shoreline),
 } as unknown as Survey;

@@ -1211,3 +1211,11 @@ body.mobile #actions.travel #enter:not([hidden]) {
     padding-inline: 10px;
   }
 }
+
+.climbRoutes #slopeOpen {
+  flex: 0 0 auto;
+  padding-inline: clamp(7px, 1.5vw, 14px);
+  color: #9df2d2;
+  border-color: #7dc9af73;
+  background: #5bcbad19;
+}

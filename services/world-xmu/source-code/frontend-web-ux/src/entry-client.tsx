@@ -1,10 +1,12 @@
 import "./shared/telemetry";
+import { detectTier } from "./shared/quality";
 import { canonicalPath } from "./shared/site";
 import { warmModels } from "./pages/home/model-transfer";
 
 if (canonicalPath(location.pathname)) {
   const root = document.getElementById("root")!;
   warmModels();
+  if (detectTier() === "high") void import("./pages/home/desktop").catch(() => {});
   void import("./App")
     .then(({ start }) => start(root))
     .catch((error) => {

@@ -1,10 +1,11 @@
 // Keep this entry dependency free of Three and scene data. Model transfers
 // can start while the browser downloads and evaluates the game bundle.
-import { simingTransfer } from "./siming-transfer";
+import { heroTransfer, unpackHero } from "./hero-transfer";
+import { districtTransfer, simingTransfer } from "./siming-transfer";
 
 export const campusFile = import.meta.env.PROD ? simingTransfer : "siming.glb";
 export const dockFile = "watersports.glb";
-export const heroFile = "hero.glb";
+export const heroFile = import.meta.env.PROD ? heroTransfer : "hero.glb";
 const pending = new Map<string, Promise<ArrayBuffer>>();
 
 export function dockRequested() {
@@ -17,7 +18,8 @@ async function request(file: string): Promise<ArrayBuffer> {
       const response = await fetch("/assets/" + file, {
         signal: AbortSignal.timeout(45000),
       });
-      if (response.status === 404 && file === simingTransfer) {
+      if (response.status === 404 && file === heroTransfer) return request("hero.glb");
+      if (response.status === 404 && (file === simingTransfer || file === districtTransfer)) {
         // Older static releases may only have the original GLB.
         throw new MissingTransfer();
       }
@@ -30,7 +32,7 @@ async function request(file: string): Promise<ArrayBuffer> {
         header.getUint32(8, true) !== bytes.byteLength
       )
         throw new Error(file + " incomplete model");
-      return bytes;
+      return file === heroTransfer ? unpackHero(bytes) : bytes;
     } catch (error) {
       if (error instanceof MissingTransfer || attempt >= 1) throw error;
       if (!navigator.onLine)
@@ -55,10 +57,19 @@ function transfer(file: string) {
   return job;
 }
 
+export function directView() {
+  const p = new URLSearchParams(location.search);
+  return ["place", "gate", "college", "scene"].some((k) => p.has(k));
+}
+
+export function warmDistrict() {
+  if (import.meta.env.PROD) transfer(districtTransfer);
+}
 export function warmModels() {
   if (dockRequested()) transfer(dockFile);
   transfer(campusFile);
   transfer(heroFile);
+  if (directView()) warmDistrict();
 }
 
 export async function modelBytes(file: string) {

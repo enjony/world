@@ -41,7 +41,7 @@ STATIC = re.compile(
     r"apple-touch-icon\.png|favicon(?:-192\.png|\.svg|\.ico)|"
     r"assets/(?:arts-inscription-OFL\.txt|projections\.json|osm-siming\.json|siming-\d{8}\.json|"
     r"(?:materials/)?[\w-]+\.(?:ttf|webp)|"
-    r"(?:[\w-]+\.glb|(?:campus-site|siming)-v\d+\.bin|[\w-]+-[\w-]{8}\.(?:css|js))"
+    r"(?:[\w-]+\.glb|(?:campus-site|hero|siming)-v\d+\.bin|[\w-]+-[\w-]{8}\.(?:css|js))"
     r"(?:\.gz|\.br)?)", re.ASCII
 )
 MIB = 1024 * 1024

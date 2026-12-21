@@ -32,16 +32,34 @@ for (const channel of channels.length ? channels : ["chrome", "msedge"]) {
     await page.keyboard.down("w");
     const result = await page.evaluate(sample);
     await page.keyboard.up("w");
+    // The 8.2 s driving sample begins at first interaction. The two
+    // high-resolution atlases stream after the campus and have their own
+    // deadline measured from navigation, independent of an earlier start.
+    if (!result.materials) {
+      await page.waitForFunction(() => !!document.getElementById("world").dataset.materials, null, {
+        timeout: 4000,
+      });
+      Object.assign(
+        result,
+        await page.evaluate(() => ({
+          materials: document.getElementById("world").dataset.materials,
+          materialTime: Math.round(performance.now()),
+        })),
+      );
+    }
     console.log(JSON.stringify({ channel, ...result, errors }));
     assert.deepEqual(errors, []);
     assert.equal(result.quality, "high");
     assert.equal(result.materials, "ready");
     assert.ok(
-      result.materialTime > result.entered,
+      result.materialTime > result.entered && result.materialTime < 12000,
       "should have entered car before optional detail loaded",
     );
     assert.ok(result.peakSpeed > 20 && result.p95 < 40, "check speed and frame pacing");
-    assert.ok(result.entered < 3400, "cold-start control response");
+    assert.ok(
+      result.ready < 2000 && result.entered < 2400,
+      "cold-start first frame and keyboard response",
+    );
   } finally {
     await browser.close();
   }

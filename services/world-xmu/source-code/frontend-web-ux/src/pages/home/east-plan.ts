@@ -1,7 +1,7 @@
 // Dimensions and orientation are local estimates from the campus illustration,
 // ground views and mapped access road, not a cadastral survey. East is +x.
 export type Block = [number, number, number, number, number]; // centre x/z, heading, width, depth
-export const residencePlan: Block[] = [
+export const masterResidences: Block[] = [
   [892, -270, 0.644, 58, 16],
   [960, -322, 0.644, 58, 16],
   [961, -211, 0.644 + Math.PI, 58, 16],
@@ -20,7 +20,7 @@ export const residencePlan: Block[] = [
   [738, -362, 0.18, 40, 14],
   [1090, -100, -0.49, 54, 16],
 ];
-export const staffPlan: Block[] = [
+export const masterStaff: Block[] = [
   [1090, -559, 0.12, 48, 21],
   [1165, -569, 0.12, 53, 23],
   [1217, -480, -1.38, 50, 22],
@@ -28,6 +28,19 @@ export const staffPlan: Block[] = [
   [1032, -529, 1.32, 42, 21],
   [1200, -677, 0.12, 50, 22],
 ];
+// The original GLB and campus viewer keep the master placements. Move the
+// game lots as units so the façades, roofs, paths and collision volumes agree.
+// School housing along ways 127162237 and 127162568 is set back from the
+// bends. The north block is on the housing side of the sports court road.
+function relocate([, , yaw, width, depth]: Block, x: number, z: number): Block {
+  return [x, z, yaw, width, depth];
+}
+export const residencePlan = masterResidences.slice();
+residencePlan[3] = relocate(masterResidences[3]!, 1021, -255);
+residencePlan[10] = relocate(masterResidences[10]!, 1201, -267);
+export const staffPlan = masterStaff.slice();
+staffPlan[5] = relocate(masterStaff[5]!, 1184, -659);
+
 // The teaching precinct is west of way 127162296. Crosswalk, gate and
 // foyer run east to west, approximately 7.6 degrees south of east looking out.
 // See data/survey/haiyun-gate/ for the image and road cross-check.
@@ -118,7 +131,10 @@ export const eastPaths: [number, number][][] = [
   ],
   [
     [873, 448],
-    [877, 397],
+    // Keep the bend between the two laboratory wings clear of the
+    // projecting north-east corner of building 451482426.
+    [878, 399],
+    [884.5, 381],
     [888, 346],
   ],
 ];

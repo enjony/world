@@ -99,7 +99,7 @@ function cycleLane(c: Campus) {
   c.base = undefined;
 }
 
-function gateDetails(c: Campus) {
+export function gateDetails(c: Campus) {
   c.place(-745.8, -510, -1.972);
   c.base = terrainHeight(-745.8, -510);
   for (const s of [-1, 1]) {

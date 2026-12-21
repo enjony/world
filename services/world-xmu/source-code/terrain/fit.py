@@ -62,6 +62,10 @@ def road_masks():
         import shapely
 
         d = shapely.distance(shapely.points(X[ind], Z[ind]), line)
+        if i == 1240889779:
+            # The northern hairpin crosses grid diagonals obliquely. Bound
+            # the grade here without flattening the straight further south.
+            r = np.where(np.hypot(X[ind] + 287, Z[ind] + 592) < 20, 0.095, r)
         limits[ind] = np.where(d <= w / 2 + 5.72, np.minimum(limits[ind], r), limits[ind])
         distances[ind] = np.minimum(distances[ind], d - w / 2)
     return limits, distances

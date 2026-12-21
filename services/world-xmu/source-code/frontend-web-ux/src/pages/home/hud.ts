@@ -1,4 +1,3 @@
-import { guideEntries, walkFromScene } from "./scene-guide";
 import { gameTitle } from "../../shared/site";
 import { artsWalk, artsCourt } from "./arts-plan";
 import { dockOrigin, dockHeading } from "./training-dock";
@@ -205,6 +204,13 @@ class Input {
       : atStation
         ? "观光电车站"
         : closest.name;
+    const roadGrade = Math.round(
+      100 * this.g.groundGrade(this.g.subject.yaw) * (this.g.speed < 0 ? -1 : 1),
+    );
+    const gradeLabel =
+      Math.abs(roadGrade) >= 3 && Math.abs(this.g.speed) > 0.2
+        ? (roadGrade > 0 ? "上坡 " : "下坡 ") + Math.abs(roadGrade) + "%"
+        : "";
     el("english").textContent =
       (train
         ? "滨海线 " + Math.round(100 * tram.progress) + "%"
@@ -220,9 +226,7 @@ class Input {
                 : "喷气背包"
               : boating
                 ? "水上摩托"
-                : biking
-                  ? "摩托"
-                  : closest.en.toUpperCase()) +
+                : gradeLabel || (biking ? "摩托" : closest.en.toUpperCase())) +
       (this.g.height > 1 ? "  ·  ↑ " + Math.round(this.g.height) + " m" : "");
     el("count").textContent = this.g.visited.size + " / " + stops.length;
     guide(this.g, this.goal);
@@ -267,7 +271,9 @@ class Input {
     this.refresh(performance.now() / 1000);
     this.notify(result);
   }
-  bindTravel() {
+  // Install the click handler together with the tour. Once the camera is
+  // open, "walk from here" never yields to a different scene or input.
+  bindGuide({ guideEntries, walkFromScene }: typeof import("./scene-guide")) {
     el("visitSite").onclick = () => {
       const name = (el("placeStudy") as HTMLSelectElement).value;
       const start: Record<string, [Point, number, number]> = {
@@ -296,6 +302,21 @@ class Input {
       } else {
         el("endView").click();
         this.notify("附近没有步行落点，请换一个视角");
+      }
+    };
+  }
+  bindTravel() {
+    const slopes = el("slopeOpen") as HTMLButtonElement;
+    slopes.onclick = async () => {
+      slopes.disabled = true;
+      try {
+        const { openSlopes } = await import("./slope-map");
+        if (this.menu.open) openSlopes(this.g, (message) => this.finishTravel(message));
+      } catch (error) {
+        console.warn(error);
+        el("mapHint").textContent = "坡度图载入失败，请重试";
+      } finally {
+        slopes.disabled = false;
       }
     };
     const visitGate = el("visitGate");
@@ -465,7 +486,8 @@ class Input {
     window.onkeydown = (e) => {
       if (!el("viewfinder").hidden || e.ctrlKey || e.metaKey || e.altKey) return;
       if (document.querySelector("dialog[open]")) {
-        if (e.code === "KeyM" && !e.repeat) this.menu.close();
+        if (e.code === "KeyM" && !e.repeat && !document.querySelector("#slopeMap[open]"))
+          this.menu.close();
         return;
       }
       if (e.code === "Space" || e.code.startsWith("Arrow")) e.preventDefault();
@@ -619,5 +641,6 @@ class Input {
   }
 }
 export function controls(game: Game) {
-  return new Input(game).listen();
+  const input = new Input(game);
+  return { advance: input.listen(), bindGuide: input.bindGuide.bind(input) };
 }

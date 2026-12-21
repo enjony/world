@@ -1,3 +1,8 @@
+import {
+  simingTransfer,
+  districtTransfer,
+} from "../frontend-web-ux/src/pages/home/siming-transfer";
+import { heroTransfer } from "../frontend-web-ux/src/pages/home/hero-transfer";
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { gameTitle, siteOrigin } from "../frontend-web-ux/src/shared/site";
@@ -42,4 +47,10 @@ assert((await read("robots.txt")).includes("Sitemap: " + origin + "/sitemap.xml"
 assert((await read("sitemap.xml")).includes("<loc>" + origin + "/</loc>"));
 for (const name of ["campus.html", "assets/campus-site.glb", "assets/watersports.glb"])
   assert(await Bun.file(resolve(client, name)).exists(), "Missing " + name);
+for (const name of [simingTransfer, districtTransfer, heroTransfer]) {
+  for (const encoding of ["", ".br", ".gz"]) {
+    const file = Bun.file(resolve(client, "assets", name + encoding));
+    assert((await file.exists()) && file.size > 0, "Missing model " + name + encoding);
+  }
+}
 console.log("Verified static game entry, metadata, assets and 404 page");

@@ -74,7 +74,12 @@ function groundMap(high: boolean) {
 // Extend the edges to the lower surrounding land outside the walkable area.
 // All interior vertices, including edges shared between tiles, come from the
 // same array as terrainHeight. The split runs NE–SW, also at tablet quality.
-export function grades(scene: T.Scene, grass: T.MeshLambertMaterial, high: boolean) {
+export function* gradeTiles(
+  scene: T.Scene,
+  grass: T.MeshLambertMaterial,
+  high: boolean,
+  gate: boolean,
+) {
   const { x, z, cols, rows, step } = grid;
   const w = cols * step,
     d = rows * step;
@@ -84,6 +89,7 @@ export function grades(scene: T.Scene, grass: T.MeshLambertMaterial, high: boole
   const tile = 64;
   for (let j = 0; j < rows; j += tile)
     for (let i = 0; i < cols; i += tile) {
+      if (gate && (i < 320 || i >= 448 || j < 128 || j >= 256)) continue;
       const dx = Math.min(tile, cols - i),
         dz = Math.min(tile, rows - j);
       const g = new T.PlaneGeometry(dx * step, dz * step, dx, dz)
@@ -135,7 +141,9 @@ export function grades(scene: T.Scene, grass: T.MeshLambertMaterial, high: boole
       hill.receiveShadow = true;
       hill.userData.ground = true;
       scene.add(hill);
+      yield;
     }
+  if (gate) return;
   const bank = new T.Mesh(bankGeometry(), grass);
   bank.receiveShadow = bank.userData.ground = true;
   scene.add(bank);

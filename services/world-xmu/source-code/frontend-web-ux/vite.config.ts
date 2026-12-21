@@ -7,6 +7,36 @@ export default defineConfig({
   clearScreen: false,
   plugins: [
     {
+      name: "game-entry-preloads",
+      apply: "build",
+      transformIndexHtml(_html, { chunk, bundle }) {
+        if (chunk?.name !== "main" || !bundle) return;
+        const files = new Set<string>();
+        function visit(file: string) {
+          if (
+            !bundle ||
+            !chunk ||
+            files.has(file) ||
+            chunk.imports.includes(file) ||
+            file === chunk.fileName
+          )
+            return;
+          const source = bundle[file];
+          if (source?.type !== "chunk") return;
+          files.add(file);
+          source.imports.forEach(visit);
+        }
+        for (const name of chunk.dynamicImports) {
+          const item = bundle[name];
+          if (item?.type === "chunk" && item.name === "App") visit(name);
+        }
+        return [...files].map((file) => ({
+          tag: "link",
+          attrs: { rel: "modulepreload", crossorigin: "", href: "/" + file },
+        }));
+      },
+    },
+    {
       name: "campus-map-downloads",
       configureServer(server) {
         for (const file of mapFiles) {

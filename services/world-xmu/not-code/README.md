@@ -30,7 +30,7 @@ Open [the preview](http://127.0.0.1:5298/). Vite serves the static client and pr
 
 ## Controls
 
-- Move with WASD or arrow keys at up to 4.35 m/s. Hold Shift to sprint at up to 10 m/s. Click the scene to lock the pointer and look around without holding a button. Esc releases the pointer. Dragging also works if mouse lock is unavailable. C recenters the view.
+- Move with WASD or arrow keys at 4.35 m/s on level ground. Hold Shift to sprint at 10 m/s. Click the scene to lock the pointer and look around without holding a button. Esc releases the pointer. Dragging also works if mouse lock is unavailable. C recenters the view.
 - Press E beside the red electric sports car at Danan Gate to enter. Both green plates read 闽D·168888. W and S accelerate or reverse, A and D steer, and Space brakes. Stop before pressing E to step out.
 - Press F to lift off with the jetpack or the motorcycle’s folding wings. Use B to switch between them in flight. Space climbs and Q descends. Press F to land. Both powered modes tilt with vertical speed, lead slightly forward over clear ground and level off in a stationary hover. Decks, islands and water retain precise vertical approaches. The pilot leaves the vehicle, opens the canopy and flares before touching down on foot. On water, the watercraft appears at contact. Press F before touchdown to resume the previous powered flight mode.
 - Above a roof, press F or tap 屋顶降落. Walk on the tiles and use F to take off again. An edge or large drop stops a step. The game checks the roof surface again when loading a save.
@@ -38,6 +38,7 @@ Open [the preview](http://127.0.0.1:5298/). Vite serves the static client and pr
 - On a touchscreen, move with the left stick, drag to look and hold 冲刺 to run. Tap 上车 near the car, hold 油门 or 刹车, steer with the stick and tap 下车 once stopped. Tap 腾云 to launch, 降落 to land or 复飞 to resume flight.
 - M toggles the small map during play. With the pointer free, press Esc or click the radar for the full map. Click either map to travel instantly, or select 传送 beside a landmark to arrive facing the view. The landmark name still sets directions. An obstructed point moves you to nearby clear ground if available. While driving you arrive with the car stopped. On foot the car stays parked. Use 回到车旁 to return to it. 返回校门 brings the car and character back to the start and keeps discovered places.
 - Choose 校园取景 from the pause menu for 24 fixed viewpoints in the live scene. Use the chevrons or arrow keys to cycle. 返回游戏 or Esc restores the original camera and vehicle state.
+- Open **坡度图** to explore [short slopes in five areas](small-slopes.md). Select a road to see its length, grade and elevation profile. Choose 到坡脚 to face uphill. On a footpath, the car stays parked. Walking and riding speeds, braking and camera pitch respond to the terrain.
 - Two buttons under the map take you to the foot of either hill route. See [route research and elevation estimates](slopes.md).
 
 ## Rendering and first load
@@ -45,6 +46,8 @@ Open [the preview](http://127.0.0.1:5298/). Vite serves the static client and pr
 The game and campus viewer use the [Xiamen University crest](https://www.xmu.edu.cn/sdgl/xxbs.htm) from the university’s vector artwork for the browser tab and mobile home screen. The campus simulation is an independent project.
 
 The game and campus viewer choose graphics settings before creating the WebGL context. Computers default to high quality, including narrow desktop windows, touch laptops and browsers that conceal their GPU. Desktop links can request `?quality=balanced` for less demanding rendering. Phones and tablets use the mobile profile even when a link includes `?quality=high`. The game pause menu shows the active profile.
+
+A fresh start needs only the entrance terrain, nearby building groups, character and controls. After the first playable frame the game loads the full grid and remaining buildings. Travel waits for the destination surfaces. Photo tours and the slope map load on demand. Direct scene links and saves away from the entrance require the full terrain before play.
 
 Starting at Danan Gate leaves the dock model unloaded. The game requests `watersports.glb` when the camera approaches the reservoir, including after map travel. The direct dock photo link starts that download alongside the campus and character models. Restoring a landing on the boathouse roof waits for the dock model so the game can check the roof height.
 
@@ -62,8 +65,6 @@ The defaults are HOST=127.0.0.1, PORT=3022 and WORLD_XMU_VITE_PORT=5298. Overrid
 
 The [live game](https://world-xmu.leikunx.com/) and [campus sandbox](https://world-xmu.leikunx.com/campus?mode=sandbox) use the same static release. Legacy server saves live outside the release directory. Keep local databases and runtime files out of Git.
 
-A failed read retries without blocking play. An interrupted write is acknowledged only when the server advances one revision and returns exactly the submitted state. Changes made offline remain in the current tab until synchronization succeeds.
-
 ## Page views
 
 [Analytics](https://analytics.leikunx.com/?timeRange=7d) counts `/` and `/campus` under `world-xmu`. The shared collector uses a 90-day secure pseudonymous visitor cookie across leikunx.com sites. Query strings, fragments, save data and camera changes stay out of the events. Nginx forwards only the telemetry script, configuration and page views to Analytics over verified HTTPS. The collector skips local previews and Do Not Track. Game startup and saves work if collection is blocked.
@@ -71,7 +72,7 @@ A failed read retries without blocking play. An interrupted write is acknowledge
 ## Checks
 
 - `bun run build:dev` checks TypeScript, formatting, the Vite release build, tests, generated HTML and assets. `bun run test:e2e` uses local Chrome with separate ports 5328/3138 and an isolated database. It covers gameplay, collisions, the original continuous 13-stop walk, travel to all 20 landmarks, both climbs on foot and by car, a pedestrian tunnel crossing, the gate-to-beach drive, touch controls, saves, the map, camera views and mobile resource selection.
-- With `bun run preview` running, use `bun run test:cold http://127.0.0.1:5298/ 3` for three Chrome mobile simulations. Use `bun run test:desktop http://127.0.0.1:5298/` with Chrome and Edge installed for desktop high-tier timing. A channel name such as chrome can follow the URL to test that browser alone. Both scripts use Node and Playwright, a 4 Mbps download limit, 100 ms latency and no HTTP cache. Driver shader caches may persist.
+- With `bun run preview` running, use `bun run test:cold http://127.0.0.1:5298/ 3` for three Chrome mobile simulations. Use `bun run test:desktop http://127.0.0.1:5298/` with Chrome and Edge installed for desktop high-tier timing. A channel name such as chrome can follow the URL to test that browser alone. Both scripts use Node and Playwright, a 4 Mbps download limit, 100 ms latency and no HTTP cache. Driver shader caches may persist. Use `bun run test:streaming http://127.0.0.1:5298/` to check delayed or interrupted transfers, cancellation, tours, teleports and airborne or rooftop saves in the built client.
 
 ## Geography and image references
 

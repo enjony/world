@@ -1,4 +1,4 @@
-import survey from "../../../../../data/survey/terrain/ground.json" with { type: "json" };
+import survey from "./initial-survey";
 
 export const grid = survey.grid;
 export const waterLevels: Readonly<Record<number, number>> = survey.water;
@@ -11,8 +11,8 @@ export const fieldLevel = survey.stand;
 // One centimetre-quantized grid serves physics and both graphics tiers. The
 // offline exporter differences adjacent columns and then adjacent rows.
 // Decode in integer space to avoid any accumulation of floating-point error.
-function unpack() {
-  const bytes = atob(survey.cm);
+export function unpack(cm: string) {
+  const bytes = atob(cm);
   const stride = grid.cols + 1;
   const height = new Int32Array(stride * (grid.rows + 1));
   let offset = 0;
@@ -40,4 +40,12 @@ function unpack() {
   for (let k = 0; k < height.length; k++) if (k % stride) height[k] = height[k]! + height[k - 1]!;
   return Float32Array.from(height, (cm) => cm / 100);
 }
-export const gridHeights = unpack();
+export const gridHeights = unpack(survey.cm);
+
+export let completeGrid = !import.meta.env?.PROD;
+export async function loadGround() {
+  if (completeGrid) return;
+  const full = await import("../../../../../data/survey/terrain/ground.json");
+  gridHeights.set(unpack(full.default.cm));
+  completeGrid = true;
+}

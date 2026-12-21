@@ -41,7 +41,9 @@ test("hover identifies a landmark before travel and running restores the chase c
   expect(await page.evaluate(() => window.game.pitch)).toBeLessThan(-0.4);
   await page.keyboard.down("Shift");
   await page.keyboard.down("w");
-  await page.waitForFunction(() => window.game.speed === 10 && window.game.pitch === 0.025);
+  // Running speed varies with the direction of the waterfront slope.
+  await page.waitForFunction(() => window.game.speed > 8 && window.game.pitch === 0.025);
+  expect(await page.evaluate(() => window.game.speed)).toBeLessThanOrEqual(10.7 + 1e-6);
   await page.keyboard.up("w");
   await page.keyboard.up("Shift");
 });

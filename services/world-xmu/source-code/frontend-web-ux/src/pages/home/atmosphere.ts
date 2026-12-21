@@ -187,10 +187,16 @@ export function atmosphere(scene: T.Scene, tier: string) {
   scene.add(sky);
   const draw = reflection(scene, tier),
     birds = lakeBirds(scene);
+  // Soften the distant edge of the four entrance tiles. Clear the haze
+  // over the first second with the full campus, including after a fast lift.
+  let clearAt: number | undefined;
   return (t: number, camera: T.PerspectiveCamera, renderer: T.WebGLRenderer) => {
     sky.position.copy(camera.position);
+    if (scene.userData.streamingGate) clearAt = t + 1;
+    const haze = clearAt === undefined ? 0 : T.MathUtils.smoothstep(clearAt - t, 0, 1);
     if (scene.fog instanceof T.FogExp2)
-      scene.fog.density = 0.00073 - 0.00039 * T.MathUtils.smoothstep(camera.position.y, 45, 240);
+      scene.fog.density =
+        haze * 0.006 + 0.00073 - 0.00039 * T.MathUtils.smoothstep(camera.position.y, 45, 240);
     birds(t);
     draw(t, camera, renderer);
     uniforms.time.value = t;

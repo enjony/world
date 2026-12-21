@@ -1,0 +1,211 @@
+#slopeMap {
+  width: min(814px, 106dvh);
+  min-width: min(94vw, 420px);
+  max-width: 94vw;
+  padding: 18px;
+  font-variant-numeric: tabular-nums;
+  color: #edf6f4;
+  background: #102e38;
+}
+#slopeMap p,
+#slopeMap h2 {
+  margin: 0;
+}
+#slopeMap button {
+  touch-action: manipulation;
+}
+.slopeHeading,
+.slopeReadout,
+.slopeActions,
+.slopeLegend,
+.slopeChart {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.slopeHeading h2 {
+  font-size: 21px;
+  letter-spacing: 0.045em;
+}
+.slopeHeading p,
+#slopeNumbers,
+#slopeHelp {
+  font-size: 13px;
+  line-height: 1.7;
+  color: #bed7d9;
+}
+#slopeClose {
+  height: 40px;
+  width: 40px;
+  border-radius: 50%;
+  background: #ffffff14;
+  font-size: 24px;
+}
+.slopeRegion {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0;
+  color: #cce1de;
+  font-size: 13px;
+}
+#slopeArea {
+  border: 1px solid #bed7d961;
+  border-radius: 9px;
+  background: #18424a;
+  color: #edf6f4;
+  padding: 5px 8px;
+  font-size: 16px;
+  min-height: 36px;
+}
+.slopePane {
+  position: relative;
+  margin: 8px 0 9px;
+}
+#slopePlan {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+#slopeZoom {
+  margin-left: auto;
+  padding: 8px 14px;
+  font-size: 13px;
+  background: #0d2b38eb;
+  border-radius: 9px;
+  border: 1px solid #bed7d961;
+}
+.slopeLegend {
+  font-size: 12px;
+  justify-content: center;
+  gap: clamp(9px, 2.8vw, 30px);
+}
+.slopeLegend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.slopeLegend span::before {
+  content: "";
+  display: inline-block;
+  width: 15px;
+  border-top: 4px solid #96cfbd;
+  border-radius: 3px;
+}
+.slopeLegend span:nth-child(2)::before {
+  border-color: #f5da75;
+}
+.slopeLegend span:nth-child(3)::before {
+  border-color: #ff9652;
+}
+.slopeLegend span:nth-child(4)::before {
+  border-color: #fa615b;
+}
+.slopeLegend span:last-child::before {
+  border-top: 3px dashed #edeaff;
+}
+.slopeReadout {
+  padding: 17px 0 14px;
+  gap: 14px;
+}
+.slopeReadout strong {
+  font-size: 17px;
+}
+.slopeChart {
+  font-size: 13px;
+  color: #fff;
+  gap: 7px;
+  white-space: nowrap;
+  width: 44%;
+}
+#slopeProfile {
+  width: 100%;
+  min-width: 0;
+  max-height: 60px;
+}
+#slopeHigh {
+  color: #ffc86b;
+}
+.slopeActions button {
+  flex: 1;
+  min-height: 42px;
+  border: 1px solid #bed7d954;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.slopeActions button:hover,
+#slopeClose:hover,
+#slopeZoom:hover {
+  background: #305563;
+}
+#slopeGo {
+  flex: 1.5;
+  background: #ffcf65;
+  color: #122c39;
+  border: none;
+}
+#slopeGo:hover {
+  background: #ffde8c;
+}
+#slopeGo:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+#slopeMap #slopeHelp {
+  margin: 10px 0 3px;
+}
+.slopeNote {
+  font-size: 11px;
+  line-height: 1.5;
+  color: #9ebcc2;
+}
+@media (max-width: 660px), (max-height: 580px) {
+  #slopeMap {
+    padding: 14px;
+  }
+  .slopeRegion {
+    font-size: 12px;
+    flex-wrap: wrap;
+  }
+  .slopeHeading {
+    gap: 6px;
+  }
+  .slopeLegend {
+    font-size: 10px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .slopeLegend span {
+    gap: 4px;
+  }
+  .slopeLegend span::before {
+    width: 10px;
+  }
+  .slopeReadout {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 14px 0;
+  }
+  .slopeReadout strong {
+    font-size: 16px;
+  }
+  .slopeChart {
+    width: 100%;
+  }
+  #slopeProfile {
+    max-height: 42px;
+  }
+  .slopeActions {
+    gap: 6px;
+  }
+  #slopeZoom {
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+}

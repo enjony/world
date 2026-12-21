@@ -87,7 +87,10 @@ export function surfaceMaps(renderer: T.WebGLRenderer) {
     relief = { value: base as T.Texture },
     detailWeight = { value: 0 };
 
-  requestAnimationFrame(() =>
+  // Wait for the district transfer. Decode in parallel with indexing the
+  // roofs instead of delaying the first frame or competing with geometry.
+  const canvas = renderer.domElement;
+  const schedule = () => {
     requestAnimationFrame(async () => {
       try {
         const maps = await readMaps(renderer);
@@ -103,8 +106,11 @@ export function surfaceMaps(renderer: T.WebGLRenderer) {
       } catch {
         document.getElementById("world")!.dataset.materials = "fallback";
       }
-    }),
-  );
+    });
+  };
+  if (canvas.dataset.buildings === "gate")
+    canvas.addEventListener("districtdownload", schedule, { once: true });
+  else requestAnimationFrame(schedule);
   return (shader: Shader, type: string) => {
     Object.assign(shader.uniforms, { ...daylight, surfaces, relief, detailWeight });
     const coords = coordinates(type);
@@ -126,7 +132,7 @@ export function surfaceMaps(renderer: T.WebGLRenderer) {
 async function readMaps(renderer: T.WebGLRenderer) {
   const images = await Promise.all(
     ["surfaces", "relief"].map(async (name) => {
-      const response = await fetch("/assets/materials/" + name + "-v1.webp");
+      const response = await fetch("/assets/materials/" + name + "-v1.webp", { priority: "low" });
       if (!response.ok) throw Error("Missing " + name);
       return createImageBitmap(await response.blob(), {
         imageOrientation: "flipY",

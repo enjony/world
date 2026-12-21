@@ -311,6 +311,9 @@ function TravelMap() {
         aria-label="厦门大学与周边景点地图，点击传送"
       ></canvas>
       <div className="climbRoutes">
+        <button id="slopeOpen" aria-haspopup="dialog">
+          坡度图
+        </button>
         <button id="lingyun">从凌云路出发 · 634 米</button>
         <button id="law">从法学院出发 · 860 米</button>
       </div>

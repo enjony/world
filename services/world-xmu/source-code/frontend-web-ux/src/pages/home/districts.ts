@@ -124,7 +124,7 @@ function border(c: Campus, x: number, z: number, n: number, a: number) {
     if (i % 6 === 1) c.add(flowers, u, 0.83, v, 1.33, 0.73, 1, "#e88c9d", a);
   }
 }
-function teachingGardens(c: Campus) {
+export function gateGardens(c: Campus) {
   c.place(-745.8, -510, -1.972);
   for (const s of [-1, 1]) {
     border(c, s * 12.2, 1.8, 18, s > 0 ? 0 : Math.PI);
@@ -140,6 +140,10 @@ function teachingGardens(c: Campus) {
       c.box(x, 0.036, 14.25, 0.392, 0.092, 10.56, j % 4 ? "#b2a79b" : "#aba099");
     }
   }
+  c.place();
+}
+function teachingGardens(c: Campus) {
+  gateGardens(c);
   c.place(-977, -250, -0.437);
   for (const s of [-1, 1]) {
     border(c, s * 6.3, 16.4, 29, s > 0 ? 0 : Math.PI);

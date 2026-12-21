@@ -3,8 +3,14 @@ import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { contextOptions, detectTier, profiles, renderRatio } from "../shared/quality";
-import { academics, residencePlan, staffPlan, type Block } from "../pages/home/east-plan";
+import {
+  academics,
+  masterResidences as residencePlan,
+  masterStaff as staffPlan,
+  type Block,
+} from "../pages/home/east-plan";
 import { gates } from "../pages/home/gates";
+import { loadGround } from "../pages/home/heightmap";
 import { terrainHeight } from "../pages/home/relief";
 import { gateMeta, setupGates, type Gate } from "./gate-directory";
 import { type CampusScene, scenes, setupDirectory, type Topic, topics } from "./scenes";
@@ -196,7 +202,10 @@ async function start() {
   orbit.zoomToCursor = true;
   orbit.maxZoom = 50;
 
-  const { scene: white } = await loader.loadAsync("/assets/campus-white.glb");
+  const [{ scene: white }] = await Promise.all([
+    loader.loadAsync("/assets/campus-white.glb"),
+    loadGround(),
+  ]);
   scene.add(white);
   white.updateMatrixWorld(true);
   const buildings: T.Mesh[] = [];

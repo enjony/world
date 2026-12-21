@@ -130,7 +130,7 @@ function columns(c: Campus) {
     c.solid(s * 19, 0, 16, 0.5, 1.75);
   }
 }
-export function entrances(c: Campus) {
+export function entrances(c: Campus, onlyDanan = false) {
   gateStone(
     c,
     (c) => {
@@ -174,6 +174,10 @@ export function entrances(c: Campus) {
   for (const s of [-1, 1]) {
     for (const z of [2.1, 5.7, 9.3]) flowerBed(c, s * 8.46, z);
     gateRail(c, s);
+  }
+  if (onlyDanan) {
+    c.place();
+    return;
   }
   c.lot = "群贤校门";
   gateStone(c, westernGate, -1160.8, -308.2, -2.026, 1);

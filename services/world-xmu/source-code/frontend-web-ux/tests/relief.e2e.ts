@@ -107,9 +107,7 @@ test("Furong pedestrian passage traverses under Lingyun and restores on the corr
   expect(result.under).toBe(false);
 });
 
-test("both climb shortcuts place the player at the foot of the selected road facing uphill", async ({
-  page,
-}) => {
+test("shortcuts face the initial Lingyun hollow and the uphill Law approach", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#save")).toBeEnabled();
   // Saves can connect before the campus loads and binds the keyboard shortcut.
@@ -127,9 +125,12 @@ test("both climb shortcuts place the player at the foot of the selected road fac
     expect(start.z).toBeCloseTo(point[1], 1);
     await page.keyboard.down("Shift");
     await page.keyboard.down("w");
-    await page.waitForFunction((base) => window.game.height > base + 0.2, terrainHeight(...point), {
-      timeout: 7000,
-    });
+    await page.waitForFunction(
+      ({ base, direction }) => (window.game.height - base) * direction > 0.2,
+      { base: terrainHeight(...point), direction: name === "lingyun" ? -1 : 1 },
+      { timeout: 7000 },
+    );
+    await expect(page.locator("#english")).toContainText(name === "lingyun" ? "下坡" : "上坡");
     await page.keyboard.up("w");
     await page.keyboard.up("Shift");
   }

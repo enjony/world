@@ -1,19 +1,35 @@
+import {
+  heroTransfer,
+  packHero,
+  unpackHero,
+} from "../frontend-web-ux/src/pages/home/hero-transfer";
+import { startingGround } from "./starting-ground";
 import { mapFile, mapFiles } from "../frontend-web-ux/maps";
 import { compressAssets } from "@libraries/development-automation";
 import { build } from "vite";
 import { resolve } from "node:path";
 import { siteOrigin } from "../frontend-web-ux/src/shared/site";
 import {
-  packSiming,
+  districtTransfer,
   simingTransfer,
-  unpackSiming,
 } from "../frontend-web-ux/src/pages/home/siming-transfer";
+import { splitCampus } from "./split-campus";
 import { configFile, output, root } from "./config";
 
 const client = resolve(output, "client");
 const web = resolve(root, "source-code/frontend-web-ux");
 await build({
   configFile,
+  plugins: [
+    {
+      name: "opening-terrain",
+      enforce: "pre",
+      load(id) {
+        if (id.endsWith("/pages/home/initial-survey.ts"))
+          return "export default " + JSON.stringify(startingGround());
+      },
+    },
+  ],
   build: {
     outDir: client,
     rollupOptions: {
@@ -49,11 +65,14 @@ await Bun.write(
 );
 
 const assets = resolve(client, "assets");
-const original = await Bun.file(resolve(assets, "siming.glb")).arrayBuffer();
-const packed = packSiming(original.slice(0));
-if (!Buffer.from(original).equals(Buffer.from(unpackSiming(packed.slice(0)))))
-  throw new Error("Siming transfer did not restore the original GLB exactly");
-await Bun.write(resolve(assets, simingTransfer), packed);
+const hero = await Bun.file(resolve(assets, "hero.glb")).arrayBuffer();
+const packed = packHero(hero.slice(0));
+if (!Buffer.from(hero).equals(Buffer.from(unpackHero(packed.slice(0)))))
+  throw Error("Character model changed during packing");
+await Bun.write(resolve(assets, heroTransfer), packed);
+const { gate, district } = await splitCampus(resolve(assets, "siming.glb"));
+await Bun.write(resolve(assets, simingTransfer), gate);
+await Bun.write(resolve(assets, districtTransfer), district);
 await compressAssets(assets);
 
 // Supply both the complete projected ODbL extract and the game adaptation.

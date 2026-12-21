@@ -13,14 +13,16 @@ function flights() {
       const span = Math.hypot(x1 - x0, z1 - z0);
       const ux = (x1 - x0) / span,
         uz = (z1 - z0) / span;
-      // OSM joins paths at road centrelines. Stop the physical treads at
-      // the kerb on both sides, including the outside corner on oblique joins.
-      const junctions = map.roads.flatMap(([, w, bridge, points]) =>
-        bridge || w < 4
+      // Some end nodes miss a junction by a few decimetres, or meet
+      // the middle of a segment. Trim both outer corners at the kerb,
+      // including side steps that meet another pedestrian path.
+      const junctions = map.roads.flatMap(([way, w, bridge, points]) =>
+        bridge || steppedPaths.has(way) || way === 151338217
           ? []
           : points.slice(1).flatMap((b, j) => {
               const a = points[j]!;
-              return [a, b].some(([x, z]) => (x === x0 && z === z0) || (x === x1 && z === z1))
+              return Math.min(distanceToSegment(x0, z0, a, b), distanceToSegment(x1, z1, a, b)) <=
+                w / 2
                 ? [{ a, b, radius: w / 2 }]
                 : [];
             }),

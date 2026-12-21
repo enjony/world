@@ -53,6 +53,10 @@ function fixture() {
   put(js, "export {}");
   put(js + ".br", brotliCompressSync("export {}"));
   put(js + ".gz", gzipSync("export {}"));
+  const hero = client + "assets/hero-v1.bin";
+  put(hero, "character");
+  put(hero + ".br", brotliCompressSync("character"));
+  put(hero + ".gz", gzipSync("character"));
   for (const name of ["404.html", "sitemap.xml", "robots.txt"]) put(client + name, name);
   const glb = Buffer.alloc(24);
   glb.write("glTF");
@@ -91,7 +95,8 @@ test("release output is deterministic, checksummed and contains only the static 
   const files = await new Bun.Archive(bytes).files();
   const sums = await files.get("SHA256SUMS")!.text();
   files.delete("SHA256SUMS");
-  expect(files.size).toBe(26);
+  expect(files.size).toBe(29);
+  expect(files.has("release/dist/client/assets/hero-v1.bin.br")).toBe(true);
   expect([...files.keys()].filter((path) => path.endsWith(".ts"))).toHaveLength(6);
   expect(files.has("release/source-code/backend-service/pages.ts")).toBe(false);
   expect(await files.get("release/version.json")!.json()).toEqual({

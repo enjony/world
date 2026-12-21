@@ -1,6 +1,11 @@
 import { expect, test } from "@playwright/test";
 import layout from "../../../data/osm/white-layout.json" with { type: "json" };
-import { academics, residencePlan, staffPlan, type Block } from "../src/pages/home/east-plan";
+import {
+  academics,
+  masterResidences as residencePlan,
+  masterStaff as staffPlan,
+  type Block,
+} from "../src/pages/home/east-plan";
 import registry from "../src/pages/home/reference-views.json" with { type: "json" };
 
 test("Haiyun picks identify each estimated block without altering white-model IDs", async ({
