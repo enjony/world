@@ -1,6 +1,7 @@
 import { framing } from "./framing";
 import { gates, gatePoint, type Gate } from "./gates";
 import { terrainHeight } from "./relief";
+import { dockPoint } from "./training-dock";
 import registry from "./reference-views.json" with { type: "json" };
 import { setLight, sunVector } from "./light-study";
 import * as T from "three";
@@ -34,6 +35,29 @@ export const lenses: [string, number, number, number, number, number, number, nu
 ];
 const el = (id: string) => document.getElementById(id)!;
 type Shot = [number, number, number, number, number, number, number, number];
+
+// Compose the walk-up, deck and water views in the same frame as the boats.
+function dockCameras(): Shot[] {
+  const shot = (
+    u: number,
+    v: number,
+    height: number,
+    aim: number,
+    fov: number,
+    light = 0,
+  ): Shot => {
+    const eye = dockPoint(u, v),
+      target = dockPoint(0, aim);
+    return [eye.x, height, eye.z, target.x, 41.5, target.z, fov, light];
+  };
+  return [
+    shot(-2.4, 34, 53.8, 11.5, 42),
+    shot(0, 0, 43.1, 13, 57, 3),
+    shot(-4.4, 24.5, 44.4, 14, 36),
+    // North-up aerial view of the inlet mouth and its approach from the lake.
+    [71, 124, -336, 71, 41, -341, 49, 0],
+  ];
+}
 
 // Distinct from the registered photographs, including at gates that already
 // have paired views. The three shots show the approach, side and surroundings.
@@ -100,12 +124,7 @@ export function viewpoints(camera: T.PerspectiveCamera, sun: T.DirectionalLight,
       [488, 1.72, 425, 523.5, 1.72, 426.9, 68, 0],
       [549, 81, 496, 490, 6, 411, 55, 0],
     ],
-    情人谷水上训练基地: [
-      [53, 52.9, -312, 67, 41.45, -328, 40, 0],
-      [76.2, 43.1, -336.1, 66.6, 41.5, -327.4, 57, 3],
-      [61, 44.4, -316.5, 65.5, 41.55, -326.7, 36, 0],
-      [25, 204, -193, 15, 41, -367, 55, 0],
-    ],
+    情人谷水上训练基地: dockCameras(),
     "鲁迅石雕 · 面部": [[-752.86, 4.117, -73.8, -752.143, 4.29, -71.108, 15.5, 0]],
     "陈嘉庚铜像 · 面部": [[-987.62, 6.135, -228.53, -986.11, 6.347, -230.48, 15.42, 0]],
   };

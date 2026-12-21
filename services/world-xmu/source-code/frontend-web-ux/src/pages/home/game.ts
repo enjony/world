@@ -455,6 +455,16 @@ export class Game {
     }
     this.car = { ...saved.car };
     this.driving = saved.driving;
+    // A moved hull, rail or shelter may occupy a previously valid save.
+    // Put the player on the nearest walkable surface and keep their progress.
+    if (
+      !saved.driving &&
+      saved.flightY === undefined &&
+      mooringBlocked(saved.player.x, saved.player.z, 0.34)
+    ) {
+      const player = this.landing(saved.player, saved.player.yaw, true);
+      if (player) saved = { ...saved, player, boating: false, biking: false, firstPerson: false };
+    }
     const insideTunnel = inPassage(saved.player.x, saved.player.z) && !saved.onOverpass;
     const surface = waterHeight(saved.player.x, saved.player.z);
     if (

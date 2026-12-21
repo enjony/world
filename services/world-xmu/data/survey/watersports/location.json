@@ -2,24 +2,96 @@
   "sourceDate": "2026-12-21",
   "zoom": 19,
   "anchor": [
-    118.1007516,
-    24.4400345
+    118.1007446,
+    24.4401419
   ],
   "landing": [
-    118.100785,
-    24.4400621
+    118.1007718,
+    24.4401749
   ],
+  "bearing": 217,
+  "projection": {
+    "geographic": "WGS84 [longitude, latitude]",
+    "model": "[x, z] in metres, +x east and +z south",
+    "tileGrid": "Web Mercator XYZ",
+    "origin": [
+      118.1,
+      24.437
+    ],
+    "scale": [
+      101390,
+      -110760
+    ]
+  },
+  "model": {
+    "anchorXZ": [
+      75.5,
+      -348.0
+    ],
+    "landingXZ": [
+      78.2503,
+      -351.6498
+    ],
+    "shelterXZ": [
+      73.6189,
+      -356.3043
+    ],
+    "shelterUV": [
+      6.5,
+      -5.5
+    ],
+    "shelterDeckMetres": [
+      3.8,
+      10.04
+    ]
+  },
+  "previous": {
+    "source": "location-previous.json",
+    "overlay": "location-previous.jpg",
+    "anchor": [
+      118.1007516,
+      24.4400345
+    ],
+    "landing": [
+      118.100785,
+      24.4400621
+    ],
+    "bearing": 228,
+    "anchorXZ": [
+      76.2,
+      -336.1
+    ]
+  },
+  "shiftFromPreviousMetres": {
+    "east": -0.7,
+    "north": 11.9
+  },
   "candidateB": [
     118.1008679,
     24.4394377
   ],
-  "old": [
-    118.1001134,
-    24.4402954
-  ],
-  "bearing": 228,
+  "overlay": {
+    "file": "location.jpg",
+    "upperLeftTileXY": [
+      434139,
+      225418
+    ],
+    "tileSizePx": 256,
+    "cropLTRBpx": [
+      294.733596,
+      206.349209,
+      581.551899,
+      446.340034
+    ],
+    "panelSizePx": [
+      784,
+      656
+    ],
+    "northUp": true,
+    "note": "对照图中标明的新旧桥位均为游戏模型锚点。影像、OSM 岸线和人工判读均可能产生偏差。"
+  },
   "water": "https://www.openstreetmap.org/way/152570681",
-  "identify": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?f=json&geometry=118.100785%2C24.440063&geometryType=esriGeometryPoint&sr=4326&tolerance=1&mapExtent=118.09998%2C24.43907%2C118.10135%2C24.44068&imageDisplay=510%2C650%2C96&returnGeometry=false",
+  "identify": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?f=json&geometry=118.1007718%2C24.4401749&geometryType=esriGeometryPoint&sr=4326&tolerance=1&mapExtent=118.09998%2C24.43907%2C118.10135%2C24.44068&imageDisplay=510%2C650%2C96&returnGeometry=false",
   "esriMetadata": {
     "results": [
       {

@@ -23,8 +23,8 @@ test("从情人谷浮桥步行、下水、腾云、回到水面", async ({ page 
   expect(await page.evaluate(() => window.game.height)).toBeCloseTo(41.359, 3);
   const k = page.keyboard;
   const origin = await page.evaluate(() => ({ ...window.game.player }));
-  expect(origin.x).toBeCloseTo(76.2, 3);
-  expect(origin.z).toBeCloseTo(-336.1, 3);
+  expect(origin.x).toBeCloseTo(75.5, 3);
+  expect(origin.z).toBeCloseTo(-348, 3);
   await k.down("w");
   await page.waitForFunction(
     ({ x, z }) => Math.hypot(window.game.player.x - x, window.game.player.z - z) > 2.35,

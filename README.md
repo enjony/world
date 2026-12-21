@@ -4,6 +4,8 @@
 
 World hosts independently built 3D experiences. Its first service, [World XMU](services/world-xmu/README.md), lets you walk, drive, fly and explore Xiamen University's Siming campus and the nearby coast.
 
+Start at the [water training base in 情人谷](https://world-xmu.leikunx.com/?place=情人谷水上训练基地&angle=1) or [view the cove from above](https://world-xmu.leikunx.com/campus.html?mode=sandbox&topic=watersports). Both views default to high quality on computers and lower rendering resolution on phones and tablets.
+
 [![World XMU from the air](services/world-xmu/artifacts/flight/aerial.jpg)](https://world-xmu.leikunx.com/)
 
 ## Run locally

@@ -130,17 +130,14 @@ function forest(c: Campus) {
   for (let i = 0; i < (c.high ? 2400 : 1280); i++) {
     const x = c.rnd() * 805 - 388,
       z = c.rnd() * 665 - 882;
-    if (
-      Math.hypot(x - dockOrigin.x, z - dockOrigin.z) < 19 ||
-      inside(reservoir, x, z) ||
-      c.game.solid(x, z, 3) ||
-      Math.hypot(x + 101, z + 337) < 29
-    )
+    if (inside(reservoir, x, z) || c.game.solid(x, z, 3) || Math.hypot(x + 101, z + 337) < 29)
       continue;
     if (trails.some((p) => p.some((a, k) => k > 0 && distanceToSegment(x, z, p[k - 1]!, a) < 8)))
       continue;
     const h = 4.5 + c.rnd() * 7,
       a = c.rnd() * 6;
+    // Draw height and orientation before pruning so moving the dock does not reseed distant trees.
+    if (Math.hypot(x - dockOrigin.x, z - dockOrigin.z) < 19) continue;
     const tint = ["#49703e", "#5b773b", "#668849", "#375736", "#7f9249"][i % 5]!;
     c.base = terrainHeight(x, z);
     c.add(post, x, h * 0.41, z, 0.236, h * 0.97, 0.28, "#534836");
@@ -172,15 +169,11 @@ export function valley(c: Campus) {
   for (let i = 0; i < 640; i++) {
     const x = c.rnd() * 298 - 153,
       z = -348 - c.rnd() * 190;
-    if (
-      Math.hypot(x - dockOrigin.x, z - dockOrigin.z) < 19 ||
-      inside(reservoir, x, z) ||
-      c.game.solid(x, z, 2) ||
-      Math.hypot(x + 101, z + 354) < 23
-    )
+    if (inside(reservoir, x, z) || c.game.solid(x, z, 2) || Math.hypot(x + 101, z + 354) < 23)
       continue;
     if (road(152570609).some(([a, b]) => Math.hypot(x - a, z - b) < 4.8)) continue;
     const h = 2 + c.rnd() * 6;
+    if (Math.hypot(x - dockOrigin.x, z - dockOrigin.z) < 19) continue;
     c.base = terrainHeight(x, z);
     c.add(post, x, h * 0.44, z, 0.15, h, 0.18, "#493a28");
     for (let j = 0; j < 3; j++)

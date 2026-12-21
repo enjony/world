@@ -167,8 +167,8 @@ def palm_fronds(tree, base):
             last = p
 
 
-def clear_gateways(folder, totals, gates, models):
-    """Keep crowns off gate roofs, queuing lanes and the stepped west court."""
+def clear_access(folder, totals, gates, models):
+    """Keep crowns off gate roofs, queues, the west court and the inlet landing."""
     # Gate coordinates use the game's +Z south. In the local frame a negative
     # depth runs back into the compound. Each side wing needs its full canopy.
     areas = []
@@ -180,6 +180,13 @@ def clear_gateways(folder, totals, gates, models):
         front = 15 if key == "south" else 4
         areas.append([(gate["x"] + u*c + v*s, gate["z"] - u*s + v*c)
                       for u, v in ((-half, -rear), (half, -rear), (half, front), (-half, front))])
+
+    # Trim only the crowns reaching the current landing or its thatched roof.
+    # Keep the seeded layout outside the inlet independent of dock placement.
+    from watersports import ANCHOR, ANGLE, SHELTER
+    for a, b, w, d in [(0, -2, 2.5, 5), (*SHELTER, 2.4, 5.5)]:
+        areas.append([(ANCHOR[0]+u*cos(ANGLE)-v*sin(ANGLE), -ANCHOR[1]-u*sin(ANGLE)-v*cos(ANGLE))
+                      for u,v in ((a-w,b-d), (a+w,b-d), (a+w,b+d), (a-w,b+d))])
 
     # The ramps from the east gate and the short western approach converge
     # on the lower court. Keep the walk clear while preserving high overhangs.
@@ -296,10 +303,10 @@ def barriers(data, survey, pad):
     for left,right,back,front,_ in WINGS.values():
         reserve([(x0 + u*cos(a) + v*sin(a), -z0 + u*sin(a) - v*cos(a))
                  for u,v in [(left,back),(right,back),(right,front),(left,front)]], 3)
-    from watersports import ANCHOR, ANGLE
-    reserve([(ANCHOR[0]+t*sin(ANGLE), ANCHOR[1]-t*cos(ANGLE)) for t in [-2, 6]], 4)
-    reserve([(ANCHOR[0]+u*cos(ANGLE)-v*sin(ANGLE), ANCHOR[1]+u*sin(ANGLE)+v*cos(ANGLE))
-             for u,v in [(-12,-12.5),(-6,-12.5),(-6,-1),(-12,-1)]], 3)
+    # Keep the existing clearing on the south leg of the L-shaped platform.
+    # Moving this reserve changes the random sequence for the whole campus.
+    reserve([(74.71, 334.76), (80.66, 340.11)], 4)
+    reserve([(93.52, 335.55), (89.50, 340.01), (80.96, 332.31), (84.97, 327.85)], 3)
     for footprint in json.loads((ROOT / "data/survey/east-neighbors/footprints.json").read_bytes())["buildings"]:
         reserve(north(footprint["outline"]), 2)
     for _, ring in survey["water"] + survey["fields"] + survey["beaches"]:
@@ -533,7 +540,7 @@ def build(folder, data):
         scale = rand(.4,1.08)
         plant("bank", rng.choice(("camphor", "banyan", "masson-pine")), x, y, scale)
     plan = json.loads((ROOT / "artifacts/rebuild/plan.json").read_bytes())
-    clear_gateways(folder, totals, plan["gates"], models)
+    clear_access(folder, totals, plan["gates"], models)
     shangxian(folder, totals, models["royal-palm"][0].materials[0], plan)
     print("Linked trees", dict(totals))
     return dict(totals)

@@ -19,6 +19,7 @@ SOURCES = ROOT / "data/survey/watersports"
 FRAME = json.loads((ROOT / "source-code/frontend-web-ux/src/pages/home/mooring.json").read_bytes())
 ANCHOR = (FRAME["x"], -FRAME["z"], FRAME["blenderLake"])
 ANGLE = radians(360 - FRAME["bearingDeg"])
+SHELTER = (FRAME["shelter"]["u"], FRAME["shelter"]["v"])
 TARGET = FRAME["target"]
 LOOK_AT = (TARGET[0], -TARGET[2], TARGET[1])
 EYE = FRAME["eye"]
@@ -376,9 +377,10 @@ def small_craft(color, board=False):
 
 def buoys():
     m = Equipment()
-    for row, v in enumerate((11.55, 14.15, 16.75)):
+    for start in (11.55, 14.15, 16.75):
         for j in range(5):
-            x = 10 + 4.25 * j  # Follow the narrow southeast arm, clear of the headland.
+            # Follow the open channel west of the inlet, clear of the north bank.
+            x, v = 10 + 3.8 * j, start + 1.9 * j
             m.ball(x, v, 0.047, 0.183, 0.183, 0.157, RED if j % 2 == 0 else IVORY)
             if j == 4:
                 m.rod((x, v, 0.06), (x, v, 0.779), 0.015, IVORY)
@@ -428,7 +430,7 @@ def build(folder):
     for i, u in enumerate((-5.37, 5.37), 1):
         add(small_craft(BLUE, True), f"立式桨板 {i}", IVORY, u, 7.83, tau / 4)
     add(buoys(), "水道浮标", RED)
-    add(shelter(), "岸边草棚与木台", WOOD, -9.4, -6.8, -tau / 4)
+    add(shelter(), "岸边草棚与木台", WOOD, *SHELTER, tau / 4)
     return {
         "name": "思源谷水库龙舟队水上训练基地",
         "targetGameXYZ": TARGET,
@@ -448,5 +450,5 @@ def build(folder):
         "triangles": sum(len(o.data.loop_triangles) for o in objects),
         "sources": list(dict.fromkeys(r["page"] for r in sources)),
         "referenceIndex": "data/survey/watersports/sources.json",
-        "assumptions": "厦大体育教学部确认思源谷水库龙舟队基地。校方实拍可见蓝色拼接浮桥、三艘编号龙舟、皮艇、桨板与浮标。龙舟按 valley-14.png 从浮桥向外排列为 3、2、1。两套卫星图与对岸实拍交叉比对，取东南湾北岸平台，详见 data/survey/watersports/location.md。草棚尺度、存放器材、浮桥布置、踏步、扶手、救生圈、船距、尺寸及常驻器材数量为场景推定。帆船训练另在临海码头。",
+        "assumptions": "厦大体育教学部确认思源谷水库龙舟队基地。校方实拍可见蓝色拼接浮桥、三艘编号龙舟、皮艇、桨板与浮标。龙舟按 valley-14.png 从浮桥向外排列为 3、2、1。两套卫星图与对岸实拍交叉比对，取东南湾北侧凹槽口的西岸，详见 data/survey/watersports/location.md。草棚尺度、存放器材、浮桥布置、踏步、扶手、救生圈、船距、尺寸及常驻器材数量为场景推定。帆船训练另在临海码头。",
     }

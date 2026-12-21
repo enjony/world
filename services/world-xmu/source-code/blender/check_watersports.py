@@ -174,9 +174,12 @@ def inspect_scene():
     }
     origin = parts[DOCK].matrix_world.translation
     landing = parts[DOCK].matrix_world @ Vector((0, -4.57, 0))
-    require((landing.xy - Vector((79.6,339.2))).length < 0.15, "Incorrect bank")
-    require(abs(math.degrees(parts[DOCK].rotation_euler.z)-132) < .01, "Incorrect pier bearing")
+    # Keep the independently registered landing on the west lip of the northern inlet.
+    require((landing.xy - Vector((78.25, 351.65))).length < 0.15, "Incorrect bank")
+    require(abs(math.degrees(parts[DOCK].rotation_euler.z) - 143) < .01, "Incorrect pier bearing")
     inverse = parts[DOCK].matrix_world.inverted()
+    shelter = inverse @ parts[SHELTER].matrix_world.translation
+    require((shelter.xy - Vector((6.5, -5.5))).length < 0.01, "Incorrect shore shelter")
     for number, u, v in ((3, 0.5, 12.85), (2, -0.3, 15.45), (1, -1.1, 18.05)):
         name = f"思源谷 · 龙舟 {number}"
         local = inverse @ parts[name].matrix_world.translation

@@ -1,17 +1,17 @@
 import { expect, test } from "bun:test";
 import { isSaveData } from "../../backend-service/save";
 import { Game, distance } from "../src/pages/home/game";
-import { map, span, waterHeight } from "../src/pages/home/geography";
+import { inside, map, reservoir, span, waterHeight } from "../src/pages/home/geography";
 import { dockHeight, mooringBlocked } from "../src/pages/home/training-dock";
 
 // Mooring origin and shoreline tangent from blender/watersports.py.
 // Positive v is forward from the shore. Positive u is the player's right.
-const heading = (-132 * Math.PI) / 180;
+const heading = (-143 * Math.PI) / 180;
 const c = Math.cos(heading),
   s = Math.sin(heading);
 const surface = 41.018;
 function at(u: number, v: number) {
-  return { x: 76.2 + u * c + v * s, z: -336.1 + u * s - v * c };
+  return { x: 75.5 + u * c + v * s, z: -348 + u * s - v * c };
 }
 function world() {
   const game = new Game();
@@ -139,7 +139,7 @@ test("moored dragon boats, kayaks and boards block travel while nearby water is 
   expect(boat.boating).toBe(true);
   const { x, z } = boat.player;
   expect(mooringBlocked(x, z, 0.34)).toBe(false);
-  const v = (x - 76.2) * s - (z + 336.1) * c;
+  const v = (x - 75.5) * s - (z + 348) * c;
   expect(v).toBeGreaterThanOrEqual(19.1);
   expect(v).toBeLessThan(19.25);
 });
@@ -205,21 +205,57 @@ test("a drop beside the pier restores in midair, boards automatically and can fl
   expect(back.boating || back.flying).toBe(false);
 });
 
-test("the landing connects to the east bank beside the shelter", () => {
-  const g = start(-5.3, -4.94);
-  move(g, 76, 0, 1);
+test("the landing meets the west lip of the northern inlet beside the dry shelter", () => {
+  const foot = at(0, -4.57);
+  expect(foot.x).toBeCloseTo(78.25, 2);
+  expect(foot.z).toBeCloseTo(-351.65, 2);
+  for (const u of [-1.47, 0, 1.47]) {
+    const step = at(u, -4.57),
+      float = at(u, 1);
+    expect(inside(reservoir, step.x, step.z)).toBe(false);
+    expect(inside(reservoir, float.x, float.z)).toBe(true);
+  }
+  const g = start(4, -5);
+  move(g, 59, 0, -1);
   expect(g.boating).toBe(false);
-  expect(distance(g.player, at(0, -4.94))).toBeLessThan(0.2);
-  const shed = at(-8.6, -3.7);
+  expect(distance(g.player, at(0, -5))).toBeLessThan(0.2);
+  const shed = at(6.5, -5.5);
   expect(g.solid(shed.x, shed.z, 0.34)).toBe(true);
+  for (const u of [4.6, 8.4]) {
+    for (const v of [-10.52, -0.48]) {
+      const corner = at(u, v);
+      expect(inside(reservoir, corner.x, corner.z)).toBe(false);
+    }
+  }
 });
 
-test("an old walkway save stays at the same position on the open lake", () => {
+test("old walkway saves stay at the same position on the open lake", () => {
+  for (const [x, z] of [
+    [8, -360],
+    [76.2, -336.1],
+    [68.025, -328.74],
+  ] as const) {
+    const g = world();
+    const saved = g.snapshot();
+    saved.player = { x, z, yaw: 1.3 };
+    g.restore(saved);
+    expect(g.player).toMatchObject(saved.player);
+    expect(g.boating).toBe(true);
+    expect(g.height).toBeCloseTo(surface, 5);
+  }
+});
+
+test("an old walkway save now inside a moored hull resumes beside it with progress intact", () => {
   const g = world();
   const saved = g.snapshot();
-  saved.player = { x: 8, z: -360, yaw: 1.3 };
+  saved.player = { x: 71.741, z: -332.085, yaw: 1.3 };
+  saved.visited = [1, 2];
+  expect(mooringBlocked(saved.player.x, saved.player.z, 0.34)).toBe(true);
   g.restore(saved);
-  expect(g.player).toMatchObject(saved.player);
-  expect(g.boating).toBe(true);
-  expect(g.height).toBeCloseTo(surface, 5);
+  expect(distance(g.player, saved.player)).toBeLessThan(5);
+  expect(g.snapshot().visited).toEqual(saved.visited);
+  expect(g.player.yaw).toBe(saved.player.yaw);
+  expect(g.solid(g.player.x, g.player.z, 0.34)).toBe(false);
+  expect(g.boating).toBe(false);
+  reload(g);
 });

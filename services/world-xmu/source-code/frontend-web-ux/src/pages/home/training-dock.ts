@@ -8,13 +8,21 @@ const c = Math.cos(dockHeading),
 // Keep both sides of an exact seam on the deck after world-space roundoff.
 const seam = 1e-8;
 
+export function dockPoint(u: number, v: number) {
+  return { x: dockOrigin.x + u * c - v * s, z: dockOrigin.z - u * s - v * c };
+}
+
+function onDeck(u: number, v: number) {
+  return v >= -4.57 - seam && v <= 12 + seam && Math.abs(u) <= (v >= 10 - seam ? 8 : 1.5) + seam;
+}
+
 export function dockHeight(x: number, z: number) {
   const dx = x - dockOrigin.x,
     dy = -z + dockOrigin.z;
   if (Math.abs(dx) > 17 || Math.abs(dy) > 17) return;
-  const u = Math.abs(c * dx + s * dy);
+  const u = c * dx + s * dy;
   const v = -s * dx + c * dy;
-  if (v < -4.57 || v > 12 + seam || u > (v >= 10 - seam ? 8 : 1.5) + seam) return;
+  if (!onDeck(u, v)) return;
   if (v >= 1.17) return 0.27;
   if (v >= -3.57) return 0.341;
   return Math.max(0, 0.226 - 0.146 * Math.floor((-3.57 - v) / 0.33));
@@ -24,20 +32,25 @@ export function atDockShelter(x: number, z: number, radius: number) {
   const dx = x - dockOrigin.x,
     dy = dockOrigin.z - z;
   return (
-    Math.abs(c * dx + s * dy + 9.4) < 1.9 + radius &&
-    Math.abs(-s * dx + c * dy + 6.8) < 5.02 + radius
+    Math.abs(c * dx + s * dy - mooring.shelter.u) < 1.9 + radius &&
+    Math.abs(-s * dx + c * dy - mooring.shelter.v) < 5.02 + radius
   );
 }
 
-// Before relocation the old walkway covered part of the reservoir. A player
-// saved on that deck can keep their position and resume on the water.
+// Both previous walkways covered today's open water. Keep their original
+// transforms independent of the current mooring so old saves retain position.
+const oldAngle = (132 * Math.PI) / 180;
+const length = Math.hypot(8.9, 5.7);
+const previousDocks = [
+  [76.2, -336.1, Math.cos(oldAngle), Math.sin(oldAngle)],
+  [11.5, -365, -8.9 / length, 5.7 / length],
+] as const;
 export function wasOnOldDock(x: number, z: number) {
-  const dx = x - 11.5,
-    dy = -z - 365;
-  const length = Math.hypot(8.9, 5.7);
-  const u = (-8.9 * dx + 5.7 * dy) / length,
-    v = (-5.7 * dx - 8.9 * dy) / length;
-  return v >= -4.57 && v <= 12 && Math.abs(u) <= (v >= 10 ? 8 : 1.5);
+  return previousDocks.some(([ox, oz, cos, sin]) => {
+    const dx = x - ox,
+      dy = oz - z;
+    return onDeck(cos * dx + sin * dy, -sin * dx + cos * dy);
+  });
 }
 
 export function mooringBlocked(x: number, z: number, radius: number) {
