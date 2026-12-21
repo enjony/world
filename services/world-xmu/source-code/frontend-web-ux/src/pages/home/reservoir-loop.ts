@@ -6,7 +6,7 @@ import mooring from "./mooring.json" with { type: "json" };
 // film and drone show the missing continuation behind the boathouse. The
 // connecting bends follow the model bank, not a surveyed centreline.
 const west = map.roads.find(([id]) => id === 152570609)![3];
-const raised = mooring.walk.stations.map(([u, v]): Pair => {
+export const raised = mooring.walk.stations.map(([u, v]): Pair => {
   const { x, z } = dockPoint(u!, v!);
   return [x, z];
 });
@@ -17,23 +17,23 @@ export const damWalk: Outline = [
   [-85, -353.9],
   [-79, -348.7],
   [-73.42, -339.77],
-  [-66, -332.65],
-  [-61.9, -329.2],
-  [-53.55, -326.85],
-  [-43.95, -325.04],
-  [-37.3, -322.91],
+  [-66.32, -332.48],
+  [-62.26, -328.63],
+  [-53.8, -326.6],
+  [-44.05, -324.67],
+  [-37.5, -322.51],
   [-23, -317.5],
   [-12.5, -313.9],
   [-3.7, -304.7],
   [7.3, -297],
   [19, -289.6],
   [29.6, -283.2],
-  [37.7, -278.15],
-  [53.2, -268.9],
-  [67.3, -262.31],
-  [81, -258.49],
-  [93, -256.88],
-  [98, -256.27],
+  [37.5, -277.9],
+  [52.85, -268.2],
+  [67.04, -261.63],
+  [80.92, -258.22],
+  [93, -256.58],
+  [98, -255.89],
   [101, -257.9],
   [103.5, -270.2],
   [109.8, -284.2],
@@ -58,9 +58,11 @@ export const upperWalk: Outline = [
   [17, -367],
   [11.1, -374],
   [-3, -377.7],
-  [-9.6, -382.3],
-  [-12.8, -390.2],
-  [-11.8, -396.5],
+  // Pass inland around the raised stone plinth of the lake pavilion.
+  [-2.55, -383.85],
+  [-2.14, -390.3],
+  [-2.64, -395.7],
+  [-4.2, -400.9],
   [-6.8, -405.6],
   [-9.5, -416.9],
   [-10, -426.3],
@@ -100,5 +102,14 @@ export function nearReservoirLink(x: number, z: number, margin: number) {
   if (x < -110 - margin || x > 113 + margin || z < -669 - margin || z > -255 + margin) return false;
   return reservoirLink.some(
     (p, i) => i > 0 && distanceToSegment(x, z, reservoirLink[i - 1]!, p) < margin,
+  );
+}
+
+// Use the full paved width plus a margin for leaning trunks. Timber
+// benches and the stairs are separate, deliberately placed structures.
+export function onLakeWalk(x: number, z: number, margin = 2.1) {
+  if (x < -136 - margin || x > 113 + margin || z < -681 - margin || z > -255 + margin) return false;
+  return reservoirCircuit.some(
+    (p, i) => i > 0 && distanceToSegment(x, z, reservoirCircuit[i - 1]!, p) < margin,
   );
 }

@@ -7,10 +7,12 @@ import numpy as np
 from scipy import sparse
 from scipy.ndimage import gaussian_filter, binary_dilation, distance_transform_edt
 from scipy.interpolate import PchipInterpolator
+import shapely
 from shapely import LineString, Polygon, Point
 import osqp
 from survey import (
     CAMPUS,
+    SITES,
     REAL_ROADS,
     ROADS,
     X,
@@ -59,8 +61,6 @@ def road_masks():
             r = 0.099
         line = LineString(path)
         ind = mask(line, w / 2 + 17)
-        import shapely
-
         d = shapely.distance(shapely.points(X[ind], Z[ind]), line)
         if i == 1240889779:
             # The northern hairpin crosses grid diagonals obliquely. Bound
@@ -68,6 +68,14 @@ def road_masks():
             r = np.where(np.hypot(X[ind] + 287, Z[ind] + 592) < 20, 0.095, r)
         limits[ind] = np.where(d <= w / 2 + 5.72, np.minimum(limits[ind], r), limits[ind])
         distances[ind] = np.minimum(distances[ind], d - w / 2)
+    # These stone walks are on grade. The raised section between them
+    # has its own slab and foundations. Keep the hill behind the bench.
+    for path in SITES["shores"]:
+        line = LineString(path)
+        ind = mask(line, 12)
+        d = shapely.distance(shapely.points(X[ind], Z[ind]), line)
+        limits[ind] = np.where(d <= 6.85, np.minimum(limits[ind], 0.016), limits[ind])
+        distances[ind] = np.minimum(distances[ind], d - 1.1)
     return limits, distances
 
 
@@ -80,8 +88,6 @@ def condition(land, dist):
     shore = LineString(CAMPUS["land"][:-4])
     coast = np.zeros(X.shape, bool)
     coast[mask(shore, 6)] = True
-    import shapely
-
     off = ~shapely.intersects_xy(Polygon(CAMPUS["land"]), X, Z)
     off &= (Z > 0) | (X < -1480)
     off &= (Z > 130) | (X < -1480)
@@ -243,8 +249,6 @@ def solve(source, plane, pads, course, limits, dist, cover, off):
     # Disconnect the two sides of the sea-facing retaining wall. Within
     # this short corridor the campus bend and the lower carriageway come
     # within 11 m. Smoothing across that break would bury the upper road.
-    import shapely
-
     wall_band = (X >= -213) & (X <= -111) & (Z > 185) & (Z < 264)
     road_by_id = {
         num: LineString(p) for num, w, b, p in REAL_ROADS if num in (129281220, 1329802045)
@@ -286,6 +290,28 @@ def solve(source, plane, pads, course, limits, dist, cover, off):
         penalties.append(
             matrix([ids[j - delta], ids[j], ids[j + delta]], [strength, -2 * strength, strength])
         )
+    # On the dam, limit crossfall separately from the uphill grade. Project
+    # each NE/SW triangle gradient onto the normal of the adjacent road.
+    drive = LineString(SITES["west"][23:])
+
+    def along(u):
+        return shapely.get_coordinates(shapely.line_interpolate_point(drive, u))
+
+    section = (X > -90) & (X < 114) & (Z > -334) & (Z < -235)
+    for sign in (1, -1):
+        j = idx[section.ravel()[idx]]
+        pts = shapely.points(X.ravel()[j] + sign * STEP / 3, Z.ravel()[j] + sign * STEP / 3)
+        keep = shapely.distance(pts, drive) < 5.5
+        j = j[keep]
+        s = shapely.line_locate_point(drive, pts[keep])
+        dx, dz = (along(s + 3) - along(np.maximum(0, s - 3))).T
+        norm = np.hypot(dx, dz)
+        cross = matrix(
+            [ids[j], ids[j + sign], ids[j + sign * STRIDE]],
+            [(dz - dx) / norm, -dz / norm, dx / norm],
+        )
+        inequalities.append(cross)
+        caps.append(np.full(len(j), STEP * 0.027))
     r = sparse.vstack(penalties, format="csc")
     regularized = sparse.triu(w + r.T @ r, format="csc")
     a = sparse.vstack(inequalities, format="csc")
@@ -325,8 +351,6 @@ def solve(source, plane, pads, course, limits, dist, cover, off):
     locks[mask(box(-435.32, 83.36, 0.1515, 26, 16))] = 26.67
     # Make the dock foundations and the rear court edge meet the hillside.
     # Buffer by one cell diagonal so interpolation cannot expose grass through planks.
-    from survey import SITES
-
     frame = SITES["mooring"]
     centre = frame["platform"]
     dock_angle = np.deg2rad(centre["bearingDeg"])

@@ -1,7 +1,7 @@
 import { nearReservoirLink } from "./reservoir-loop";
-import { paveReservoir } from "./reservoir-paving";
+import { mitres, paveReservoir } from "./reservoir-paving";
 import { inscriptionStones } from "./reservoir-stones";
-import { timberLevel, watersideWalk, stepsAtDam } from "./reservoir-path";
+import { gazebo, timberLevel, watersideWalk, stepsAtDam } from "./reservoir-path";
 import { dockPoint, nearBoatYard } from "./training-dock";
 import * as T from "three";
 import { Campus, disk, post } from "./campus";
@@ -69,12 +69,19 @@ function plaza(c: Campus) {
   c.base = undefined;
 }
 function pavilion(c: Campus) {
-  c.place(-9, -391);
+  c.place(gazebo.x, gazebo.z);
   c.base = lakeLevel;
   const roof = new T.ConeGeometry(1, 1, 8);
-  c.add(disk, 0, 0.1, 0, 4.8, 0.41, 4.8, "#bca58d");
+  c.add(disk, 0, 0.1, 0, gazebo.radius, 0.41, gazebo.radius, "#bca58d");
+  if (!c.scene.userData.recordLot) {
+    // Add one low course below the original slab, clear of the loop.
+    c.lot = "";
+    c.add(disk, 0, gazebo.tread - 0.13, 0, gazebo.edge, 0.26, gazebo.edge, "#b8ad98");
+    c.lot = "情人谷亭廊";
+  }
   for (let j = 0; j < 8; j++) {
     const a = (j * Math.PI) / 4;
+    c.solid(3 * Math.sin(a), 3 * Math.cos(a), 0.33, 0.33, 3.88);
     c.add(post, 3 * Math.sin(a), 2, 3 * Math.cos(a), 0.176, 3.76, 0.176, "#b36031");
     c.box(3 * Math.sin(a), 3.85, 3 * Math.cos(a), 2.62, 0.51, 0.27, "#a35227", a);
   }
@@ -103,18 +110,24 @@ function boardwalk(c: Campus) {
         ["#b6997b", "#ad9075", "#b1977c", "#baa289"][k % 4]!,
       );
     }
-    // The water is on the left of this southbound traverse. The low
-    // continuous seat has two slats, open square legs and a timber fascia.
+    c.box(0, -0.094, -1.285, len + 0.28, 0.195, 0.07, "#a18567");
+  });
+  const joins = mitres(watersideWalk);
+  const seat = watersideWalk.map(([x, z], i): [number, number] => {
+    const [nx, nz] = joins[i]!;
+    return [x - 1.08 * nx, z - 1.08 * nz];
+  });
+  segments(seat, (x, z, len, yaw) => {
+    c.place(x, z, yaw);
+    c.solid(0, 0, len, 0.35, 0.56);
     const posts = Math.ceil(len / 1.65);
     for (let i = 0; i < posts; i++) {
       const u = (i * len) / posts - len / 2;
-      c.box(u, 0.203, -1.05, 0.092, 0.41, 0.185, "#796c55");
-      c.box(u, 0.394, -1.05, 0.092, 0.072, 0.403, "#977756");
-      c.box(u, -0.35, -1.12, 0.172, 0.62, 0.184, "#726a5e");
+      c.box(u, 0.203, 0, 0.092, 0.41, 0.185, "#796c55");
+      c.box(u, 0.394, 0, 0.092, 0.072, 0.403, "#977756");
+      c.box(u, -0.35, -0.07, 0.172, 0.62, 0.184, "#726a5e");
     }
-    for (const offset of [-0.094, 0.094])
-      c.box(0, 0.46, -1.05 + offset, len + 0.18, 0.063, 0.174, "#bc9976");
-    c.box(0, -0.094, -1.285, len + 0.28, 0.195, 0.07, "#a18567");
+    for (const side of [-0.094, 0.094]) c.box(0, 0.46, side, len + 0.11, 0.063, 0.174, "#bc9976");
   });
   c.place();
   c.base = undefined;

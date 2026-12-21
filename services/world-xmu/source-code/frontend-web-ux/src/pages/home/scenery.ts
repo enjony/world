@@ -7,7 +7,8 @@ import { kindergarten } from "./kindergarten";
 import { nanguang } from "./nanguang";
 import { buildStairs } from "./hillside-steps";
 import { buildDuskDetails } from "./dusk-details";
-import { reservoirGarden } from "./reservoir-garden";
+import { onLakeWalk } from "./reservoir-loop";
+import { clearLakeCanopy, reservoirGarden } from "./reservoir-garden";
 import { streetDetails } from "./street-details";
 import { buildNatureDetails } from "./nature-details";
 import { buildCollegeDetails } from "./college-details";
@@ -190,7 +191,7 @@ export function buildWorld(scene: T.Scene, game: Game, high = false) {
 }
 export function* worldSections(scene: T.Scene, game: Game, high: boolean) {
   const c = new Campus(scene, game, high);
-  if (!scene.userData.recordLot) c.clearPlanting = onCourt;
+  if (!scene.userData.recordLot) c.clearPlanting = (x, z) => onCourt(x, z) || onLakeWalk(x, z);
   yield* groundSections(scene, game, high);
   const asphalt =
     scene.userData.recordLot || typeof HTMLCanvasElement === "undefined"
@@ -271,6 +272,7 @@ export function* worldSections(scene: T.Scene, game: Game, high: boolean) {
     buildStairs(c);
     nanguang(c);
     buildDuskDetails(c);
+    clearLakeCanopy(c);
     yield;
     kindergarten(c);
     yield;

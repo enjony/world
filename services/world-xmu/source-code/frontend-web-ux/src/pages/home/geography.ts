@@ -18,10 +18,58 @@ type Survey = {
 };
 // Imported from the saved Blender meshes. Streets keep their calibrated
 // grades, bridge widths and cut points to preserve routes and existing saves.
+const northFork: Pair = [-113.9, -679.22];
 function campusRoad(id: number, points: Outline): Outline {
   // Continue the last flight to the paved beach path. Share this endpoint
   // with the walking surface, aerial clearance test and mini-map.
   if (id === 308027982) return [...points, [-277.3, 216.8]];
+  // Keep the short access spur connected where the north walk leaves
+  // the reservoir. Only this spur should enter the neighbouring road.
+  if (id === 152570609)
+    return [
+      ...points.slice(0, 3),
+      [-103.3, -678.6],
+      northFork,
+      [-118.85, -677.7],
+      [-123.1, -675.32],
+      ...points.slice(7),
+    ];
+  if (id === 152570614) return [points[0]!, [-118.7, -681.49], northFork];
+  // Behind the reservoir dam the original 8 m strip covered part of
+  // the path and the water. Ease it inland, retaining both junctions.
+  if (id === 127162425)
+    return [
+      ...points.slice(0, 24),
+      [-83.5, -321.6],
+      [-74, -321.9],
+      [-67.5, -321.7],
+      [-60, -320.72],
+      [-49, -318.5],
+      [-40, -316.3],
+      [-33.2, -314.0],
+      [-28, -312],
+      [-22.2, -309.45],
+      [-18, -306.7],
+      [-13.7, -301.3],
+      [-9, -294.1],
+      [-4.8, -288.9],
+      [0.1, -285.25],
+      [6.5, -282.3],
+      [11.4, -280.73],
+      [17.2, -279.32],
+      [23.5, -277.75],
+      [29.85, -274.8],
+      [37.5, -269.9],
+      [48.6, -262.96],
+      [56.2, -258.62],
+      [64.3, -255.35],
+      [72.7, -253.05],
+      [80.7, -251.34],
+      [91.6, -249.88],
+      [100, -249.02],
+      [110, -248.85],
+      ...points.slice(-2),
+    ];
   // A straight line between the two survey nodes cuts through all four
   // columns. Pass between the first granite step and the balustrade.
   if (id === 425103825) {

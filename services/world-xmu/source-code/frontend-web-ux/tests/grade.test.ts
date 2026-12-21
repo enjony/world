@@ -11,7 +11,7 @@ import { Game } from "../src/pages/home/game";
 test("both reservoir approaches rise gradually without a height jump at the tunnel crossing", () => {
   for (const [path, length] of [
     [west.slice(0, 23), 634],
-    [east, 860],
+    [east, 856],
   ] as const) {
     let run = 0;
     let previous = terrainHeight(...path[0]!);

@@ -14,6 +14,7 @@ import {
 } from "../frontend-web-ux/src/pages/home/east-plan.ts";
 import { artsApproach } from "../frontend-web-ux/src/pages/home/haibin-plan.ts";
 import { artsWalk } from "../frontend-web-ux/src/pages/home/arts-plan.ts";
+import { damWalk, upperWalk } from "../frontend-web-ux/src/pages/home/reservoir-loop.ts";
 import { east, west } from "../frontend-web-ux/src/pages/home/relief.ts";
 import {
   BaichengWalk,
@@ -42,6 +43,7 @@ console.log(
     gatePaths,
     east,
     west,
+    shores: [damWalk, upperWalk],
     plan: { eastPaths, residencePlan, staffPlan, coastalHousing, academics },
   }),
 );

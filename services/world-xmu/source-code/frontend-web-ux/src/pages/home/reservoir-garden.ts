@@ -1,11 +1,17 @@
+import { distanceToSegment, inside, reservoir } from "./geography";
+import { damWalk, upperWalk, onLakeWalk, raised } from "./reservoir-loop";
+import { reservoirShore } from "./reservoir-shore";
 import { Campus, post, round } from "./campus";
 import { canopy, flowers, leaf } from "./plants";
-import { road, terrainHeight } from "./relief";
+import { road, terrainHeight, lakeLevel } from "./relief";
 import { sidePath, trailLevels, fork, watersideWalk } from "./reservoir-path";
+import { crossesRoad } from "./paving";
+import { nearBoatYard } from "./training-dock";
 import { segments } from "./terrain";
 
 function shrub(c: Campus, x: number, z: number, size: number, petals = false) {
   const root = c.project(x, z);
+  if (onLakeWalk(root.x, root.z, 1.45 + size)) return;
   const level = c.base;
   c.base = terrainHeight(root.x, root.z);
   const turn = x * 3.73 + z;
@@ -206,8 +212,104 @@ function boardwalkGarden(c: Campus) {
   }
 }
 
+// Rest places face the lake, in the wider clearings on the inland side.
+// Leave the narrow dam shoulder and the launch free of furniture.
+function lakeGardens(c: Campus) {
+  const previous = c.seed;
+  c.seed = 4229;
+  for (const [line, benches] of [
+    [damWalk, [14, 26]],
+    [upperWalk, [7, 17, 25, 31, 37, 41]],
+  ] as const) {
+    let i = 0;
+    segments(line, (x, z, len, angle) => {
+      ++i;
+      if (
+        (line === damWalk && (i < 8 || i > 28)) ||
+        Math.hypot(x + 9, z + 391) < 15 ||
+        nearBoatYard(x, z, 5)
+      )
+        return;
+      c.place(x, z, angle);
+      if (benches.some((index) => index === i)) {
+        const root = c.project(0, 2.47);
+        if (!c.game.solid(root.x, root.z, 1.14) && !onLakeWalk(root.x, root.z, 1.85)) {
+          c.base = terrainHeight(root.x, root.z);
+          for (const end of [-0.77, 0.77]) {
+            c.support(end, 0.157, 2.47, 0.16, 0.418, 0.49, "#999588");
+            c.box(end, 0.375, 2.47, 0.108, 0.075, 0.54, "#565951");
+          }
+          for (let k = -2; k <= 2; k++)
+            c.box(0, 0.44, 2.47 + k * 0.109, 2.09, 0.063, 0.095, k % 2 ? "#886143" : "#9d724f");
+          c.solid(0, 2.47, 2.11, 0.56, 0.51);
+          c.base = undefined;
+        }
+      }
+      // Layer low shrubs in the cuts and stagger the shade trees. Their
+      // locations are deterministic so a reload never moves an obstacle.
+      for (let a = 1.74; a < len; a += 3.85) {
+        const u = a - len / 2,
+          side = 3.67 + c.rnd() * 2.1;
+        const p = c.project(u, side);
+        if (
+          inside(reservoir, p.x, p.z) ||
+          nearBoatYard(p.x, p.z, 4) ||
+          crossesRoad(p.x, p.z, 0, 1.89) ||
+          c.game.solid(p.x, p.z, 1.33)
+        )
+          continue;
+        if (c.rnd() < 0.37) c.tree(u, side, false, 1.27 + c.rnd() * 0.32);
+        if (c.rnd() < 0.85) shrub(c, u + 0.48, side - 0.35, 0.78 + c.rnd() * 0.59, c.rnd() < 0.18);
+        const size = 0.59 + c.rnd() * 0.52;
+        if (c.high) shrub(c, u - 0.76, side + 0.66, size);
+      }
+      c.place();
+    });
+  }
+  c.seed = previous;
+  c.place();
+}
+
 export function reservoirGarden(c: Campus) {
   forkGarden(c);
   avenue(c);
   boardwalkGarden(c);
+  lakeGardens(c);
+  reservoirShore(c);
+}
+
+// A crown can overhang the path even with its trunk outside the planting
+// exclusion. Trim foliage from below while preserving the top of each
+// crown. The upper walk behind the boathouse needs its own clearance.
+export function clearLakeCanopy(c: Campus) {
+  for (const geometry of [canopy, flowers]) {
+    const batch = c.bins.get(geometry);
+    if (!batch) continue;
+    c.bins.set(
+      geometry,
+      batch.filter(({ matrix }) => {
+        const e = matrix.elements,
+          x = e[12],
+          z = e[14];
+        if (x < -155 || x > 140 || z < -700 || z > -224) return true;
+        const half = (Math.abs(e[1]) + Math.abs(e[5])) / 2;
+        const top = e[13] + half,
+          bottom = e[13] - half;
+        if (bottom > lakeLevel + 5) return true;
+        const margin = 1.32 + Math.hypot(e[0], e[2], e[4], e[6]) * 0.71;
+        if (!onLakeWalk(x, z, margin)) return true;
+        const elevated = raised.some(
+          (q, j) => j > 0 && distanceToSegment(x, z, raised[j - 1]!, q) < margin,
+        );
+        const min = lakeLevel + (elevated ? 4.82 : 2.58);
+        if (bottom >= min) return true;
+        if (top < min + 0.27) return false;
+        const factor = (top - min) / (2 * half);
+        e[1] *= factor;
+        e[5] *= factor;
+        e[13] = (min + top) / 2;
+        return true;
+      }),
+    );
+  }
 }

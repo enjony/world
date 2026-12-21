@@ -1,9 +1,25 @@
 import { expect, test } from "bun:test";
 import { directView, dockRequested, viewpointName } from "../src/pages/home/model-transfer";
 import { Game, distance } from "../src/pages/home/game";
-import { map, span, waterHeight, type Pair } from "../src/pages/home/geography";
-import { reservoirCircuit, reservoirLink } from "../src/pages/home/reservoir-loop";
+import {
+  distanceToSegment,
+  inside,
+  map,
+  span,
+  waterHeight,
+  type Pair,
+} from "../src/pages/home/geography";
+import {
+  damWalk,
+  raised,
+  reservoirCircuit,
+  reservoirLink,
+  upperWalk,
+} from "../src/pages/home/reservoir-loop";
 import { dockCameraBlocked, dockPoint, dockHeight } from "../src/pages/home/training-dock";
+import { lakeLevel, reservoir, road, terrainHeight } from "../src/pages/home/relief";
+import { gazebo } from "../src/pages/home/reservoir-path";
+import { mitres } from "../src/pages/home/reservoir-paving";
 
 function start([x, z]: Pair) {
   const game = new Game();
@@ -51,6 +67,66 @@ test("the dam, upper gate and existing western footpath form a walkable circuit"
   expect(length).toBeGreaterThan(1200);
   expect(length).toBeLessThan(1400);
   expect(step).toBeLessThan(0.11);
+});
+
+test("stone walks stay dry with mild crossfall and a separate carriageway", () => {
+  const [, width, , drive] = map.roads.find(([id]) => id === 127162425)!;
+  const west = road(152570609);
+  expect(west).toContainEqual(road(152570614).at(-1)!);
+  expect(upperWalk.at(-1)).toEqual(west[0]!);
+  expect(damWalk.at(-1)).toEqual(raised[0]!);
+  expect(upperWalk[0]).toEqual(raised.at(-1)!);
+  let samples = 0,
+    closest = Infinity,
+    steepest = 0;
+  for (const path of [damWalk, upperWalk]) {
+    const joins = mitres(path);
+    for (let i = 1; i < path.length; i++) {
+      const [x, z] = path[i - 1]!,
+        [u, v] = path[i]!;
+      const [a, b] = joins[i - 1]!,
+        [c, d] = joins[i]!;
+      const n = Math.ceil(Math.hypot(u - x, v - z) / 0.5);
+      for (let j = 0; j <= n; j++) {
+        const t = j / n,
+          px = x + (u - x) * t,
+          pz = z + (v - z) * t;
+        for (let k = 1; k < drive.length; k++)
+          closest = Math.min(
+            closest,
+            distanceToSegment(px, pz, drive[k - 1]!, drive[k]!) - width / 2,
+          );
+        // Include the actual mitred corners, where the paving is widest.
+        const height = (side: number) => {
+          const sx = px + side * (a + (c - a) * t),
+            sz = pz + side * (b + (d - b) * t);
+          if (inside(reservoir, sx, sz)) throw Error("Submerged paving at " + [sx, sz]);
+          return terrainHeight(sx, sz);
+        };
+        steepest = Math.max(steepest, Math.abs(height(-1.1) - height(1.1)) / 2.2);
+        samples++;
+      }
+    }
+  }
+  expect(samples).toBeGreaterThan(1500);
+  expect(closest).toBeGreaterThan(2.5);
+  expect(steepest).toBeLessThan(0.025);
+});
+
+test("the pavilion has a low step below its floor and the circuit stays outside", () => {
+  const { x, z, edge, floor, tread } = gazebo;
+  const betweenPosts = (radius: number): Pair => [
+    x + radius * Math.cos(Math.PI / 8),
+    z + radius * Math.sin(Math.PI / 8),
+  ];
+  for (let i = 1; i < upperWalk.length; i++)
+    expect(distanceToSegment(x, z, upperWalk[i - 1]!, upperWalk[i]!)).toBeGreaterThan(edge + 1.1);
+  const g = start(betweenPosts(6.7));
+  expect(walk(g, betweenPosts(5))).toBeLessThan(0.17);
+  expect(g.height).toBeCloseTo(lakeLevel + tread, 4);
+  expect(walk(g, [x, z])).toBeCloseTo(floor - tread, 4);
+  expect(g.height).toBeCloseTo(lakeLevel + floor, 4);
+  expect(walk(g, betweenPosts(6.7))).toBeLessThan(0.17);
 });
 
 test("from the gate a walker can enter both rooms and reach the central gangway dry", () => {

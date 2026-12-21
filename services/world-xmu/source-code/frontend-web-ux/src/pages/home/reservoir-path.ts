@@ -6,6 +6,8 @@ import { distanceToSegment, map } from "./geography";
 const westShore = map.roads.find(([id]) => id === 152570609)![3];
 export const watersideWalk = westShore.slice(35, 62);
 export const timberLevel = lakeLevel + 0.105;
+// Match the stone floor of the existing octagonal pavilion in the GLB.
+export const gazebo = { x: -9, z: -391, radius: 4.8, edge: 5.23, floor: 0.305, tread: 0.16 };
 export const stepsAtDam = { x: -101, z: -329, first: 7.8, count: 8, run: 0.87, rise: 0.175 };
 export const fork = { x: -92.7, z: -596.5, yaw: -2.61, count: 15, run: 0.53, width: 2.1 };
 
@@ -25,6 +27,11 @@ export function trailLevels(height: (x: number, z: number) => number) {
 }
 
 export function pathHeight(x: number, z: number, land: number, levels: number[]) {
+  if (Math.abs(x - gazebo.x) < gazebo.edge && Math.abs(z - gazebo.z) < gazebo.edge) {
+    const radius = Math.hypot(x - gazebo.x, z - gazebo.z);
+    if (radius <= gazebo.edge)
+      return lakeLevel + (radius <= gazebo.radius ? gazebo.floor : gazebo.tread);
+  }
   if (x < -142 || x > -40 || z < -602 || z > -329) return land;
   const dx = x - stepsAtDam.x,
     forward = stepsAtDam.z - z;
