@@ -35,7 +35,7 @@ def terrain():
     # ground.mjs. In particular, the 8 m subsample misses one end of the vault.
     bun = shutil.which("bun") or str(Path.home() / ".bun/bin/bun")
     program = """
-    import { grid, terrainHeight as h } from './source-code/frontend-web-ux/src/pages/home/relief.ts';
+    import { grid, terrainHeight as h } from './source-code/blender/master-relief.ts';
     const osm=await Bun.file('data/osm/siming.json').json();
     const routes={};
     for(const [id,,,path] of osm.roads)
@@ -465,7 +465,7 @@ def build(folder, data):
     paint(obj)
     obj.data.name = "山体 · 双层隧洞"
     obj["datum_m"] = PLAIN
-    obj["source"] = "Siming relief.ts and OSM ways 151338217 / 152575078"
+    obj["source"] = "Siming master-relief.ts and OSM ways 151338217 / 152575078"
     report.update(
         datum_m=PLAIN,
         bottom_m=BOTTOM,

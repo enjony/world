@@ -2,7 +2,7 @@
 
 [进入厦大漫游](https://world-xmu.leikunx.com/) · [打开全景沙盘](https://world-xmu.leikunx.com/campus.html?mode=sandbox) · [返回 World](../../README.md)
 
-在情人谷，可以[从水上训练基地的浮桥出发](https://world-xmu.leikunx.com/?place=情人谷水上训练基地&angle=1)、[沿浮桥远望双子塔与颂恩楼](https://world-xmu.leikunx.com/?place=情人谷水上训练基地&angle=2)，或[俯视缺口东岸](https://world-xmu.leikunx.com/?place=情人谷水上训练基地&angle=4)。[岸位复核记录](data/survey/watersports/location.md)包含新旧桥位对照和定位误差。游戏和沙盘在电脑上默认使用高画质，在手机和平板上自动使用低画质。
+在情人谷，可以[从水上训练基地的浮桥出发](https://world-xmu.leikunx.com/?place=情人谷水上训练基地&angle=1)、[从浮台远望双子塔与颂恩楼](https://world-xmu.leikunx.com/?place=情人谷水上训练基地&angle=2)，或[俯视缺口东岸](https://world-xmu.leikunx.com/?place=情人谷水上训练基地&angle=4)。[岸位复核记录](data/survey/watersports/location.md)包含新旧桥位对照和定位误差。[近期影像复核](data/survey/watersports/recent.md)说明如何用舟艇协会航拍和对岸实拍定位接桥、船屋与侧梯。游戏和沙盘在电脑上默认使用高画质，在手机和平板上自动使用低画质。
 
 厦门大学与周边的 3D 漫游游戏。使用 Bun、Vite、Three.js 和 SQLite。在本服务目录（`services/world-xmu`）运行以下命令。
 

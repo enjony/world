@@ -874,7 +874,20 @@ body:has(#viewfinder:not([hidden])) #world {
   outline: 2px solid var(--gold);
 }
 @media (max-width: 570px) {
+  #viewfinder {
+    max-width: calc(100vw - var(--left) - var(--right));
+  }
+  #viewfinder button {
+    flex-shrink: 0;
+  }
+  #viewfinder #visitDock,
+  #viewfinder #visitGate,
+  #viewfinder #visitSite,
+  #viewfinder #endView {
+    padding: 0 10px;
+  }
   #viewfinder #caption {
+    min-width: 0;
     max-width: 45vw;
     overflow: hidden;
     text-overflow: ellipsis;

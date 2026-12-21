@@ -2,14 +2,15 @@
   "sourceDate": "2026-12-21",
   "zoom": 19,
   "anchor": [
-    118.1008334,
-    24.4400742
+    118.1007871,
+    24.4400697
   ],
   "landing": [
     118.1008783,
     24.4400778
   ],
   "bearing": 265,
+  "bearingNote": "顶层 bearing 为训练水道及观景方向，支臂朝向见 model.platformBearingDeg。方位角从正北顺时针计。",
   "projection": {
     "geographic": "WGS84 [longitude, latitude]",
     "model": "[x, z] in metres, +x east and +z south",
@@ -24,68 +25,233 @@
     ]
   },
   "model": {
+    "parameters": "../../../source-code/frontend-web-ux/src/pages/home/mooring.json",
+    "reference": "recent.md",
+    "preview": "preview.png",
     "anchorXZ": [
-      84.5,
-      -340.5
+      79.8,
+      -340
     ],
+    "anchorDefinition": "横向浮台临水长边中点在水面上的投影",
     "landingXZ": [
-      89.0526,
-      -340.8983
+      89.05,
+      -340.9
     ],
+    "landingDefinition": "保留在缺口东岸的岸台接岸校验点",
     "shelterXZ": [
-      96.6848,
-      -348.0909
+      96.7809,
+      -350.5271
     ],
     "shelterUV": [
-      6.5,
-      -12.8
+      -6.9,
+      -18.75
     ],
-    "shelterDeckMetres": [
-      3.8,
-      10.04
+    "shelterFootprintMetres": [
+      5.4,
+      19.5
+    ],
+    "platformBearingDeg": 218,
+    "localAxes": "正 u 沿横台朝西北，正 v 沿支臂向西南。以下矩形按 [uMin, vMin, uMax, vMax] 排列，单位为米。",
+    "crossbarUV": [
+      -7.3,
+      -3.9,
+      7.3,
+      0
+    ],
+    "armUV": [
+      -6.5,
+      0,
+      -3.1,
+      11.8
+    ],
+    "bridgeUV": [
+      -1.3,
+      -5.5,
+      0,
+      -3.52
+    ],
+    "sideSteps": {
+      "left": -13.4,
+      "right": -10,
+      "front": -7.94,
+      "run": 0.33,
+      "rise": 0.151,
+      "count": 8,
+      "landing": 2.9,
+      "ramp": 12
+    },
+    "cameraTargetXYZ": [
+      85.1,
+      42.0,
+      -345.6
+    ],
+    "waterLevelBlender": 41.055
+  },
+  "orientation": {
+    "basis": "按舟艇协会航拍、2025 年 3 月 20 日卫星图和东岸接点配准。船屋侧支臂、开口平分线、观景方向分别估算。",
+    "armDeg": 218,
+    "crossbarToNorthwestDeg": 308,
+    "openingBisectorDeg": 263,
+    "trainingAndViewDeg": 265,
+    "eastBankXZ": [
+      [
+        92.2,
+        -321.4
+      ],
+      [
+        90.4,
+        -322.9
+      ],
+      [
+        87.4,
+        -324.4
+      ],
+      [
+        85.67,
+        -325.21
+      ],
+      [
+        85.31,
+        -326.15
+      ],
+      [
+        85.66,
+        -327.8
+      ],
+      [
+        85.7691,
+        -330.2604
+      ],
+      [
+        89.0764,
+        -334.656
+      ],
+      [
+        90.7954,
+        -338.6429
+      ],
+      [
+        89.9015,
+        -339.7727
+      ],
+      [
+        78.1621,
+        -350.6704
+      ],
+      [
+        76.7233,
+        -350.8428
+      ],
+      [
+        75.75,
+        -350.01
+      ],
+      [
+        73.7,
+        -350.15
+      ],
+      [
+        71.8,
+        -349.36
+      ],
+      [
+        70.45,
+        -348.2
+      ],
+      [
+        69.2,
+        -347.98
+      ],
+      [
+        67.9,
+        -348.9
+      ],
+      [
+        66.9,
+        -350.4
+      ]
     ]
   },
   "previous": {
-    "source": "location-north.json",
-    "overlay": "location-north.jpg",
+    "label": "旧版东岸 T 形浮桥，图中标注及地标方位均以该版坐标为准。",
+    "overlay": "location.jpg",
     "anchor": [
-      118.1007446,
-      24.4401419
+      118.1008334,
+      24.4400742
     ],
     "landing": [
-      118.1007718,
-      24.4401749
+      118.1008783,
+      24.4400778
     ],
-    "bearing": 217,
-    "anchorXZ": [
-      75.5,
-      -348.0
-    ]
+    "bearing": 265,
+    "model": {
+      "anchorXZ": [
+        84.5,
+        -340.5
+      ],
+      "landingXZ": [
+        89.0526,
+        -340.8983
+      ],
+      "shelterXZ": [
+        96.6848,
+        -348.0909
+      ],
+      "shelterUV": [
+        6.5,
+        -12.8
+      ],
+      "shelterDeckMetres": [
+        3.8,
+        10.04
+      ]
+    },
+    "orientation": {
+      "basis": "按缺口东岸与远方地标的方向校正。长度和角度为模型估算。",
+      "landmarkAzimuthDeg": {
+        "twinTowers": 261.925,
+        "songEn": 268.613
+      },
+      "eastBankXZ": [
+        [
+          82.7,
+          -334.7
+        ],
+        [
+          84,
+          -335.35
+        ],
+        [
+          85.1,
+          -336.3
+        ]
+      ]
+    },
+    "shiftFromPreviousMetres": {
+      "east": 9.0,
+      "north": -7.5
+    },
+    "previous": {
+      "source": "location-north.json",
+      "overlay": "location-north.jpg",
+      "anchor": [
+        118.1007446,
+        24.4401419
+      ],
+      "landing": [
+        118.1007718,
+        24.4401749
+      ],
+      "bearing": 217,
+      "anchorXZ": [
+        75.5,
+        -348.0
+      ]
+    }
   },
   "shiftFromPreviousMetres": {
-    "east": 9.0,
-    "north": -7.5
-  },
-  "orientation": {
-    "basis": "按缺口东岸与远方地标的方向校正。长度和角度为模型估算。",
-    "landmarkAzimuthDeg": {
-      "twinTowers": 261.925,
-      "songEn": 268.613
-    },
-    "eastBankXZ": [
-      [
-        82.7,
-        -334.7
-      ],
-      [
-        84,
-        -335.35
-      ],
-      [
-        85.1,
-        -336.3
-      ]
-    ]
+    "east": -4.7,
+    "north": -0.5
   },
   "overlay": {
     "file": "location.jpg",
@@ -105,8 +271,9 @@
       656
     ],
     "northUp": true,
-    "note": "左图叠加旧址与东岸方案，右图在相同范围内显示修正后的模型岸线。影像、地图和模型均有定位误差。"
+    "note": "历史叠图，仅记录旧版 T 形浮桥、此前方案与旧版岸线。现版浮台和岸线见 model、orientation 及 recent.md。"
   },
+  "surveyNote": "identify 查询点和 18 张切片沿用旧版东岸核对记录。模型坐标仅用于复现，未经实地测量。",
   "water": "https://www.openstreetmap.org/way/152570681",
   "identify": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?f=json&geometry=118.1008783%2C24.4400778&geometryType=esriGeometryPoint&sr=4326&tolerance=1&mapExtent=118.09998%2C24.43907%2C118.10135%2C24.44068&imageDisplay=510%2C650%2C96&returnGeometry=false",
   "esriMetadata": {

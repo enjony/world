@@ -1,40 +1,43 @@
 {
   "blender": "4.5.18 LTS",
   "source": "0bd9b2df5fc77fc7b68b5bf442281a58a6f2c3d86b60ecb02659f72b9f7330be",
-  "blend": "b86c951f37aff95629c426cf7cacf114f6eef74dac57d23af1745cb3095e2c2d",
-  "glb": "685162c57efc75ccdb0f4f26223af46aaf084cb8e23f3ae57388254872f9dcf4",
+  "blend": "7f9a2a3afca11662762177097e255fffa2f960d21ef305418fed857511bca1f4",
+  "glb": "ad02371dbf36b64e3105148495fccfdb40c5dde0d56148b032a37ece0d852261",
   "waterTraining": {
     "name": "思源谷水库龙舟队水上训练基地",
     "targetGameXYZ": [
-      73.5,
-      41.6,
-      -339.5
+      85.1,
+      42.0,
+      -345.6
     ],
     "anchorGameXYZ": [
-      84.5,
+      79.8,
       41.055,
-      -340.5
+      -340
     ],
     "waterWay": 152570681,
     "equipment": {
       "floatingDock": 1,
       "shoreShelter": 1,
-      "storedHulls": 3,
-      "lifeVests": 8,
+      "storedHulls": 12,
+      "lifeVests": 14,
       "dragonBoats": 3,
       "kayaks": 4,
       "paddleboards": 2,
       "buoys": 15
     },
     "objects": 12,
-    "triangles": 34780,
+    "triangles": 56484,
     "sources": [
+      "https://www.bilibili.com/video/BV1GDHzzME9k/?t=221",
+      "https://tyjxb.xmu.edu.cn/info/1042/14798.htm",
+      "https://www.youtube.com/watch?v=1sNiuwTZXDk&t=346s",
       "https://tyjxb.xmu.edu.cn/info/1050/1521.htm",
       "https://archt.xmu.edu.cn/info/1161/12323.htm"
     ],
-    "referenceIndex": "data/survey/watersports/sources.json",
-    "assumptions": "厦大体育教学部确认思源谷水库龙舟队基地。校方实拍可见蓝色拼接浮桥、三艘编号龙舟、皮艇、桨板与浮标。龙舟按 valley-14.png 从浮桥向外排列为 3、2、1。按现场方位反馈修正东南湾缺口东岸，浮桥朝双子塔与颂恩楼之间伸出，详见 data/survey/watersports/location.md。草棚尺度、存放器材、浮桥布置、踏步、扶手、救生圈、船距、尺寸及常驻器材数量为场景推定。帆船训练另在临海码头。",
-    "gameGLB": "5003015080517a3cd4fcfd2e1feb994d939e1dfa91c9f54d6ad443ab854479cb"
+    "referenceIndex": "data/survey/watersports/recent.md",
+    "assumptions": "横台、窄搭板、水隙和单侧支臂按厦门大学舟艇协会纳新航拍与卫星图交叉比对。船屋折檐、艇架、花池与围网按水上课程及环库影像建模。开口朝双子塔和颂恩楼，长臂朝西南。岸位、尺寸、配色、船只停放与数量为模型估计，侧阶背后的顺坡接道按游戏地形补足，详见 data/survey/watersports/location.md。",
+    "gameGLB": "18ce2a97662a5040d38cae0f9d5b779564ff188e6979f3016fbcc6652cf52936"
   },
   "architectureSchool": {
     "name": "厦门大学建筑与土木工程学院 · 曾呈奎楼",
@@ -69,7 +72,7 @@
   "lots": 538,
   "instances": 217405,
   "trees": {
-    "lake": 100,
+    "lake": 98,
     "haiyun": 650,
     "campus": 688,
     "hill": 1744,
@@ -78,7 +81,7 @@
     "east": 275,
     "coast": 127,
     "temple": 176,
-    "bank": 69,
+    "bank": 65,
     "shangxian": 52
   },
   "fields": 44,

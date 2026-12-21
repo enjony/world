@@ -11,6 +11,7 @@ const vite = await createServer({
       name: "survey",
       resolveId(id) {
         if (id === "/survey.js") return id;
+        if (id === "/master-relief.ts") return resolve("source-code/blender/master-relief.ts");
       },
       load(id) {
         if (id === "/survey.js") return "export {Scene, Color} from 'three'";
@@ -26,6 +27,8 @@ const vite = await createServer({
     fs: {
       allow: [
         resolve("source-code/frontend-web-ux"),
+        resolve("source-code/blender/master-relief.ts"),
+        resolve("data/survey/terrain"),
         resolve("data/osm/white-layout.json"),
         resolve("data/survey/east-neighbors/footprints.json"),
         resolve("data/survey/haiyun-neighbors/footprints.json"),
@@ -120,7 +123,7 @@ try {
     };
     buildWorld(scene, new Game(), true);
     Campus.prototype.sign = original;
-    const { terrainHeight, grid } = await import(home + "relief.ts");
+    const { terrainHeight, grid } = await import("/master-relief.ts");
     const { eastPaths } = await import(home + "east-plan.ts");
     const { land, water, sand, fields } = map;
     const hill = [];

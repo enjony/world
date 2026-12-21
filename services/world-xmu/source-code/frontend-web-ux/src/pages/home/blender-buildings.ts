@@ -16,7 +16,8 @@ export async function loadWaterTraining(world: T.Scene, surfaces: ReturnType<typ
     if (!(node instanceof T.Mesh)) return;
     node.castShadow = node.receiveShadow = true;
     const box = new T.Box3().setFromObject(node);
-    if (box.max.y > lakeLevel + 2.5) surfaces.add(node, 0, box);
+    // Keep the umbrella and racks out of the roof index.
+    if (node.name.includes("折檐船屋")) surfaces.add(node, 0, box);
   });
   world.add(scene);
 }

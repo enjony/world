@@ -310,7 +310,7 @@ class Input {
       }
       if (this.g.teleport(dockOrigin, dockHeading, 0.35)) {
         el("endView").click();
-        this.finishTravel("思源谷水上训练基地 · 从桥侧下水，按 F 腾云");
+        this.finishTravel("思源谷水上训练基地 · 向前下水，按 F 腾云");
       }
     };
     for (const [name, path] of [

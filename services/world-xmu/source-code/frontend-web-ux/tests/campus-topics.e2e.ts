@@ -10,7 +10,7 @@ const views = [
   ["danan-bus", "大南校门公交场站", 102, Math.atan2(-43, 20)],
   ["shangxian-steps", "上弦场 · 看台阶梯", 115, Math.atan2(62, 46)],
   ["zeng-chengkui", "建筑与土木工程学院 · 曾呈奎楼", 145, Math.PI / 4],
-  ["watersports", "思源谷 · 水上训练基地", 65, Math.atan2(-31.5, -15.5)],
+  ["watersports", "思源谷 · 水上训练基地", 65, Math.atan2(-23.3, 29.7)],
 ] as const;
 const gamePlaces: Record<string, string> = {
   "arts-passage": "艺术学院 · 穿楼通道",
@@ -38,7 +38,9 @@ test("专题定位独立于实景索引，复位可恢复视角和山体", async
     await expect(page.locator("#topicNote")).toContainText(/估算|推测/);
     await expect(page.locator("#topicSource")).toHaveAttribute(
       "href",
-      /^https:\/\/(?:\w+\.xmu\.edu\.cn\/|www\.openstreetmap\.org\/way\/(?:911425801|565178510)$)/,
+      id === "watersports"
+        ? "https://www.bilibili.com/video/BV1GDHzzME9k/?t=219"
+        : /^https:\/\/(?:\w+\.xmu\.edu\.cn\/|www\.openstreetmap\.org\/way\/(?:911425801|565178510)$)/,
     );
     const photo = page.locator("#photo");
     if (gamePlaces[id]) {

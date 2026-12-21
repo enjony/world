@@ -1,9 +1,14 @@
+import * as T from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import mooring from "../src/pages/home/mooring.json" with { type: "json" };
+import { roofSurfaces } from "../src/pages/home/roof-surfaces";
 import { expect, test } from "bun:test";
 import { mapFile, mapFiles } from "../maps";
 import { isSaveData } from "../../backend-service/save";
 import { Game, distance, stops } from "../src/pages/home/game";
 import {
   inside,
+  lakeLevel,
   map,
   reservoir,
   span,
@@ -12,19 +17,20 @@ import {
 } from "../src/pages/home/geography";
 import {
   dockHeading,
+  dockOrigin,
+  platformHeading,
   dockHeight,
   mooringBlocked,
   wasOnOldDock,
 } from "../src/pages/home/training-dock";
 
-// Mooring origin and shoreline tangent from blender/watersports.py.
-// Positive v is forward from the shore. Positive u is the player's right.
-const heading = (-95 * Math.PI) / 180;
+// Compute independent world coordinates from the surveyed Blender axes.
+const heading = (-142 * Math.PI) / 180;
 const c = Math.cos(heading),
   s = Math.sin(heading);
-const surface = 41.018;
+const surface = lakeLevel + 0.018;
 function at(u: number, v: number) {
-  return { x: 84.5 + u * c + v * s, z: -340.5 + u * s - v * c };
+  return { x: 79.8 + u * c + v * s, z: -340 + u * s - v * c };
 }
 function world() {
   const game = new Game();
@@ -52,15 +58,18 @@ function reload(g: Game) {
   return copy;
 }
 
-test("the shore steps, gangway and both T arms replace water with a walkable deck", () => {
+test("the tapered yard connects to the float only via the central plank", () => {
   for (const [u, v, h] of [
-    [0, -4.4, 0],
-    [0, -4.05, 0.08],
-    [0, -3.74, 0.226],
-    [0, 0, 0.341],
-    [0, 6, 0.27],
-    [-7.8, 11, 0.27],
-    [7.8, 11, 0.27],
+    [-2.4, -31.7, 0.2165],
+    [-2.4, -31.3, 0.3615],
+    [-2.4, -31, 0.5065],
+    [-2.4, -29, 0.51],
+    [-0.65, -6, 0.468],
+    [-0.65, -4.51, 0.398],
+    [-0.65, -2, 0.27],
+    [-5.4, 10, 0.27],
+    [7.12, -1.4, 0.27],
+    [-7.12, -1.4, 0.27],
   ] as const) {
     const g = start(u, v);
     const { x, z } = g.player;
@@ -69,102 +78,135 @@ test("the shore steps, gangway and both T arms replace water with a walkable dec
     expect(g.height).toBeCloseTo(surface + h, 5);
     expect(g.solid(x, z, 0.34)).toBe(false);
   }
-  const g = start(0, -5.35);
-  const visited = new Set<number>();
-  for (let frame = 0; frame < 229; frame++) {
+  for (const u of [-3, -1.4, 0.1, 3, 5]) {
+    const { x, z } = at(u, -4.4);
+    expect(dockHeight(x, z)).toBeUndefined();
+    expect(waterHeight(x, z)).toBeCloseTo(surface, 5);
+  }
+  const g = start(-0.65, -14);
+  let y = g.height;
+  for (let i = 0; i < 167; i++) {
     move(g, 1, 1);
     expect(g.boating).toBe(false);
-    const h = dockHeight(g.player.x, g.player.z);
-    if (h !== undefined) visited.add(Math.round(h * 1000));
+    expect(Math.abs(g.height - y)).toBeLessThan(0.05);
+    y = g.height;
   }
-  expect([...visited]).toEqual([0, 80, 226, 341, 270]);
-  expect(distance(g.player, at(0, 11))).toBeLessThan(0.3);
+  expect(distance(g.player, at(-0.65, -2.18))).toBeLessThan(0.12);
+  move(g, 65, 0, -1);
+  move(g, 177, 1);
+  expect(g.boating).toBe(false);
+  expect(distance(g.player, at(-5.36, 10.65))).toBeLessThan(0.16);
   reload(g);
 });
 
-test("the inner seam of the T deck belongs to the pier, clear of the moored boats", () => {
-  const g = world();
-  // This world point maps exactly to v=10. Computing it through heading can
-  // move it a few floating-point increments to either side on other runtimes.
-  const seam = at(3.3, 10);
-  expect(dockHeight(seam.x, seam.z)).toBeCloseTo(0.27, 5);
-  expect(mooringBlocked(seam.x, seam.z, 0.34)).toBe(false);
-  expect(g.solid(seam.x, seam.z, 0.34)).toBe(false);
-  for (const side of [-1, 1]) {
-    for (const u of [2.7, 3.3, 5.3, 5.7]) {
-      const hull = at(side * u, 9.999);
-      expect(mooringBlocked(hull.x, hull.z, 0.34)).toBe(true);
-      const { x, z } = at(side * u, 10.001);
+test("both corners of the only arm meet the float precisely, leaving open water opposite", () => {
+  for (const u of [-6.5, -5.4, -3.1]) {
+    for (const v of [-1e-14, 0, 1e-14]) {
+      const { x, z } = at(u, v);
       expect(dockHeight(x, z)).toBeCloseTo(0.27, 5);
       expect(mooringBlocked(x, z, 0.34)).toBe(false);
-      expect(g.solid(x, z, 0.34)).toBe(false);
     }
   }
+  for (const [u, v] of [
+    [2, 6],
+    [5.4, 10],
+    [0, 7],
+    [-5.4, 12.1],
+  ] as const) {
+    const { x, z } = at(u, v);
+    expect(waterHeight(x, z)).toBeCloseTo(surface, 5);
+    expect(mooringBlocked(x, z, 0.34)).toBe(false);
+  }
 });
 
-test("the rails stop a walking player on either side and cars cannot enter", () => {
-  for (const side of [-1, 1]) {
-    const g = start(0, -1.5);
-    const rail = at(side * 1.38, -1.5);
-    expect(mooringBlocked(rail.x, rail.z, 0)).toBe(true);
-    expect(g.solid(rail.x, rail.z, 0.34)).toBe(true);
-    move(g, 60, 0, side);
-    expect(distance(g.player, at(side * 0.96, -1.5))).toBeLessThan(0.15);
+test("a pedestrian can climb each side step, traverse the landing and descend to the bank", () => {
+  const g = start(-11.68, -7.4);
+  let last = g.height;
+  const treads: number[] = [];
+  for (let i = 0; i < 260; i++) {
+    move(g, 1, -1);
     expect(g.boating).toBe(false);
-    expect(g.height).toBeCloseTo(surface + 0.341, 5);
+    if (g.height - last > 0.1) treads.push((g.height - surface - 0.51) / 0.151);
+    expect(Math.abs(g.height - last)).toBeLessThan(0.16);
+    last = g.height;
   }
+  expect(treads.map((x) => Math.round(x * 100))).toEqual([100, 200, 300, 400, 500, 600, 700, 800]);
+  expect(g.height).toBeCloseTo(lakeLevel, 2);
+  expect(distance(g.player, at(-11.68, -25.96))).toBeLessThan(0.15);
+  move(g, 256, 1);
+  expect(g.height).toBeCloseTo(surface + 0.51, 4);
+  reload(g);
+});
+
+test("sidewalls, bench, windows, life jackets, rack, and parasol are solid, with car-free decks", () => {
   const g = world();
+  for (const [u, v] of [
+    [-13.53, -12],
+    [-9.87, -11],
+    [-6.9, -8.45],
+    [-3.82, -10.05],
+    [-3.72, -26],
+    [5.45, -11.45],
+    [-4.35, 7.5],
+  ] as const) {
+    const p = at(u, v);
+    expect(mooringBlocked(p.x, p.z, 0)).toBe(true);
+    expect(g.solid(p.x, p.z, 0.34)).toBe(true);
+  }
+  const walk = start(-6.9, -6.85);
+  move(walk, 45, -1);
+  expect(distance(walk.player, at(-6.9, -7.95))).toBeLessThan(0.1);
   g.interact();
   expect(g.driving).toBe(true);
-  const p = at(0, -3);
-  expect(g.solid(p.x, p.z, 1.05)).toBe(true);
+  for (const [u, v] of [
+    [-0.65, -4.4],
+    [-11.68, -9],
+    [-5, 5],
+    [-2, -15],
+  ] as const) {
+    const p = at(u, v);
+    expect(g.solid(p.x, p.z, 1.05)).toBe(true);
+  }
 });
 
-test("moored dragon boats, kayaks and boards block travel while nearby water is open", () => {
+test("dragon boats, kayaks and boards block travel at their rotated positions", () => {
   for (const [u, v] of [
-    [0.5, 12.85],
-    [-0.3, 15.45],
-    [-1.1, 18.05],
-    [2.12, 6.72],
-    [-2.12, 6.72],
-    [3.24, 6.72],
-    [-3.24, 6.72],
-    [5.37, 7.83],
-    [-5.37, 7.83],
+    [-7.88, 5.6],
+    [-9.23, 4.35],
+    [8.45, 4.75],
+    [-2.34, 7.4],
+    [-1.18, 8.4],
+    [3.35, 0.75],
+    [3.95, 1.92],
+    [-2.35, 2.63],
+    [6.79, 3.12],
+    [5, 0.75],
+    [-7.88, 10.5],
   ] as const) {
     const p = at(u, v);
     expect(mooringBlocked(p.x, p.z, 0.34)).toBe(true);
     expect(waterHeight(p.x, p.z)).toBeCloseTo(surface, 5);
   }
-  const g = start(0, 11);
-  move(g, 60, 1);
-  expect(distance(g.player, at(0, 12))).toBeLessThan(0.15);
-  expect(g.boating).toBe(false);
-  // Go around the ends and approach the outside of the boats by water.
-  const boat = start(7.5, 11);
-  move(boat, 80, 1);
-  expect(boat.boating).toBe(true);
-  expect(boat.height).toBeCloseTo(surface, 5);
-  const near = at(0, 20);
-  expect(mooringBlocked(near.x, near.z, 0.34)).toBe(false);
-  move(boat, 80, 0, -1);
-  move(boat, 80, -1);
-  expect(boat.boating).toBe(true);
-  const { x, z } = boat.player;
-  expect(mooringBlocked(x, z, 0.34)).toBe(false);
-  const v = (x - 84.5) * s - (z + 340.5) * c;
-  expect(v).toBeGreaterThanOrEqual(19.1);
-  expect(v).toBeLessThan(19.25);
+  const g = start(-5.4, 4);
+  move(g, 70, 0, -1);
+  const hull = at(-7.88, 4);
+  expect(distance(g.player, hull)).toBeGreaterThan(0.87);
+  expect(distance(g.player, hull)).toBeLessThan(1.1);
+  expect(g.boating).toBe(true);
 });
 
-test("stepping off either end boards a boat and returning restores walking", () => {
-  for (const side of [-1, 1]) {
-    const g = start(side * 7.5, 11);
-    move(g, 22, 0, side);
+test("walking to the end or following the skyline view boards a boat and returning restores walking", () => {
+  for (const [p, yaw] of [
+    [at(-5.4, 11), heading],
+    [dockOrigin, dockHeading],
+  ] as const) {
+    const g = world();
+    expect(g.teleport(p, yaw)).toBe(true);
+    for (let i = 0; i < 68 && !g.boating; i++) move(g, 1, 1);
     expect(g.boating).toBe(true);
     expect(g.height).toBeCloseTo(surface, 5);
     const boat = reload(g);
-    move(boat, 24, 0, -side);
+    move(boat, 10, -1);
     expect(boat.boating || boat.flying).toBe(false);
     expect(boat.height).toBeCloseTo(surface + 0.27, 5);
     reload(boat);
@@ -172,7 +214,7 @@ test("stepping off either end boards a boat and returning restores walking", () 
 });
 
 test("a flight over the pier lands on foot and a legacy boat save on the deck is repaired", () => {
-  const g = start(0, 6);
+  const g = start(-5.4, 6);
   const deck = { ...g.player };
   g.toggleFlight();
   move(g, 90);
@@ -193,10 +235,10 @@ test("a flight over the pier lands on foot and a legacy boat save on the deck is
 });
 
 test("a saved glide over the moored boats still touches down on the same clear deck", () => {
-  const g = start(0, 0);
+  const g = start(-5.4, 4);
   g.toggleFlight();
   move(g, 180);
-  move(g, 36, 1);
+  move(g, 6, 0, -1);
   expect(mooringBlocked(g.player.x, g.player.z, 0.34)).toBe(true);
   expect(g.toggleFlight()).toContain("附近空地");
   move(g, 1);
@@ -220,10 +262,10 @@ test("a saved glide over the moored boats still touches down on the same clear d
 });
 
 test("a drop beside the pier restores in midair, boards automatically and can fly back", () => {
-  const g = start(7, 11);
+  const g = start(-5.4, 11);
   g.toggleFlight();
   move(g, 60);
-  move(g, 5, 0, 1);
+  move(g, 5, 1);
   const spot = { x: g.player.x, z: g.player.z };
   expect(dockHeight(spot.x, spot.z)).toBeUndefined();
   expect(waterHeight(spot.x, spot.z)).toBeCloseTo(surface, 5);
@@ -240,37 +282,75 @@ test("a drop beside the pier restores in midair, boards automatically and can fl
   move(boat, 60);
   expect(boat.flying && !boat.boating && !boat.falling).toBe(true);
   const back = reload(boat);
-  move(back, 5, 0, -1);
+  move(back, 5, -1);
   expect(back.toggleFlight()).toBe("正在滑翔降落");
   expect(back.falling && !back.boating).toBe(true);
   move(back, 300);
-  expect(distance(back.player, at(7, 11))).toBeLessThan(0.001);
+  expect(distance(back.player, at(-5.4, 11))).toBeLessThan(0.001);
   expect(back.height).toBeCloseTo(surface + 0.27, 5);
   expect(back.boating || back.flying).toBe(false);
 });
 
-test("the landing meets the east bank of the inlet beside the dry shelter", () => {
-  const foot = at(0, -4.57);
-  expect(foot.x).toBeCloseTo(89.05261, 5);
-  expect(foot.z).toBeCloseTo(-340.8983, 5);
-  for (const u of [-1.47, 0, 1.47]) {
-    const step = at(u, -4.57),
-      float = at(u, 1);
-    expect(inside(reservoir, step.x, step.z)).toBe(false);
-    expect(inside(reservoir, float.x, float.z)).toBe(true);
-  }
-  const g = start(4, -5);
-  move(g, 59, 0, -1);
-  expect(g.boating).toBe(false);
-  expect(distance(g.player, at(0, -5))).toBeLessThan(0.2);
-  const shed = at(6.5, -12.8);
-  expect(g.solid(shed.x, shed.z, 0.34)).toBe(true);
-  for (const u of [4.6, 8.4]) {
-    for (const v of [-17.82, -7.78]) {
-      const corner = at(u, v);
-      expect(inside(reservoir, corner.x, corner.z)).toBe(false);
+test("the bank tie and all four corners of the boathouse stay dry", () => {
+  const foot = at(-6.735, -6.404);
+  expect(foot.x).toBeCloseTo(89.05, 2);
+  expect(foot.z).toBeCloseTo(-340.9, 2);
+  expect(inside(reservoir, foot.x, foot.z)).toBe(false);
+  for (const u of [-9.6, -4.2])
+    for (const v of [-28.5, -9]) {
+      const { x, z } = at(u, v);
+      expect(inside(reservoir, x, z)).toBe(false);
+      expect(mooringBlocked(x, z, 0.34)).toBe(true);
     }
+});
+
+test("the exported GLB matches the step, apron and floating surfaces, with a landable roof", async () => {
+  const glb = await Bun.file(
+    new URL("../public/assets/watersports.glb", import.meta.url),
+  ).arrayBuffer();
+  const { scene } = await new GLTFLoader().parseAsync(glb, "");
+  scene.position.y = surface - mooring.blenderLake;
+  scene.updateMatrixWorld(true);
+  const roof = roofSurfaces();
+  scene.traverse((node) => {
+    if (node instanceof T.Mesh && node.name.includes("折檐船屋"))
+      roof.add(node, 0, new T.Box3().setFromObject(node));
+  });
+  const ray = new T.Raycaster();
+  function top(u: number, v: number) {
+    const { x, z } = at(u, v);
+    ray.set(new T.Vector3(x, surface + 10, z), new T.Vector3(0, -1, 0));
+    return ray.intersectObject(scene, true)[0]?.point.y;
   }
+  const samples = [
+    [0.4, -1.5],
+    [-5.4, 3],
+    [-0.65, -4.51],
+    [-0.65, -6.2],
+    [-11.68, -12],
+    [-11.68, -18.5],
+  ];
+  for (let i = 0; i < 8; i++) samples.push([-11.68, -7.94 - (i + 0.5) * 0.33]);
+  for (const [u, v] of samples) {
+    const { x, z } = at(u!, v!);
+    const actual = top(u!, v!);
+    expect(actual).toBeDefined();
+    expect(Math.abs(actual! - surface - dockHeight(x, z)!)).toBeLessThan(0.024);
+  }
+  for (const u of [-2.5, 2.5]) expect(top(u, -4.4)).toBeUndefined();
+  const p = at(-6.9, -18.75);
+  expect(roof.height(p.x, p.z)).toBeGreaterThan(surface + 3.4);
+  const umbrella = at(-4.35, 7.5);
+  expect(roof.height(umbrella.x, umbrella.z)).toBeUndefined();
+  const g = world();
+  g.roofSurface = roof.height;
+  g.restore({ ...g.snapshot(), player: { ...p, yaw: heading }, flightY: surface + 20 });
+  expect(g.overRoof).toBe(true);
+  g.toggleFlight();
+  move(g, 420);
+  expect(g.onRoof).toBe(true);
+  expect(g.height).toBeCloseTo(roof.height(p.x, p.z)!, 4);
+  expect(g.boating || g.biking || g.flying).toBe(false);
 });
 
 test("old walkway saves stay at the same position on the open lake", () => {
@@ -298,7 +378,8 @@ test("an old walkway save now inside a moored hull resumes beside it with progre
   saved.visited = [1, 2];
   expect(mooringBlocked(saved.player.x, saved.player.z, 0.34)).toBe(true);
   g.restore(saved);
-  expect(distance(g.player, saved.player)).toBeLessThan(5);
+  expect(distance(g.player, saved.player)).toBeLessThanOrEqual(8.01);
+  expect(dockHeight(g.player.x, g.player.z)).toBeCloseTo(0.27, 5);
   expect(g.snapshot().visited).toEqual(saved.visited);
   expect(g.player.yaw).toBe(saved.player.yaw);
   expect(g.solid(g.player.x, g.player.z, 0.34)).toBe(false);
@@ -306,13 +387,14 @@ test("an old walkway save now inside a moored hull resumes beside it with progre
   reload(g);
 });
 
-test("the east-bank gangway faces between the Twin Towers and Song’en Tower", () => {
+test("the southwest arm leaves an open sightline between the Twin Towers and Song’en Tower", () => {
   const origin = at(0, 0);
   const bearing = (name: string) => {
     const stop = stops.find((s) => s.name === name)!;
     return Math.atan2(stop.x - origin.x, origin.z - stop.z);
   };
-  expect(dockHeading).toBeCloseTo(heading, 6);
+  expect(platformHeading).toBeCloseTo(heading, 6);
+  expect(dockHeading).toBeCloseTo((-95 * Math.PI) / 180, 6);
   expect(bearing("世茂双子塔")).toBeLessThan(dockHeading);
   expect(bearing("颂恩楼")).toBeGreaterThan(dockHeading);
   for (const name of ["世茂双子塔", "颂恩楼"]) {
@@ -334,7 +416,7 @@ test("the former point is open water under and beside the new deck, including fo
     expect(g.snapshot().visited).toEqual(saved.visited);
     expect(g.player.yaw).toBe(0.7);
     expect(distance(g.player, saved.player)).toBeLessThan(2);
-    expect(g.boating).toBe(x === 81);
+    expect(g.boating).toBe(x !== 81);
     if (!g.boating) expect(dockHeight(g.player.x, g.player.z)).toBeCloseTo(0.27, 5);
     reload(g);
   }

@@ -1,5 +1,5 @@
-// Share the game's terrain interpolation, including the lake, graded paths and tunnel.
-import { terrainHeight, grid } from "../frontend-web-ux/src/pages/home/relief.ts";
+// Keep the Blender terrain in the architectural master’s original coordinate system.
+import { terrainHeight, grid } from "./master-relief.ts";
 import { span } from "../frontend-web-ux/src/pages/home/geography.ts";
 
 const survey = await Bun.file("data/osm/siming.json").json();

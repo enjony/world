@@ -1,4 +1,4 @@
-import { dockOrigin } from "./training-dock";
+import { dockPoint, nearBoatYard } from "./training-dock";
 import * as T from "three";
 import { Campus, disk, post, ridge } from "./campus";
 import { flowers, canopy } from "./plants";
@@ -137,7 +137,7 @@ function forest(c: Campus) {
     const h = 4.5 + c.rnd() * 7,
       a = c.rnd() * 6;
     // Draw height and orientation before pruning so moving the dock does not reseed distant trees.
-    if (Math.hypot(x - dockOrigin.x, z - dockOrigin.z) < 19) continue;
+    if (nearBoatYard(x, z, 6.8)) continue;
     const tint = ["#49703e", "#5b773b", "#668849", "#375736", "#7f9249"][i % 5]!;
     c.base = terrainHeight(x, z);
     c.add(post, x, h * 0.41, z, 0.236, h * 0.97, 0.28, "#534836");
@@ -173,7 +173,7 @@ export function valley(c: Campus) {
       continue;
     if (road(152570609).some(([a, b]) => Math.hypot(x - a, z - b) < 4.8)) continue;
     const h = 2 + c.rnd() * 6;
-    if (Math.hypot(x - dockOrigin.x, z - dockOrigin.z) < 19) continue;
+    if (nearBoatYard(x, z, 6.8)) continue;
     c.base = terrainHeight(x, z);
     c.add(post, x, h * 0.44, z, 0.15, h, 0.18, "#493a28");
     for (let j = 0; j < 3; j++)
@@ -229,4 +229,40 @@ export function valley(c: Campus) {
     c.sign("↑ 凌云路 · 思源谷", 0, 2.84, 0, 4.22, 0.76, "#234c43", "#fff6ec");
   }
   c.place();
+  // In the lakeside views the canopy frames the short facade. The
+  // boathouse, the stairs beside it and the central plank stay in the open.
+  const oldSeed = c.seed;
+  c.seed = 218;
+  for (const [u, v, scale] of [
+    [-16.9, -6.9, 1.01],
+    [-19.2, -11.8, 1.31],
+    [-15.4, -16.6, 1.2],
+    [-17.6, -21.7, 1.51],
+    [-15.75, -28, 1.14],
+    [12.5, -5.7, 1.24],
+    [11.32, -11.7, 1.45],
+    [9.4, -17.85, 1.2],
+    [6.7, -23.4, 1.17],
+    [5.93, -29, 1.39],
+    [-10.8, -32.4, 1.5],
+    [-6.6, -34.21, 1.1],
+    [1.23, -33.64, 1.43],
+  ] as const) {
+    const { x, z } = dockPoint(u, v);
+    if (inside(reservoir, x, z) || c.game.solid(x, z, 0.7)) continue;
+    c.tree(x, z, false, scale);
+    for (let k = 0; k < 5; k++)
+      c.add(
+        canopy,
+        x + 0.92 * Math.cos(k * 2.4),
+        0.68,
+        z + 1.15 * Math.sin(k * 2.4),
+        2.74,
+        1.94,
+        1,
+        k % 2 ? "#678343" : "#497343",
+        k * 2.4,
+      );
+  }
+  c.seed = oldSeed;
 }

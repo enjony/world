@@ -1,6 +1,6 @@
 import { railClearance, TramRide } from "./tram-ride";
 import {
-  dockHeading,
+  platformHeading,
   dockHeight,
   mooringBlocked,
   wasOnOldDock,
@@ -967,8 +967,8 @@ export class Game {
     } else if (mooringBlocked(actor.x + dx, actor.z + dz, 0.34)) {
       // Slide along the rotated deck axes. Splitting by world X/Z would
       // push a player sideways when walking straight into a rail or hull.
-      const c = Math.cos(dockHeading),
-        s = Math.sin(dockHeading);
+      const c = Math.cos(platformHeading),
+        s = Math.sin(platformHeading);
       const along = dx * c + dz * s,
         out = dx * s - dz * c;
       if (

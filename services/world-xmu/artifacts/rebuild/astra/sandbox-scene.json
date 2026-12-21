@@ -191,14 +191,14 @@
       ],
       "sequencer_enabled": false,
       "media": [],
-      "mesh_objects": 8035,
+      "mesh_objects": 8030,
       "hidden_mesh_objects": 0,
       "whitebox_heights": {},
       "whitebox_source_ids": 0,
       "whitebox_holes": 0
     }
   ],
-  "datablock_faces": 1100679,
+  "datablock_faces": 1111887,
   "images": [
     {
       "name": "01.jpg",

@@ -1,3 +1,4 @@
+import { lakeLevel } from "../src/pages/home/geography";
 import { expect, test } from "@playwright/test";
 
 test("从情人谷浮桥步行、下水、腾云、回到水面", async ({ page }, info) => {
@@ -20,38 +21,31 @@ test("从情人谷浮桥步行、下水、腾云、回到水面", async ({ page 
   }
   await page.getByRole("button", { name: "从浮桥出发" }).click();
   await expect(page.locator("#hud")).toBeVisible();
-  expect(await page.evaluate(() => window.game.height)).toBeCloseTo(41.359, 3);
+  expect(await page.evaluate(() => window.game.height)).toBeCloseTo(lakeLevel + 0.288, 3);
   const k = page.keyboard;
   const origin = await page.evaluate(() => ({ ...window.game.player }));
-  expect(origin.x).toBeCloseTo(84.5, 3);
-  expect(origin.z).toBeCloseTo(-340.5, 3);
+  expect(origin.x).toBeCloseTo(83.69332, 3);
+  expect(origin.z).toBeCloseTo(-339.62314, 3);
   expect(origin.yaw).toBeCloseTo((-95 * Math.PI) / 180, 5);
+  await page.screenshot({ path: info.outputPath("on-foot.jpg"), quality: 94 });
   await k.down("w");
-  await page.waitForFunction(
-    ({ x, z }) => Math.hypot(window.game.player.x - x, window.game.player.z - z) > 2.35,
-    origin,
-  );
+  await page.waitForFunction(() => window.game.boating);
   await k.up("w");
   await page.waitForFunction(() => window.game.speed === 0);
-  expect(await page.evaluate(() => window.game.height)).toBeCloseTo(41.288, 3);
-  await page.screenshot({ path: info.outputPath("on-foot.jpg"), quality: 94 });
-  await k.down("d");
-  await page.waitForFunction(() => window.game.boating);
-  await k.up("d");
-  await page.waitForFunction(() => window.game.speed === 0);
-  expect(await page.evaluate(() => window.game.height)).toBeCloseTo(41.018, 3);
+  expect(await page.evaluate(() => window.game.height)).toBeCloseTo(lakeLevel + 0.018, 3);
   await page.screenshot({ path: info.outputPath("on-water.jpg"), quality: 94 });
   await k.press("f");
   await page.waitForFunction(
-    () => window.game.flying && !window.game.boating && window.game.height > 51,
+    (y) => window.game.flying && !window.game.boating && window.game.height > y,
+    lakeLevel + 10,
   );
   await page.screenshot({ path: info.outputPath("air.jpg"), quality: 94 });
   await k.press("f");
   await page.waitForFunction(() => window.game.falling);
   await page.waitForFunction(() => window.game.boating && !window.game.flying);
-  await k.down("a");
+  await k.down("s");
   await page.waitForFunction(() => !window.game.boating);
-  await k.up("a");
-  expect(await page.evaluate(() => window.game.height)).toBeCloseTo(41.288, 3);
+  await k.up("s");
+  expect(await page.evaluate(() => window.game.height)).toBeCloseTo(lakeLevel + 0.288, 3);
   expect(errors).toEqual([]);
 });

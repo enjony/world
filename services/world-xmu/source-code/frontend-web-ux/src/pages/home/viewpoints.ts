@@ -1,7 +1,7 @@
 import { framing } from "./framing";
 import { gates, gatePoint, type Gate } from "./gates";
-import { terrainHeight } from "./relief";
-import { dockPoint } from "./training-dock";
+import { lakeLevel, terrainHeight } from "./relief";
+import { dockHeading, dockPoint } from "./training-dock";
 import registry from "./reference-views.json" with { type: "json" };
 import { setLight, sunVector } from "./light-study";
 import * as T from "three";
@@ -36,27 +36,28 @@ export const lenses: [string, number, number, number, number, number, number, nu
 const el = (id: string) => document.getElementById(id)!;
 type Shot = [number, number, number, number, number, number, number, number];
 
-// Compose the walk-up, deck and water views in the same frame as the boats.
+// The campaign cameras look along the real float, across the western
+// training lanes to the skyline, and vertically through the inlet.
 function dockCameras(): Shot[] {
-  const shot = (
-    u: number,
-    v: number,
-    height: number,
-    aim: number,
-    fov: number,
-    light = 0,
-  ): Shot => {
-    const eye = dockPoint(u, v),
-      target = dockPoint(0, aim);
-    return [eye.x, height, eye.z, target.x, 41.5, target.z, fov, light];
-  };
+  const elevated = dockPoint(0.35, 32.5),
+    apron = dockPoint(0, -3.3);
+  const lookout = dockPoint(-5.1, 1.6);
+  const water = dockPoint(6, 18),
+    shed = dockPoint(-4, -10);
   return [
-    shot(-2.4, 34, 53.8, 11.5, 42),
-    // Look down the gangway toward the towers above the far bank.
-    shot(0, -16, 56.5, 52, 52, 1),
-    shot(-4.4, 24.5, 44.4, 14, 36),
-    // North-up aerial view of the inlet mouth and its approach from the lake.
-    [74, 124, -335, 74, 41, -340, 49, 0],
+    [elevated.x, lakeLevel + 18, elevated.z, apron.x, lakeLevel + 0.65, apron.z, 44, 0],
+    [
+      lookout.x,
+      lakeLevel + 17.8,
+      lookout.z,
+      lookout.x + Math.sin(dockHeading) * 68,
+      lakeLevel + 11.8,
+      lookout.z - Math.cos(dockHeading) * 68,
+      36,
+      1,
+    ],
+    [water.x, lakeLevel + 5.4, water.z, shed.x, lakeLevel + 1.64, shed.z, 35, 0],
+    [85, lakeLevel + 66, -345, 85, lakeLevel, -346, 49, 0],
   ];
 }
 
@@ -254,10 +255,10 @@ export function viewpoints(camera: T.PerspectiveCamera, sun: T.DirectionalLight,
       const [x, y, z, tx, ty, tz, fov] = shot;
       const target = new T.Vector3(tx, ty, tz);
       camera.position.set(x, y, z);
-      if (place.value === "情人谷水上训练基地") {
-        // Pull back along the same bearing on narrow screens. Fit the T deck,
+      if (place.value === "情人谷水上训练基地" && index !== 1) {
+        // Pull back along the same bearing on narrow screens. Fit the deck,
         // the skyline, the boats and the east-bank shelter in their own views.
-        const halfWidth = [10.6, 19, 5.8, 30][index]!;
+        const halfWidth = [13.9, 0, 11.9, 25][index]!;
         const range = halfWidth / (Math.tan(T.MathUtils.degToRad(fov / 2)) * camera.aspect);
         const distance = camera.position.distanceTo(target);
         if (range > distance) camera.position.sub(target).setLength(range).add(target);

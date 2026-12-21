@@ -1,11 +1,16 @@
 {
   "anchorEastNorthM": [
-    84.5,
-    340.5
+    79.8,
+    340.0
   ],
-  "blendSHA256": "b86c951f37aff95629c426cf7cacf114f6eef74dac57d23af1745cb3095e2c2d",
+  "blendSHA256": "7f9a2a3afca11662762177097e255fffa2f960d21ef305418fed857511bca1f4",
   "blender": "4.5.18 LTS",
   "boundingBoxCandidates": [
+    "tree-bank-banyan-0044",
+    "tree-bank-banyan-0054",
+    "tree-bank-banyan-0063",
+    "tree-bank-camphor-0020",
+    "tree-bank-camphor-0045",
     "山体",
     "岸线 · 浅水",
     "岸线 · 石砌压顶",
@@ -17,14 +22,14 @@
   ],
   "floatingDeckPairsTested": 11,
   "landingEastNorthM": [
-    89.053,
-    340.898
+    89.05,
+    340.9
   ],
   "meshes": {
     "思源谷 · 单人皮艇 1": {
       "closedComponents": 10,
       "contactTrianglePairs": {
-        "水域 · 152570681": 66
+        "水域 · 152570681": 68
       },
       "heightRangeRelativeToLakeM": [
         -0.13,
@@ -36,7 +41,7 @@
     "思源谷 · 单人皮艇 2": {
       "closedComponents": 10,
       "contactTrianglePairs": {
-        "水域 · 152570681": 66
+        "水域 · 152570681": 68
       },
       "heightRangeRelativeToLakeM": [
         -0.13,
@@ -48,7 +53,7 @@
     "思源谷 · 单人皮艇 3": {
       "closedComponents": 10,
       "contactTrianglePairs": {
-        "水域 · 152570681": 66
+        "水域 · 152570681": 68
       },
       "heightRangeRelativeToLakeM": [
         -0.13,
@@ -60,7 +65,7 @@
     "思源谷 · 单人皮艇 4": {
       "closedComponents": 10,
       "contactTrianglePairs": {
-        "水域 · 152570681": 66
+        "水域 · 152570681": 68
       },
       "heightRangeRelativeToLakeM": [
         -0.13,
@@ -69,17 +74,33 @@
       "triangles": 772,
       "waterlineComponentsWithCenterOverLake": 1
     },
-    "思源谷 · 岸边草棚与木台": {
-      "closedComponents": 188,
+    "思源谷 · 折檐船屋与救生衣": {
+      "closedComponents": 600,
       "contactTrianglePairs": {
-        "山体": 22
+        "山体": 30
       },
       "heightRangeRelativeToLakeM": [
-        -0.27,
-        4.51
+        -0.687,
+        4.3469
       ],
-      "triangles": 4080,
+      "triangles": 8880,
       "waterlineComponentsWithCenterOverLake": 0
+    },
+    "思源谷 · 折角浮台与艇场": {
+      "closedComponents": 1654,
+      "contactTrianglePairs": {
+        "山体": 406,
+        "岸线 · 浅水": 14,
+        "岸线 · 石砌压顶": 35,
+        "水域 · 152570681": 206
+      },
+      "floatingModules": 9,
+      "heightRangeRelativeToLakeM": [
+        -0.702,
+        3.44
+      ],
+      "triangles": 27988,
+      "waterlineComponentsWithCenterOverLake": 9
     },
     "思源谷 · 水道浮标": {
       "closedComponents": 21,
@@ -96,7 +117,7 @@
     "思源谷 · 立式桨板 1": {
       "closedComponents": 12,
       "contactTrianglePairs": {
-        "水域 · 152570681": 60
+        "水域 · 152570681": 58
       },
       "heightRangeRelativeToLakeM": [
         -0.045,
@@ -117,30 +138,14 @@
       "triangles": 464,
       "waterlineComponentsWithCenterOverLake": 1
     },
-    "思源谷 · 蓝色浮桥与登岸踏步": {
-      "closedComponents": 413,
-      "contactTrianglePairs": {
-        "山体": 152,
-        "岸线 · 浅水": 62,
-        "岸线 · 石砌压顶": 94,
-        "水域 · 152570681": 3974
-      },
-      "floatingModules": 236,
-      "heightRangeRelativeToLakeM": [
-        -0.62,
-        1.341
-      ],
-      "triangles": 11084,
-      "waterlineComponentsWithCenterOverLake": 242
-    },
     "思源谷 · 龙舟 1": {
       "berthUVMetres": [
-        -1.1,
-        18.05
+        -7.88,
+        5.6
       ],
       "closedComponents": 187,
       "contactTrianglePairs": {
-        "水域 · 152570681": 106
+        "水域 · 152570681": 104
       },
       "heightRangeRelativeToLakeM": [
         -0.128,
@@ -151,8 +156,8 @@
     },
     "思源谷 · 龙舟 2": {
       "berthUVMetres": [
-        -0.3,
-        15.45
+        -9.23,
+        4.35
       ],
       "closedComponents": 193,
       "contactTrianglePairs": {
@@ -167,12 +172,12 @@
     },
     "思源谷 · 龙舟 3": {
       "berthUVMetres": [
-        0.5,
-        12.85
+        8.45,
+        4.75
       ],
       "closedComponents": 193,
       "contactTrianglePairs": {
-        "水域 · 152570681": 102
+        "水域 · 152570681": 100
       },
       "heightRangeRelativeToLakeM": [
         -0.128,
@@ -185,16 +190,16 @@
   "model": "models/xmu-sandbox.blend",
   "objects": 12,
   "offDeckGroupPairsTested": 55,
-  "pavilionHorizontalBoxGapM": 54.236,
+  "pavilionHorizontalBoxGapM": 51.68,
   "sceneMeshesTested": {
     "otherSiteMeshes": 473,
     "pavilion": 20,
     "roadsAndBridges": 14,
-    "trees": 5208
+    "trees": 5202
   },
-  "scope": "使用已保存的沙盘。先筛选世界空间包围盒，再对相交候选进行三角面 BVH 测试。仅允许水上器材接触水面，草棚和引桥接岸。船艇和浮标与浮桥之间仅检测浮箱，排除系缆等附属件。未测试游戏物理或核准现实位置。",
-  "scriptSHA256": "6e20ab4945369a1779a0220fbf3a940b6fc2c31312f9e1896120612efa771513",
-  "triangles": 34780,
+  "scope": "使用已保存的沙盘。先筛选世界空间包围盒，再对相交候选进行三角面 BVH 测试。仅允许水上器材接触水面，船屋和岸台接岸。核对横台、支臂、搭板和水隙，并对浮箱逐个检查。船艇和浮桥之间的相交检查仅覆盖浮箱，不含系缆等附属件。未测试游戏物理或核准现实位置。",
+  "scriptSHA256": "db283dbd80fb071dce82e7d8bbd7b7a85e4f577404df27ae2db4ce1f42c8431e",
+  "triangles": 56484,
   "unexpectedContacts": 0,
   "waterElevationM": 41.055,
   "waterWay": 152570681

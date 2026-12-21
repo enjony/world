@@ -174,9 +174,9 @@ export const topics: Topic[] = [
     target: mooring.target as [number, number, number],
     eye: mooring.eye as [number, number, number],
     width: 65,
-    note: "浮桥从缺口东岸向西略偏南伸出，朝向双子塔与颂恩楼之间。桥位按岸线和地标方位估算，船只按校方训练照布置。",
-    source: "建筑与土木工程学院 · 思源谷实拍",
-    url: "https://archt.xmu.edu.cn/info/1161/12323.htm",
+    note: "东岸艇场由窄桥连到横台，船屋一侧的支臂向西南伸出。沿浮标望向双子塔与颂恩楼。浮台尺寸和停艇位置为估算。",
+    source: "厦门大学舟艇协会 · 03:39 航拍",
+    url: "https://www.bilibili.com/video/BV1GDHzzME9k/?t=219",
   },
 ];
 

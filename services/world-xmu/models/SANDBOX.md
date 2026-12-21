@@ -4,9 +4,10 @@
 
 ## 从网页查看
 
-在仓库根目录启动本地服务。仓库已带模型，查看时无需安装 Blender。
+从仓库根目录进入 `services/world-xmu` 启动本地服务。仓库已带模型，查看时无需安装 Blender。
 
 ```sh
+cd services/world-xmu
 bun install --frozen-lockfile
 VITE_PORT=5396 bun run dev
 ```
@@ -33,9 +34,9 @@ VITE_PORT=5396 bun run dev
 | [大南校门公交场站](http://127.0.0.1:5396/campus.html?topic=danan-bus)                  |         41 | −757, 3, −540  | 从西南看大南门旁的候车亭、站牌及三辆公交车。用地和站内道路分别参考 [OSM 911425801](https://www.openstreetmap.org/way/911425801) 与 [911425804](https://www.openstreetmap.org/way/911425804)。车辆涂装和泊位按[实拍](../data/survey/danan-bus/photos/sources.json)推定。 |
 | [上弦场 · 看台阶梯](http://127.0.0.1:5396/campus.html?topic=shangxian-steps)           |         24 | −731, 4, 40    | 从东南侧斜看建南大会堂前的弧形看台。对照[实拍 02](../real-world/web_images/上弦场/02.jpg)观察中央平台、阶梯通道和座席。                                                                                                                                                 |
 | [建筑与土木工程学院 · 曾呈奎楼](http://127.0.0.1:5396/campus.html?topic=zeng-chengkui) |         19 | −982, 8, 152   | [学院地址](https://archt.xmu.edu.cn/xygk/lxfs.htm)为大学路 182 号曾呈奎楼 A 座，在上弦场西南侧。对照[学院航拍](https://archt.xmu.edu.cn/info/1422/18724.htm)看东侧五层、山墙和白色膜顶。                                                                                |
-| [思源谷 · 水上训练基地](http://127.0.0.1:5396/campus.html?topic=watersports)           |         20 | 73.5, 41.6, −339.5 | 蓝色浮桥从缺口东岸朝双子塔与颂恩楼之间伸出。参见[岸线定位依据](../data/survey/watersports/location.md)。另有第 21、22 帧查看龙舟及浮标。                                                                                                                                    |
+| [思源谷 · 水上训练基地](http://127.0.0.1:5396/campus.html?topic=watersports)           |         20 | 85.1, 42, −345.6 | 从水面回望东岸，艇架在左，折檐船屋在右。窄桥跨过水隙接横台，支臂从船屋一侧伸向西南。第 21、22 帧分别查看龙舟和训练水道。参见[影像与模型对照](../data/survey/watersports/recent.md)。 |
 
-水上训练基地有两组游戏取景。从「专题定位」点「游戏取景」会打开 4 个游览视角中的第 1 个。若要核对龙舟排列，请从「实景索引」选择「思源谷 · 水上训练基地」，会直接显示 5 个配对机位中的第 4 个。
+水上训练基地有两组游戏取景。从「专题定位」点「游戏取景」进入[水上训练基地](http://127.0.0.1:5396/?place=情人谷水上训练基地&angle=1)，可依次看岸台全景、[向西望双子塔与颂恩楼](http://127.0.0.1:5396/?place=情人谷水上训练基地&angle=2)、船屋侧面和[北向上俯视图](http://127.0.0.1:5396/?place=情人谷水上训练基地&angle=4)。从「实景索引」选「思源谷 · 水上训练基地」会打开 5 个实拍配对机位中的第 4 个。[原图册](../real-world/index.html#watersports-4)记录了更早的停艇方式，当前布置见下文。
 
 软件园和公交场站的「游戏取景」打开实景配对组的第 1 张。点「在此步行」可到达园区西门或公交场站出口。取景菜单还提供「厦门软件园一期 · 园区漫游」和「大南校门公交场站 · 全景」。这些附加机位、校门漫游和穿楼通道机位单独编排，均不增加实景对照数。
 
@@ -47,7 +48,7 @@ VITE_PORT=5396 bun run dev
 - **海韵园周边**　[航片核查](../data/survey/haiyun-neighbors/README.md)按教学区及北侧 14 组、西侧 26 组、南侧 62 组和软件园东侧 39 组，补绘了 141 组楼体或楼翼。互连屋面有拆分或合并，施工区和树荫下的房屋误差较大。软件园核心的 16 个建筑分组另计。可结合第 6、40、42 帧观察路口和退界。
 - **海滨片区**　[楼群清单](../data/survey/east-neighbors/footprints.json)列出 82 个补绘轮廓，已计入共用建筑。海滨新区 1–3（D01–D03）有[校图](https://zs.xmu.edu.cn/zsdt/smxq.htm)和 OSM 宿舍点佐证。山脚的 P01 按[校图与航片](../data/survey/east-neighbors/postdoc.jpg)标为海滨博士后公寓。[校方资料](https://postdoctor.xmu.edu.cn/info/1028/2314.htm)记载思明校区博士后公寓共 4 栋、每栋 6 层，尚不能确认 P02–P04 的归属。其余楼号仅供建模，楼高、间距和屋顶按影像估算。
 - **上弦场**　模型沿看台通道设 48 级台阶，每两级对应一排座席，共 24 排，总高差 7.92 米。中央平台与第 16 级齐平。[看台建模](../source-code/frontend-web-ux/src/pages/home/jiannan.ts)和[游戏行走高度](../source-code/frontend-web-ux/src/pages/home/geography.ts)共用[同一套参数](../source-code/frontend-web-ux/src/pages/home/shangxian.ts)。实际级数和尺寸未经测绘。
-- **思源谷**　[体育教学部](https://tyjxb.xmu.edu.cn/info/1050/1521.htm)确认龙舟队基地在思源谷水库，帆船训练另在临海码头。结合[岸位图](../data/survey/watersports/location.jpg)、[浮桥近景](../data/survey/watersports/banks/dock-class.jpg)和[从对岸回望的照片](../data/survey/watersports/banks/dock-opposite.webp)，模型将浮桥锚点放在 [OSM 水库 152570681](https://www.openstreetmap.org/way/152570681) 东南湾缺口的东岸，朝向约 265°。[定位参数](../source-code/frontend-web-ux/src/pages/home/mooring.json)中的锚点为 `(84.5, 41.055, −340.5)`，与表中的观察目标不同。岸位、棚屋尺度和器材布局均为估算。
+- **思源谷**　[体育教学部](https://tyjxb.xmu.edu.cn/info/1050/1521.htm)确认龙舟队基地在思源谷水库，帆船训练另在临海码头。对照[舟艇协会航拍](https://www.bilibili.com/video/BV1GDHzzME9k/?t=219)看接桥和水隙，对照[水库对岸的近景](https://www.youtube.com/watch?v=1sNiuwTZXDk&t=347s)看红棕折檐和深框玻璃。模型在 [OSM 水库 152570681](https://www.openstreetmap.org/way/152570681) 东南湾缺口东岸保留接岸点，旧模型中伸向码头的三角形草地已还原成水面。[定位参数](../source-code/frontend-web-ux/src/pages/home/mooring.json)中，`platform.bearingDeg` 为支臂朝向 218°，顶层 `bearingDeg` 为训练水道和远眺方向 265°。岸位、建筑尺寸和停艇方式均为估算。
 - **照片范围**　[实拍库](../real-world/README.md)合并同名场景后共 **55 处、269 张**。[游戏配对清单](../real-world/sources.json)收录 49 处、237 张，含[水上训练基地 5 张](../data/survey/watersports/sources.json)。[沙盘补充清单](../real-world/sandbox-sources.json)另收录 32 张，其中[艺术学院](../data/survey/art-orientation/README.md) 6 张、[曾呈奎楼](../data/survey/architecture-school/sources.json) 6 张、[水库两岸](../data/survey/watersports/banks/sources.json) 8 张、[博士后公寓](../data/survey/east-neighbors/photos/sources.json) 4 张，其余 8 张涉及大学路校门、公寓两门、五老峰后门、公交场站、东区门和海韵北区住宅门。部分场景在两份清单中均有照片。[定位图、备选照片、课堂动图和施工历史等 11 份资料](../real-world/survey-sources.json)另列，与即梦辅助图一样不计入实拍数。原图不随 GLB 导出，再发布和商用授权须逐图核实。
 
 ## 资产与统计范围
@@ -62,15 +63,21 @@ VITE_PORT=5396 bun run dev
 | [campus-site.glb](../source-code/frontend-web-ux/public/assets/campus-site.glb)                                               | 「沙盘 · 实体场地」集合，含雕塑、曾呈奎楼和水上训练基地  | `glb`                                            |
 | [watersports.glb](../source-code/frontend-web-ux/public/assets/watersports.glb)                                               | 从实体场地单独导出的游戏水上训练设施，沙盘中只计一次     | `waterTraining.gameGLB`                          |
 
-**统计范围**　[共用建筑](manifest.json)实例展开后有 8,814,934 个三角面。[总装清单](sandbox.json)另列曾呈奎楼楼翼、回廊与顶盖（`architectureSchool`，60,328 个三角面）和水上训练设施（`waterTraining`，34,780 个三角面）。
+**统计范围**　[共用建筑](manifest.json)实例展开后有 8,814,934 个三角面。[总装清单](sandbox.json)另列曾呈奎楼楼翼、回廊与顶盖（`architectureSchool`，60,328 个三角面）和水上训练设施（`waterTraining`，12 个网格对象，56,484 个三角面）。
 
 224 条 OSM 主体轮廓均有建筑分组。其余 314 个分组包括补绘楼群、通道、围墙、公交设施和附属物。曾呈奎楼缺少独立 OSM 轮廓，作为沙盘实体场地的补绘单列。分组、模板、构件和实际楼栋的计数不可互换。
 
 - **地表与交通**　[地图快照](../data/osm/README.md)由 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 提供，采用 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。[路网脚本](../source-code/blender/shore.py)在 `roadNetwork.ways` 记录 419 个编号，另有 11 条估算路径。[白城天桥](../source-code/blender/baicheng.py)单独建模。部分道路按沙盘边界截断，路宽、桥面高度和桥墩间距含估值。
-- **山体与水岸**　[地形脚本](../source-code/blender/relief_solid.py)依据游戏地形和 OSM 轴线开挖芙蓉、凌云两条隧道。凌云覆土和开挖断面为造型推定。五老峰采用 [hills.json](../source-code/frontend-web-ux/src/pages/home/hills.json) 的 50 米采样，插值为 8 米网格并在边缘收坡。原始高程来自 [Mapzen Terrarium](https://registry.opendata.aws/terrain-tiles/)，含 USGS GMTED2010、SRTM 和 NOAA ETOPO1。详见[数据署名](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)。
-- **场地与植被**　[运动场](../source-code/blender/playing_fields.py)使用 44 个场地轮廓。[树木脚本](../source-code/blender/grove.py)按道路、水岸、庭院与坡地布置 5,208 株树木，位置和树种为推估。各区数量见[总装清单](sandbox.json)的 `trees`。其中上弦场的 52 株棕榈在场地中只保存树冠，树干来自共用建筑。网页按共享网格合并为 6 个实例批次。
-- **单独建模的细部**　总装引入[陈嘉庚铜像](chen-jiageng.blend)与[鲁迅像](luxun.blend)，并增加[建筑细部](../source-code/blender/landmark_trim.py)、[洞口和题字](../source-code/blender/portals.py)、[曾呈奎楼](../source-code/blender/architecture_school.py)和[水上训练设施](../source-code/blender/watersports.py)。水上场景含 1 座浮桥、3 条龙舟、4 艘皮艇、2 块桨板和 15 个浮标。岸边设 1 座器材棚，存放 3 条艇身和 8 件救生衣。依据[校方实拍 04](../data/survey/watersports/valley-14.png)，从浮桥向外依次为 3、2、1 号龙舟。可打开[第四机位对照](../real-world/index.html#watersports-4)核对。
+- **山体与水岸**　[地形脚本](../source-code/blender/relief_solid.py)依据[建筑主工程的地形](../source-code/blender/master-relief.ts)和 OSM 轴线开挖芙蓉、凌云两条隧道。凌云覆土和开挖断面为造型推定。五老峰采用 [hills.json](../source-code/frontend-web-ux/src/pages/home/hills.json) 的 50 米采样，插值为 8 米网格并在边缘收坡。原始高程来自 [Mapzen Terrarium](https://registry.opendata.aws/terrain-tiles/)，含 USGS GMTED2010、SRTM 和 NOAA ETOPO1。详见[数据署名](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)。
+- **场地与植被**　[运动场](../source-code/blender/playing_fields.py)使用 44 个场地轮廓。[树木脚本](../source-code/blender/grove.py)按道路、水岸、庭院与坡地布置 5,202 株树木，位置和树种为推估。各区数量见[总装清单](sandbox.json)的 `trees`。其中上弦场的 52 株棕榈在场地中只保存树冠，树干来自共用建筑。网页按共享网格合并为 6 个实例批次。
+- **单独建模的细部**　总装引入[陈嘉庚铜像](chen-jiageng.blend)与[鲁迅像](luxun.blend)，并增加[建筑细部](../source-code/blender/landmark_trim.py)、[洞口和题字](../source-code/blender/portals.py)、[曾呈奎楼](../source-code/blender/architecture_school.py)和[水上训练设施](../source-code/blender/watersports.py)。水上场景含 1 座折角浮台、3 条龙舟、4 艘皮艇、2 块桨板和 15 个浮标。1、2 号龙舟停在支臂外侧，3 号停在横台另一端。岸上有 1 座船屋、4 组三层艇架、12 条存放的艇身和 14 件救生衣。临水檐下挂 5 件，另 9 件挂在侧檐下。以上为模型清单，照片中的器材会随训练安排变动。
 - **位置和单位**　原点为东经 118.100°、北纬 24.437°。Blender 三轴朝东、北、上，网页和 GLB 三轴朝东、上、南，故 Blender 的 `(X, Y, Z)` 对应网页的 `(X, Z, -Y)`。校图、[手工布局](../source-code/frontend-web-ux/src/pages/home/east-plan.ts)与实拍补充地图空白，尺寸和高程仅供场景观察。
+
+### 水上设施的坐标
+
+在 [`sandbox.json`](sandbox.json) 的 `waterTraining` 中，`anchorGameXYZ` 为横台临水长边中点在水面上的投影 `(79.8, 41.055, −340)`，`targetGameXYZ` 为沙盘专题的相机目标 `(85.1, 42, −345.6)`。岸台与东岸相接的校验点为平面坐标 `(89.05, −340.90)`，按东、南排列。三个点用途不同。
+
+沙盘水面采用主工程标高 41.055 米，[游戏地形数据](../data/survey/terrain/ground.json)中水库的水位为 52 米。[游戏加载器](../source-code/frontend-web-ux/src/pages/home/blender-buildings.ts)按 `lakeLevel + 0.018 - mooring.blenderLake` 将整组设施上移 10.963 米，含 0.018 米的水面显示偏移。两套标高均为模型参数。核对游戏站立高度时，以[游戏的台面与搭板计算](../source-code/frontend-web-ux/src/pages/home/training-dock.ts)为准。
 
 ## Blender 中的 43 个分区机位
 
@@ -108,7 +115,7 @@ VITE_PORT=5396 bun run dev
 
 ## 生成与复核
 
-以下命令从仓库根目录运行。环境要求见[建筑工程说明](README.md)，还需保留 `.agents/skills/city-sandbox-astra/scripts/`。使用本机 Chrome、Bun、Node、Python 3.10 以上、支持 WebP 的 Pillow、Shapely 2.1 以上及 GEOS 3.10 以上。道路铺装脚本由 Blender 调用外部 Python，`XMU_PYTHON` 需为绝对路径。
+以下命令在 `services/world-xmu` 目录运行。环境要求见[建筑工程说明](README.md)和 [Windows 与 macOS 的 Blender 安装说明](../.agents/skills/setup-project/references/blender.md)，还需保留 `.agents/skills/city-sandbox-astra/scripts/`。使用本机 Chrome、Bun、Node、Python 3.10 以上、支持 WebP 的 Pillow、Shapely 2.1 以上及 GEOS 3.10 以上。道路铺装脚本由 Blender 调用外部 Python，`XMU_PYTHON` 需为绝对路径。
 
 **重建会替换现有模型、导出文件和报告。** 先另存需保留的手工改动。只复核现有模型时跳过重建和碰撞导出，保留与模型同版的 `artifacts/rebuild/`。
 
@@ -139,7 +146,7 @@ python3 -m venv .venv-models
   --python-exit-code 1 -P source-code/blender/check_watersports.py
 ```
 
-3. 在 `artifacts/rebuild/astra/` 下查看 `terrain.json` 与 `wulao.json` 的坏边和坏顶点数。[水上设施检查](../artifacts/rebuild/astra/watersports-check.json)覆盖 12 个对象，本版 `unexpectedContacts` 为 0。器材入水、草棚和引桥接岸属于预期接触。浮箱检查排除系缆等附件。只比较既有水上报告时，在最后一条命令末尾加 `-- --check`。
+3. 在 `artifacts/rebuild/astra/` 下查看 `terrain.json` 与 `wulao.json` 的坏边和坏顶点数。[水上设施检查](../artifacts/rebuild/astra/watersports-check.json)覆盖 12 个对象。重新打开保存的沙盘后，检查脚本确认船屋接触干地，岸台衔接山体和石岸，9 个浮箱和 15 个浮标落在水域内，窄桥两侧留有水隙。另在船屋外侧的台阶、平台和顺坡段抽查了网格高度。浮箱与其余对象检查了 11 对，其余对象之间检查了 55 对，`unexpectedContacts` 为 0。浮箱检查排除系缆等附件。上述检查针对 Blender 静态网格，游戏通行需另行验证。只比较既有报告时，在最后一条命令末尾加 `-- --check`。
 
 4. 可选渲染全部 43 帧。默认 Cycles 输出 1920 × 1200 PNG。以下命令把本次结果写到新目录，便于与旧预览分开。
 
