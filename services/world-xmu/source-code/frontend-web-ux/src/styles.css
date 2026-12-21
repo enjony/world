@@ -990,10 +990,6 @@ body.mobile .flying #flight svg {
   color: var(--gold);
   text-underline-offset: 3px;
 }
-#experience span {
-  color: #a1c3d3;
-  margin-left: auto;
-}
 #experience button,
 #bike {
   color: #effcff;
@@ -1019,9 +1015,6 @@ body.mobile .flying #flight svg {
   background: #236182;
 }
 @media (max-width: 640px) {
-  #experience span {
-    display: none;
-  }
   #experience {
     justify-content: center;
   }
@@ -1218,4 +1211,28 @@ body.mobile #actions.travel #enter:not([hidden]) {
   color: #9df2d2;
   border-color: #7dc9af73;
   background: #5bcbad19;
+}
+#birdOpen {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 650;
+  color: #112e3d;
+  background: #a4f5d8;
+}
+#birdOpen:hover {
+  background: #cffdea;
+}
+#birdOpen svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 2;
+  fill: none;
+}
+#viewfinder[data-bird] {
+  display: none;
 }

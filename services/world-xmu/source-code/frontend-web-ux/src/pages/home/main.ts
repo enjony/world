@@ -1,7 +1,6 @@
 import { dockRequested, directView } from "./model-transfer";
 import { dockOrigin, atDockShelter } from "./training-dock";
 import { protagonist } from "./hero";
-import { tram } from "./tram";
 import { setLight, sunVector } from "./light-study";
 import { streamFinishes } from "./daylight";
 import { loadWaterTraining } from "./blender-buildings";
@@ -113,7 +112,7 @@ function follow(
     }
     // Keep the pedestrian and the nearby car in frame on a narrow phone.
     // Fade back to a centred view when turning away or leaving the car.
-    if (!game.driving && !game.biking && !game.boating && !game.tram.active && !game.firstPerson) {
+    if (!game.driving && !game.biking && !game.boating && !game.firstPerson) {
       const dx = game.car.x - x,
         dz = game.car.z - z;
       const amount =
@@ -161,6 +160,17 @@ function follow(
 }
 const lightOffset = new T.Vector3(14, 43, 49);
 function contextEvents(renderer: T.WebGLRenderer, frame: (now: number) => void) {
+  const gl = renderer.getContext();
+  function render(now: number) {
+    if (gl.isContextLost()) return;
+    try {
+      frame(now);
+    } catch (error) {
+      // WebKit can lose the context mid-draw before dispatching the event.
+      // createShader then returns null. Surface genuine rendering errors.
+      if (!gl.isContextLost()) throw error;
+    }
+  }
   canvas.addEventListener("webglcontextlost", () => {
     renderer.setAnimationLoop(null);
     status.hidden = false;
@@ -168,9 +178,9 @@ function contextEvents(renderer: T.WebGLRenderer, frame: (now: number) => void) 
   });
   canvas.addEventListener("webglcontextrestored", () => {
     status.hidden = true;
-    renderer.setAnimationLoop(frame);
+    renderer.setAnimationLoop(render);
   });
-  renderer.setAnimationLoop(frame);
+  renderer.setAnimationLoop(render);
 }
 async function start(context: WebGL2RenderingContext, tier: Tier) {
   const game = new Game();
@@ -219,7 +229,6 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
   const adapt = resolution(renderer, camera, tier);
   const [, student, autosave] = await Promise.all([buildings, playerModel, saves, initialDock]);
   const updateActors = actors(scene, student);
-  const railway = tram(scene, game);
   let skyMode = -1;
   const walk = pedestrians(scene),
     petals = drifting(scene);
@@ -228,7 +237,7 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
   const guideModules = () => Promise.all([import("./viewpoints"), import("./scene-guide")]);
   const initialGuide = directView() || import.meta.env.DEV ? await guideModules() : undefined;
   if (import.meta.env.DEV) Object.assign(window, { game });
-  const { advance, bindGuide } = controls(game),
+  const { advance, bindGuide, followPoint } = controls(game),
     sound = audio();
   let photograph: ReturnType<typeof import("./viewpoints").viewpoints> | undefined;
   let tour: Promise<void> | undefined;
@@ -238,7 +247,7 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
       .then(() => initialGuide ?? guideModules())
       .then(([{ viewpoints }, entries]) => {
         bindGuide(entries);
-        photograph = viewpoints(camera, sun, scene);
+        photograph = viewpoints(camera, sun, scene, game, followPoint);
       })
       .catch((error) => {
         tour = undefined;
@@ -300,10 +309,10 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
       const target = e.target;
       if (!(target instanceof Element)) return;
       const trigger = target.closest<HTMLElement>(
-        "#photos,#collegeTour,#sceneTour,#atlas,#compact,#places button[aria-label],#slopeOpen,#lingyun,#law,#baichengRail,#yanwuRail,#parked",
+        "#birdOpen,#photos,#collegeTour,#sceneTour,#atlas,#compact,#places button[aria-label],#slopeOpen,#lingyun,#law,#parked",
       );
       if (!trigger) return;
-      const view = trigger.matches("#photos,#collegeTour,#sceneTour");
+      const view = trigger.matches("#birdOpen,#photos,#collegeTour,#sceneTour");
       if (canvas.dataset.buildings === "ready" && (!view || photograph)) return;
       e.stopImmediatePropagation();
       if (waiting) return;
@@ -316,6 +325,9 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
     },
     true,
   );
+  let forest: ReturnType<typeof import("./aerial-forest").aerialForest> | undefined;
+  let preparing = false;
+  let retryForest = 0;
   let elapsed = 0,
     first = true;
   let last = performance.now();
@@ -333,7 +345,6 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
     updateActors(game, elapsed, photo);
     walk(elapsed, photo);
     petals(elapsed, game);
-    railway.update(elapsed, photo);
     if (!photo) {
       if (skyMode !== game.daylight) {
         skyMode = game.daylight;
@@ -341,8 +352,27 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
         lightOffset.copy(sunVector).multiplyScalar(67);
       }
       follow(game, camera, sun, chase, Math.min(dt / 1000, 0.12));
-      if (game.tram.active) railway.follow(camera);
     } else skyMode = -1;
+    if (forest) forest.update(camera);
+    else if (
+      !preparing &&
+      now > retryForest &&
+      camera.position.y > 30 &&
+      canvas.dataset.buildings === "ready" &&
+      camera.position.y - terrainHeight(camera.position.x, camera.position.z) > 25
+    ) {
+      preparing = true;
+      void import("./aerial-forest")
+        .then(({ aerialForest }) => {
+          forest = aerialForest(scene, game, tier === "high");
+          canvas.dataset.grove = String(forest.count);
+        })
+        .catch((e) => {
+          console.warn(e);
+          preparing = false;
+          retryForest = performance.now() + 30000;
+        });
+    }
     draw(() => sky(elapsed, camera, renderer));
     if (photo) photograph?.capture();
     if (first) {

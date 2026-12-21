@@ -120,7 +120,7 @@ test("walk on pitched tiles, stop before the edge, and return to the street by m
   expect(g.onRoof).toBe(true);
   expect(g.height).toBe(15);
   expect(g.toggleBike()).toContain("屋顶");
-  expect(g.canEnter || g.biking || g.atStation).toBe(false);
+  expect(g.canEnter || g.biking).toBe(false);
   const roof = g.snapshot();
   expect(roof.rooftop).toBe(true);
   for (const extra of [

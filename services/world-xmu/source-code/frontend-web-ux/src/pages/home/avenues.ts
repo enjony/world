@@ -1,7 +1,7 @@
 import * as T from "three";
 import { Campus, post, disk } from "./campus";
 import { canopy } from "./plants";
-import { map, span, furong, furongIslands, type Outline } from "./geography";
+import { map, span, furong, furongIslands, underBridge, type Outline } from "./geography";
 import { segments } from "./terrain";
 import { graded } from "./relief";
 import { crossesRoad } from "./paving";
@@ -190,8 +190,23 @@ function streetTrees(c: Campus, len: number, w: number) {
       // Sample before culling so the rest of campus keeps the same seed.
       const heights = Array.from({ length: 8 }, () => 4.65 + c.rnd() * 1.82);
       if (inGateApproach(at, 2)) continue;
+      // The inland avenue passes below the two main decks and the northern
+      // approach. Check the crown and neighbouring light, not only the trunk.
+      if (
+        !c.scene.userData.recordLot &&
+        at.x > -490 &&
+        at.x < -340 &&
+        at.z > 140 &&
+        at.z < 184 &&
+        (underBridge(at.x, at.z) ||
+          underBridge(at.x, at.z - 4) ||
+          underBridge(at.x, at.z + 4) ||
+          underBridge(at.x - 4, at.z) ||
+          underBridge(at.x + 4, at.z))
+      )
+        continue;
       c.solid(x, z, 0.42, 0.42, 4.56);
-      c.add(post, x, 2.28, z, 0.21, 4.56, 0.21, "#58483a");
+      c.support(x, 2.28, z, 0.21, 4.56, 0.21, "#58483a", 0, post);
       for (const [k, height] of heights.entries()) {
         const a = 2.4 * k + j;
         c.add(

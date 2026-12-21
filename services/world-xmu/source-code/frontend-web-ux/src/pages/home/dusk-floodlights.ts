@@ -30,6 +30,7 @@ export function floodlights(c: Campus, plazaLevel: number) {
     depth: number,
     pitch: number,
     light: (x: number, z: number) => [T.Color, number],
+    followGrade = false,
   ) {
     const cols = Math.ceil(width / pitch),
       rows = Math.ceil(depth / pitch);
@@ -39,7 +40,8 @@ export function floodlights(c: Campus, plazaLevel: number) {
           z = z0 + (depth * j) / rows;
         const p = c.project(x, z);
         const k = points.length / 3;
-        points.push(p.x, y, p.z);
+        const height = followGrade ? terrainHeight(p.x, p.z) + y - plazaLevel : y;
+        points.push(p.x, height, p.z);
         const [tint, amount] = light(x, z);
         const falloff = T.MathUtils.smoothstep(Math.min(i, j, cols - i, rows - j), 0, 2);
         tints.push(tint.r, tint.g, tint.b, amount * falloff);
@@ -52,11 +54,20 @@ export function floodlights(c: Campus, plazaLevel: number) {
   for (const x of [-28.5, -18.2, 18.2, 28.5]) {
     for (const s of [-1, 1]) lamp(x + s * 0.62, 51, 5.48, 3.41, amber);
   }
-  apron(plazaLevel + 0.038, -33.2, 49.72, 66.4, 19.66, 1.31, (x, z) => {
-    const dx = Math.abs(x) - 19.34;
-    const power = 0.147 + 0.342 * Math.exp(-((dx * dx) / 109 + (z - 56) ** 2 / 80));
-    return [amber, power];
-  });
+  apron(
+    plazaLevel + 0.061,
+    -33.2,
+    49.72,
+    66.4,
+    19.66,
+    1.31,
+    (x, z) => {
+      const dx = Math.abs(x) - 19.34;
+      const power = 0.147 + 0.342 * Math.exp(-((dx * dx) / 109 + (z - 56) ** 2 / 80));
+      return [amber, power];
+    },
+    true,
+  );
 
   const { x, z } = span(map.fields.find(([id]) => id === 1485989280)![1]);
   c.place(x, z, 1.12);

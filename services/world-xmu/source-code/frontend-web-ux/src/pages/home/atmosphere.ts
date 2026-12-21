@@ -7,7 +7,8 @@ import * as T from "three";
 import { furongLevel } from "./heightmap";
 import { reservoir, lakeLevel } from "./relief";
 import { furong, furongIslands } from "./geography";
-import { surface } from "./terrain";
+import { surface, overviewShade } from "./terrain";
+import { grid } from "./heightmap";
 
 const uniforms = { ...studyLight, grain: { value: noise }, time: tideTime };
 const common = `
@@ -63,6 +64,9 @@ const ripples =
   common +
   `
 uniform bool inland;
+uniform sampler2D siteMap;
+uniform float siteWeight;
+uniform vec4 siteExtent;
 uniform vec2 beachLimits;
 varying vec2 coast;
 uniform sampler2D mirror;
@@ -94,7 +98,22 @@ void main(){
 
  if(inland){
  if (length(cameraPosition.xz-(pos.y>20.?vec2(-32.,-410.):vec2(-628.,-254.)))>260. || cameraPosition.y>100.) {
- col=vec3(.028,.185,.142)+.04*(f-.5);
+ float basin=fbm(p*.027+time*.008);
+ float shade=1.;
+ float depth=.7;
+ if(siteWeight>.001){
+   vec2 sampleUV=(p-siteExtent.xy)/siteExtent.zw;
+   vec3 c=texture2D(siteMap,sampleUV).rgb;
+   shade=mix(1.,c.r,siteWeight);
+   depth=mix(depth,c.g,siteWeight);
+ }
+ float wind=fbm(vec2(p.x*.16+p.y*.12, p.y*1.08-p.x*.54+time*.53));
+ float light=.79+.26*basin+.18*(f-.5)+.13*(g-.5)+.47*(wind-.5);
+ vec3 shallows=vec3(.018,.24,.242);
+ vec3 blue=pos.y>20.?vec3(.008,.237,.369):vec3(.012,.276,.406);
+ col=mix(shallows,blue,smoothstep(.16,.94,depth))*(.65+.39*depth)*light*shade;
+ col+=vec3(.002,.025,.034)*smoothstep(.60,.78,basin);
+ col=mix(col,col*.63+vec3(.095,.039,.019),amberWeight);
  } else {
  vec4 coord=mirrorView*vec4(pos,1.);
  vec2 uvw=.5+.5*coord.xy/coord.w;
@@ -103,7 +122,8 @@ void main(){
  col=mix(vec3(.027,.112,.064),reflection*.73,.24+.57*fresnel)+vec3(.105,.18,.12)*(f+g-.98);
  }
  }
- float haze=smoothstep(170.,2080.,length(pos-cameraPosition));
+ float heightFade=smoothstep(70.,350.,cameraPosition.y);
+ float haze=smoothstep(170.,2080.,length(pos-cameraPosition))*(1.-.96*heightFade);
  vec3 rim=mix(vec3(.77,.831,.87),vec3(1.06,.49,.245),amberWeight);
  rim=mix(rim,vec3(.68,.71,.74),cloudWeight);
  col=mix(col,rim,haze);
@@ -118,6 +138,10 @@ function water(scene: T.Scene, inland: boolean, target: T.WebGLRenderTarget, vie
     fragmentShader: ripples.replace("vec4(col,1.)", "vec4(col,.49)"),
     uniforms: {
       ...uniforms,
+      ...overviewShade,
+      siteExtent: {
+        value: new T.Vector4(grid.x, grid.z, grid.cols * grid.step, grid.rows * grid.step),
+      },
       inland: { value: inland },
       beachLimits: { value: beachLimits },
       mirror: { value: inland ? target.texture : null },
@@ -144,6 +168,7 @@ function reflection(scene: T.Scene, tier: string) {
   let last = -1;
   return (t: number, camera: T.PerspectiveCamera, renderer: T.WebGLRenderer) => {
     const { x, y, z } = camera.position;
+    if (camera.position.y > 100) return;
     const upper = Math.hypot(x + 32, z + 410) < 260;
     if (
       (!upper && Math.hypot(x + 628, z + 254) > 260) ||
@@ -175,7 +200,12 @@ function reflection(scene: T.Scene, tier: string) {
 }
 export function atmosphere(scene: T.Scene, tier: string) {
   const mat = new T.ShaderMaterial({
-    vertexShader,
+    // Place only the sky at the far plane. The high oblique view can
+    // see ground beyond the sphere used to interpolate its directions.
+    vertexShader: vertexShader.replace(
+      "gl_Position=projectionMatrix*viewMatrix*w;",
+      "gl_Position=projectionMatrix*viewMatrix*w; gl_Position.z=gl_Position.w;",
+    ),
     fragmentShader: clouds,
     uniforms: { ...uniforms, ...daylight },
     depthWrite: false,
@@ -196,7 +226,7 @@ export function atmosphere(scene: T.Scene, tier: string) {
     const haze = clearAt === undefined ? 0 : T.MathUtils.smoothstep(clearAt - t, 0, 1);
     if (scene.fog instanceof T.FogExp2)
       scene.fog.density =
-        haze * 0.006 + 0.00073 - 0.00039 * T.MathUtils.smoothstep(camera.position.y, 45, 240);
+        haze * 0.006 + 0.00073 - 0.00061 * T.MathUtils.smoothstep(camera.position.y, 45, 340);
     birds(t);
     draw(t, camera, renderer);
     uniforms.time.value = t;

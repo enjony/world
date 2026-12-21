@@ -144,7 +144,7 @@ export function beachTrees(c: Campus) {
   ] as const)
     windbreak(c, needles, x, z, s);
   // Low palms grow beyond the taller roadside row. Leave the boardwalk
-  // and the central approach to the tram stop free of trunks.
+  // and the central path to the sand free of trunks.
   for (const [x, z] of [
     [-326, 245],
     [-310, 244],

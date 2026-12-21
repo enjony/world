@@ -1,7 +1,6 @@
 import { stairSurface } from "./hillside-steps";
 import { kindergartenSurface, onEntranceSteps } from "./kindergarten-steps";
 import { pathHeight, trailLevels } from "./reservoir-path";
-import { railClearance, TramRide } from "./tram-ride";
 import {
   platformHeading,
   dockHeight,
@@ -54,19 +53,8 @@ export class Game {
   boosted = false;
   outfit = 0;
   daylight = 0;
-  tram = new TramRide();
-  get atStation() {
-    return (
-      !this.driving &&
-      !this.flying &&
-      !this.onRoof &&
-      !this.boating &&
-      !this.biking &&
-      this.tram.near(this.player)
-    );
-  }
   toggleBike() {
-    if (this.driving || this.tram.active) return "请先下车";
+    if (this.driving) return "请先下车";
     if (this.boating) return "靠岸后可骑摩托";
     if (this.falling) return "请先重新腾云";
     if (this.onRoof) return "屋顶只能步行或腾云";
@@ -155,7 +143,6 @@ export class Game {
   }
   onOverpass = false;
   get height() {
-    if (this.tram.active) return this.tram.height;
     const { x, z } = this.subject;
     if (this.flightY !== undefined) return this.flightY;
     if (this.roofY !== undefined) return this.roofY;
@@ -163,15 +150,7 @@ export class Game {
     return this.underground ? tunnelFloor : groundLevel(x, z);
   }
   get canEnter() {
-    if (
-      this.flying ||
-      this.onRoof ||
-      this.boating ||
-      this.underground ||
-      this.biking ||
-      this.tram.active
-    )
-      return false;
+    if (this.flying || this.onRoof || this.boating || this.underground || this.biking) return false;
     return distance(this.player, this.car) < 4.95;
   }
 
@@ -310,12 +289,7 @@ export class Game {
     if (surfaceOnly && inPassage(x, z, 1.1) && Math.abs(x - 187) >= 8) return false;
     if (this.blocked(x, z, yaw, true)) return false;
     // A path under a cornice or viaduct may be walkable but unsafe for vertical descent.
-    if (
-      fromAir &&
-      (underBridge(x, z) ||
-        railClearance(x, z) > 0 ||
-        (this.roofHeight?.(x, z) ?? 0) > groundLevel(x, z) + 1.2)
-    )
+    if (fromAir && (underBridge(x, z) || (this.roofHeight?.(x, z) ?? 0) > groundLevel(x, z) + 1.2))
       return false;
     return !this.driving || !!this.exitPoint({ x, z }, yaw);
   }
@@ -349,7 +323,6 @@ export class Game {
     const landing = this.landing(point, yaw);
     if (!landing) return false;
     this.cancelFlight();
-    this.tram.cancel();
     this.biking = this.boosted = false;
     this.boatY = undefined;
     Object.assign(this.subject, landing);
@@ -374,7 +347,6 @@ export class Game {
   }
 
   toggleFlight() {
-    if (this.tram.active) return "请先下电车";
     if (this.driving) return "请先下车再腾云";
     if (this.underground) return "请走出隧道再腾云";
     if (this.falling) {
@@ -489,7 +461,6 @@ export class Game {
     if (
       y === undefined ||
       underBridge(x, z) ||
-      railClearance(x, z) > 0 ||
       this.blocked(x, z, this.player.yaw) ||
       (this.roofHeight?.(x, z) ?? 0) > y + 1
     )
@@ -598,7 +569,6 @@ export class Game {
       land + top + (top > 4 ? 4.5 : 1.8),
       (this.roofHeight?.(x, z) ?? 0) + 1.4,
       underBridge(x, z) ? 18 : 0,
-      railClearance(x, z),
     );
   }
 
@@ -676,7 +646,6 @@ export class Game {
   }
 
   interact() {
-    if (this.tram.active || this.atStation) return this.tram.toggle(this);
     if (this.onRoof) return "请先从屋顶腾云离开";
     if (this.biking) return this.toggleBike();
     if (this.flying) return "请先降落再上车";
@@ -705,7 +674,6 @@ export class Game {
   }
   reset() {
     this.cancelFlight();
-    this.tram.cancel();
     this.biking = this.boosted = false;
     this.boatY = undefined;
     this.takeoff = { ...spawn.player };
@@ -739,11 +707,11 @@ export class Game {
         ? { flightY: this.flightY, takeoff: { ...this.takeoff }, firstPerson: this.firstPerson }
         : {}),
       ...(this.onOverpass && !this.driving ? { onOverpass: true } : {}),
-      player: this.tram.active ? this.tram.origin : { ...this.player },
+      player: { ...this.player },
       car: { ...this.car },
       driving: this.driving,
-      view: this.tram.active ? this.tram.origin.yaw : this.view,
-      pitch: this.tram.active ? 0.13 : this.pitch,
+      view: this.view,
+      pitch: this.pitch,
       visited: [...this.visited],
     };
   }
@@ -919,12 +887,10 @@ export class Game {
       if (this.manualView <= 0 && !this.firstPerson)
         this.pitch = approach(this.pitch, 0.27, dt * 0.72);
     } else if (this.inflation > 0) {
-      this.inflation =
-        this.driving || this.tram.active ? 0 : Math.max(0, this.inflation - dt / 0.76);
+      this.inflation = this.driving ? 0 : Math.max(0, this.inflation - dt / 0.76);
       if (this.manualView <= 0)
         this.pitch = approach(this.pitch, this.biking || this.boating ? 0.16 : 0.025, dt * 0.65);
     }
-    if (this.tram.active) return this.tram.tick(this, dt);
     if (this.flying) {
       const y = this.height;
       const stamp = this.falling ? this.descend(dt) : this.fly(dt, lateral, forward, sprint, lift);
@@ -990,8 +956,7 @@ export class Game {
   // Use the same two contact samples as the vehicle mesh. The grade of
   // the hills over a tunnel and under a roof is unrelated to the rider.
   groundGrade(heading: number) {
-    if (this.flying || this.underground || this.onRoof || this.boating || this.tram.active)
-      return 0;
+    if (this.flying || this.underground || this.onRoof || this.boating) return 0;
     const { x, z } = this.subject;
     if (dockHeight(x, z) !== undefined) return 0;
     return slopeAlong(x, z, heading);

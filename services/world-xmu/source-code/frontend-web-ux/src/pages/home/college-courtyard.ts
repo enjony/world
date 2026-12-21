@@ -178,14 +178,14 @@ function walls(c: Campus) {
 
 function atrium(c: Campus) {
   c.place(...collegeFrames.architecture);
-  c.box(14, -0.061, -7, 22, 0.182, 18, "#8b5436");
+  c.support(14, -0.061, -7, 22, 0.182, 18, "#8b5436");
   if (c.high)
     for (let i = 0; i < 48; i++) c.box(14, 0.034, 1.8 - i * 0.373, 21.94, 0.014, 0.022, "#593e2b");
   // Recessed lintel above the portal. Leave a 2.6 m passage, no collision
   // proxy for the soffit and no step across the route into the courtyard.
   for (const s of [-1, 1]) {
     const x = 19.5 + s * 3.42;
-    c.box(x, 1.62, -16, 4.16, 3.24, 0.5, wall);
+    c.support(x, 1.62, -16, 4.16, 3.24, 0.5, wall);
     c.solid(x, -16, 4.16, 0.5, eave);
   }
   arcade(c, 19.5, 0, -15.66, 2.68, 3.44, wall, false, 0.53);
@@ -239,7 +239,7 @@ function forecourt(c: Campus) {
   }
   for (let j = 0; j < 7; j++) {
     const z = -32.91 + j * 7.84;
-    c.add(post, -34.5, 1.71, z, 0.23, 3.46, 0.24, "#715241");
+    c.support(-34.5, 1.71, z, 0.23, 3.46, 0.24, "#715241", 0, post);
     c.solid(-34.5, z, 0.47, 0.47, 3.46);
     c.crown(-34.5, z, 1.33, 3.46);
   }

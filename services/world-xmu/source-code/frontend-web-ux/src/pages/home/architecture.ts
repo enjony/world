@@ -1,3 +1,4 @@
+import { campusRoof } from "./campus-roofs";
 import { songen } from "./songen";
 import { historic } from "./historic";
 import { terrainHeight } from "./relief";
@@ -18,6 +19,7 @@ const white = "#e8e4d6",
 
 function eaves(
   c: Campus,
+  id: number,
   x: number,
   y: number,
   z: number,
@@ -26,6 +28,7 @@ function eaves(
   h: number,
   paint: string,
 ) {
+  if (campusRoof(c, id, x, y, z, w, d, h)) return;
   c.add(roof, x, y + h * 0.5, z, w * 0.5, h, d * 0.5, paint);
   c.box(x, y - 0.25, z, w, 0.52, d, "#703f2e");
   c.box(x, y + h + 0.13, z, w * 0.356, 0.38, d * 0.276, stone);
@@ -154,6 +157,7 @@ function wing(c: Campus, p: Outline, h: number, color: string, id: number) {
   if (h < 30 && b.d < 40 && b.w < 103 && b.w * b.d < Math.abs(T.ShapeUtils.area(points)) * 1.55)
     eaves(
       c,
+      id,
       b.x,
       h + 0.3,
       b.z,

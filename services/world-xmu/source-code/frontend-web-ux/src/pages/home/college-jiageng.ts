@@ -42,7 +42,7 @@ function management(c: Campus) {
         if (c.high) c.box(x, y + 0.49, 0.22, 2.52, 0.084, 0.079, "#b5aea0");
       }
     }
-    c.box(0, 13.65, 0.13, 5.28, 27.31, 0.57, brick);
+    c.support(0, 13.65, 0.13, 5.28, 27.31, 0.57, brick);
     c.box(0, 13.58, 0.449, 3.56, 25.72, 0.135, jade);
     for (let j = 0; j < 7; j++) c.box(0, 3.58 + j * pitch, 0.51, 3.68, 0.44, 0.25, limestone);
     for (const t of [-1, 1]) c.box(t * 0.74, 13.42, 0.54, 0.105, 25.79, 0.12, trim);
@@ -62,7 +62,7 @@ function management(c: Campus) {
     for (const t of [-1, 1]) {
       for (let j = 0; j < 7; j++)
         windowBay(c, t * 7.26, 2.22 + j * pitch, 0.885, 1.17, 1.93, "#bead93");
-      c.box(t * 4.09, 14, 0.71, 0.39, 27.96, 0.36, trim);
+      c.support(t * 4.09, 14, 0.71, 0.39, 27.96, 0.36, trim);
     }
     arcade(c, 0, 0.41, 1.16, 7.21, 26.78, brick, true);
     for (let i = -2; i <= 2; i++) c.box(i * 1.06, 13.4, 0.82, 0.087, 24.81, 0.13, trim);
@@ -73,12 +73,12 @@ function management(c: Campus) {
 function lakeEntrance(c: Campus, key: "jiageng1" | "jiageng2" | "jiageng4", name: string) {
   placeCollege(c, collegeFrames[key]);
   const z = key === "jiageng1" ? 1.05 : 1.34;
-  c.box(0, 1.91, z, 6.35, 3.82, 0.46, shadow);
+  c.support(0, 1.91, z, 6.35, 3.82, 0.46, shadow);
   c.solid(0, (z + 0.28) / 2, 6.38, z + 0.28, 3.82);
   for (const s of [-1, 1]) {
     doors(c, s * 1.27, 0.45, z + 0.24, 2.23, 2.96);
-    c.box(s * 3.08, 2.05, z + 0.53, 0.46, 4.1, 1.38, limestone);
-    c.box(s * 3.08, 0.48, z + 0.63, 0.68, 0.96, 1.48, "#b2997f");
+    c.support(s * 3.08, 2.05, z + 0.53, 0.46, 4.1, 1.38, limestone);
+    c.support(s * 3.08, 0.48, z + 0.63, 0.68, 0.96, 1.48, "#b2997f");
     c.solid(s * 3.08, z + 0.55, 0.57, 1.39, 4.1);
   }
   c.rooftop = true;
@@ -97,7 +97,7 @@ function zhongMingxuan(c: Campus) {
     c.box(i * 1.58, 17.41 - Math.abs(i) * 0.78, 0.65, 1.6, 2.88, 1.81, brick);
   c.rooftop = false;
   for (const s of [-1, 1]) {
-    c.box(s * 4.15, 7.92, 1.58, 0.41, 15.84, 0.43, trim);
+    c.support(s * 4.15, 7.92, 1.58, 0.41, 15.84, 0.43, trim);
     c.box(s * 8.23, 7.58, 0.49, 0.74, 15.16, 1.63, limestone);
   }
   c.solid(0, 0.81, 8.55, 1.78, 17);

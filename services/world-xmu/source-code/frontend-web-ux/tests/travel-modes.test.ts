@@ -1,7 +1,6 @@
 import { expect, test } from "bun:test";
 import { isSaveData } from "../../backend-service/save";
 import { Game, distance } from "../src/pages/home/game";
-import { tramStops } from "../src/pages/home/tram-ride";
 function advance(g: Game, seconds: number, forward = 0, boost = false, lift = 0) {
   for (let t = 0; t < seconds * 60; t++) g.tick(1 / 60, 0, forward, boost, false, lift);
 }
@@ -46,30 +45,22 @@ test("bike boosts, unfolds wings, restores in flight, dismounts before landing o
   h.toggleFlight();
   expect(h.flying && !h.boating).toBe(true);
 });
-test("the coastal train can be boarded at either end and always restores at a safe station", () => {
-  const g = new Game();
-  for (const [i, p] of tramStops.entries()) {
-    expect(g.teleport(p, p.yaw)).toBe(true);
-    expect(g.atStation).toBe(true);
-    g.interact();
-    expect(g.tram.active).toBe(true);
-    expect(g.toggleFlight()).toContain("电车");
-    g.toggleBike();
-    expect(g.biking).toBe(false);
-    advance(g, 18, 1, true);
-    expect(g.tram.progress).toBeGreaterThan(0.3);
-    expect(g.height).toBeGreaterThan(16);
-    const saved = g.snapshot();
+test("old coastal journeys resume on foot at their saved departure point", () => {
+  for (const [x, z] of [
+    [-277, 290],
+    [-1257, 175],
+  ] as const) {
+    const g = new Game();
+    const player = { x, z, yaw: Math.PI };
+    const saved = { ...g.snapshot(), player, view: Math.PI, pitch: 0.13 };
     expect(isSaveData(saved)).toBe(true);
-    const h = new Game();
-    h.restore(saved);
-    expect(h.tram.active).toBe(false);
-    expect(distance(p, h.player)).toBeLessThan(0.01);
-    advance(g, 22);
-    expect(g.tram.active).toBe(false);
-    expect(distance(g.player, tramStops[1 - i]!)).toBeLessThan(0.01);
+    g.restore(saved);
+    expect(distance(g.player, player)).toBeLessThan(0.01);
+    g.interact();
+    advance(g, 0.5);
+    expect(distance(g.player, player)).toBeLessThan(0.01);
+    expect(g.biking || g.flying || g.boating || g.driving).toBe(false);
+    advance(g, 0.5, 1);
+    expect(distance(g.player, player)).toBeGreaterThan(0.5);
   }
-  g.interact();
-  g.reset();
-  expect(g.tram.active).toBe(false);
 });

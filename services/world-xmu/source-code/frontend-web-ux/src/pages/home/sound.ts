@@ -50,17 +50,11 @@ function ambience(c: AudioContext) {
       0.17,
     );
     gain.gain.setTargetAtTime(
-      !paused && (g.driving || g.biking || g.boating || g.tram.active)
-        ? 0.028 + Math.min(v, 32) * 0.0017
-        : 0,
+      !paused && (g.driving || g.biking || g.boating) ? 0.028 + Math.min(v, 32) * 0.0017 : 0,
       t,
       0.06,
     );
-    motor.frequency.setTargetAtTime(
-      (g.biking ? 73 : g.tram.active ? 27 : 43) + v * 3.7 + Math.sin(t * 9),
-      t,
-      0.045,
-    );
+    motor.frequency.setTargetAtTime((g.biking ? 73 : 43) + v * 3.7 + Math.sin(t * 9), t, 0.045);
     if (!paused && last < g.visited.size)
       [659, 830, 988].forEach((f, i) => tone(c, f, 0.066, t + i * 0.09, 0.48));
     if (!paused && !g.driving && g.stride && step !== Math.floor(g.stride / Math.PI))

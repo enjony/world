@@ -1,0 +1,384 @@
+#bird {
+  position: fixed;
+  inset: 0;
+  color: #f6fbf6;
+  --ink: #0c2a32;
+  --panel: rgba(9, 35, 42, 0.94);
+  --tint: #a7f3d7;
+  --shade: 0 5px 20px #03151a36, inset 0 0 0 1px #f2fff32b;
+  pointer-events: none;
+  font-size: 14px;
+}
+#bird button,
+#bird a,
+#bird input,
+#bird select,
+.birdFind,
+#birdDetails {
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+#bird button:focus-visible,
+#bird a:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+#bird svg {
+  width: 23px;
+  height: 23px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#bird a {
+  color: inherit;
+  text-decoration: none;
+}
+.birdFind,
+#birdExit,
+.birdTools,
+#birdDetails,
+#birdTip {
+  position: absolute;
+  z-index: 3;
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: var(--shade);
+  backdrop-filter: blur(14px);
+}
+.birdFind {
+  top: var(--top);
+  left: var(--left);
+  width: min(365px, 100vw - 200px);
+}
+.birdSearch,
+.birdFilter,
+.birdTitle,
+.birdLinks {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.birdSearch {
+  padding: 3px;
+  gap: 0;
+}
+#birdSearch {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0;
+  font: inherit;
+  font-size: 16px;
+  color: white;
+  background: transparent;
+  border: none;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#birdSearch::placeholder {
+  color: #d0dedd;
+  font-size: 14px;
+}
+.birdSearch > button,
+.birdTitle > button,
+.birdTools > button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  color: var(--tint);
+  font-size: 23px;
+  flex-shrink: 0;
+}
+#bird button[aria-pressed="true"] {
+  color: var(--gold);
+}
+#bird button:hover,
+#birdList button:focus {
+  background-color: #c0f6df23;
+}
+#birdResults {
+  padding: 8px 11px 12px;
+  border-top: 1px solid #e7fffe29;
+}
+.birdFilter {
+  justify-content: space-between;
+  padding-bottom: 8px;
+}
+#birdFilter {
+  font: inherit;
+  font-size: 15px;
+  background: #21434b;
+  border: 0;
+  color: white;
+  padding: 8px;
+  border-radius: 9px;
+}
+#birdCount,
+.birdTitle small,
+#birdList small {
+  font-size: 12px;
+  color: #b8d1d0;
+  white-space: nowrap;
+}
+#birdFold {
+  color: var(--tint);
+  padding: 10px;
+}
+#birdList {
+  overflow: auto;
+  overscroll-behavior: contain;
+  max-height: min(52dvh, 450px);
+  padding: 2px;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+}
+#birdList button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  min-height: 45px;
+  text-align: left;
+  width: 100%;
+  font-size: 15px;
+  border-radius: 8px;
+  padding: 9px;
+}
+#birdList button + button {
+  border-top: 1px solid #bbddcc19;
+}
+#birdExit {
+  right: var(--right);
+  top: var(--top);
+  height: 46px;
+  padding: 0 15px;
+  font-weight: 650;
+}
+#birdExit kbd {
+  margin-left: 8px;
+  color: #c5e3de;
+}
+.birdTools {
+  right: var(--right);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 4px;
+  display: grid;
+  gap: 2px;
+}
+.birdTools button {
+  color: #fbfff9;
+}
+#bird .birdTools #birdNames {
+  font-size: 15px;
+  font-weight: 700;
+}
+#birdNorth {
+  position: relative;
+}
+#birdNorth span {
+  font-size: 10px;
+  position: absolute;
+  top: 0;
+  color: #fed298;
+}
+#birdNorth svg {
+  fill: #fed298;
+  stroke: #fed298;
+  margin-top: 8px;
+  width: 20px;
+}
+#birdDetails {
+  left: var(--left);
+  bottom: var(--bottom);
+  width: min(405px, 100vw - var(--left) - var(--right));
+  padding: 17px 18px;
+}
+.birdTitle {
+  align-items: flex-start;
+  gap: 1px;
+}
+.birdTitle div {
+  flex: 1;
+}
+#birdName {
+  font-size: 20px;
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+  margin: 4px 0 0;
+}
+#birdAlias {
+  font-size: 13px;
+  margin: 5px 0;
+  color: #d0e4e0;
+  line-height: 1.55;
+}
+.birdLinks {
+  margin-top: 12px;
+}
+.birdLinks button,
+.birdLinks a {
+  padding: 11px 12px;
+  border-radius: 11px;
+  white-space: nowrap;
+  background: #a4deb91b;
+}
+#bird .birdLinks #birdWalk {
+  color: var(--ink);
+  background: var(--tint);
+  font-weight: 700;
+}
+#bird #birdWalk:hover {
+  background: #d9fff0;
+}
+.birdLinks a {
+  color: #c2e8de;
+  margin-left: auto;
+  background: none;
+}
+#birdTip {
+  bottom: var(--bottom);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 16px;
+  color: #e9f7ed;
+  font-size: 13px;
+  white-space: nowrap;
+}
+#birdCredit {
+  position: absolute;
+  right: var(--right);
+  bottom: var(--bottom);
+  font-size: 11px;
+  text-shadow: 0 1px 3px #022;
+  background: #0b242fa8;
+  padding: 3px 7px;
+  border-radius: 8px;
+}
+#birdLabels button {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 12px));
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 650;
+  color: #133742;
+  background: rgba(255, 255, 250, 0.94);
+  box-shadow: 0 2px 7px #14210c45;
+  padding: 5px 9px;
+  white-space: nowrap;
+}
+#birdLabels button::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translate(-50%, -1px);
+  border: 5px solid transparent;
+  border-top: 6px solid #fff;
+}
+#birdLabels button::after {
+  content: "";
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 6px;
+  background: var(--ink);
+  border-radius: 50%;
+  border: 2px solid white;
+}
+#bird #birdLabels button:hover,
+#bird #birdLabels button.selected {
+  z-index: 2;
+  background: var(--gold);
+}
+#birdLabels button.selected::before {
+  border-top-color: var(--gold);
+}
+#birdLabels button.selected::after {
+  width: 10px;
+  height: 10px;
+  background: var(--gold);
+  box-shadow: 0 0 0 7px #ffcf564a;
+}
+@media (max-width: 760px) {
+  .birdFind {
+    width: calc(100vw - var(--left) - var(--right) - 92px);
+  }
+  #birdExit {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+  #birdExit kbd {
+    display: none;
+  }
+  .birdSearch > button {
+    width: 35px;
+  }
+  #birdSearch::placeholder {
+    font-size: 12px;
+  }
+  #birdDetails {
+    padding: 12px;
+    bottom: calc(var(--bottom) + 18px);
+  }
+  .birdLinks button,
+  .birdLinks a {
+    padding: 10px 8px;
+    font-size: 13px;
+  }
+  #birdCredit {
+    font-size: 10px;
+    bottom: 4px;
+  }
+  #bird.searching .birdFind {
+    width: calc(100vw - var(--left) - var(--right));
+    z-index: 5;
+  }
+  #bird.searching #birdDetails {
+    display: none;
+  }
+  #birdTip {
+    bottom: calc(var(--bottom) + 18px);
+  }
+  #birdName {
+    font-size: 17px;
+  }
+  #birdLabels button {
+    font-size: 11px;
+  }
+  .birdTools {
+    top: 43%;
+  }
+}
+@media (max-height: 540px) {
+  .birdTools {
+    top: calc(var(--top) + 56px);
+    transform: none;
+    grid-template-columns: repeat(2, 38px);
+  }
+  .birdTools button {
+    width: 38px;
+    height: 37px;
+  }
+  #birdDetails {
+    padding: 10px;
+    max-height: 48dvh;
+    overflow: auto;
+  }
+  #birdTip {
+    display: none;
+  }
+  #birdList {
+    max-height: calc(100dvh - 160px);
+  }
+  #bird.searching #birdDetails {
+    display: none;
+  }
+}

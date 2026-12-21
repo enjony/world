@@ -1,4 +1,5 @@
 import * as T from "three";
+import { terrainHeight } from "./relief";
 import { gateStone } from "./gate-stone";
 import { canopy, flowers } from "./plants";
 import { Campus, post, round } from "./campus";
@@ -6,6 +7,18 @@ const cream = "#ede4cf",
   rose = "#d9c1b6",
   stone = "#baafa4",
   brass = "#ffca4c";
+
+// The arch profiles have real openings. Fit a separate foot to each jamb
+// so the original curvature and the entire clear span survive the grade.
+function jamb(c: Campus, x: number, w: number, d: number, color: string) {
+  if (c.scene.userData.recordLot) return;
+  const { lot, base } = c;
+  c.lot = "";
+  c.base = terrainHeight(c.ox, c.oz);
+  c.support(x, -0.07, 0, w, 0.16, d, color);
+  c.base = base;
+  c.lot = lot;
+}
 
 function passage(c: Campus, x: number, r: number, shoulder: number, h: number, w: number) {
   const g = new T.Shape();
@@ -26,6 +39,7 @@ function passage(c: Campus, x: number, r: number, shoulder: number, h: number, w
   c.add(geometry, x, 0, 0, 1, 1, 1, rose);
   for (const side of [-1, 1]) {
     const pier = (w / 2 - r) / 2;
+    jamb(c, x + side * (r + pier), 2 * pier, 1.58, rose);
     c.solid(x + side * (r + pier), 0, 2 * pier, 2, h);
     for (const dir of [-1, 1]) {
       c.box(x + side * (r + 0.13), shoulder / 2, dir * 0.8, 0.26, shoulder, 0.18, cream);
@@ -311,6 +325,7 @@ function baichengGate(c: Campus) {
     c.box(0, 15.62 + k * 0.72, 0, 12.77 - k * 1.88, 0.113, 4.29, "#faf1e4");
   }
   for (const s of [-1, 1]) {
+    jamb(c, 5.005 * s, 2.59, 4, stone);
     c.solid(5 * s, 0, 2.61, 4, 16);
     for (let k = 0; k < 15; k++) c.box(5 * s, k * 0.72, 2.013, 2.61, 0.026, 0.023, "#706556");
     for (let k = 0; k < 6; k++)

@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test";
 import { spawn } from "../src/pages/home/geography";
-import { tramStops } from "../src/pages/home/tram-ride";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -102,37 +101,28 @@ test("出生点冲刺、摩托加速与仪表、展开飞翼、换装和时段�
   await expect(world).toHaveAttribute("data-travel", "walk");
 });
 
-test("地图选择滨海线两座车站、去程自动到站、返程就近下车", async ({ page }, info) => {
-  test.setTimeout(150_000);
-  const world = page.locator("#world");
-  const enter = page.locator("#enter");
-  for (const i of [0, 1] as const) {
-    const from = tramStops[i];
-    const to = tramStops[i ? 0 : 1];
-    await page.getByRole("button", { name: "打开地图" }).click();
-    await page.getByRole("button", { name: from.name + "站" }).click();
-    await expect(page.locator("#menu")).toBeHidden();
-    await expect(enter).toContainText("乘电车");
-    expect(await page.evaluate(() => window.game.player)).toMatchObject({ x: from.x, z: from.z });
-    await page.screenshot({ path: info.outputPath(`platform-${i}.jpg`), quality: 94 });
-    if (i === 0) await page.keyboard.press("e");
-    else await enter.click();
-    await expect(world).toHaveAttribute("data-travel", "rail");
-    await expect(enter).toContainText("下电车");
-    await expect(page.locator("#location")).toHaveText("开往" + to.name);
-    await expect(page.locator("#flight")).toBeHidden();
-    await page.waitForFunction(() => window.game.tram.progress > 0.32 && window.game.height > 16);
-    const { x } = await page.evaluate(() => window.game.player);
-    expect(Math.abs(x - to.x)).toBeLessThan(Math.abs(from.x - to.x) * 0.7);
-    await page.screenshot({ path: info.outputPath(`rail-${i}.jpg`), quality: 94 });
-    if (i === 1) {
-      await page.waitForFunction(() => window.game.tram.progress > 0.55);
-      await page.keyboard.press("e");
-      await expect(page.locator("#notice")).toContainText("已下车");
-    }
-    await page.waitForFunction(() => !window.game.tram.active && window.game.atStation);
-    await expect(world).toHaveAttribute("data-travel", "walk");
-    await expect(enter).toContainText("乘电车");
-    expect(await page.evaluate(() => window.game.player)).toMatchObject({ x: to.x, z: to.z });
+test("白城沙滩与演武海岸旧存档回到陆地，可直接步行", async ({ page }) => {
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#menu")).toBeVisible();
+  await expect(page.locator("#menu")).not.toContainText("观光电车");
+  await page.keyboard.press("Escape");
+  for (const [x, z] of [
+    [-277, 290],
+    [-1257, 175],
+  ] as const) {
+    const restored = await page.evaluate(
+      ([x, z]) => {
+        const g = window.game;
+        g.restore({ ...g.snapshot(), player: { x, z, yaw: Math.PI }, view: Math.PI, pitch: 0.13 });
+        return { x: g.player.x, z: g.player.z };
+      },
+      [x, z] as const,
+    );
+    expect(restored).toEqual({ x, z });
+    await expect(page.locator("#world")).toHaveAttribute("data-travel", "walk");
+    await expect(page.locator("#enter")).toBeHidden();
+    await page.keyboard.down("w");
+    await page.waitForFunction((z) => window.game.player.z > z + 0.4, z, { timeout: 3000 });
+    await page.keyboard.up("w");
   }
 });

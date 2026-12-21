@@ -15,7 +15,7 @@ const white = "#eeeadd",
 function administration(c: Campus, maths: boolean) {
   placeCollege(c, maths ? collegeFrames.haiyunB : collegeFrames.haiyunA);
   // Two deep reveals between three channel-section brick piers.
-  c.box(0, 4.96, 11.09, 15.33, 9.92, 1.12, white);
+  c.support(0, 4.96, 11.09, 15.33, 9.92, 1.12, white);
   c.solid(0, 10.83, 15.3, 1.68, 9.92);
   for (const s of [-1, 1]) {
     const x = s * 3.37;
@@ -30,8 +30,8 @@ function administration(c: Campus, maths: boolean) {
     doors(c, x, 0.6, 11.91, 3.1, 3.08);
   }
   for (const x of [-6.75, 0, 6.75]) {
-    c.box(x, 4.98, 12.14, 1.86, 9.96, 1.29, brick);
-    c.box(x, 0.89, 12.17, 1.9, 1.78, 1.31, white);
+    c.support(x, 4.98, 12.14, 1.86, 9.96, 1.29, brick);
+    c.support(x, 0.89, 12.17, 1.9, 1.78, 1.31, white);
     c.solid(x, 12.13, 1.91, 1.43, 9.96);
     for (const s of [-1, 1]) c.box(x + s * 0.839, 5.88, 12.85, 0.17, 8.21, 0.295, brick);
     if (c.high)
@@ -72,16 +72,17 @@ const granite = new T.ExtrudeGeometry(rock, {
 
 function filmAndMaths(c: Campus) {
   placeCollege(c, collegeFrames.haiyunC);
-  c.box(0, 5.68, 11.18, 24.42, 11.36, 1.11, white);
+  c.support(0, 5.68, 11.18, 24.42, 11.36, 1.11, white);
   c.solid(0, 10.87, 24.38, 1.77, 11.36);
-  c.box(-3, 5.71, 11.87, 4.91, 11.42, 0.45, white);
+  c.support(-3, 5.71, 11.87, 4.91, 11.42, 0.45, white);
   for (let j = 0; j < 3; j++) {
     const y = 2.09 + j * 3.7;
     c.box(-2.06, y, 12.13, 0.55, 1.75, 0.21, steel);
     for (let i = 0; i < 3; i++) {
       const u = 1.68 + i * 4.06;
       windowBay(c, u, y, 11.83, 3.62, 2.88, steel);
-      c.box(u - 2.02, y, 11.95, 0.34, 3.78, 0.57, white);
+      if (!j) c.support(u - 2.02, y, 11.95, 0.34, 3.78, 0.57, white);
+      else c.box(u - 2.02, y, 11.95, 0.34, 3.78, 0.57, white);
       if (c.high) c.box(u, y - 0.44, 11.93, 3.6, 0.074, 0.068, steel);
     }
     if (j > 0) windowBay(c, -8.91, y, 11.84, 5.28, 2.73, steel);
@@ -122,7 +123,7 @@ function filmAndMaths(c: Campus) {
   }
   pave(c, -0.4, 16.43, 24.6, 4.6, "#bfb3a0");
   for (let i = 0; i < 3; i++)
-    c.box(8.65, 0.17 * (3 - i), 15.04 + i * 0.58, 5.9, 0.34 * (3 - i), 0.58, "#bcb5a4");
+    c.support(8.65, 0.17 * (3 - i), 15.04 + i * 0.58, 5.9, 0.34 * (3 - i), 0.58, "#bcb5a4");
 }
 
 // The physics entrance bows out in six bays. The louvres, columns and
@@ -133,11 +134,11 @@ function physics(c: Campus) {
     radius = 15.37,
     sweep = 0.145,
     centre = 13.72 - radius;
-  c.box(x, 9.33, 9.67, 16.17, 18.66, 0.75, white);
+  c.support(x, 9.33, 9.67, 16.17, 18.66, 0.75, white);
   c.solid(x, 9.69, 16.17, 0.76, 18.66);
   for (let j = -3; j <= 3; j++) {
     const u = x + j * 2.54;
-    c.box(u, 9.42, 10.21, 0.64, 18.74, 0.58, brick);
+    c.support(u, 9.42, 10.21, 0.64, 18.74, 0.58, brick);
     if (j < 3)
       for (let k = 0; k < 3; k++) windowBay(c, u + 1.27, 9.46 + 3.72 * k, 10.12, 1.96, 2.2, steel);
   }
@@ -226,7 +227,7 @@ function laboratories(c: Campus) {
   c.sign("科研一号楼", 0, 3.75, 11.262, 3.45, 0.66, "transparent", steel);
 
   placeCollege(c, collegeFrames.teaching);
-  c.box(0, 3.66, 20.34, 13.72, 7.32, 0.51, white);
+  c.support(0, 3.66, 20.34, 13.72, 7.32, 0.51, white);
   c.solid(0, 19.78, 13.71, 1.58, 7.32);
   for (const x of [-4.1, 0, 4.1]) {
     doors(c, x, 0.45, 20.69, 3.61, 3.44);

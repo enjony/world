@@ -1,3 +1,4 @@
+import { baichengRamp, openRampRail } from "./baicheng-ramps";
 import * as T from "three";
 import { Campus, disk, post, roof, round, ridge } from "./campus";
 import { canopy } from "./plants";
@@ -24,7 +25,7 @@ export function panorama(c: Campus) {
   c.place();
 }
 function tree(c: Campus, x: number, z: number, h: number, palm = false) {
-  c.add(post, x, h * 0.5, z, h * 0.041, h, h * 0.041, "#635340");
+  c.support(x, h * 0.5, z, h * 0.041, h, h * 0.041, "#635340", 0, post);
   if (palm) c.fronds(x, z, h / 6, h);
   else c.crown(x, z, h / 3.6, h);
 }
@@ -71,7 +72,8 @@ function sanctuary(c: Campus) {
     const foot = c.project(s * 23, 13);
     c.place(foot.x, foot.z, -0.37);
     c.base = terrainHeight(foot.x, foot.z);
-    for (let i = 0; i < 3; i++) c.box(0, 0.24 + i * 0.48, 0, 7 - i, 0.48, 7 - i, "#b0a693");
+    c.support(0, 0.24, 0, 7, 0.48, 7, "#b0a693");
+    for (let i = 1; i < 3; i++) c.box(0, 0.24 + i * 0.48, 0, 7 - i, 0.48, 7 - i, "#b0a693");
     for (let i = 0; i < 9; i++) {
       const y = 1.4 + 2.21 * i,
         r = 3.43 - 0.194 * i;
@@ -216,13 +218,16 @@ function waterfront(c: Campus) {
     );
   }
   const cap = new T.CylinderGeometry(1, 0.34, 1, 12);
+  const ramps = !c.scene.userData.recordLot && typeof HTMLCanvasElement !== "undefined";
   for (const [id, w, raised, p] of map.roads) {
+    if (ramps && baichengRamp(id)) continue;
     if (!raised || id === 152446094 || id === 152446096 || p[0]![0] > -350 || p[0]![1] < -300)
       continue;
     const y = id === 300926349 ? 11.2 : 14.2;
     segments(p, (x, z, len, a) => {
       c.place(x, z, a);
       for (const s of [-1, 1]) {
+        if (ramps && openRampRail(id, s, x)) continue;
         const edge = s * (w * 0.5 + 0.2);
         strip(0, y + 0.49, edge, len + 0.85, 0.28, 0.15);
         c.box(0, y + 1.59, edge, len + 0.76, 0.105, 0.115, "#eaeee9");
@@ -234,7 +239,7 @@ function waterfront(c: Campus) {
         c.add(cap, u, y - 1.78, 0, w * 0.36, 2.23, w * 0.36, "#c9cbbf");
         c.add(post, u, 0.4, 0, 1.33, 1.42, 1.33, "#68675e");
         strip(u, y - 2.9, 0, 2.23, 0.34, 2.23);
-        if (w < 5) continue;
+        if (w < 5 || (ramps && openRampRail(id, 1, x))) continue;
         c.add(post, u, y + 3.24, w * 0.47, 0.079, 5.42, 0.079, "#cbd3d2");
         strip(u, y + 5.98, w * 0.47 - 0.55, 0.46, 0.21, 1.51);
       }
@@ -332,7 +337,7 @@ function skyline(c: Campus) {
     const x = -1860 - c.rnd() * 1007,
       z = -343 + (x + 1860) * 0.68 - c.rnd() * 490,
       h = 12 + c.rnd() ** 3 * 109;
-    c.box(x, h * 0.46, z, 36, h * 1.08, 34, i % 3 ? "#bbbbaf" : "#829397");
+    c.support(x, h * 0.46, z, 36, h * 1.08, 34, i % 3 ? "#bbbbaf" : "#829397");
     for (let k = 8; k < h; k += 6) c.box(x, k, z, 36.7, 2.6, 34.7, "#466678");
   }
   for (const [id, h, p] of map.buildings) {
@@ -340,7 +345,7 @@ function skyline(c: Campus) {
     const { x, z } = span(p);
     c.place(x, z, 1.17);
     c.base = terrainHeight(x, z);
-    c.add(disk, 0, 6.8, 0, 52, 13.6, 39, "#a4a8a4");
+    c.support(0, 6.8, 0, 52, 13.6, 39, "#a4a8a4", 0, disk);
     for (let j = 0; j < 4; j++) c.add(disk, 0, 3 + j * 3.58, 0, 52.35, 1.48, 39.4, "#4a6f89");
     // Tapering steel ribs follow each elliptical floor of the curtain wall.
     for (let i = 0; i < 66; i++) {

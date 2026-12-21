@@ -4,6 +4,7 @@ import * as T from "three";
 // the image. Material reflectivity is carried in the opaque target's alpha.
 const shader = `
 uniform sampler2D frame;
+uniform float aerial;
 uniform sampler2D depthMap;
 uniform mat4 invProjection;
 uniform mat4 project;
@@ -18,7 +19,7 @@ vec3 tangentAt(vec3 p,vec2 offset){
   return abs(r.z)<abs(l.z)?r:l;
 }
 float ambient(vec3 p,vec3 n){
-  float radius=clamp(-p.z*.055,.29,3.);
+  float radius=mix(clamp(-p.z*.055,.29,3.),clamp(-p.z*.018,3.8,25.),aerial);
   float atten=0.;
   float start=6.283*fract(dot(mod(gl_FragCoord.xy,4.),vec2(.25,.0625)));
   vec2 unit=vec2(cos(start),sin(start));
@@ -58,10 +59,18 @@ void main(){
   vec4 raw=texture2D(frame,tex);
   vec3 color=raw.rgb;
   vec3 p=pointAt(tex);
-  if(p.z> -380.){
+  if(p.z> -380. || aerial>.05){
     vec3 n=normalize(cross(tangentAt(p,vec2(pixel.x,0.)),tangentAt(p,vec2(0.,pixel.y))));
-    if(raw.a<.91)color=reflection(p,n,color,1.-raw.a);
-    color*=mix(ambient(p,n),1.,smoothstep(100.,380.,-p.z));
+    if(raw.a<.91 && aerial<.05)color=reflection(p,n,color,1.-raw.a);
+    color*=mix(ambient(p,n),1.,smoothstep(100.,380.,-p.z)*(1.-aerial));
+    if(aerial>.05){
+      vec3 avg=(texture2D(frame,tex+vec2(pixel.x,0.)).rgb+
+        texture2D(frame,tex-vec2(pixel.x,0.)).rgb+
+        texture2D(frame,tex+vec2(0.,pixel.y)).rgb+
+        texture2D(frame,tex-vec2(0.,pixel.y)).rgb)*.25;
+      color+=clamp(raw.rgb-avg,-color*.39,vec3(.13))*.41*aerial;
+      color*=mix(vec3(1.),vec3(.935,.985,1.035),aerial);
+    }
   }
   // Subtle lens falloff, luminance contrast and a soft shoulder in bright clouds.
   color*=1.065-.21*dot(tex-.5,tex-.5);
@@ -80,8 +89,10 @@ export function screenPass(renderer: T.WebGLRenderer, camera: T.PerspectiveCamer
     samples: 2,
   });
   const pixel = new T.Vector2();
+  const aerial = { value: 0 };
   const material = new T.ShaderMaterial({
     uniforms: {
+      aerial,
       pixel: { value: pixel },
       frame: { value: target.texture },
       depthMap: { value: target.depthTexture },
@@ -100,6 +111,7 @@ export function screenPass(renderer: T.WebGLRenderer, camera: T.PerspectiveCamer
   screen.add(quad);
   return (scene: T.Scene) => {
     const { width, height } = renderer.domElement;
+    aerial.value = T.MathUtils.smoothstep(camera.near, 9, 18);
     target.setSize(width, height);
     pixel.set(1 / width, 1 / height);
     renderer.setRenderTarget(target);

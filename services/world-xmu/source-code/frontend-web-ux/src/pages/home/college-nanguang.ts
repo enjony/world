@@ -81,7 +81,7 @@ function journalism(c: Campus) {
     c.box(s * 5.68, 9.72, 1.4, 0.53, 10.36, 0.68, trim);
     for (const col of [2.93, 5.74]) {
       c.box(s * col, 2.01, 3.49, 0.56, 4.02, 0.63, trim);
-      c.box(s * col, 0.64, 3.48, 0.72, 1.28, 0.74, "#b0a28c");
+      c.support(s * col, 0.64, 3.48, 0.72, 1.28, 0.74, "#b0a28c");
       c.solid(s * col, 3.46, 0.61, 0.66, 4.07);
     }
   }
@@ -159,7 +159,7 @@ function foreignLanguages(c: Campus) {
       else windowBay(c, x, 6.17, 2.83, 2.03, 2.36, frame);
     }
   for (const s of [-1, 1]) {
-    c.box(s * 5.71, 6.13, 2.78, 0.55, 12.26, 0.43, brick);
+    c.support(s * 5.71, 6.13, 2.78, 0.55, 12.26, 0.43, brick);
     c.box(s * 4.19, 2.17, 2.86, 1.45, 3.92, 0.13, jade);
     c.box(s * 4.19, 2.11, 2.98, 1.44, 0.124, 0.143, trim);
   }

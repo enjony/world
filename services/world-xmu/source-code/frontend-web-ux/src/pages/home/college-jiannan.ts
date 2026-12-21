@@ -51,7 +51,7 @@ function portico(c: Campus, nanan: boolean) {
   gable(c, 0, top, 4.53, 11.62, 3.55);
   c.rooftop = false;
   for (const side of [-1, 1]) {
-    c.box(side * 5.53, top / 2, 2.87, 0.63, top, 3.39, stone);
+    c.support(side * 5.53, top / 2, 2.87, 0.63, top, 3.39, stone);
     c.box(side * 5.63, top / 2, 4.52, 0.31, top, 0.17, trim);
     c.box(side * 15.22, 0.37, 1.21, 18.41, 0.74, 0.41, "#a29784");
     c.box(side * 15.22, top - 0.21, 1.28, 18.63, 0.26, 0.47, trim);
@@ -106,7 +106,7 @@ function stadium(c: Campus, nanan: boolean) {
         shutter(c, x + k * 2.84, y, z + 0.69, 1.72, 2.41, j === 2);
       }
     for (const dir of [-1, 1])
-      c.box(x + dir * (s ? 5.08 : 5.78), top / 2, z + 0.63, 0.35, top, 0.33, trim);
+      c.support(x + dir * (s ? 5.08 : 5.78), top / 2, z + 0.63, 0.35, top, 0.33, trim);
   }
 }
 
@@ -123,7 +123,7 @@ function publicAffairs(c: Campus) {
     if (s) shutter(c, x, 2.45, 2.36, 2.14, 2.82, false);
   }
   for (const side of [-1, 1]) {
-    c.box(side * 5.68, 9.21, 2.4, 0.4, 18.42, 0.39, trim);
+    c.support(side * 5.68, 9.21, 2.4, 0.4, 18.42, 0.39, trim);
     for (let j = 0; j < 4; j++) shutter(c, side * 7.24, 2.44 + j * 4.48, 1.3, 1.38, 2.68, false);
     for (let i = 0; i < 3; i++) {
       const u = side * (4.96 + i * 0.51);

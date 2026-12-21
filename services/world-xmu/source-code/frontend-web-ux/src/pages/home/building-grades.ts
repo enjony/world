@@ -1,34 +1,10 @@
 import * as T from "three";
 import binding from "../../../../../data/survey/terrain/buildings.json" with { type: "json" };
-import { map } from "./geography";
-import { terrainHeight } from "./relief";
-
-// A facade, its shell and all its fittings move as a unit. Extend only the
-// underground part of each extruded shell on the downhill side. Keep its
-// original roof elevation relative to the entrance landing.
-function foundationLevels() {
-  const levels = new Map<string, number>();
-  for (const [id, , outline] of map.buildings) {
-    let low = Infinity,
-      a = outline.at(-1)!;
-    for (const b of outline) {
-      const dx = b[0] - a[0],
-        dz = b[1] - a[1];
-      const count = Math.max(1, Math.ceil(Math.hypot(dx, dz)));
-      for (let i = 0; i < count; i++)
-        low = Math.min(low, terrainHeight(a[0] + (dx * i) / count, a[1] + (dz * i) / count));
-      a = b;
-    }
-    levels.set("OSM " + id, low - 0.55);
-  }
-  return levels;
-}
 
 // Same verified order as the Blender export, including the compressed path.
 // A null run delegates its geometry to a new terrain-dependent runtime mesh.
 // Compact the instance and colour buffers together before indexing the roofs.
 export function gradeBuildings(scene: T.Group, partial = false) {
-  const levels = foundationLevels();
   let group = 0,
     kept = 0;
   scene.traverse((node) => {
@@ -52,7 +28,6 @@ export function gradeBuildings(scene: T.Group, partial = false) {
       }
     }
     const colors = node.instanceColor?.array;
-    const low = levels.get(node.userData.kind);
     let read = 0,
       write = 0;
     for (let k = 0; k < runs.length; k += 2) {
@@ -66,23 +41,37 @@ export function gradeBuildings(scene: T.Group, partial = false) {
         }
         for (let j = write; j < write + n; j++) {
           const p = j * 16 + 13;
-          const base = matrix[p]! + mm / 1000;
-          matrix[p] = base;
-          if (low !== undefined && base > low) {
-            const geo = node.geometry;
-            if (!geo.boundingBox) geo.computeBoundingBox();
-            const height = geo.boundingBox.max.y;
-            if (height > 0) {
-              matrix[p - 8] = matrix[p - 8]! + (base - low) / height;
-              matrix[p] = low;
-            }
-          }
+          matrix[p] = matrix[p]! + mm / 1000;
         }
         write += n;
       }
       read += n;
     }
     if (read !== node.count) throw Error("建筑实例与地形不匹配");
+    // Preserve the top plane exactly, including profiles extruded from
+    // y=0 and boxes centred at y=0. Horizontal bearings never move.
+    const bases = (binding.bases as Record<number, number[]>)[index];
+    if (bases) {
+      const geometry = node.geometry;
+      if (!geometry.boundingBox) geometry.computeBoundingBox();
+      const { min, max } = geometry.boundingBox!;
+      const height = max.y - min.y;
+      let previous = 0;
+      for (let k = 0; k < bases.length; k += 3) {
+        const start = bases[k]!,
+          end = start + bases[k + 1]!,
+          extra = bases[k + 2]! / 10;
+        if (!(height > 0 && start >= previous && end > start && end <= write && extra > 0))
+          throw Error("建筑基础与模型不匹配");
+        const scale = extra / height;
+        for (let i = start; i < end; i++) {
+          const p = 16 * i;
+          matrix[p + 5] = matrix[p + 5]! + scale;
+          matrix[p + 13] = matrix[p + 13]! - scale * max.y;
+        }
+        previous = end;
+      }
+    }
     node.count = write;
     node.boundingBox = node.boundingSphere = null;
     node.instanceMatrix.needsUpdate = true;

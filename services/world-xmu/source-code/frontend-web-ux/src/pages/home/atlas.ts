@@ -224,9 +224,9 @@ export function mapContext(g: Game, full: boolean, compact = false) {
   }
   return { ctx, x, z, circle, canvas, radius: full ? pinRadius : 7 };
 }
-export function guide(g: Game, chosen: number) {
+export function guide(g: Game, chosen: number, waypoint?: Point & { name: string }) {
   const id = chosen >= 0 && !g.visited.has(chosen) ? chosen : g.nearest(true);
-  const next = stops[id];
+  const next = waypoint ?? stops[id];
   const arrow = document.getElementById("bearing")!;
   arrow.toggleAttribute("hidden", !next);
   if (next) {
@@ -234,6 +234,9 @@ export function guide(g: Game, chosen: number) {
     arrow.style.transform = "rotate(" + (bearing - g.view) + "rad)";
   }
   document.getElementById("destination")!.textContent = next
-    ? next.name + "  ·  " + Math.ceil(g.landmarkDistance(id)) + " m"
+    ? next.name +
+      "  ·  " +
+      Math.ceil(waypoint ? distance(waypoint, g.subject) : g.landmarkDistance(id)) +
+      " m"
     : "✓ 全部打卡完成";
 }

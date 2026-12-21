@@ -50,7 +50,8 @@ function bay(c: Campus, x: number, y: number, z: number, w: number, side: number
   c.box(x, y + 1.77, inset, w - 0.15, 2.67, 0.15, dark);
   c.box(x, y + 2.98, inset + side * 0.1, w, 0.45, 0.12, red);
   c.box(x, y + 1.5, inset + side * 0.09, 0.13, 2.73, 0.18, wood);
-  c.box(x, y + 0.5, z, w, 0.64, 0.26, "#643e33");
+  if (y === 0) c.support(x, 0.5, z, w, 0.64, 0.26, "#643e33");
+  else c.box(x, y + 0.5, z, w, 0.64, 0.26, "#643e33");
   c.box(x, y + 1.07, z, w, 0.091, 0.19, rail);
   if (!c.high) return;
   for (const s of [-1, 1]) {
@@ -63,7 +64,8 @@ function bay(c: Campus, x: number, y: number, z: number, w: number, side: number
 }
 
 function westernEnd(c: Campus, u: number, y: number, v: number, half: number, closed: boolean) {
-  c.box(u - 0.2, y + 1.65, v, 0.28, 3.12, 2 * half, closed ? stone : red);
+  if (y === 0) c.support(u - 0.2, 1.65, v, 0.28, 3.12, 2 * half, closed ? stone : red);
+  else c.box(u - 0.2, y + 1.65, v, 0.28, 3.12, 2 * half, closed ? stone : red);
   c.box(u - 0.46, y + 3.26, v, 0.94, 0.45, 2 * half + 0.72, cream);
   for (const s of [-1, 1]) {
     const z = v + s * half * 0.45;
@@ -109,7 +111,9 @@ function westernEnd(c: Campus, u: number, y: number, v: number, half: number, cl
         }
       }
     }
-    for (const s of [-1, 1]) c.box(u - 0.6, y + 1.58, v + s * 2.76, 0.43, 3.24, 4.76, "#e7d6c5");
+    for (const s of [-1, 1])
+      if (y === 0) c.support(u - 0.6, 1.58, v + s * 2.76, 0.43, 3.24, 4.76, "#e7d6c5");
+      else c.box(u - 0.6, y + 1.58, v + s * 2.76, 0.43, 3.24, 4.76, "#e7d6c5");
     if (c.high) {
       for (let j = -4; j <= 4; j++) {
         if (j) c.box(u - 0.825, y + 1.57, v + j * 1.12, 0.034, 3.21, 0.023, "#cbb69f");
@@ -264,7 +268,7 @@ function nameWall(c: Campus) {
   plinth(c, 0, 0, 8.3, 0.67, 1.87, "#623f34");
   c.solid(0, 0, 8.4, 0.74, 1.93);
   c.box(0, 1.919, 0, 8.47, 0.11, 0.8, "#875747");
-  c.box(0, 0.21, 0.21, 8.58, 0.3, 0.62, joint);
+  c.support(0, 0.21, 0.21, 8.58, 0.3, 0.62, joint);
   c.sign("厦 大 幼 儿 园", 0, 1.316, 0.35, 7.49, 0.995, "#00000000", "#f3cd7f");
   c.sign("Kindergarten of Xiamen University", 0, 0.66, 0.351, 7.48, 0.39, "#00000000", "#ebc483");
   c.base = undefined;

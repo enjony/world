@@ -91,7 +91,7 @@ export function desktop(
     const resized = !projection.equals(camera.projectionMatrix);
     if (resized) {
       projection.copy(camera.projectionMatrix);
-      csm.maxFar = camera.near > 10 ? 1550 : 430;
+      csm.maxFar = camera.near > 20 ? 2280 : camera.near > 10 ? 1550 : 430;
       csm.updateFrustums();
     }
     csm.lightDirection.copy(sunVector).negate();

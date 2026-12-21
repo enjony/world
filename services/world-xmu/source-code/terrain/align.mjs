@@ -1,6 +1,7 @@
 // The static Blender viewer preserves the original survey. Bake vertical offsets
 // for the game only, one level per building, in the verified GLB node order.
 import { terrainHeight as original } from "../blender/master-relief.ts";
+import { foundations } from "./foundations.mjs";
 import { resolve } from "node:path";
 import { terrainHeight, lakeLevel, tunnelFloor } from "../frontend-web-ux/src/pages/home/relief.ts";
 import { map, span } from "../frontend-web-ux/src/pages/home/geography.ts";
@@ -8,11 +9,13 @@ import { gates } from "../frontend-web-ux/src/pages/home/gates.ts";
 import * as plan from "../frontend-web-ux/src/pages/home/east-plan.ts";
 import east from "../../data/survey/east-neighbors/footprints.json";
 import haiyun from "../../data/survey/haiyun-neighbors/footprints.json";
+import roofSurvey from "../../data/survey/xmu-map/roofs.json";
 import manifest from "../../models/manifest.json";
 
 const groups = await Bun.file(process.argv[2]).json();
 const levels = new Map();
 const offsets = new Map();
+const origins = new Map();
 for (const [label, source, target] of [
   ["海韵学生住宿", plan.masterResidences, plan.residencePlan],
   ["海韵北区教工住宿", plan.masterStaff, plan.staffPlan],
@@ -24,7 +27,8 @@ for (const [label, source, target] of [
 }
 function lot(name, x, z) {
   const [dx, dz] = offsets.get(name) ?? [0, 0];
-  levels.set(name, terrainHeight(x, z) - original(x - dx, z - dz));
+  origins.set(name, original(x - dx, z - dz));
+  levels.set(name, terrainHeight(x, z) - origins.get(name));
 }
 for (const [id, , poly] of map.buildings) {
   const { x, z } = span(poly);
@@ -75,8 +79,33 @@ for (const [
 
 // Courtyard plants and hardscape are regenerated from the current ground.
 // Match the surveyed local centres, including lots on the old hillside.
+const roofIds = new Set(Object.values(roofSurvey).flat());
+const roofLots = new Map(
+  map.buildings
+    .filter(([id]) => roofIds.has(id))
+    .map(([id, h, poly]) => {
+      const { x, z } = span(poly);
+      // Heights in the master include the hillside under the original lot.
+      return ["OSM " + id, { h: h + original(x, z), count: 0 }];
+    }),
+);
+if (roofLots.size !== roofIds.size) throw Error("Unknown roof lot");
 let aprons = 0;
-function offset(name, x, z) {
+function offset(name, x, z, localHeight) {
+  // The slab and 30 mortar joints between Song’en and the water now
+  // follow the measured grade in furong-walks. Retain the tower steps.
+  if (name === "OSM 156122776" && localHeight < 0.03) {
+    const u = (x + 757) * Math.cos(1.16) - (z + 337) * Math.sin(1.16);
+    const v = (x + 757) * Math.sin(1.16) + (z + 337) * Math.cos(1.16);
+    if (v >= 49.7 && v <= 69.4 && Math.abs(u) < 33.4) return null;
+  }
+  // These lots used the standard hip plus twelve trim pieces. Preserve
+  // every facade fitting and the exact shape of the footprint below.
+  const roof = roofLots.get(name);
+  if (roof && localHeight > roof.h + 0.02) {
+    roof.count++;
+    return null;
+  }
   const staff = name.startsWith("海韵北区教工住宿 · ");
   if (staff || name.startsWith("海韵学生住宿 · ")) {
     const [a, b, angle, w, d] = (staff ? plan.staffPlan : plan.residencePlan)[
@@ -116,7 +145,7 @@ function offset(name, x, z) {
 const translations = {};
 const shifts = groups.map((group, index) => {
   const runs = [];
-  for (const [j, [name, [x, , z]]] of group.entries()) {
+  for (const [j, [name, [x, y, z]]] of group.entries()) {
     const move = offsets.get(name);
     if (move) {
       const steps = (translations[index] ??= []);
@@ -125,7 +154,7 @@ const shifts = groups.map((group, index) => {
         steps[steps.length - 3]++;
       else steps.push(j, 1, dx, dz);
     }
-    const dy = offset(name, x + (move?.[0] ?? 0), z + (move?.[1] ?? 0));
+    const dy = offset(name, x + (move?.[0] ?? 0), z + (move?.[1] ?? 0), y);
     if (dy !== null && !Number.isFinite(dy)) throw Error(name);
     const mm = dy === null ? null : Math.round(dy * 1000);
     if (runs.length && runs.at(-1) === mm) runs[runs.length - 2]++;
@@ -133,12 +162,21 @@ const shifts = groups.map((group, index) => {
   }
   return runs;
 });
+for (const [name, roof] of roofLots)
+  if (roof.count !== 13) throw Error("Unexpected roof detail " + name);
 console.log("Terrain aprons", aprons);
 const count = groups.reduce((n, b) => n + b.length, 0);
 if (shifts.length !== manifest.drawGroups || count !== manifest.instances)
   throw Error("Batch mismatch");
+const bases = await foundations(
+  resolve(import.meta.dir, "../..", manifest.glb),
+  groups,
+  shifts,
+  offsets,
+  origins,
+);
 await Bun.write(
   resolve(import.meta.dir, "../../data/survey/terrain/buildings.json"),
-  JSON.stringify({ glb: manifest.glbSHA256, shifts, translations }) + "\n",
+  JSON.stringify({ glb: manifest.glbSHA256, shifts, translations, bases }) + "\n",
 );
 console.log("Registered", count, shifts.length, shifts.flat().length / 2);

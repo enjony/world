@@ -1,3 +1,4 @@
+import { footingLevel } from "./foundation";
 import { terrainHeight } from "./relief";
 import { masonry } from "./atmosphere";
 import { flowers, canopy, foliageMaterial, leaf, fineLeaf, leafMaterial } from "./plants";
@@ -94,6 +95,30 @@ export class Campus {
   ) {
     this.add(cube, x, y, z, w, h, d, c, ry, rz, rx);
   }
+  // Only use this for floor-bearing masonry, steps and posts. Balconies,
+  // lintels and bridge decks keep their designed clearance via box/add.
+  support(
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    color: string,
+    yaw = 0,
+    shape: typeof cube | typeof disk = cube,
+  ) {
+    if (this.scene.userData.recordLot) {
+      this.add(shape, x, y, z, w, h, d, color, yaw);
+      return;
+    }
+    const p = this.project(x, z);
+    const base = this.base ?? terrainHeight(p.x, p.z);
+    const diameter = shape === cube ? 1 : 2;
+    const bottom = footingLevel(p.x, p.z, w * diameter, d * diameter, this.axis + yaw);
+    const extra = Math.max(0, base + y - h / 2 - bottom);
+    this.add(shape, x, y - extra / 2, z, w, h + extra, d, color, yaw);
+  }
   solid(x: number, z: number, w: number, d: number, height = 5) {
     if (this.axis === 0) this.game.obstacles.push({ ...this.project(x, z), w, d, height });
     else {
@@ -167,6 +192,7 @@ export class Campus {
     mesh.rotation.y = angle + this.axis;
     this.scene.add(mesh);
   }
+  clearPlanting?: (x: number, z: number) => boolean;
   tree(x: number, z: number, palm = false, scale = 1) {
     const lot = this.lot;
     const base = this.base;
@@ -175,8 +201,15 @@ export class Campus {
     this.lot = "";
     const s = scale * (0.85 + this.rnd() * 0.38),
       h = (palm ? 6 : 3.3) * s;
+    if (this.clearPlanting?.(root.x, root.z)) {
+      // Preserve the planting sequence for unrelated districts.
+      if (palm) for (let k = 0; k < 12; k++) this.rnd();
+      this.base = base;
+      this.lot = lot;
+      return;
+    }
     this.solid(x, z, 0.43 * s, 0.43 * s, h);
-    this.add(post, x, h / 2, z, 0.22 * s, h, 0.22 * s, "#594339");
+    this.support(x, h / 2, z, 0.22 * s, h, 0.22 * s, "#594339", 0, post);
     if (palm) {
       this.fronds(x, z, s, h);
     } else {

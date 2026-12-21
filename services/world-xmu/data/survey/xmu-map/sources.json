@@ -1,0 +1,29 @@
+{
+  "campus": "思明校区",
+  "campusId": 377507,
+  "retrievedUTC": "2026-12-21",
+  "origin": "https://map.xmu.edu.cn/",
+  "localDirectory": "not-code/runtime/xmu-map/siming-20261221",
+  "inventorySHA256": "a4e2ca019773fd1c372ebffeb64bee137a7fc1aae4a82a194c832bb341512b3e",
+  "totals": {
+    "boundaryRings": 285,
+    "buildingsOrAreas": 284,
+    "scenic": 4,
+    "facilities": 60,
+    "academicReferences": 31,
+    "anniversaryServices": 8,
+    "anniversarySites": 32,
+    "outdoorRoutes": 4,
+    "listed3DModels": 0,
+    "buildingsWithFloorPlans": 1,
+    "floorPlans": 20,
+    "visibleTiles": 291,
+    "websiteFiles": 33,
+    "originalImages": 49,
+    "photoVariants": 196
+  },
+  "boundaryShape": "XY",
+  "routeShape": "XY",
+  "hasRoadElevations": false,
+  "coverage": "Public Siming catalog, linked gallery variants, observed 16–19 map views and example outdoor directions. Not a complete map server export."
+}

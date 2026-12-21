@@ -38,7 +38,13 @@ function Menu() {
         <TravelMap />
         <div>
           <div className="mapHeading">
-            <p>点击地标名称导航</p>
+            <button id="birdOpen" title="在三维地图里查找楼宇和景点">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10" cy="10" r="6.8" />
+                <path d="m15 15 6 6" />
+              </svg>
+              鸟瞰 · 查楼
+            </button>
             <button id="parked">回到车旁</button>
           </div>
           <ol id="places"></ol>
@@ -55,9 +61,6 @@ function Menu() {
         <a href="/campus?mode=sandbox" target="_blank" rel="noopener">
           校园沙盘 ↗
         </a>
-        <span>观光电车</span>
-        <button id="baichengRail">白城沙滩站</button>
-        <button id="yanwuRail">演武海岸站</button>
       </section>
       <MapCredit />
       <div className="saveInfo">

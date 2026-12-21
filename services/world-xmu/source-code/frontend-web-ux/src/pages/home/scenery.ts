@@ -1,3 +1,7 @@
+import { baichengPortals } from "./baicheng-portals";
+import { baichengRamp, baichengApproaches, openRampRail } from "./baicheng-ramps";
+import { CoastalAsphalt, roadFinish } from "./road-surfaces";
+import { athleticGrounds, onCourt } from "./athletic-grounds";
 import { street } from "./opening";
 import { kindergarten } from "./kindergarten";
 import { buildStairs } from "./hillside-steps";
@@ -32,12 +36,14 @@ import { map, span, distanceToSegment, type Outline } from "./geography";
 import type { Game } from "./game";
 import { groundSections, segments } from "./terrain";
 
-function bridge(c: Campus, w: number, points: Outline, deck: number) {
+function bridge(c: Campus, w: number, points: Outline, deck: number, id: number) {
   c.base = 0;
   segments(points, (x, z, len, a) => {
     c.place(x, z, a);
     c.box(0, deck, 0, len + 2, 1.36, w, "#bbbdb6");
-    for (const s of [-1, 1]) c.box(0, deck + 0.83, s * w * 0.5, len + 1, 0.51, 0.31, "#ece3d4");
+    for (const s of [-1, 1])
+      if (!openRampRail(id, s, x))
+        c.box(0, deck + 0.83, s * w * 0.5, len + 1, 0.51, 0.31, "#ece3d4");
     for (let i = 0; i < len; i += 35) {
       const support = c.project(i - len / 2, 0);
       if (Math.abs(support.x + 283) < 18) continue;
@@ -177,7 +183,13 @@ export function buildWorld(scene: T.Scene, game: Game, high = false) {
 }
 export function* worldSections(scene: T.Scene, game: Game, high: boolean) {
   const c = new Campus(scene, game, high);
+  if (!scene.userData.recordLot) c.clearPlanting = onCourt;
   yield* groundSections(scene, game, high);
+  const asphalt =
+    scene.userData.recordLot || typeof HTMLCanvasElement === "undefined"
+      ? undefined
+      : new CoastalAsphalt();
+  if (asphalt) roadFinish(scene, high);
   buildings(c);
   yield;
   sportsHalls(c);
@@ -199,8 +211,16 @@ export function* worldSections(scene: T.Scene, game: Game, high: boolean) {
             z + 12 * Math.max(0, Math.min(1, (x + 350) / 38, (-248 - x) / 24)),
           ])
         : path;
-      bridge(c, w, deck, id === 300926349 ? 11.2 : 14.2);
+      const deckY = id === 300926349 ? 11.2 : 14.2;
+      if (asphalt && baichengRamp(id)) continue;
+      bridge(c, w, deck, deckY, asphalt ? id : 0);
+      asphalt?.add(id, w, deck, deckY);
     } else if (!graded.has(id) && id !== 151338217) street(c, id, w, path);
+  asphalt?.finish(scene);
+  if (asphalt) {
+    baichengApproaches(scene);
+    baichengPortals(scene);
+  }
   for (const [id, p] of map.fields) if (id === 1485932619 || id === 1485989280) track(c, p);
   promenade(c);
   yield;
@@ -230,6 +250,8 @@ export function* worldSections(scene: T.Scene, game: Game, high: boolean) {
   panorama(c);
   yield;
   if (!scene.userData.recordLot) {
+    athleticGrounds(c);
+    yield;
     buildPostcardDetails(c);
     yield;
     buildCollegeDetails(c);

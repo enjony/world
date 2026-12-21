@@ -129,7 +129,7 @@ function forest(c: Campus) {
     const h = 4.5 + c.rnd() * 7,
       a = c.rnd() * 6;
     // Draw height and orientation before pruning so moving the dock does not reseed distant trees.
-    if (nearBoatYard(x, z, 6.8)) continue;
+    if (nearBoatYard(x, z, 6.8) || c.clearPlanting?.(x, z)) continue;
     const tint = ["#49703e", "#5b773b", "#668849", "#375736", "#7f9249"][i % 5]!;
     c.base = terrainHeight(x, z);
     c.add(post, x, h * 0.41, z, 0.236, h * 0.97, 0.28, "#534836");
@@ -165,7 +165,7 @@ export function valley(c: Campus) {
       continue;
     if (road(152570609).some(([a, b]) => Math.hypot(x - a, z - b) < 4.8)) continue;
     const h = 2 + c.rnd() * 6;
-    if (nearBoatYard(x, z, 6.8)) continue;
+    if (nearBoatYard(x, z, 6.8) || c.clearPlanting?.(x, z)) continue;
     c.base = terrainHeight(x, z);
     c.add(post, x, h * 0.44, z, 0.15, h, 0.18, "#493a28");
     for (let j = 0; j < 3; j++)
@@ -202,6 +202,8 @@ export function valley(c: Campus) {
           )
             continue;
           c.tree(dx, s * 6.5, false, 1.43);
+          const hedge = c.project(dx + 2, s * 5.74);
+          if (c.clearPlanting?.(hedge.x, hedge.z)) continue;
           for (const r of [0, 1.57, 2.4]) {
             c.add(canopy, dx + 2, 0.45, s * 5.74, 4.16, 1.82, 1, "#69814c", r);
             c.add(flowers, dx + 2, 0.79, s * 5.69, 2.73, 1.33, 1, "#dd6474", r + 0.2);

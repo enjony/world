@@ -306,9 +306,9 @@ function portalSkin(c: Campus, west: boolean) {
 function portal(c: Campus, x: number, z: number, a: number, name: string) {
   c.place(x, z, a);
   for (const s of [-1, 1]) {
-    c.box(s * 5.28, 2.69, 0, 2.43, 5.7, 2.83, "#aba091");
-    c.box(s * 5.26, 0.52, 0.12, 2.76, 1.04, 3.02, "#786e64");
-    c.box(s * 4.16, 1.63, 0.13, 0.27, 3.26, 3, "#ebdeca");
+    c.support(s * 5.28, 2.69, 0, 2.43, 5.7, 2.83, "#aba091");
+    c.support(s * 5.26, 0.52, 0.12, 2.76, 1.04, 3.02, "#786e64");
+    c.support(s * 4.16, 1.63, 0.13, 0.27, 3.26, 3, "#ebdeca");
     c.solid(s * 5.28, 0, 2.43, 2.83, 5.6);
   }
   for (let j = -9; j <= 9; j++) {
@@ -389,7 +389,7 @@ export function passages(c: Campus) {
 
 // The newer OSM footprint 560033609 straddles the west portal. Its slab
 // sits above the bore, leaving the pedestrian passage unobstructed below.
-function portalBuilding(c: Campus) {
+export function portalBuilding(c: Campus) {
   c.lot = "芙蓉隧道西口上盖 · 560033609";
   c.base = tunnelFloor + 6.55;
   c.place(-189.15, -121.95, 0.195);
@@ -408,7 +408,15 @@ function portalBuilding(c: Campus) {
     c.box(0, 7.72, side * 6.53, 14.93, 0.62, 0.22, "#f4f0df");
     c.box(side * 7.39, 7.72, 0, 0.23, 0.62, 13.34, "#f4f0df");
   }
+  c.lot = "";
+  if (!c.scene.userData.recordLot) {
+    // The northern return projects over the exposed cut. Carry that
+    // edge to the hillside, with the nearest corner outside the bore.
+    // A high soffit meets the vault above the cycleway.
+    c.box(0, -3.35, -3.875, 14.92, 6.74, 5.5, "#a4937f");
+    c.box(0, -0.615, 2.75, 14.92, 1.27, 7.75, "#b2a28d");
+    c.solid(0, -3.875, 14.92, 5.5, 13.79);
+  }
   c.place();
   c.base = undefined;
-  c.lot = "";
 }

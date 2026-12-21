@@ -46,8 +46,8 @@ function nangying(c: Campus) {
       }
       for (const d of [-1, 1]) shutter(c, s * 21.67 + d * 1.48, y, 2.169, 1.66, 2.31, j === 2);
     }
-    c.box(s * 4.19, 6.15, 2.65, 0.43, 12.31, 0.48, trim);
-    c.box(s * 2.31, 2.11, 2.75, 0.43, 4.22, 0.76, stone);
+    c.support(s * 4.19, 6.15, 2.65, 0.43, 12.31, 0.48, trim);
+    c.support(s * 2.31, 2.11, 2.75, 0.43, 4.22, 0.76, stone);
   }
   for (let j = 0; j < 2; j++)
     for (let k = -1; k <= 1; k++) windowBay(c, k * 2.51, 6.52 + j * 3.78, 2.73, 1.34, 2.38, steel);
@@ -85,9 +85,9 @@ function yixuan(c: Campus) {
         arcade(c, x + k * 3.15, y, 3.81, 2.38, 3.22, stone, true, 0.82);
         c.box(x + k * 3.15, y - 0.12, 3.6, 2.59, 0.182, 0.49, trim);
       }
-    c.box(s * 20.14, 6.66, 3.27, 0.5, 13.32, 0.47, trim);
+    c.support(s * 20.14, 6.66, 3.27, 0.5, 13.32, 0.47, trim);
   }
-  c.box(0, 2.23, 2, 9.92, 4.45, 1.7, wall);
+  c.support(0, 2.23, 2, 9.92, 4.45, 1.7, wall);
   c.solid(0, 1.98, 9.93, 1.77, 4.45);
   for (const s of [-1, 1]) doors(c, s * 1.97, 0.6, 2.96, 3.43, 2.93);
   c.rooftop = true;
@@ -200,13 +200,13 @@ const keystone = new CylinderGeometry(1, 0.62, 1, 4).rotateY(Math.PI / 4);
 
 function materials(c: Campus) {
   placeCollege(c, collegeFrames.shengnuo);
-  c.box(0, 5.87, 0.64, 14.82, 11.73, 1.39, wall);
+  c.support(0, 5.87, 0.64, 14.82, 11.73, 1.39, wall);
   c.solid(0, 0.67, 14.8, 1.43, 11.73);
   for (const s of [-1, 1]) {
     for (let j = 0; j < 2; j++) windowBay(c, s * 3.31, 6.84 + j * 3.42, 1.41, 5.42, 2.41, steel);
     doors(c, s * 1.32, 0.6, 1.53, 2.35, 2.92);
-    c.box(s * 3.97, 2.39, 1.78, 1.78, 4.78, 0.99, stone);
-    c.box(s * 4.67, 1.83, 2.42, 0.71, 3.66, 2.15, wall);
+    c.support(s * 3.97, 2.39, 1.78, 1.78, 4.78, 0.99, stone);
+    c.support(s * 4.67, 1.83, 2.42, 0.71, 3.66, 2.15, wall);
     c.solid(s * 4.67, 2.49, 0.71, 2.18, 4.76);
   }
   c.rooftop = true;
@@ -217,7 +217,7 @@ function materials(c: Campus) {
   c.add(keystone, 0, 4.46, 3.96, 0.38, 0.59, 0.21, trim);
   for (const side of [-1, 1]) {
     const u = side * 5.47;
-    c.box(u, 2.56, 2.71, 1.51, 4.72, 2.38, wall);
+    c.support(u, 2.56, 2.71, 1.51, 4.72, 2.38, wall);
     plinth(c, u, 2.82, 1.64, 2.5, 0.99, "#b9ac9a");
     c.solid(u, 2.74, 1.51, 2.38, 4.9);
     c.box(u, 1.04, 2.82, 1.82, 0.18, 2.6, trim);
@@ -247,9 +247,9 @@ function taiwan(c: Campus) {
   for (let j = 0; j < 2; j++)
     for (const s of [-1, 1]) windowBay(c, s * 1.71, 6.38 + 3.78 * j, 1.44, 2.69, 2.11, steel);
   for (const s of [-1, 1]) {
-    c.box(s * 4.03, 2.12, 3.16, 0.51, 4.23, 0.61, brick);
+    c.support(s * 4.03, 2.12, 3.16, 0.51, 4.23, 0.61, brick);
     c.solid(s * 4.03, 3.16, 0.51, 0.61, 4.21);
-    c.box(s * 4.03, 0.8, 3.16, 0.75, 1.6, 0.76, stone);
+    c.support(s * 4.03, 0.8, 3.16, 0.75, 1.6, 0.76, stone);
   }
   doors(c, 0, 0.45, 1.42, 3.62, 3.19, true);
   c.box(0, 3.91, 1.64, 5.43, 0.64, 0.27, "#69402b");

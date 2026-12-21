@@ -116,12 +116,8 @@ export function plinth(
   top: number,
   color: string,
 ) {
-  let bottom = Math.min(0, top);
-  for (const a of [-0.5, 0, 0.5])
-    for (const b of [-0.5, 0, 0.5])
-      bottom = Math.min(bottom, ground(c, x + a * w, z + b * d) - c.base!);
-  bottom -= 0.18;
-  c.box(x, (top + bottom) / 2, z, w, top - bottom, d, color);
+  const bottom = Math.min(0, top) - 0.18;
+  c.support(x, (top + bottom) / 2, z, w, top - bottom, d, color);
 }
 
 // Paving follows the walking mesh even on the steep path below Huang Yihong.

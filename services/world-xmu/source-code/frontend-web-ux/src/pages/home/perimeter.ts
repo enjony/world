@@ -129,11 +129,11 @@ export function perimeter(c: Campus) {
       c.base = high;
       c.solid(mid, 0, width + 0.045, 0.43, 2.34);
       const foot = low - high - 0.32;
-      c.box(mid, (foot + 0.66) * 0.5, 0, width + 0.028, 0.66 - foot, 0.38, stone);
+      c.support(mid, (foot + 0.66) * 0.5, 0, width + 0.028, 0.66 - foot, 0.38, stone);
       c.box(mid, 0.69, 0, width + 0.036, 0.114, 0.46, coping);
       c.add(rails, mid, 1.41, 0, width, 1, 1, "#344343");
       for (const u of first ? [a, b] : [b]) {
-        c.box(u, (foot + 2.17) * 0.5, 0, 0.425, 2.17 - foot, 0.46, stone);
+        c.support(u, (foot + 2.17) * 0.5, 0, 0.425, 2.17 - foot, 0.46, stone);
         c.box(u, 2.23, 0, 0.524, 0.15, 0.565, coping);
         c.box(u, 2.34, 0, 0.41, 0.083, 0.445, coping);
       }
@@ -149,7 +149,7 @@ export function perimeter(c: Campus) {
       const u = s * (g.width / 2 - 0.39);
       const p = c.project(u, 0);
       c.base = terrainHeight(p.x, p.z);
-      c.box(u, 0.64, 0, 0.39, 1.28, 0.52, "#374649");
+      c.support(u, 0.64, 0, 0.39, 1.28, 0.52, "#374649");
       c.box(u, 1.09, 0, 0.41, 0.125, 0.53, "#e7c365");
       c.solid(u, 0, 0.45, 0.54, 1.34);
       if (g.width >= 7)

@@ -1,3 +1,4 @@
+import type { Game, Point } from "./game";
 import { guideEntries, sceneGuide } from "./scene-guide";
 import { framing } from "./framing";
 import { gates, gatePoint, type Gate } from "./gates";
@@ -143,7 +144,13 @@ function gateCameras(gate: Gate): Shot[] {
   return [shot(0, width * 0.74, 1.75, 52), side, shot(width * aerial, width, width * 1.12, 56)];
 }
 
-export function viewpoints(camera: T.PerspectiveCamera, sun: T.DirectionalLight, scene: T.Scene) {
+export function viewpoints(
+  camera: T.PerspectiveCamera,
+  sun: T.DirectionalLight,
+  scene: T.Scene,
+  game: Game,
+  followPoint: (p: Point & { name: string }, walked: boolean) => void,
+) {
   let index = -1;
   const bar = el("viewfinder");
   const frame = framing(camera, bar);
@@ -270,7 +277,9 @@ export function viewpoints(camera: T.PerspectiveCamera, sun: T.DirectionalLight,
   }
   el("backView").onclick = () => select(index - 1);
   el("nextView").onclick = () => select(index + 1);
+  let bird: ReturnType<typeof import("./bird-view").birdView> | undefined;
   const close = () => {
+    if (bird?.active()) bird.hide();
     index = -1;
     frame.reset();
     place.value = "";
@@ -283,6 +292,32 @@ export function viewpoints(camera: T.PerspectiveCamera, sun: T.DirectionalLight,
     camera.updateProjectionMatrix();
   };
   el("endView").onclick = close;
+  const birdButton = el("birdOpen") as HTMLButtonElement;
+  let visit = 0;
+  menu.addEventListener("close", () => visit++);
+  async function flyOver(site?: string) {
+    const now = visit;
+    birdButton.disabled = true;
+    try {
+      const { birdView } = await import("./bird-view");
+      if (visit !== now || (!menu.open && site === undefined)) return;
+      bird ??= birdView(camera, sun, scene, game, sunlight, close, followPoint);
+      menu.close();
+      el("hud").hidden = true;
+      bar.hidden = false;
+      bar.dataset.bird = "true";
+      frame.reset();
+      changeLight(0);
+      bird.open(site);
+    } catch (e) {
+      console.warn(e);
+      el("mapHint").textContent = "鸟瞰地图载入失败，请重试";
+    } finally {
+      birdButton.disabled = false;
+    }
+  }
+  birdButton.onclick = () => void flyOver();
+  if (requested === "思明鸟瞰") void flyOver(search.get("site") ?? "");
   window.addEventListener(
     "keydown",
     (e) => {
@@ -304,6 +339,10 @@ export function viewpoints(camera: T.PerspectiveCamera, sun: T.DirectionalLight,
     true,
   );
   function update() {
+    if (bird?.active()) {
+      bird.update();
+      return true;
+    }
     if (index < 0) return false;
     const shot = library[place.value]?.[index];
     if (shot) {

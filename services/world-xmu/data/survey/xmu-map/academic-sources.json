@@ -1,0 +1,345 @@
+[
+  {
+    "id": "history",
+    "name": "历史与文化遗产学院",
+    "site": "南光楼",
+    "evidence": "https://history.xmu.edu.cn/info/1501/30522.htm",
+    "faculty": [
+      "https://www.xmu.edu.cn/xbyx/rwyysxb.htm"
+    ],
+    "officialName": "历史与文化遗产学院",
+    "locationScope": "校方资料所列取景建筑"
+  },
+  {
+    "id": "chinese",
+    "name": "中国语言文学系",
+    "site": "南光楼",
+    "evidence": "https://chinese.xmu.edu.cn/info/1661/39442.htm",
+    "faculty": [
+      "https://www.xmu.edu.cn/xbyx/rwyysxb.htm"
+    ],
+    "officialName": "中国语言文学系",
+    "locationScope": "校方资料所列取景建筑"
+  },
+  {
+    "id": "phi",
+    "name": "哲学系",
+    "site": "联兴楼、南光楼",
+    "evidence": "https://phi.xmu.edu.cn/",
+    "faculty": [
+      "https://www.xmu.edu.cn/xbyx/rwyysxb.htm"
+    ],
+    "officialName": "哲学系",
+    "locationScope": "校方资料所列取景建筑"
+  },
+  {
+    "id": "guoguan",
+    "name": "国际关系学院／南洋研究院",
+    "site": "南安楼",
+    "evidence": "https://guoguan.xmu.edu.cn/info/1078/57465.htm",
+    "faculty": [
+      "https://www.xmu.edu.cn/xbyx/shkxxb.htm"
+    ],
+    "officialName": "国际关系学院/南洋研究院",
+    "locationScope": "校方资料所列取景建筑"
+  },
+  {
+    "id": "spa",
+    "name": "公共事务学院",
+    "site": "成智楼",
+    "evidence": "https://spa.xmu.edu.cn/xygk1/xyjj.htm",
+    "faculty": [
+      "https://www.xmu.edu.cn/xbyx/shkxxb.htm"
+    ],
+    "officialName": "公共事务学院",
+    "locationScope": "校方资料所列取景建筑"
+  },
+  {
+    "id": "comm",
+    "name": "新闻传播学院",
+    "site": "新闻楼",
+    "evidence": "https://comm.xmu.edu.cn/",
+    "faculty": [
+      "https://www.xmu.edu.cn/xbyx/rwyysxb.htm"
+    ],
+    "officialName": "新闻传播学院",
+    "locationScope": "校方资料所列取景建筑"
+  },
+  {
+    "id": "cflc",
+    "name": "外文学院",
+    "site": "德贞楼（南光三）",
+    "evidence": "https://cflc.xmu.edu.cn/info/1231/8885.htm",
+    "faculty": [
+      "https://www.xmu.edu.cn/xbyx/rwyysxb.htm"
+    ],
+    "officialName": "外文学院",
+    "locationScope": "校方资料所列取景建筑"
+  },
+  {
+    "id": "marx",
+    "name": "马克思主义学院",
+    "site": "囊萤楼",
+    "evidence": "https://marx.xmu.edu.cn/xygk/zzjg.htm",
+    "faculty": [
+      "https://www.xmu.edu.cn/xbyx/shkxxb.htm"
+    ],
+    "officialName": "马克思主义学院",
+    "locationScope": "校方资料所列取景建筑"
+  },
+  {
+    "id": "soe",
+    "name": "经济学院",
+    "site": "经济楼",
+    "evidence": "https://soe.xmu.edu.cn/info/6411/1064995.htm",
+    "faculty": [
+      "https://www.xmu.edu.cn/xbyx/shkxxb.htm"
+    ],
+    "officialName": "经济学院",
+    "locationScope": "校方资料所列取景建筑"
+  },
+  {
+    "id": "chem",
+    "name": "化学化工学院",
+    "site": "卢嘉锡楼与化学楼群",
+    "evidence": "https://chem.xmu.edu.cn/",
+    "faculty": [
+      "https://www.xmu.edu.cn/xbyx/gcjsxb.htm",
+      "https://www.xmu.edu.cn/xbyx/zrkxxb.htm"
+    ],
+    "officialName": "化学化工学院",
+    "locationScope": "校方资料所列取景建筑"
+  },
+  {
+    "id": "sbd",
+    "name": "智能制造学院",
+    "site": "亦玄馆",
+    "evidence": "https://sbd.xmu.edu.cn/dwgk/lxwm.htm",
+    "faculty": [
+      "https://www.xmu.edu.cn/xbyx/gcjsxb.htm"
+    ],
+    "officialName": "智能制造学院（萨本栋微米纳米科学技术研究院）",
+    "locationScope": "校方资料所列取景建筑"
+  },
+  {
+    "id": "cm",
+    "name": "材料学院",
+    "site": "圣诺楼、凌峰楼",
+    "evidence": "https://cm.xmu.edu.cn/",
+    "faculty": [
+      "https://www.xmu.edu.cn/xbyx/gcjsxb.htm"
+    ],
+    "officialName": "材料学院",
+    "locationScope": "校方资料所列取景建筑"
+  },
+  {
+    "id": "sm",
+    "name": "管理学院",
+    "site": "保欣丽英楼（嘉庚一）",
+    "evidence": "https://sm.xmu.edu.cn/xygk/lxwm.htm",
+    "faculty": [
+      "https://www.xmu.edu.cn/xbyx/shkxxb.htm"
+    ],
+    "officialName": "管理学院",
+    "locationScope": "校方资料所列取景建筑"
+  },
+  {
+    "id": "cfee",
+    "name": "卓越工程师学院",
+    "site": "钟铭选楼（教学活动点）",
+    "evidence": "https://cfee.xmu.edu.cn/info/1151/2455.htm",
+    "faculty": [
+      "https://www.xmu.edu.cn/xbyx/gcjsxb.htm"
+    ],
+    "officialName": "卓越工程师学院",
+    "locationScope": "教学活动点"
+  },
+  {
+    "id": "archt",
+    "name": "建筑与土木工程学院",
+    "site": "曾呈奎楼",
+    "evidence": "https://archt.xmu.edu.cn/xygk/lxfs.htm",
+    "faculty": [
+      "https://www.xmu.edu.cn/xbyx/gcjsxb.htm"
+    ],
+    "officialName": "建筑与土木工程学院",
+    "locationScope": "校方资料所列取景建筑"
+  },
+  {
+    "id": "law",
+    "name": "法学院",
+    "site": "法学院大楼",
+    "evidence": "https://law.xmu.edu.cn/shpxyfw/lxwm.htm",
+    "faculty": [
+      "https://www.xmu.edu.cn/xbyx/shkxxb.htm"
+    ],
+    "officialName": "法学院",
+    "locationScope": "校方资料所列取景建筑"
+  },
+  {
+    "id": "art",
+    "name": "艺术学院",
+    "site": "艺术学院楼群",
+    "evidence": "https://art.xmu.edu.cn/xygk1/xyjj.htm",
+    "faculty": [
+      "https://www.xmu.edu.cn/xbyx/rwyysxb.htm"
+    ],
+    "officialName": "艺术学院",
+    "locationScope": "校方资料所列取景建筑"
+  },
+  {
+    "id": "ssa",
+    "name": "社会与人类学院",
+    "site": "海韵园行政楼 A 栋",
+    "evidence": "https://ssa.xmu.edu.cn/xygkl/xyjg/xybgs.htm",
+    "faculty": [
+      "https://www.xmu.edu.cn/xbyx/shkxxb.htm"
+    ],
+    "officialName": "社会与人类学院",
+    "locationScope": "校方资料所列取景建筑"
+  },
+  {
+    "id": "math",
+    "name": "数学科学学院",
+    "site": "海韵园行政楼 B、C 栋",
+    "evidence": "https://math.xmu.edu.cn/xygk/jgsz.htm",
+    "faculty": [
+      "https://www.xmu.edu.cn/xbyx/zrkxxb.htm"
+    ],
+    "officialName": "数学科学学院",
+    "locationScope": "校方资料所列取景建筑"
+  },
+  {
+    "id": "film",
+    "name": "电影学院",
+    "site": "海韵园行政楼 C 栋",
+    "evidence": "https://film.xmu.edu.cn/xygk/xybgs.htm",
+    "faculty": [
+      "https://www.xmu.edu.cn/xbyx/rwyysxb.htm"
+    ],
+    "officialName": "电影学院",
+    "locationScope": "校方资料所列取景建筑"
+  },
+  {
+    "id": "cpst",
+    "name": "物理科学与技术学院",
+    "site": "海韵园物理大楼",
+    "evidence": "https://cpst.xmu.edu.cn/xygk/lxwm.htm",
+    "faculty": [
+      "https://www.xmu.edu.cn/xbyx/gcjsxb.htm",
+      "https://www.xmu.edu.cn/xbyx/zrkxxb.htm"
+    ],
+    "officialName": "物理科学与技术学院",
+    "locationScope": "校方资料所列取景建筑"
+  },
+  {
+    "id": "ai",
+    "name": "人工智能学院",
+    "site": "科研一号楼",
+    "evidence": "https://ai.xmu.edu.cn/info/1731/7125.htm",
+    "faculty": [
+      "https://www.xmu.edu.cn/xbyx/gcjsxb.htm"
+    ],
+    "officialName": "人工智能学院",
+    "locationScope": "招生联络点"
+  },
+  {
+    "id": "nec",
+    "name": "继续教育学院",
+    "site": "海韵园教学区",
+    "evidence": "https://nec.xmu.edu.cn/gywm/lxwm.htm",
+    "faculty": [
+      "https://www.xmu.edu.cn/xbyx/shkxxb.htm"
+    ],
+    "officialName": "继续教育学院",
+    "locationScope": "园区"
+  },
+  {
+    "id": "tyjxb",
+    "name": "体育教学部",
+    "site": "王清明游泳馆",
+    "evidence": "https://tyjxb.xmu.edu.cn/bmgk/lxwm.htm",
+    "faculty": [
+      "https://www.xmu.edu.cn/xbyx/shkxxb.htm"
+    ],
+    "officialName": "体育教学部",
+    "locationScope": "校方资料所列取景建筑"
+  },
+  {
+    "id": "ihe",
+    "name": "教育研究院",
+    "site": "黄宜弘楼",
+    "evidence": "https://ihe.xmu.edu.cn/gywm/zzjg.htm",
+    "faculty": [
+      "https://www.xmu.edu.cn/xbyx/shkxxb.htm"
+    ],
+    "officialName": "教育研究院",
+    "locationScope": "校方资料所列取景建筑"
+  },
+  {
+    "id": "gifts",
+    "name": "台湾研究院",
+    "site": "台湾研究院楼",
+    "evidence": "https://gifts.xmu.edu.cn/",
+    "faculty": [
+      "https://www.xmu.edu.cn/xbyx/shkxxb.htm"
+    ],
+    "officialName": "台湾研究院",
+    "locationScope": "校方资料所列取景建筑"
+  },
+  {
+    "id": "wise",
+    "name": "王亚南经济研究院",
+    "site": "经济楼 A 座",
+    "evidence": "https://wise.xmu.edu.cn/gywm/lxwm.htm",
+    "faculty": [
+      "https://www.xmu.edu.cn/xbyx/shkxxb.htm"
+    ],
+    "officialName": "王亚南经济研究院",
+    "locationScope": "校方资料所列取景建筑"
+  },
+  {
+    "id": "chow",
+    "name": "邹至庄经济研究院",
+    "site": "经济楼 N 座",
+    "evidence": "https://chow.xmu.edu.cn/xygk/xzbgs.htm",
+    "faculty": [
+      "https://www.xmu.edu.cn/xbyx/shkxxb.htm"
+    ],
+    "officialName": "邹至庄经济研究院",
+    "locationScope": "校方资料所列取景建筑"
+  },
+  {
+    "id": "ifas",
+    "name": "财务管理与会计研究院",
+    "site": "成枫楼（嘉庚二）",
+    "evidence": "https://ifas.xmu.edu.cn/",
+    "faculty": [
+      "https://www.xmu.edu.cn/xbyx/shkxxb.htm"
+    ],
+    "officialName": "财务管理与会计研究院",
+    "locationScope": "校方资料所列取景建筑"
+  },
+  {
+    "id": "brri",
+    "name": "一带一路研究院",
+    "site": "祖营楼（嘉庚四）",
+    "evidence": "https://brri.xmu.edu.cn/gywm/lian_xi_wo_m.htm",
+    "faculty": [
+      "https://www.xmu.edu.cn/xbyx/shkxxb.htm"
+    ],
+    "officialName": "“一带一路”研究院",
+    "locationScope": "校方资料所列取景建筑"
+  },
+  {
+    "id": "scsi",
+    "name": "南海研究院",
+    "site": "南安楼",
+    "evidence": "https://scsi.xmu.edu.cn/",
+    "faculty": [
+      "https://www.xmu.edu.cn/xbyx/shkxxb.htm"
+    ],
+    "officialName": null,
+    "locationScope": "校方资料所列取景建筑"
+  }
+]

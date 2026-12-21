@@ -127,23 +127,24 @@ function filmEast(c: Campus) {
     c.add(brickWing, 0, -1 + 3.74 * i, 0, 1, i === 0 ? 3.71 : 2.3, 1.013, ceramic);
   c.add(glassWing, 0, 14.26, 0, 1, 0.58, 1, porcelain);
   c.add(glassWing, 0, 14.83, 0, 0.985, 3.52, 0.981, windowBlue);
-  c.box(16.17, 7.12, 0, 0.6, 14.21, 20.96, windowBlue);
+  c.support(16.17, 7.12, 0, 0.6, 14.21, 20.96, windowBlue);
   c.solid(16.41, 0, 0.98, 20.96, 14.48);
-  for (let i = -6; i <= 6; i++) c.box(16.68, 7.18, i * 1.62, 0.49, 14.56, 0.41, porcelain);
+  for (let i = -6; i <= 6; i++) c.support(16.68, 7.18, i * 1.62, 0.49, 14.56, 0.41, porcelain);
   c.rooftop = true;
   c.add(glassWing, 0, 18.31, 0, 1, 0.65, 1, porcelain);
   c.rooftop = false;
   const x = 19.46,
     z = 18.9;
-  c.add(disk, x, 7.04, z, 2.53, 14.97, 2.53, windowBlue);
+  c.support(x, 7.04, z, 2.53, 14.97, 2.53, windowBlue, 0, disk);
   c.solid(x, z, 4.87, 4.87, 14.28);
   for (let i = 0; i < 18; i++) {
     const a = (i * Math.PI) / 9,
       dx = Math.sin(a),
       dz = Math.cos(a);
-    c.box(x + 2.56 * dx, 5.57, z + 2.56 * dz, 0.113, 11.57, 0.14, porcelain, a);
+    c.support(x + 2.56 * dx, 5.57, z + 2.56 * dz, 0.113, 11.57, 0.14, porcelain, a);
     c.box(x + 3.24 * dx, 12.72, z + 3.24 * dz, 0.153, 3.52, 0.15, granite, a, 0, 0.42);
-    if (i > 4 && i < 14) c.box(x + 2.58 * dx, 4.56, z + 2.58 * dz, 0.932, 9.71, 0.29, porcelain, a);
+    if (i > 4 && i < 14)
+      c.support(x + 2.58 * dx, 4.56, z + 2.58 * dz, 0.932, 9.71, 0.29, porcelain, a);
   }
   for (let i = 0; i < 5; i++) c.add(disk, x, 2.33 + i * 2.51, z, 2.59, 0.14, 2.59, granite);
   for (let j = 0; j < 12; j++) c.box(25.06, 16.49, 0.09 + j * 1.83, 0.13, 3.49, 0.117, steel);
@@ -152,7 +153,7 @@ function filmEast(c: Campus) {
   // Use the terrain at the root. The crown projects over the concave edge.
   const root = c.project(-5.2, 23.7);
   c.base = terrainHeight(root.x, root.z);
-  c.add(disk, -5.2, 2.16, 23.7, 0.57, 4.37, 0.57, "#675541");
+  c.support(-5.2, 2.16, 23.7, 0.57, 4.37, 0.57, "#675541", 0, disk);
   c.solid(-5.2, 23.7, 1.07, 1.07, 9.2);
   c.crown(-5.2, 23.7, 2.34, 4.46);
 }

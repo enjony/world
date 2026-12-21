@@ -1,0 +1,302 @@
+import * as T from "three";
+import type { Game } from "./game";
+import { grid, terrainHeight } from "./relief";
+import { map, type Outline } from "./geography";
+import { surfaceRoads } from "./paving";
+import { overviewShade } from "./terrain";
+import { studyLight } from "./light-study";
+
+import { crowns, randomSequence } from "./crown-atlas";
+
+function paint(width: number, height: number, read = false) {
+  const c = document.createElement("canvas");
+  c.width = width;
+  c.height = height;
+  return c.getContext("2d", { willReadFrequently: read })!;
+}
+
+type Grove = { x: number; z: number; y: number; r: number; tint: number; variant: number };
+
+function planting(game: Game, high: boolean) {
+  const w = grid.cols * grid.step,
+    d = grid.rows * grid.step;
+  const ctx = paint(w / 2, d / 2, true);
+  ctx.scale(0.5, 0.5);
+  ctx.translate(-grid.x, -grid.z);
+  ctx.lineJoin = ctx.lineCap = "round";
+  const path = (p: Outline) => {
+    ctx.beginPath();
+    for (const [x, z] of p) ctx.lineTo(x, z);
+  };
+  const clear = (p: Outline, margin: number) => {
+    path(p);
+    ctx.closePath();
+    ctx.fill();
+    ctx.lineWidth = margin * 2;
+    ctx.stroke();
+  };
+  ctx.fillStyle = "#fff";
+  path(map.land);
+  ctx.fill();
+  ctx.fillStyle = ctx.strokeStyle = "#000";
+  for (const p of map.sand) clear(p, 6);
+  for (const [id, p] of map.water) clear(p, id === 152570681 ? 5.6 : 2.7);
+  for (const [id, p] of map.fields) clear(p, id === 152570610 ? 9 : 6);
+  for (const [id, width, , line] of surfaceRoads) {
+    if (id === 151338217) continue;
+    path(line);
+    // At this scale a single broad crown can hide a whole bend. Keep
+    // the dam steps, the timber walk and the access road in view.
+    const rim = id === 152570609 || id === 127162425;
+    ctx.lineWidth = width + (rim ? 20 : width >= 6 ? 11 : 7);
+    ctx.stroke();
+  }
+  for (const b of game.obstacles) {
+    if (b.height < 1.8 || Math.max(b.w, b.d) < 1.9) continue;
+    if (b.outline) clear(b.outline, b.height > 8 ? 5 : 3.2);
+    else ctx.fillRect(b.x - b.w * 0.5 - 2, b.z - b.d * 0.5 - 2, b.w + 4, b.d + 4);
+  }
+  // Ceremonial approaches, open courts, outdoor athletics and the bathing beach.
+  for (const [x, z, r] of [
+    [89, -330, 30],
+    [-101, -333, 27],
+    [-810, -106, 11],
+    [-745, -510, 31],
+    [-752, -70, 31],
+    [-975, -253, 26],
+    [-480, -108, 32],
+    [-720, -325, 53],
+    [-713, -282, 17],
+    [-690, -334, 22],
+    [-735, 53, 32],
+    [-452, -56, 30],
+    [-283, 161, 23],
+    [-617, -331, 18],
+    [-590, -185, 13],
+    [-310, -125, 23],
+  ] as const) {
+    ctx.beginPath();
+    ctx.arc(x, z, r, 0, 2 * Math.PI);
+    ctx.fill();
+  }
+  for (const [x, z, dx, dz, yaw] of [
+    [-212, 164, 44, 43, 0],
+    [-975, -93, 203, 116, 1.12],
+    [-735, 98, 230, 125, -0.19],
+    [-748, -336, 80, 137, 1.16],
+    [-120, 207, 114, 68, -0.1],
+    [126, -294, 51, 36, 1.05],
+    [1110, -297, 52, 28, 0.13],
+  ] as const) {
+    ctx.save();
+    ctx.translate(x, z);
+    ctx.rotate(-yaw);
+    ctx.fillRect(-dx / 2, -dz / 2, dx, dz);
+    ctx.restore();
+  }
+  const data = ctx.getImageData(0, 0, w / 2, d / 2).data;
+  const trees: Grove[] = [];
+  const r = randomSequence(10197);
+  const gap = high ? 6.15 : 8.3;
+  for (let j = -1250; j < 760; j += gap)
+    for (let i = -2140; i < 1670; i += gap) {
+      const x = i + (r() - 0.5) * gap * 0.96,
+        z = j + (r() - 0.5) * gap * 0.96;
+      const k = Math.floor((x - grid.x) / 2) + Math.floor((z - grid.z) / 2) * (w / 2);
+      if (data[k * 4]! < 135) continue;
+      const y = terrainHeight(x, z);
+      if (y < 1.4) continue;
+      // The reservoir hills and north ridge are wooded. Low towns have
+      // smaller groves, leaving daylight between buildings.
+      const wooded = y > 31 || z < -747 || (x > 110 && x < 648 && z < -60);
+      const variation =
+        Math.sin(z * 0.048 + x * 0.033) * 0.14 +
+        Math.cos(x * 0.026 - z * 0.053) * 0.18 +
+        Math.sin(x * 0.111 + z * 0.104) * 0.12;
+      const density = wooded
+        ? 0.948 + variation * 0.32
+        : (x < -1300 || x > 1240 ? 0.26 : z > 60 ? 0.43 : 0.62) + variation;
+      if (r() > density) continue;
+      const radius = (wooded ? 5.12 : 3.2) + r() * (wooded ? 5.18 : 4.1);
+      const size = radius * (high ? 1 : 1.13);
+      trees.push({
+        x,
+        z,
+        y: y + size * (0.94 + r() * 0.48),
+        r: size,
+        tint: r() * 0.68 + 0.13 + variation * 0.33 + (wooded ? 0 : 0.07),
+        variant: Math.floor(r() * 9),
+      });
+    }
+
+  // Red holds ground occlusion. Green is a smooth shoreline depth proxy,
+  // deliberately independent of the measured road and lake heights.
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(grid.x, grid.z, w, d);
+  ctx.lineJoin = "round";
+  // Project broad structures onto the site. This low frequency shade
+  // holds up on mobile and in the distance beyond the shadow cascades.
+  ctx.fillStyle = "#9cffff";
+  for (const b of game.obstacles) {
+    if (b.height < 5 || Math.min(b.w, b.d) < 9) continue;
+    const points =
+      b.outline ??
+      ([
+        [b.x - b.w * 0.5, b.z - b.d * 0.5],
+        [b.x + b.w * 0.5, b.z - b.d * 0.5],
+        [b.x + b.w * 0.5, b.z + b.d * 0.5],
+        [b.x - b.w * 0.5, b.z + b.d * 0.5],
+      ] as Outline);
+    const h = Math.min(70, b.height) * 0.68;
+    const sx = -h * 0.326,
+      sz = -h * 1.14;
+    let prev = points.at(-1)!;
+    for (const next of points) {
+      const [x, z] = prev,
+        [u, v] = next;
+      path([
+        [x, z],
+        [u, v],
+        [u + sx, v + sz],
+        [x + sx, z + sz],
+      ]);
+      ctx.fill();
+      prev = next;
+    }
+  }
+  for (const b of game.obstacles) {
+    if (b.height < 3 || Math.min(b.w, b.d) < 5) continue;
+    if (b.outline) {
+      path(b.outline);
+      ctx.closePath();
+    } else {
+      ctx.beginPath();
+      ctx.rect(b.x - b.w / 2, b.z - b.d / 2, b.w, b.d);
+    }
+    ctx.strokeStyle = "rgba(0,255,255,.18)";
+    ctx.lineWidth = 10;
+    ctx.stroke();
+    ctx.lineWidth = 4;
+    ctx.stroke();
+  }
+  // Water always remains outside the placement mask, even on the dam.
+  for (const [id, ring] of map.water) {
+    if (id !== 177695044 && id !== 152570681) continue;
+    for (const p of [ring, ...(map.waterHoles[id] ?? [])]) {
+      path(p);
+      ctx.closePath();
+      ctx.strokeStyle = "#ff00ff29";
+      for (let n = 1; n <= 12; n++) {
+        ctx.lineWidth = n * 3.8;
+        ctx.stroke();
+      }
+    }
+  }
+  // Rasterise canopy shadows into the red channel. A single compound
+  // path with tens of thousands of circles can stall WebKit's GPU process
+  // at texture upload. Keep shoreline depth in green intact.
+  const { width, height } = ctx.canvas;
+  const rgba = ctx.getImageData(0, 0, width, height).data;
+  for (const t of trees) {
+    const x = (t.x - t.r * 0.24 - grid.x) * 0.5 - 0.5;
+    const z = (t.z - t.r * 0.55 - grid.z) * 0.5 - 0.5;
+    const outer = t.r * 0.5 + 1;
+    for (let j = Math.max(0, Math.ceil(z - outer)); j <= Math.min(height - 1, z + outer); j++) {
+      const dz = (j - z) ** 2;
+      for (let i = Math.max(0, Math.ceil(x - outer)); i <= Math.min(width - 1, x + outer); i++) {
+        const d = Math.sqrt((i - x) ** 2 + dz);
+        const k = (j * width + i) * 4;
+        const edge = Math.min(1, Math.max(0, (outer - d) * 0.72));
+        rgba[k] = Math.min(rgba[k]!, 255 - 186 * edge);
+      }
+    }
+  }
+  const image = new T.DataTexture(new Uint8Array(rgba.buffer), width, height);
+  image.magFilter = T.LinearFilter;
+  image.minFilter = T.LinearMipmapLinearFilter;
+  image.generateMipmaps = true;
+  image.needsUpdate = true;
+  image.flipY = false;
+  overviewShade.siteMap.value = image;
+  return trees;
+}
+
+export function aerialForest(scene: T.Scene, game: Game, high: boolean) {
+  const trees = planting(game, high);
+  const centres = new Float32Array(trees.length * 4),
+    traits = new Float32Array(trees.length * 2);
+  for (const [index, t] of trees.entries()) {
+    centres.set([t.x, t.y, t.z, t.r], index * 4);
+    traits.set([t.tint, t.variant], index * 2);
+  }
+  const g = new T.InstancedBufferGeometry();
+  g.setAttribute(
+    "position",
+    new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3),
+  );
+  g.setIndex([0, 1, 2, 0, 2, 3]);
+  g.setAttribute("site", new T.InstancedBufferAttribute(centres, 4));
+  g.setAttribute("traits", new T.InstancedBufferAttribute(traits, 2));
+  g.instanceCount = trees.length;
+  const m = new T.ShaderMaterial({
+    uniforms: { ...studyLight, weight: overviewShade.siteWeight, atlas: { value: crowns() } },
+    vertexShader: `
+      attribute vec4 site;
+      attribute vec2 traits;
+      uniform float weight;
+      varying vec2 texturePoint;
+      varying vec2 pos;
+      varying float hue,dist;
+      void main(){
+        vec4 point=viewMatrix*vec4(site.xyz,1.);
+        float size=site.w*smoothstep(0.,.72,weight);
+        float aspect=fract(17.73*traits.x);
+        point.xy+=position.xy*size*vec2(1.05+.19*aspect,1.09-.28*aspect);
+        gl_Position=projectionMatrix*point;
+        pos=position.xy;
+        texturePoint=((pos*.49+.5)+vec2(mod(traits.y,3.),floor(traits.y/3.)))/3.;
+        hue=traits.x;
+        dist=-point.z;
+      }`,
+    fragmentShader: `
+      uniform sampler2D atlas;
+      uniform vec3 keyDirection;
+      uniform float nightWeight,cloudWeight,amberWeight;
+      varying vec2 texturePoint;
+      varying vec2 pos;
+      varying float hue,dist;
+      void main(){
+        vec4 tex=texture2D(atlas,texturePoint,-.92);
+        if(tex.a<.34)discard;
+        vec3 leaf=tex.rgb/tex.a;
+        vec2 xy=leaf.rg*2.-1.;
+        vec3 norm=normalize(vec3(xy,sqrt(max(.001,1.-dot(xy,xy)))));
+        vec3 light=mat3(viewMatrix)*keyDirection;
+        float lambert=clamp(dot(norm,light)+.16,0.,1.);
+        float exposure=clamp(1.1*leaf.b,0.,1.);
+        vec3 tint=mix(vec3(.007,.041,.011),vec3(.079,.175,.031),hue*hue);
+        float volume=(.30+1.16*lambert)*(.22+1.96*exposure)*(.87+.40*pos.y);
+        vec3 color=tint*volume;
+        color+=vec3(.0008,.003,.002);
+        color=mix(color,vec3(.20,.34,.44),smoothstep(1480.,3400.,dist)*.56);
+        color*=mix(vec3(1.),vec3(1.27,.65,.37),amberWeight);
+        color*=mix(vec3(1.),vec3(.74,.85,.98),cloudWeight);
+        color*=mix(vec3(1.),vec3(.052,.079,.16),nightWeight);
+        gl_FragColor=vec4(color,1.);
+        #include <colorspace_fragment>
+      }`,
+  });
+  const mesh = new T.Mesh(g, m);
+  mesh.frustumCulled = false;
+  mesh.name = "思明 · 山林与庭院树冠";
+  scene.add(mesh);
+  return {
+    count: trees.length,
+    update(camera: T.Camera) {
+      const { x, y, z } = camera.position;
+      const height = y - terrainHeight(x, z);
+      overviewShade.siteWeight.value = T.MathUtils.smoothstep(height, 30, 92);
+      mesh.visible = overviewShade.siteWeight.value > 0.01;
+    },
+  };
+}

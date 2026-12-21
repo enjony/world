@@ -11,7 +11,7 @@ export function framing(camera: PerspectiveCamera, bar: HTMLElement) {
     pitch = 0,
     pending = false;
   canvas.addEventListener("pointerdown", (event) => {
-    if (bar.hidden || !event.isPrimary || event.button !== 0) return;
+    if (bar.hidden || bar.dataset.bird || !event.isPrimary || event.button !== 0) return;
     drag = event;
     canvas.setPointerCapture(event.pointerId);
   });
@@ -28,7 +28,7 @@ export function framing(camera: PerspectiveCamera, bar: HTMLElement) {
   canvas.addEventListener(
     "wheel",
     (event) => {
-      if (bar.hidden || event.metaKey || event.ctrlKey) return;
+      if (bar.hidden || bar.dataset.bird || event.metaKey || event.ctrlKey) return;
       event.preventDefault();
       zoom.valueAsNumber -= Math.sign(event.deltaY) * 0.1;
     },

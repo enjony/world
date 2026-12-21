@@ -2,7 +2,6 @@ import { gameTitle } from "../../shared/site";
 import { artsWalk, artsCourt } from "./arts-plan";
 import { dockOrigin, dockHeading } from "./training-dock";
 import { gatePoint, gates } from "./gates";
-import { tramStops } from "./tram-ride";
 import { orbitLimit } from "../../../../backend-service/save";
 import { west, east } from "./relief";
 import { Game, stops, type Point } from "./game";
@@ -56,6 +55,11 @@ class Input {
   keys = new Set<string>();
   mobile = navigator.maxTouchPoints > 0 || matchMedia("(pointer:coarse)").matches;
   goal = -1;
+  waypoint?: Point & { name: string };
+  followPoint = (point: Point & { name: string }, walked: boolean) => {
+    this.finishTravel((walked ? "已抵达 · " : "指向 · ") + point.name);
+    this.waypoint = point;
+  };
   noticeTimer = 0;
   lastMode = "";
   mapTime = -1;
@@ -92,16 +96,13 @@ class Input {
   refresh(time: number) {
     const mode = this.g.driving;
     const flying = this.g.flying;
-    const { biking, boating, falling, atStation, tram } = this.g;
-    const train = tram.active;
+    const { biking, boating, falling } = this.g;
     const state = [
       mode,
-      train,
       flying,
       falling,
       biking,
       boating,
-      atStation,
       this.g.underground,
       this.g.onRoof,
       this.g.approachingRoof,
@@ -120,43 +121,35 @@ class Input {
               ? "water"
               : "ground";
       this.lastMode = state;
-      this.world.dataset.travel = train
-        ? "rail"
-        : mode
-          ? "car"
-          : falling
-            ? "drop"
-            : boating
-              ? "water"
-              : flying
-                ? biking
-                  ? "wing"
-                  : "jet"
-                : biking
-                  ? "bike"
-                  : "walk";
+      this.world.dataset.travel = mode
+        ? "car"
+        : falling
+          ? "drop"
+          : boating
+            ? "water"
+            : flying
+              ? biking
+                ? "wing"
+                : "jet"
+              : biking
+                ? "bike"
+                : "walk";
       if (boating) this.notify("已登上摩托艇 · 可直接腾云");
-      else if (wasBoat && !flying && !mode && !train) this.notify("已靠岸 · 恢复步行");
+      else if (wasBoat && !flying && !mode) this.notify("已靠岸 · 恢复步行");
       el("actions").classList.toggle("flying", flying);
-      el("actions").classList.toggle("travel", !mode && !train);
-      el("flight").hidden = mode || train || this.g.underground;
+      el("actions").classList.toggle("travel", !mode);
+      el("flight").hidden = mode || this.g.underground;
       const flightAction = falling ? "复飞" : flying ? "降落" : "腾云";
       el("flight").querySelector("span")!.textContent = flightAction;
       el("flight").title = flightAction + " (F)";
-      el("bike").hidden = mode || boating || train || falling || this.g.onRoof;
+      el("bike").hidden = mode || boating || falling || this.g.onRoof;
       const bikeAction = flying ? (biking ? "背包" : "飞翼") : biking ? "下摩托" : "摩托";
       el("bike").querySelector("span")!.textContent = bikeAction;
       el("bike").title = bikeAction + " (B)";
       el("rise").hidden = el("sink").hidden = !flying || falling;
       el("perspective").hidden = !flying && !biking && !boating;
-      el("enter").querySelector("span")!.textContent = train
-        ? "下电车"
-        : atStation
-          ? "乘电车"
-          : mode
-            ? "下车"
-            : "上车";
-      el("boost").hidden = train || falling;
+      el("enter").querySelector("span")!.textContent = mode ? "下车" : "上车";
+      el("boost").hidden = falling;
       el("boost").textContent = mode
         ? "刹车"
         : biking
@@ -165,29 +158,25 @@ class Input {
             ? "加速"
             : "冲刺";
       el("gas").hidden = !mode;
-      el("vehicle").hidden = !(mode || biking || boating || flying || train);
-      const movement = train
-        ? "<kbd>E</kbd> 就近下车 · 到站自动下车"
-        : falling
-          ? "自动开伞降落 · <kbd>F</kbd> 复飞"
-          : flying
-            ? "<kbd>W A S D</kbd> 飞行 <kbd>空格</kbd> 上升 <kbd>Q</kbd> 下降 <kbd>Shift</kbd> 加速"
-            : mode
-              ? "<kbd>W S</kbd> 油门 / 倒车 <kbd>A D</kbd> 转向 <kbd>空格</kbd> 刹车"
-              : boating
-                ? "<kbd>W A S D</kbd> 驾艇 <kbd>Shift</kbd> 加速 · 靠岸自动下艇"
-                : "<kbd>W A S D</kbd> 移动 <kbd>Shift</kbd> 加速 <kbd>T</kbd> 换装 <kbd>N</kbd> 时段";
+      el("vehicle").hidden = !(mode || biking || boating || flying);
+      const movement = falling
+        ? "自动开伞降落 · <kbd>F</kbd> 复飞"
+        : flying
+          ? "<kbd>W A S D</kbd> 飞行 <kbd>空格</kbd> 上升 <kbd>Q</kbd> 下降 <kbd>Shift</kbd> 加速"
+          : mode
+            ? "<kbd>W S</kbd> 油门 / 倒车 <kbd>A D</kbd> 转向 <kbd>空格</kbd> 刹车"
+            : boating
+              ? "<kbd>W A S D</kbd> 驾艇 <kbd>Shift</kbd> 加速 · 靠岸自动下艇"
+              : "<kbd>W A S D</kbd> 移动 <kbd>Shift</kbd> 加速 <kbd>T</kbd> 换装 <kbd>N</kbd> 时段";
       el("help").innerHTML =
-        (train
-          ? movement
-          : `<span class="movement">${movement}</span><span id="lookHint">${this.lookHint}</span>`) +
+        `<span class="movement">${movement}</span><span id="lookHint">${this.lookHint}</span>` +
         '<span class="mapShortcut"><kbd>M</kbd> 地图</span>';
     }
     if (flying || boating || biking)
       el("perspective").querySelector("span")!.textContent = this.g.firstPerson
         ? "第三人称"
         : "第一人称";
-    el("enter").hidden = !train && !atStation && !mode && !this.g.canEnter;
+    el("enter").hidden = !mode && !this.g.canEnter;
     if (time - this.mapTime < 0.08) return;
     this.mapTime = time;
     const closest = stops[this.g.underground ? 16 : this.g.nearest()]!;
@@ -199,11 +188,7 @@ class Input {
         action.title = label + " (F)";
       }
     }
-    el("location").textContent = train
-      ? "开往" + tram.destination
-      : atStation
-        ? "观光电车站"
-        : closest.name;
+    el("location").textContent = closest.name;
     const roadGrade = Math.round(
       100 * this.g.groundGrade(this.g.subject.yaw) * (this.g.speed < 0 ? -1 : 1),
     );
@@ -212,24 +197,22 @@ class Input {
         ? (roadGrade > 0 ? "上坡 " : "下坡 ") + Math.abs(roadGrade) + "%"
         : "";
     el("english").textContent =
-      (train
-        ? "滨海线 " + Math.round(100 * tram.progress) + "%"
-        : falling
-          ? this.g.approachingRoof
-            ? "屋顶降落中"
-            : "降落中"
-          : this.g.onRoof
-            ? "屋顶步行"
-            : flying
-              ? biking
-                ? "飞翼"
-                : "喷气背包"
-              : boating
-                ? "水上摩托"
-                : gradeLabel || (biking ? "摩托" : closest.en.toUpperCase())) +
+      (falling
+        ? this.g.approachingRoof
+          ? "屋顶降落中"
+          : "降落中"
+        : this.g.onRoof
+          ? "屋顶步行"
+          : flying
+            ? biking
+              ? "飞翼"
+              : "喷气背包"
+            : boating
+              ? "水上摩托"
+              : gradeLabel || (biking ? "摩托" : closest.en.toUpperCase())) +
       (this.g.height > 1 ? "  ·  ↑ " + Math.round(this.g.height) + " m" : "");
     el("count").textContent = this.g.visited.size + " / " + stops.length;
-    guide(this.g, this.goal);
+    guide(this.g, this.goal, this.waypoint);
     el("speed").textContent =
       (this.g.speed < 0 ? "R " : "") + Math.round(Math.abs(this.g.speed) * 3.6);
     drawMap(this.g, false);
@@ -237,10 +220,6 @@ class Input {
   }
   interact = () => {
     const msg = this.g.interact();
-    if (this.g.tram.active) {
-      this.releaseMouse();
-      this.clearInput();
-    }
     if (msg) this.notify(msg);
     this.refresh(performance.now() / 1000);
   };
@@ -264,6 +243,7 @@ class Input {
   }
   finishTravel(result: string, goal = -1) {
     this.clearInput();
+    this.waypoint = undefined;
     this.goal = goal;
     this.mapTime = -1;
     this.menu.close();
@@ -369,17 +349,6 @@ class Input {
         this.jump(point, id);
       };
     }
-    for (const [i, id] of ["baichengRail", "yanwuRail"].entries()) {
-      el(id).onclick = () => {
-        const station = tramStops[i]!;
-        if (this.g.driving) {
-          el("mapHint").textContent = "请先下车再去站台";
-          return;
-        }
-        if (this.g.teleport(station, station.yaw))
-          this.finishTravel("抵达" + station.name + "站 · 选择乘电车");
-      };
-    }
     el("parked").onclick = () => this.jump(this.g.car);
   }
   openMap = () => {
@@ -398,6 +367,7 @@ class Input {
         const btn = document.createElement("button");
         btn.textContent = i + 1 + "  " + stop.name;
         btn.onclick = () => {
+          this.waypoint = undefined;
           this.goal = i;
           this.menu.close();
         };
@@ -463,6 +433,7 @@ class Input {
     for (const id of ["tour", "mapButton", "pause"]) el(id).onclick = this.openMap;
     el("close").onclick = el("resume").onclick = () => this.menu.close();
     el("reset").onclick = () => {
+      this.waypoint = undefined;
       this.g.reset();
       this.menu.close();
       this.notify("已返回校门 · 保留打卡记录");
@@ -593,7 +564,7 @@ class Input {
     };
     this.world.onpointerup = async (e) => {
       if (e.pointerId !== this.look?.pointerId || !click || this.mouseLook) return;
-      if (this.g.tram.active || !el("compact").hidden || !el("viewfinder").hidden) return;
+      if (!el("compact").hidden || !el("viewfinder").hidden) return;
       this.mouseLook = true;
       try {
         await this.world.requestPointerLock();
@@ -642,5 +613,9 @@ class Input {
 }
 export function controls(game: Game) {
   const input = new Input(game);
-  return { advance: input.listen(), bindGuide: input.bindGuide.bind(input) };
+  return {
+    advance: input.listen(),
+    bindGuide: input.bindGuide.bind(input),
+    followPoint: input.followPoint,
+  };
 }

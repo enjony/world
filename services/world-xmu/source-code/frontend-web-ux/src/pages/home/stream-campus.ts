@@ -62,7 +62,7 @@ export function streamCampus(
         scene.userData.streamingGate = true;
         canvas.dataset.buildings = "gate";
         canvas.dataset.buildingParts = String(gate.count);
-        return { ...gate, temporary: opening, gateObstacles: game.obstacles.length };
+        return { ...gate, temporary: opening };
       } catch (error) {
         if (!(error instanceof MissingTransfer)) throw error;
         fallback = true;
@@ -86,7 +86,7 @@ export function streamCampus(
     }
     canvas.dataset.buildingParts = String(count);
     canvas.dataset.buildings = "ready";
-    return { ...campus, temporary: [] as T.Object3D[], gateObstacles: 0 };
+    return { ...campus, temporary: [] as T.Object3D[] };
   };
   const buildings = first();
   let pending: Promise<void> | undefined;
@@ -105,9 +105,6 @@ export function streamCampus(
     await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
     releaseGate(campus.temporary);
     campus.temporary.length = 0;
-    // The tram and its stations are created after the first frame's
-    // collision model. Keep them when replacing the gate-only obstacles.
-    collision.obstacles.push(...game.obstacles.slice(campus.gateObstacles));
     game.obstacles = collision.obstacles;
     scene.add(...stagedScene.children.slice());
     delete scene.userData.streamingGate;

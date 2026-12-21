@@ -57,7 +57,7 @@ function seatInlays(c: Campus) {
   for (const s of [-1, 1]) {
     const x = s * 8.31,
       z = landing + run + 0.43;
-    c.box(x, 0.46, z, 0.63, 0.88, 0.59, "#db8b1c");
+    c.support(x, 0.46, z, 0.63, 0.88, 0.59, "#db8b1c");
     c.box(x, 0.92, z, 0.71, 0.13, 0.68, "#3b3a33");
     c.box(x, 0.843, z + 0.311, 0.37, 0.091, 0.034, "#37352d");
     c.solid(x, z, 0.68, 0.64, 1);

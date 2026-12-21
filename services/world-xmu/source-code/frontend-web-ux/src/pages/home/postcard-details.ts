@@ -5,6 +5,7 @@ import { shangxianDetails } from "./postcard-stands";
 import { centralCourts } from "./postcard-courts";
 import { songenTerrace } from "./postcard-terrace";
 import { furongLake } from "./postcard-lake";
+import { furongWalks } from "./furong-walks";
 import type { Campus } from "./campus";
 
 // Build at the end of the existing scene so saved routes keep their original
@@ -16,6 +17,7 @@ export function buildPostcardDetails(c: Campus) {
   c.base = undefined;
   furongLake(c);
   songenTerrace(c);
+  furongWalks(c);
   centralCourts(c);
   shangxianDetails(c);
   furongResidences(c);
