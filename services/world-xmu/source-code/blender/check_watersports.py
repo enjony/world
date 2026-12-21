@@ -186,6 +186,15 @@ def inspect_scene():
     )
     # Read back contact points on the actual triangles. A T deck or a filled
     # water slot could pass the broad-phase tests for hull clearance alone.
+    plan = json.loads(
+        (ROOT / "source-code/frontend-web-ux/src/pages/home/mooring.json").read_bytes()
+    )
+    step = plan["sideSteps"]
+    stairs = [
+        (step["footU"] - step["run"] * (j + 0.5), step["v"], 0.51 + (j + 1) * step["rise"])
+        for j in range(step["count"])
+    ]
+    upper = 0.51 + step["rise"] * step["count"]
     for u, v, z in [
         (-6.81, -2.41, 0.27),
         (5.16, -2.38, 0.27),
@@ -194,18 +203,19 @@ def inspect_scene():
         (-0.66, -4.41, 0.39),
         (1.1, -6.09, 0.468),
         (1.25, -9.75, 0.51),
-        (-11.7, -7.33, 0.51),
-        (-11.7, -8.17, 0.661),
-        (-11.7, -10.39, 1.718),
-        (-11.7, -11.1, 1.718),
-        (-11.7, -19.48, 0.866),
+        (-9.6, -7.21, 0.51),
+        (-8.41, -8.55, 0.51),
+        *stairs,
+        (-14.42, -7.21, upper),
+        (-15.76, -7.21, upper),
+        (-15.76, -15.6, upper),
         (1.31, -4.4, None),
         (-3.1, -4.27, None),
         (2, 4, None),
         (-7.2, 2, None),
     ]:
-        pt = transform @ Vector((u, v, 2.2))
-        hit = installation[DOCK][1].ray_cast(pt, (0, 0, -1), 2.2)[0]
+        pt = transform @ Vector((u, v, 2.9))
+        hit = installation[DOCK][1].ray_cast(pt, (0, 0, -1), 2.9)[0]
         if z is None:
             require(
                 hit is None and water.ray_cast(pt, (0, 0, -1), 3)[0] is not None,
@@ -216,6 +226,70 @@ def inspect_scene():
     inverse = transform.inverted()
     shelter = inverse @ parts[SHELTER].matrix_world.translation
     require((shelter.xy - Vector((-6.9, -18.75))).length < 0.01, "Incorrect shore shelter")
+    # A solid infill behind a painted glass facade must fail these tests.
+    # Probe both interiors, their individual returns and the open passage.
+    house = installation[SHELTER][1]
+    for u, v in ((-6.35, -13.4), (-6.35, -23.1), (-5.32, -18.75)):
+        p = transform @ Vector((u, v, 2))
+        hit = house.ray_cast(p, (0, 0, -1), 2)[0]
+        require(hit is not None and abs(hit.z - level - 0.51) < 0.009, "Blocked room or passage")
+        require(house.ray_cast(p, (0, 0, 1), 3)[0] is not None, "Open roof")
+    for u, v, du, dv, solid in (
+        (-5.32, -18.75, 2.4, 0, False),
+        (-6.08, -18.75, 0, 3, False),
+        (-6.08, -18.75, 0, -3, False),
+        (-7.91, -18.75, 0, 2, True),
+        (-7.91, -18.75, 0, -2, True),
+        (-8.41, -8.02, 0, -3, False),
+    ):
+        origin_ = transform @ Vector((u, v, 1.7))
+        vec = transform.to_3x3() @ Vector((du, dv, 0))
+        hit = house.ray_cast(origin_, vec.normalized(), vec.length)[0]
+        require((hit is not None) == solid, f"Wall or door mismatch at {u}, {v} towards {du}, {dv}")
+    bank = scene.objects["山体"]
+    relief = tree(bank, vertices(bank, bank.matrix_world))
+    deck = installation[DOCK][1]
+    path = [Vector(s) for s in plan["walk"]["stations"]]
+    probes = 0
+
+    def supported(mesh, u, v, top):
+        # Measure both sides of the saved mesh. A top surface on its own
+        # does not demonstrate that the footing actually reaches the hill.
+        ray = transform @ Vector((u, v, 3.05))
+        ground = relief.ray_cast(ray, (0, 0, -1), 4.5)[0]
+        start = transform @ Vector((u, v, -1.4))
+        bottom = mesh.ray_cast(start, (0, 0, 1), 4.5)[0]
+        require(
+            ground and bottom and bottom.z <= ground.z <= top + 0.005,
+            f"Floating or buried support at {u}, {v}: {bottom}, {ground}, {top}",
+        )
+
+    for a, b in zip(path, path[1:]):
+        n = math.ceil((a.xy - b.xy).length * 2)
+        across = Vector((a.y - b.y, b.x - a.x, 0)).normalized()
+        for j in range(n):
+            for width in (-0.72, 0, 0.72):
+                center = a.lerp(b, (j + 0.5) / n)
+                p = center + width * across
+                ray = transform @ Vector((p.x, p.y, 3.05))
+                surface = deck.ray_cast(ray, (0, 0, -1), 3.5)[0]
+                require(surface, f"Missing walk at {p}")
+                require(abs(surface.z - level - center.z) < 0.092, f"Unmatched walk profile at {p}")
+                supported(deck, p.x, p.y, surface.z)
+                probes += 1
+    for u, v, top in stairs:
+        for across in (-0.7, 0.0, 0.7):
+            supported(deck, u, v + across, level + top)
+            probes += 1
+    for u, top in ((-14.43, upper), (-9.91, 0.51), (-8.55, 0.51)):
+        for across in (-0.7, 0.0, 0.7):
+            supported(deck, u, step["v"] + across, level + top)
+            probes += 1
+    footings = 0
+    for u in (-9.65, -8.05, -6.9, -5.75, -4.15):
+        for j in range(40):
+            supported(house, u, -9.0 - j * 0.5, level + 0.517)
+            footings += 1
     for number, u, v in ((1, -7.88, 5.6), (2, -9.23, 4.35), (3, 8.45, 4.75)):
         name = f"思源谷 · 龙舟 {number}"
         local = inverse @ parts[name].matrix_world.translation
@@ -298,6 +372,10 @@ def inspect_scene():
         "landingEastNorthM": [round(n, 3) for n in landing.xy],
         "waterElevationM": round(level, 4),
         "objects": len(installation),
+        "walkAndStepSupportProbes": probes,
+        "houseSupportProbes": footings,
+        "modelRooms": 2,
+        "modelSteps": len(stairs),
         "triangles": sum(r["triangles"] for _, _, r, _ in installation.values()),
         "sceneMeshesTested": dict(groups),
         "boundingBoxCandidates": sorted(evaluated),
@@ -306,7 +384,7 @@ def inspect_scene():
         "floatingDeckPairsTested": len(expected) - 1,
         "unexpectedContacts": 0,
         "meshes": {k: v[2] for k, v in installation.items()},
-        "scope": "使用已保存的沙盘。先筛选世界空间包围盒，再对相交候选进行三角面 BVH 测试。仅允许水上器材接触水面，船屋和岸台接岸。核对横台、支臂、搭板和水隙，并对浮箱逐个检查。船艇和浮桥之间的相交检查仅覆盖浮箱，不含系缆等附属件。未测试游戏物理或核准现实位置。",
+        "scope": "使用已保存的沙盘。先筛选世界空间包围盒，再对相交候选进行三角面 BVH 测试。仅允许水上器材接触水面，船屋和岸台接岸。核对横台、支臂、搭板和水隙，并对浮箱逐个检查。对楼梯、环路高台和船屋基座从下方射线检查接地，另核对门洞、内墙与室内净空。船艇和浮桥之间的相交检查仅覆盖浮箱，不含系缆等附属件。未测试游戏物理或核准现实位置。",
     }
 
 

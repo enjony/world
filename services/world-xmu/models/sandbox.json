@@ -1,8 +1,8 @@
 {
   "blender": "4.5.18 LTS",
   "source": "0bd9b2df5fc77fc7b68b5bf442281a58a6f2c3d86b60ecb02659f72b9f7330be",
-  "blend": "7f9a2a3afca11662762177097e255fffa2f960d21ef305418fed857511bca1f4",
-  "glb": "ad02371dbf36b64e3105148495fccfdb40c5dde0d56148b032a37ece0d852261",
+  "blend": "6f4c78cd821619e2840bc0c08b24a2f3f563bb974325c5113f9bc2a088c67868",
+  "glb": "ca69e3f90a1d52bba4c833a5d6a4116e8286e27e7d99f26441b571a74ba91a04",
   "waterTraining": {
     "name": "思源谷水库龙舟队水上训练基地",
     "targetGameXYZ": [
@@ -19,6 +19,8 @@
     "equipment": {
       "floatingDock": 1,
       "shoreShelter": 1,
+      "modelRooms": 2,
+      "modelSideSteps": 13,
       "storedHulls": 12,
       "lifeVests": 14,
       "dragonBoats": 3,
@@ -27,17 +29,18 @@
       "buoys": 15
     },
     "objects": 12,
-    "triangles": 56484,
+    "triangles": 69908,
     "sources": [
       "https://www.bilibili.com/video/BV1GDHzzME9k/?t=221",
       "https://tyjxb.xmu.edu.cn/info/1042/14798.htm",
-      "https://www.youtube.com/watch?v=1sNiuwTZXDk&t=346s",
+      "https://www.youtube.com/watch?v=1sNiuwTZXDk&t=347s",
+      "https://www.bilibili.com/video/BV1FrvDBcEsb/?t=953",
       "https://tyjxb.xmu.edu.cn/info/1050/1521.htm",
       "https://archt.xmu.edu.cn/info/1161/12323.htm"
     ],
     "referenceIndex": "data/survey/watersports/recent.md",
-    "assumptions": "横台、窄搭板、水隙和单侧支臂按厦门大学舟艇协会纳新航拍与卫星图交叉比对。船屋折檐、艇架、花池与围网按水上课程及环库影像建模。开口朝双子塔和颂恩楼，长臂朝西南。岸位、尺寸、配色、船只停放与数量为模型估计，侧阶背后的顺坡接道按游戏地形补足，详见 data/survey/watersports/location.md。",
-    "gameGLB": "18ce2a97662a5040d38cae0f9d5b779564ff188e6979f3016fbcc6652cf52936"
+    "assumptions": "横台、窄搭板、水隙和单侧支臂按厦门大学舟艇协会纳新航拍与卫星图交叉比对。船屋折檐、艇架、花池与围网按水上课程及环库影像建模。开口朝双子塔和颂恩楼，长臂朝西南。岸位、尺寸、配色、船只停放与数量为模型估计，东南侧网门衔接环湖步道，短阶往西北下行。两室及檐下通道、13 级台阶和步道曲线均为建模推定，未取得实测平面图，详见 data/survey/watersports/location.md。",
+    "gameGLB": "11145cd744bd537c21a1e215a52ef87c496ed8cb729deb3426951b979c11a66f"
   },
   "architectureSchool": {
     "name": "厦门大学建筑与土木工程学院 · 曾呈奎楼",

@@ -1,12 +1,12 @@
 import { dockRequested, directView } from "./model-transfer";
-import { dockOrigin, atDockShelter } from "./training-dock";
+import { dockCameraBlocked, dockOrigin, atDockShelter } from "./training-dock";
 import { protagonist } from "./hero";
 import { setLight, sunVector } from "./light-study";
 import { streamFinishes } from "./daylight";
 import { loadWaterTraining } from "./blender-buildings";
 import { resolution, graphics } from "./quality";
 import { contextOptions, detectTier, type Tier } from "../../shared/quality";
-import { terrainHeight, tunnelZ, tunnelFloor } from "./relief";
+import { terrainHeight, tunnelZ, tunnelFloor, lakeLevel } from "./relief";
 import { nearGate } from "./opening";
 import { audio } from "./sound";
 import { drifting } from "./details";
@@ -146,6 +146,7 @@ function follow(
           (game.onRoof || game.approachingRoof
             ? y < (game.roofSurface?.(cx, cz) ?? 0) + 0.25
             : (game.flying && y < (game.roofHeight?.(cx, cz) ?? 0) + 0.35) ||
+              dockCameraBlocked(cx, cz, y - lakeLevel - 0.018) ||
               game.solid(cx, cz, 0.16, clearance))
     ) {
       dist = Math.max(0.48, i - 0.22);

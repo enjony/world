@@ -91,9 +91,9 @@ test("stop 20 completes old saves on the float or in a car on the east bank", ()
 
 test("the tapered yard connects to the float only via the central plank", () => {
   for (const [u, v, h] of [
-    [-2.4, -31.7, 0.2165],
-    [-2.4, -31.3, 0.3615],
-    [-2.4, -31, 0.5065],
+    [-2.4, -33.18, 1.9],
+    [-15.76, -12, 2.395],
+    [-14.41, -7.21, 2.395],
     [-2.4, -29, 0.51],
     [-0.65, -6, 0.468],
     [-0.65, -4.51, 0.398],
@@ -150,32 +150,36 @@ test("both corners of the only arm meet the float precisely, leaving open water 
   }
 });
 
-test("a pedestrian can climb each side step, traverse the landing and descend to the bank", () => {
-  const g = start(-11.68, -7.4);
+test("thirteen rises from the short facade reach the southeast gate and upper path", () => {
+  const g = start(-9.74, -7.21);
   let last = g.height;
   const treads: number[] = [];
-  for (let i = 0; i < 260; i++) {
-    move(g, 1, -1);
+  for (let i = 0; i < 87; i++) {
+    move(g, 1, 0, -1);
     expect(g.boating).toBe(false);
-    if (g.height - last > 0.1) treads.push((g.height - surface - 0.51) / 0.151);
+    if (g.height - last > 0.1) treads.push((g.height - surface - 0.51) / 0.145);
     expect(Math.abs(g.height - last)).toBeLessThan(0.16);
     last = g.height;
   }
-  expect(treads.map((x) => Math.round(x * 100))).toEqual([100, 200, 300, 400, 500, 600, 700, 800]);
-  expect(g.height).toBeCloseTo(lakeLevel, 2);
-  expect(distance(g.player, at(-11.68, -25.96))).toBeLessThan(0.15);
-  move(g, 256, 1);
-  expect(g.height).toBeCloseTo(surface + 0.51, 4);
-  reload(g);
+  expect(treads.map((x) => Math.round(x * 100))).toEqual(
+    Array.from({ length: 13 }, (_, i) => 100 * (i + 1)),
+  );
+  expect(g.height).toBeCloseTo(surface + 2.395, 4);
+  expect(distance(g.player, at(-15.76, -7.21))).toBeLessThan(0.12);
+  const back = reload(g);
+  move(back, 87, 0, 1);
+  expect(back.height).toBeCloseTo(surface + 0.51, 4);
+  expect(distance(back.player, at(-9.74, -7.21))).toBeLessThan(0.12);
+  reload(back);
 });
 
 test("sidewalls, bench, windows, life jackets, rack, and parasol are solid, with car-free decks", () => {
   const g = world();
   for (const [u, v] of [
-    [-13.53, -12],
-    [-9.87, -11],
+    [-12, -8.245],
+    [-12, -6.175],
     [-6.9, -8.45],
-    [-3.82, -10.05],
+    [-3.82, -11.35],
     [-3.72, -26],
     [5.45, -11.45],
     [-4.35, 7.5],
@@ -191,7 +195,7 @@ test("sidewalls, bench, windows, life jackets, rack, and parasol are solid, with
   expect(g.driving).toBe(true);
   for (const [u, v] of [
     [-0.65, -4.4],
-    [-11.68, -9],
+    [-11.68, -7.21],
     [-5, 5],
     [-2, -15],
   ] as const) {
@@ -348,9 +352,9 @@ test("the exported GLB matches the step, apron and floating surfaces, with a lan
       roof.add(node, 0, new T.Box3().setFromObject(node));
   });
   const ray = new T.Raycaster();
-  function top(u: number, v: number) {
+  function top(u: number, v: number, elevation = 10) {
     const { x, z } = at(u, v);
-    ray.set(new T.Vector3(x, surface + 10, z), new T.Vector3(0, -1, 0));
+    ray.set(new T.Vector3(x, surface + elevation, z), new T.Vector3(0, -1, 0));
     return ray.intersectObject(scene, true)[0]?.point.y;
   }
   const samples = [
@@ -358,17 +362,50 @@ test("the exported GLB matches the step, apron and floating surfaces, with a lan
     [-5.4, 3],
     [-0.65, -4.51],
     [-0.65, -6.2],
-    [-11.68, -12],
-    [-11.68, -18.5],
+    [-15.76, -12],
+    [-15.76, -18.5],
+    [-14.42, -7.21],
+    [-8.41, -8.55],
+    [-15.76, -7.21],
   ];
-  for (let i = 0; i < 8; i++) samples.push([-11.68, -7.94 - (i + 0.5) * 0.33]);
+  for (let i = 0; i < 13; i++) samples.push([-10.25 - (i + 0.5) * 0.305, -7.21]);
   for (const [u, v] of samples) {
     const { x, z } = at(u!, v!);
-    const actual = top(u!, v!);
+    // The bottom three steps sit below the roof overhang.
+    const actual = top(u!, v!, 2.9);
     expect(actual).toBeDefined();
     expect(Math.abs(actual! - surface - dockHeight(x, z)!)).toBeLessThan(0.024);
   }
   for (const u of [-2.5, 2.5]) expect(top(u, -4.4)).toBeUndefined();
+  // Probe the actual exported walls and doors at eye level, below the eaves.
+  for (const [u, v, du, dv, blocked] of [
+    [-5.32, -18.75, 2.4, 0, false],
+    [-6.08, -18.75, 0, 3, false],
+    [-6.08, -18.75, 0, -3, false],
+    [-7.91, -18.75, 0, 2, true],
+    [-7.91, -18.75, 0, -2, true],
+    [-8.41, -8.02, 0, -3, false],
+  ] as const) {
+    const a = at(u, v),
+      b = at(u + du, v + dv);
+    ray.set(
+      new T.Vector3(a.x, surface + 1.75, a.z),
+      new T.Vector3(b.x - a.x, 0, b.z - a.z).normalize(),
+    );
+    const hit = ray.intersectObject(scene, true)[0];
+    expect((hit?.distance ?? Infinity) < Math.hypot(du, dv)).toBe(blocked);
+  }
+  for (const [u, v] of [
+    [-6.35, -13.4],
+    [-6.35, -23.1],
+    [-5.32, -18.75],
+  ] as const) {
+    const { x, z } = at(u, v);
+    ray.set(new T.Vector3(x, surface + 1.75, z), new T.Vector3(0, -1, 0));
+    expect(
+      Math.abs(ray.intersectObject(scene, true)[0]!.point.y - surface - dockHeight(x, z)!),
+    ).toBeLessThan(0.012);
+  }
   const p = at(-6.9, -18.75);
   expect(roof.height(p.x, p.z)).toBeGreaterThan(surface + 3.4);
   const umbrella = at(-4.35, 7.5);

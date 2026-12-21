@@ -105,6 +105,17 @@ export class GradedPaving {
       const areas = (c.scene.userData.pavedAreas ??= []);
       areas.push(ring.map(({ x, z }) => [x, z]));
     }
+    this.draw(ring, top, height, color);
+  }
+
+  // Mitred paths share their corner positions, so a bend leaves no wedge of
+  // grass. Accept world-space corners in the same winding as a box above.
+  quad(corners: [number, number][], top: number, height: number, color: string) {
+    const ring = corners.map(([x, z], i) => ({ x, z, edges: (1 << i) | (1 << (i + 3) % 4) }));
+    this.draw(ring, top, height, color);
+  }
+
+  private draw(ring: Polygon, top: number, height: number, color: string) {
     this.color.set(color).multiplyScalar(255);
     for (const strip of split(ring, alongX, grid.x)) {
       for (const cell of split(strip, alongZ, grid.z)) {

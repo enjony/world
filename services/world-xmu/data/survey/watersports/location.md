@@ -1,10 +1,14 @@
 # 思源谷水库水上训练基地岸位复核
 
-[沙盘定位](https://world-xmu.leikunx.com/campus.html?mode=sandbox&topic=watersports) · [游戏登桥](https://world-xmu.leikunx.com/?place=情人谷水上训练基地&angle=1) · [北向上俯视](https://world-xmu.leikunx.com/?place=情人谷水上训练基地&angle=4) · [影像出处和切片散列](location.json) · [岸边补充照片](banks/sources.json)
+[沙盘定位](https://world-xmu.leikunx.com/campus.html?mode=sandbox&topic=watersports) · [游戏登桥](https://world-xmu.leikunx.com/?place=水上运动中心&angle=1) · [北向上俯视](https://world-xmu.leikunx.com/?place=情人谷水上训练基地&angle=4) · [影像出处和切片散列](location.json) · [岸边补充照片](banks/sources.json)
 
 **码头接在水库东南湾缺口的东岸。** 从水面回望，左边是艇架，右边是折檐船屋。岸台经窄搭板接横向浮台，搭板两侧留有水隙。靠船屋的一端有一条宽支臂伸向西南。沿[训练水道望向对岸](https://world-xmu.leikunx.com/?place=情人谷水上训练基地&angle=2)，双子塔在左、颂恩楼在右。
 
-![当前 Blender 模型，从水面望向岸台和船屋](preview.png)
+**沿环湖步道到达绿网门，转向西北，从短阶下到船屋临湖一端。** 从水面看，楼梯在船屋右边。模型把长檐下的内退处做成开放过道，两侧各有一间可进入的房间。公开影像可以核对楼梯与外墙的相对位置，室内分隔仍待核实。详见[影像判断与模型取值](recent.md#台阶与分室)。
+
+![从水面回望模型，并从环路、艇场和檐下观察入口](preview.png)
+
+[船屋与台阶侧视](https://world-xmu.leikunx.com/?place=水上运动中心&angle=3) · [环湖通行测试](../../../source-code/frontend-web-ux/tests/reservoir-loop.e2e.ts)
 
 ## 方向与接岸位置
 
@@ -19,6 +23,8 @@
 | 横台临水长边中点 | (79.80, −340.00) | (24.4400697°, 118.1007871°) |
 | 岸台接岸校验点 | (89.05, −340.90) | (24.4400778°, 118.1008783°) |
 | 船屋中心 | (96.78, −350.53) | (24.4401647°, 118.1009545°) |
+| 上方网门 | (95.71, −336.72) | (24.4400401°, 118.1009440°) |
+| 楼梯下口 | (92.32, −339.37) | (24.4400640°, 118.1009105°) |
 
 表中坐标由模型反算，保留小数供复现。横台中点从航片初步投影位置平移约 8 米，使岸台接回缺口东岸。Esri 在该处标注的分辨率为 0.34 米，定位精度为 8.47 米。影像配准、地图岸线及人工取点均会带来误差。沙盘相机目标和水面标高见[总装说明](../../../models/SANDBOX.md)。
 
@@ -31,6 +37,6 @@
 
 ## 模型范围和限制
 
-- 1、2 号龙舟停在支臂外侧，3 号在横台另一端。艇位、配色、器材数量、台阶级数与后侧顺坡段均为造型估计。对岸石墙及沿路设施仍有简化。
-- [实体接触检查](../../../artifacts/rebuild/astra/watersports-check.json)核对了 12 个网格对象、56,484 个三角面。9 个浮箱及 15 个浮标位于水面范围内，船屋落在干地，岸台接触山体和石岸。浮箱与船艇之间的检查不含系缆等附件。游戏另有[步行、上下船与旧存档测试](../../../source-code/frontend-web-ux/tests/training-dock.test.ts)。
+- 1、2 号龙舟停在支臂外侧，3 号在横台另一端。艇位、配色、器材数量、台阶级数、路径转角和室内隔间均为建模估计。对岸石墙及沿路设施仍有简化。
+- [实体接触检查](../../../artifacts/rebuild/astra/watersports-check.json)核对了 12 个网格对象、69,908 个三角面。9 个浮箱及 15 个浮标位于水面范围内，船屋落在干地，岸台接触山体和石岸。浮箱与船艇之间的检查不含系缆等附件。游戏另有[步行、上下船与旧存档测试](../../../source-code/frontend-web-ux/tests/training-dock.test.ts)。
 - 影像只作本地核对。底图来源为 Esri、Vantor、Earthstar Geographics、GIS User Community 和 Google Maps。水边界 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。外部素材另行发布前需核实授权。

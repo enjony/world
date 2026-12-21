@@ -8,8 +8,24 @@ export const dockFile = "watersports.glb";
 export const heroFile = import.meta.env.PROD ? heroTransfer : "hero.glb";
 const pending = new Map<string, Promise<ArrayBuffer>>();
 
-export function dockRequested() {
-  return new URLSearchParams(location.search).get("place") === "情人谷水上训练基地";
+// Keep the existing four camera key and the five paired photograph views
+// ("思源谷 · 水上训练基地") distinct. The map label should reach the former.
+export const dockView = "情人谷水上训练基地";
+export function viewpointName(search: URLSearchParams) {
+  const name = search.get("place");
+  switch (name) {
+    case "水上运动中心":
+    case "思源谷水上运动中心":
+    case "水上训练基地":
+    case "水上运动基地":
+      return dockView;
+    default:
+      return name;
+  }
+}
+
+export function dockRequested(search = new URLSearchParams(location.search)) {
+  return viewpointName(search) === dockView;
 }
 
 async function request(file: string): Promise<ArrayBuffer> {
@@ -57,9 +73,8 @@ function transfer(file: string) {
   return job;
 }
 
-export function directView() {
-  const p = new URLSearchParams(location.search);
-  return ["place", "gate", "college", "scene"].some((k) => p.has(k));
+export function directView(search = new URLSearchParams(location.search)) {
+  return ["place", "gate", "college", "scene"].some((k) => search.has(k));
 }
 
 export function warmDistrict() {

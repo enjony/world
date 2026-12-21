@@ -89,6 +89,19 @@ class Equipment(Bridge):
                 )
                 mat.roughness = 0.43 if key not in (WOOD, DARK) else 0.72
                 mat.metallic = 0.38 if key == METAL else 0
+                if key in GLASS:
+                    mat.use_nodes = True
+                    shader = mat.node_tree.nodes.get("Principled BSDF")
+                    shader.inputs["Base Color"].default_value = mat.diffuse_color
+                    shader.inputs["Alpha"].default_value = 0.39
+                    shader.inputs["Roughness"].default_value = 0.22
+                    mat.surface_render_method = "BLENDED"
+                if key == LAMP:
+                    mat.use_nodes = True
+                    shader = mat.node_tree.nodes.get("Principled BSDF")
+                    shader.inputs["Base Color"].default_value = mat.diffuse_color
+                    shader.inputs["Emission Color"].default_value = mat.diffuse_color
+                    shader.inputs["Emission Strength"].default_value = 4.5
                 materials[key] = mat
             mesh.materials.append(materials[key])
         for face, key, smooth in zip(mesh.polygons, self.materials, self.smooth):
@@ -125,8 +138,8 @@ class Equipment(Bridge):
 OAK, RUST, DEEP, TRIM = "ae7752", "874931", "263436", "e4daca"
 PLANK = ("c4bba9", "cfc8b7", "c8beaf", "bcb6aa")
 PAVING = ("635f5b", "676562", "706b63", "5d5e5c")
-GLASS = ("395251", "2f4244", "4b6263")
-YELLOW, STONE = "edb844", "b4aea1"
+GLASS = ("577979", "547171", "60818a")
+YELLOW, STONE, LAMP = "edb844", "b4aea1", "fff4e0"
 COURT_TOP, DECK_TOP = 0.51, 0.27
 
 
@@ -259,8 +272,6 @@ def court(m):
         slab(
             m, [(left, v0), (wall_u(v0), v0), (wall_u(v1), v1), (left, v1)], COURT_TOP, 0.061, tint
         )
-    for j in range(3):
-        m.block(-2.4, back - (j + 0.5) * 0.36, 0.36 - 0.145 * j, 3.95, 0.361, 0.293, STONE)
     # Concrete beds, plants and chain link on the hillside side.
     for j in range(3):
         y0 = -7.65 - j * 1.05
@@ -321,56 +332,141 @@ def court(m):
 
 
 def side_steps(m):
-    # On the bank beyond the boathouse, separate from the planting beds
-    # beside the kayak rack. Only the stair and return wall are clear in
-    # the shore view. The rear taper lets the path meet the model ground.
-    spec = FRAME["sideSteps"]
-    a, b = spec["left"], spec["right"]
-    front = spec["front"]
-    w = b - a
-    u = (a + b) / 2
-    run, rise = spec["run"], spec["rise"]
-    end = front - spec["count"] * run
-    bend = end - spec["landing"]
-    rear = bend - spec["ramp"]
-    z = COURT_TOP + rise * spec["count"]
-    m.block((-8.35 + a) / 2, (front - 6.97) / 2, 0.035, -8.35 - a, -6.97 - front, 0.95, STONE)
-    m.block((-8.35 + b) / 2, (rear + front) / 2, 0.035, -8.35 - b, front - rear, 0.95, STONE)
-    for j in range(spec["count"]):
+    """From the SE gate descend across the path (+u), beside the short facade."""
+    step = FRAME["sideSteps"]
+    foot, v = step["footU"], step["v"]
+    width, count, run, rise = step["width"], step["count"], step["run"], step["rise"]
+    end = foot - count * run
+    gate = FRAME["walk"]["stations"][FRAME["walk"]["gateIndex"]][0] + FRAME["walk"]["width"] / 2
+    high = COURT_TOP + rise * count
+    left, _, back = FRAME["court"]
+
+    def base(a, b, mid, depth, top, stone):
+        m.block((a + b) / 2, mid, (top - 0.42) / 2, b - a, depth, top + 0.42, stone)
+
+    # Solid return from the last tread to the court, and a narrow sill above.
+    base(foot, left, v, width, COURT_TOP, STONE)
+    # The front door is just outside the edge of the long weatherboard deck.
+    # Carry the level sill around the inside corner to the first tread.
+    front = FRAME["shelter"]["v"] + FRAME["shelter"]["d"] / 2
+    end_v = v - width / 2
+    base(foot, left, (front + end_v) / 2, end_v - front, COURT_TOP, STONE)
+    base(gate, end, v, width, high, STONE)
+    for j in range(count):
+        u = foot - run * j
         h = COURT_TOP + rise * (j + 1)
-        m.block(u, front - (j + 0.5) * run, (h - 0.35) / 2, w, run, h + 0.35, "a09e95")
-        m.block(u, front - j * run - 0.022, h - 0.021, w + 0.007, 0.069, 0.044, "cdc7b6")
-    m.block(u, (end + bend) / 2, (z - 0.4) / 2, w, spec["landing"], z + 0.4, STONE)
-    m.loft(
-        [
-            [(x, y, h) for y, h in ((bend, z), (rear, 0.014), (rear, -0.4), (bend, -0.4))]
-            for x in (a, b)
-        ],
-        "a9a59d",
-    )
-    # Stone cheeks and coping. A guard along the raised outer edge.
-    for x in (a - 0.13, b + 0.13):
-        for p0, p1 in [
-            ((front, 0.67), (end, z + 0.13)),
-            ((end, z + 0.13), (bend, z + 0.13)),
-            ((bend, z + 0.13), (rear, 0.15)),
-        ]:
-            (v, h), (y, t) = p0, p1
+        base(u - run, u, v, width, h, "a29e95")
+        m.block(u - 0.027, v, h - 0.018, 0.066, width + 0.012, 0.037, "d4cebc")
+    for sign in (-1, 1):
+        y = v + sign * (width / 2 + 0.105)
+        for x0, x1, z0, z1 in (
+            (foot, end, COURT_TOP + 0.11, high + 0.1),
+            (end, gate, high + 0.1, high + 0.1),
+        ):
             m.loft(
                 [
-                    [(u_, q, r) for q, r in ((v, h), (y, t), (y, -0.39), (v, -0.39))]
-                    for u_ in (x - 0.13, x + 0.13)
+                    [(x, y + s, h) for x, h in ((x0, z0), (x1, z1), (x1, -0.4), (x0, -0.4))]
+                    for s in (-0.105, 0.105)
                 ],
                 "928d82",
             )
-            strip(m, (x, v, h), (x, y, t), 0.31, 0.063, "c2bead")
-    x = a - 0.13
-    for y in (end, bend, bend - 2.7, bend - 5.4, bend - 8.1, bend - 10.8, rear):
-        h = z + 0.13 - max(0, bend - y) / spec["ramp"] * (z - 0.014)
-        m.rod((x, y, h), (x, y, h + 1.06), 0.034, DEEP)
-    for off in (0.42, 1.01):
-        m.rod((x, end, z + 0.13 + off), (x, bend, z + 0.13 + off), 0.031, DEEP)
-        m.rod((x, bend, z + 0.13 + off), (x, rear, 0.144 + off), 0.031, DEEP)
+            strip(m, (x0, y, z0), (x1, y, z1), 0.24, 0.061, "c2bead")
+        # Twin open posts. Both leaves fold back against the adjacent fence.
+        x = gate + 0.067
+        m.rod((x, y, high), (x, y, high + 1.87), 0.055, FENCE)
+        last = y + sign * 0.91
+        m.rod((x, last, high + 0.08), (x, last, high + 1.84), 0.033, FENCE)
+        for h in (0.1, 1.83):
+            m.rod((x, y, high + h), (x, last, high + h), 0.036, FENCE)
+        for k in range(1, 6):
+            y0 = y + (last - y) * k / 6
+            m.rod((x, y0, high + 0.1), (x, y0, high + 1.83), 0.009, FENCE, sides=4)
+        m.rod((x, y, high + 0.1), (x, last, high + 1.83), 0.015, FENCE)
+    # The blue/yellow sorting bin stands beside the gate, clear of the opening.
+    x = gate + 0.32
+    y = v - width / 2 - 0.78
+    m.block(x, y, (high - 0.36) / 2, 0.68, 1.27, high + 0.36, STONE)
+    m.block(x, y, high + 0.47, 0.57, 1.21, 0.94, "658a81", 0.036)
+    for k, tint in ((-1, YELLOW), (1, BLUE)):
+        m.block(x - 0.293, y + k * 0.293, high + 0.366, 0.04, 0.546, 0.675, tint, 0.01)
+        m.block(x - 0.292, y + k * 0.293, high + 0.828, 0.03, 0.474, 0.165, DEEP)
+    m.block(x, y, high + 0.97, 0.62, 1.27, 0.068, METAL, 0.03)
+    # The old three descending blocks at the back led under the upper walk.
+    # Retain this edge as a wall and tie its base into the hillside instead.
+    base(-9.76, -0.42, back - 0.13, 0.26, 1.89, "938e82")
+    base(-9.76, left, (back - 28.5) / 2, -28.5 - back, COURT_TOP, STONE)
+
+
+FENCE = "28584a"
+
+
+def bank_walk(m):
+    """Supported stone path wraps from the gate around the uphill netting."""
+    walk = FRAME["walk"]
+    path = [Vector(p) for p in walk["stations"]]
+    width = walk["width"] / 2
+    normals = [Vector((a.y - b.y, b.x - a.x, 0)).normalized() for a, b in zip(path, path[1:])]
+    joins = (
+        [normals[0]]
+        + [(a + b) / (1 + a.dot(b)) for a, b in zip(normals, normals[1:])]
+        + [normals[-1]]
+    )
+    dz = Vector((0, 0, 1))
+    step = FRAME["sideSteps"]
+    for i, (a, b) in enumerate(zip(path, path[1:])):
+        length = (b.xy - a.xy).length
+
+        def at(t, across):
+            return a.lerp(b, t) + joins[i].lerp(joins[i + 1], t) * across
+
+        def panel(start, stop, lo, hi, top, depth, color):
+            def edge(t):
+                p, q = at(t, lo), at(t, hi)
+                bottom = (p.z + 0.49) if depth is None else depth
+                return [p + dz * top, q + dz * top, q - dz * bottom, p - dz * bottom]
+
+            m.loft([edge(start), edge(stop)], color)
+
+        # Each bend shares its whole mitred cross-section. Closed supports
+        # continue into the relief under the stone wearing course.
+        rows = max(1, round(length / 0.58))
+        for j in range(rows):
+            t, r = j / rows, (j + 1) / rows
+            panel(t, r, -width, width, -0.012, None, "918d82")
+            cuts = [-width, -0.6, 0.6, width] if (i + j) % 2 else [-width, 0, width]
+            for k, (l, h) in enumerate(zip(cuts, cuts[1:])):
+                color = ("bdbbb3", "b4b3ac", "c8c6bb", "bcb7ad")[(i * 3 + j + k) % 4]
+                panel(t, r - 0.016 / length, l + 0.008, h - 0.008, 0, 0.053, color)
+        for sign in (-1, 1):
+            lo, hi = sorted([sign * width, sign * (width + 0.155)])
+            spans = [(0, 1)]
+            if sign == 1 and i == walk["gateIndex"]:
+                spans = [
+                    (0, (a.y - step["v"] - step["width"] / 2) / length),
+                    ((a.y - step["v"] + step["width"] / 2) / length, 1),
+                ]
+            for t, r in spans:
+                panel(t, r, lo, hi, 0.094, None, "898477")
+                panel(t, r, lo - 0.018, hi + 0.018, 0.12, -0.07, "cbc8bc")
+            # Narrow verge against the uphill edge. The fence on the rack
+            # side already belongs to the raised planting beds.
+            if sign < 0:
+                panel(0, 1, -width - 0.62, -width - 0.15, 0.085, None, "677643")
+            if sign == 1 and i >= 12:
+                continue
+            x = (width + 0.08) * sign
+            for t, r in spans:
+                n = max(1, round(length * (r - t) / 2.25))
+                h = 1.73 if sign > 0 and 3 <= i <= 11 else 0.94
+                for j in range(n + 1):
+                    v = at(t + (r - t) * j / n, x)
+                    m.rod(v + dz * 0.1, v + dz * h, 0.033, FENCE, sides=6)
+                for level in (0.28, h - 0.03):
+                    m.rod(at(t, x) + dz * level, at(r, x) + dz * level, 0.031, FENCE, sides=6)
+                if h > 1.5:
+                    for j in range(n * 5):
+                        v = at(t + (r - t) * (j + 0.5) / (n * 5), x)
+                        m.rod(v + dz * 0.28, v + dz * (h - 0.04), 0.011, FENCE, sides=4)
 
 
 def kayak_racks(m):
@@ -474,6 +570,7 @@ def dock():
         warning(m, a, b)
     court(m)
     side_steps(m)
+    bank_walk(m)
     kayak_racks(m)
     # Hinged plank across the water slot. Both ends overlap the landings.
     u0, v0, u1, v1 = FRAME["bridge"]
@@ -502,47 +599,155 @@ def dock():
     return m
 
 
+def rooms(m, w, d, height):
+    """Two enclosed volumes opening onto one covered cross passage."""
+    plan = FRAME["shelter"]
+    rear, front = plan["passage"]
+    wall = "b58c69"
+
+    def fill(x0, x1, y, base, top, depth, tint):
+        m.block((x0 + x1) / 2, y, (base + top) / 2, x1 - x0, depth, top - base, tint)
+
+    def glass_line(x0, x1, y, lower, upper):
+        n = max(1, round((x1 - x0) / 0.7))
+        for i in range(n):
+            l, r = x0 + (x1 - x0) * i / n, x0 + (x1 - x0) * (i + 1) / n
+            fill(l, r, y, lower, upper, 0.047, GLASS[i % 3])
+            m.block(l, y, (lower + upper) / 2, 0.056, 0.107, upper - lower, DEEP)
+
+    def partition(y, entrance, width, glazed):
+        a, b = entrance - width / 2, entrance + width / 2
+        # The jambs stop outside the opening. Visible internal returns are
+        # solid walls all the way to the underside of the two roof wings.
+        for x0, x1 in ((-w, a), (b, w)):
+            if glazed:
+                glass_line(x0, x1, y, COURT_TOP, 2.76)
+            else:
+                fill(x0, x1, y, COURT_TOP, 2.76, 0.142, wall)
+            fill(x0, x1, y, COURT_TOP, 0.594, 0.154, DEEP)
+        for x in (a - 0.034, b + 0.034):
+            m.block(x, y, 1.66, 0.068, 0.19, 2.32, DEEP)
+        fill(-w, w, y, 2.72, 2.81, 0.19, DEEP)
+        glass_line(-w, w, y, 2.81, 3.145)
+        fill(-w, w, y, 3.141, 3.208, 0.147, DEEP)
+        for x0, x1 in ((-w, 0.48), (0.48, w)):
+            m.loft(
+                [
+                    [
+                        (x, y + off, z)
+                        for x, z in ((x0, 3.2), (x1, 3.2), (x1, height(x1)), (x0, height(x0)))
+                    ]
+                    for off in (-0.049, 0.049)
+                ],
+                GLASS[1] if glazed else OAK,
+            )
+        # Sliding panels stay alongside the opening. Tall pulls are visible
+        # from the court without projecting into the walking line.
+        for x in (a - 0.13, b + 0.13):
+            m.rod((x, y + 0.115, 1.29), (x, y + 0.115, 1.87), 0.017, METAL)
+            for z in (1.29, 1.87):
+                m.rod((x, y + 0.055, z), (x, y + 0.115, z), 0.018, METAL)
+
+    # The plinth has no solid infill above the floor. Both rooms and the
+    # recessed passage remain open to the player at the same court elevation.
+    m.block(0, 0, -0.09, w * 2 + 0.29, d * 2 + 0.25, 1.18, "998b7b")
+    for a, b, tint in ((-d, rear, "ab937b"), (rear, front, "867661"), (front, d, "b5a893")):
+        # A thin finish clears the adjoining deck boards below the eaves.
+        m.block(0, (a + b) / 2, 0.507, 2 * w, b - a, 0.02, tint)
+    for y in (-7.58, -3.26, 0, 3.26, 7.58):
+        m.block(0.48, y, 3.34, 1.37, 0.29, 0.072, DEEP)
+        m.block(0.48, y, 3.298, 1.3, 0.23, 0.023, LAMP)
+    partition(d, plan["frontDoor"], plan["frontDoorWidth"], True)
+    for y in (rear, front):
+        partition(y, plan["doorCenter"], plan["doorWidth"], False)
+    for x0, x1 in ((-w, 0.48), (0.48, w)):
+        m.loft(
+            [
+                [
+                    (x, y, z)
+                    for x, z in (
+                        (x0, COURT_TOP),
+                        (x1, COURT_TOP),
+                        (x1, height(x1)),
+                        (x0, height(x0)),
+                    )
+                ]
+                for y in (-d - 0.067, -d + 0.067)
+            ],
+            wall,
+        )
+    # Continuous brick and high glazing on the uphill return. The rear bay
+    # has a louvred panel facing the boats and a glazed return at the passage.
+    for side in (-1, 1):
+        x = w * side
+        for y0, y1 in ((-d, rear), (front, d)):
+            n = round((y1 - y0) / 0.696)
+            for i in range(n):
+                y = y0 + (i + 0.5) * (y1 - y0) / n
+                length = (y1 - y0) / n
+                brick = side < 0 or y < -3.64
+                m.block(
+                    x,
+                    y,
+                    1.46,
+                    0.125 if brick else 0.053,
+                    length,
+                    1.9,
+                    wall if brick else GLASS[i % 3],
+                )
+                m.block(x, y, 2.79, 0.055, length, 0.768, GLASS[(i + 1) % 3])
+                m.block(x, y - length / 2, 1.86, 0.147, 0.052, 2.72, DEEP)
+            for z, thickness in ((0.586, 0.15), (2.402, 0.074), (3.16, 0.09)):
+                m.block(x, (y0 + y1) / 2, z, 0.16, y1 - y0, thickness, DEEP)
+            if side > 0:
+                m.block(
+                    x, (y0 + y1) / 2, (height(x) + 3.16) / 2, 0.144, y1 - y0, height(x) - 3.16, OAK
+                )
+    m.block(-w, 0, (height(-w) + 3.16) / 2, 0.144, 2 * d, height(-w) - 3.16, OAK)
+    m.block(-w, 0, (3.19 + COURT_TOP) / 2, 0.146, front - rear, 3.19 - COURT_TOP, wall)
+    for i in range(44):
+        y = -9.57 + 0.136 * i
+        if y < -8.22 or y > -4.97:
+            m.block(w + 0.094, y, 1.475, 0.084, 0.057, 1.93, OAK if i % 4 else RUST)
+    for i in range(10):
+        m.block(w + 0.071, -6.59, 0.625 + 0.181 * i, 0.016, 3.14, 0.017, TRIM)
+    for x in (-w, w):
+        for y in (-d, -5.3, rear, front, 5.3, d):
+            m.block(x, y, (height(x) + 0.42) / 2, 0.162, 0.155, height(x) - 0.42, "634733")
+    # Dark shelves and a wooden bench, confined to the solid side of each room.
+    for y, length, levels in ((-5.7, 5.2, 3), (4.75, 3.8, 1)):
+        for k in range(levels):
+            z = 0.946 + k * 0.52
+            m.block(-w + 0.35, y, z, 0.562, length, 0.058, OAK, 0.021)
+            if levels > 1:
+                for j in range(4):
+                    yc = y + (j - 1.5) * 1.2
+                    m.block(
+                        -w + 0.35,
+                        yc,
+                        z + 0.14,
+                        0.4,
+                        0.87,
+                        0.22,
+                        (TEAL, BLUE, IVORY, RED)[(j + k) % 4],
+                        0.043,
+                    )
+        for u in (-w + 0.104, -w + 0.565):
+            for t in (-0.466, 0, 0.466):
+                h = 0.465 + (levels - 1) * 0.52
+                m.block(u, y + length * t, COURT_TOP + h / 2, 0.05, 0.057, h, DEEP)
+
+
 def shelter():
     """Folded roof and timber soffit above the glazed boathouse."""
     m = Equipment()
     w, d = FRAME["shelter"]["w"] / 2, FRAME["shelter"]["d"] / 2
-    wall = "bf956e"
-    # The concrete plinth meets the slope, with a small covered threshold.
-    m.block(0, 0, -0.09, w * 2 + 0.29, d * 2 + 0.25, 1.194, "998b7b")
-    m.block(0, 0, 1.665, w * 2 - 0.08, d * 2 - 0.08, 2.305, GLASS[0])
-    for i in range(12):
-        x = (i - 5.5) * 2 * w / 12
-        for sign in [-1, 1]:
-            m.block(x, sign * d, 1.84, w / 6 - 0.025, 0.074, 2.66, GLASS[(i + sign) % 3])
-    for i in range(13):
-        m.block((i - 6) * w / 6, d, 1.85, 0.054, 0.144, 2.74, DEEP)
-    for i in range(28):
-        y = (i - 13.5) * 2 * d / 28
-        m.block(w, y, 1.83, 0.077, d / 14 - 0.02, 2.64, GLASS[(i + i // 4) % 3])
-        m.block(w + 0.043, y + d / 28, 1.85, 0.115, 0.047, 2.72, DEEP)
-    m.block(w, 0, 2.36, 0.17, d * 2, 0.066, DEEP)
-    m.block(0, d, 2.36, 2 * w, 0.17, 0.066, DEEP)
-    m.block(w, 0, 0.66, 0.161, d * 2, 0.26, DEEP)
-    # Screen and brick on the return wall, with a continuous high window.
-    m.block(-w, 0, 1.843, 0.17, d * 2, 2.71, wall)
-    for q in (1, -1):
-        m.block(q * (w + 0.058), -4.8, 1.43, 0.069, 9.74, 1.87, wall)
-        for i in range(46):
-            m.block(
-                q * (w + 0.116),
-                -9.55 + 0.12 * i,
-                1.467,
-                0.091,
-                0.057,
-                1.929,
-                OAK if i % 4 else RUST,
-            )
-    for i in range(10):
-        m.block(w + 0.104, -2.08, 0.625 + 0.181 * i, 0.034, 3.75, 0.017, TRIM)
 
     # A shallow central valley between swept wings, visible in the lake view.
     def height(x):
         return 3.44 + abs(x - 0.48) * (0.226 if x > 0.48 else 0.161)
+
+    rooms(m, w, d, height)
 
     def roof(a, b, y, offset):
         return [(x, y, height(x) + offset) for x in (a, b)]
@@ -565,32 +770,20 @@ def shelter():
                 "a4634e",
                 sides=5,
             )
-    for x in (-w, w):
-        m.block(x, 0, (height(x) + 3.05) / 2, 0.16, 2 * d, height(x) - 3.046, OAK)
-        for i in range(7):
-            y = -d + 0.055 + i * (2 * d - 0.11) / 6
-            m.block(x, y, (height(x) + 0.32) / 2, 0.158, 0.143, height(x) - 0.34, "634733")
-    for i in range(30):
-        x = (i - 14.5) * 2 * w / 30
-        m.block(x, d, (3.15 + height(x)) / 2, 0.173, 0.156, height(x) - 3.144, GLASS[i % 3])
-        if i % 3 == 1:
-            m.block(x, d + 0.08, (3.15 + height(x)) / 2, 0.047, 0.059, height(x) - 3.144, DEEP)
     m.block(0.48, 0, 3.44, 0.147, 23, 0.153, DEEP)
-    m.block(0, d + 0.084, 3.165, w * 2, 0.06, 0.077, DEEP)
     # Small outward-tilting awning windows and their dark frames.
-    for i in (1, 4, 7, 10, 13):
-        y = d - 0.35 - i * (d / 14)
+    for y in FRAME["shelter"]["awnings"]:
         for t in (-0.296, 0.296):
             strip(m, (w + 0.079, y + t, 2.318), (w + 0.405, y + t, 1.595), 0.04, 0.045, METAL)
         for x_, z_ in ((w + 0.079, 2.318), (w + 0.405, 1.595)):
             m.block(x_, y, z_, 0.049, 0.643, 0.042, METAL)
         strip(m, (w + 0.079, y, 2.318), (w + 0.405, y, 1.595), 0.566, 0.027, "668b96")
     # Spare vests on the lake-facing rail under the short eave.
-    m.rod((-1.98, d + 0.33, 2.04), (0.75, d + 0.33, 2.04), 0.033, METAL)
-    for x in (-1.93, 0.71):
+    m.rod((-0.45, d + 0.33, 2.04), (2.28, d + 0.33, 2.04), 0.033, METAL)
+    for x in (-0.41, 2.24):
         m.rod((x, d + 0.33, 2.04), (x, d + 0.33, height(x) + 0.01), 0.023, DEEP)
     for i in range(5):
-        x = -1.67 + 0.519 * i
+        x = -0.132 + 0.519 * i
         m.rod((x, d + 0.33, 2.048), (x, d + 0.33, 1.84), 0.017, METAL)
         m.block(x, d + 0.265, 1.517, 0.42, 0.099, 0.593, DEEP, 0.03)
         for sign in (-1, 1):
@@ -607,11 +800,11 @@ def shelter():
         for h in (1.4, 1.56):
             m.block(x, d + 0.451, h, 0.426, 0.027, 0.043, DEEP)
             m.block(x, d + 0.47, h, 0.064, 0.025, 0.051, METAL)
-    for x in (-1.87, -0.37, 1.44):
+    for x in (-0.43, 0.91, 2.25):
         for y in (d + 0.26, d + 0.57):
             m.block(x, y, 0.718, 0.082, 0.071, 0.435, DEEP)
     for y in (d + 0.265, d + 0.435, d + 0.605):
-        m.block(-0.21, y, 0.96, 3.614, 0.153, 0.055, OAK)
+        m.block(0.91, y, 0.96, 2.945, 0.153, 0.055, OAK)
     # Blue life jackets with black buckles on the rail beneath the eave.
     m.rod((w + 0.47, -9.34, 2.22), (w + 0.47, -3.92, 2.22), 0.034, METAL)
     for y in (-9.33, -3.94):
@@ -636,7 +829,7 @@ def shelter():
             m.block(w + 0.58, y, h, 0.033, 0.456, 0.049, DEEP)
             m.block(w + 0.602, y, h, 0.018, 0.078, 0.061, METAL)
     # A few folding stools and spare blades visible behind the timber posts.
-    for y in (0.7, 1.86, 4.15):
+    for y in FRAME["shelter"]["stools"]:
         for side in (-1, 1):
             for dx in (-0.176, 0.176):
                 m.rod(
@@ -835,6 +1028,8 @@ def build(folder):
         "equipment": {
             "floatingDock": 1,
             "shoreShelter": 1,
+            "modelRooms": 2,
+            "modelSideSteps": FRAME["sideSteps"]["count"],
             "storedHulls": 12,
             "lifeVests": 14,
             "dragonBoats": len(DRAGONS),
@@ -847,9 +1042,10 @@ def build(folder):
         "sources": [
             "https://www.bilibili.com/video/BV1GDHzzME9k/?t=221",
             "https://tyjxb.xmu.edu.cn/info/1042/14798.htm",
-            "https://www.youtube.com/watch?v=1sNiuwTZXDk&t=346s",
+            "https://www.youtube.com/watch?v=1sNiuwTZXDk&t=347s",
+            "https://www.bilibili.com/video/BV1FrvDBcEsb/?t=953",
             *dict.fromkeys(r["page"] for r in sources),
         ],
         "referenceIndex": "data/survey/watersports/recent.md",
-        "assumptions": "横台、窄搭板、水隙和单侧支臂按厦门大学舟艇协会纳新航拍与卫星图交叉比对。船屋折檐、艇架、花池与围网按水上课程及环库影像建模。开口朝双子塔和颂恩楼，长臂朝西南。岸位、尺寸、配色、船只停放与数量为模型估计，侧阶背后的顺坡接道按游戏地形补足，详见 data/survey/watersports/location.md。",
+        "assumptions": "横台、窄搭板、水隙和单侧支臂按厦门大学舟艇协会纳新航拍与卫星图交叉比对。船屋折檐、艇架、花池与围网按水上课程及环库影像建模。开口朝双子塔和颂恩楼，长臂朝西南。岸位、尺寸、配色、船只停放与数量为模型估计，东南侧网门衔接环湖步道，短阶往西北下行。两室及檐下通道、13 级台阶和步道曲线均为建模推定，未取得实测平面图，详见 data/survey/watersports/location.md。",
     }

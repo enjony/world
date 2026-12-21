@@ -1,5 +1,5 @@
 {
-  "sourceDate": "2026-12-21",
+  "sourceDate": "2026-12-22",
   "zoom": 19,
   "anchor": [
     118.1007871,
@@ -71,21 +71,48 @@
       -3.52
     ],
     "sideSteps": {
-      "left": -13.4,
-      "right": -10,
-      "front": -7.94,
-      "run": 0.33,
-      "rise": 0.151,
-      "count": 8,
-      "landing": 2.9,
-      "ramp": 12
+      "footU": -10.25,
+      "v": -7.21,
+      "width": 1.86,
+      "run": 0.305,
+      "rise": 0.145,
+      "count": 13,
+      "gateXZ": [
+        95.7124,
+        -336.7175
+      ],
+      "footXZ": [
+        92.316,
+        -339.371
+      ],
+      "downhillDeg": 308,
+      "note": "从环路绿网门旁向西北降至临湖短檐。方位角、尺寸和级数按模型取值。"
     },
     "cameraTargetXYZ": [
       85.1,
       42.0,
       -345.6
     ],
-    "waterLevelBlender": 41.055
+    "waterLevelBlender": 41.055,
+    "shelterInterior": {
+      "rooms": 2,
+      "passageV": [
+        -19.85,
+        -17.65
+      ],
+      "doorU": -6.08,
+      "note": "两段不同立面之间有内退。保守建两间可独立进入的房间，内墙和门洞位置均属推定。现场房间总数未核实。"
+    },
+    "walk": {
+      "gateCenterUV": [
+        -15.76,
+        -7.21
+      ],
+      "width": 2.4,
+      "profile": "mooring.json → walk.stations (u, v, z above lake)",
+      "circuit": "../../../source-code/frontend-web-ux/src/pages/home/reservoir-loop.ts",
+      "note": "游戏补齐通往现有西岸步道的路径。各转角和高程为模型估算。"
+    }
   },
   "orientation": {
     "basis": "按舟艇协会航拍、2025 年 3 月 20 日卫星图和东岸接点配准。船屋侧支臂、开口平分线、观景方向分别估算。",

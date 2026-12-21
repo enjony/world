@@ -1,3 +1,5 @@
+import { nearReservoirLink } from "./reservoir-loop";
+import { paveReservoir } from "./reservoir-paving";
 import { inscriptionStones } from "./reservoir-stones";
 import { timberLevel, watersideWalk, stepsAtDam } from "./reservoir-path";
 import { dockPoint, nearBoatYard } from "./training-dock";
@@ -129,7 +131,8 @@ function forest(c: Campus) {
     const h = 4.5 + c.rnd() * 7,
       a = c.rnd() * 6;
     // Draw height and orientation before pruning so moving the dock does not reseed distant trees.
-    if (nearBoatYard(x, z, 6.8) || c.clearPlanting?.(x, z)) continue;
+    if (nearBoatYard(x, z, 6.8) || nearReservoirLink(x, z, 3.2) || c.clearPlanting?.(x, z))
+      continue;
     const tint = ["#49703e", "#5b773b", "#668849", "#375736", "#7f9249"][i % 5]!;
     c.base = terrainHeight(x, z);
     c.add(post, x, h * 0.41, z, 0.236, h * 0.97, 0.28, "#534836");
@@ -156,6 +159,7 @@ export function valley(c: Campus) {
   pavilion(c);
   c.lot = "";
   boardwalk(c);
+  if (!c.scene.userData.recordLot) paveReservoir(c);
   forest(c);
   // Cluster vegetation around the reservoir. Keep the plaza sightline open.
   for (let i = 0; i < 640; i++) {
@@ -165,7 +169,8 @@ export function valley(c: Campus) {
       continue;
     if (road(152570609).some(([a, b]) => Math.hypot(x - a, z - b) < 4.8)) continue;
     const h = 2 + c.rnd() * 6;
-    if (nearBoatYard(x, z, 6.8) || c.clearPlanting?.(x, z)) continue;
+    if (nearBoatYard(x, z, 6.8) || nearReservoirLink(x, z, 3.2) || c.clearPlanting?.(x, z))
+      continue;
     c.base = terrainHeight(x, z);
     c.add(post, x, h * 0.44, z, 0.15, h, 0.18, "#493a28");
     for (let j = 0; j < 3; j++)
@@ -203,7 +208,8 @@ export function valley(c: Campus) {
             continue;
           c.tree(dx, s * 6.5, false, 1.43);
           const hedge = c.project(dx + 2, s * 5.74);
-          if (c.clearPlanting?.(hedge.x, hedge.z)) continue;
+          if (nearReservoirLink(hedge.x, hedge.z, 3.65) || c.clearPlanting?.(hedge.x, hedge.z))
+            continue;
           for (const r of [0, 1.57, 2.4]) {
             c.add(canopy, dx + 2, 0.45, s * 5.74, 4.16, 1.82, 1, "#69814c", r);
             c.add(flowers, dx + 2, 0.79, s * 5.69, 2.73, 1.33, 1, "#dd6474", r + 0.2);
@@ -228,22 +234,23 @@ export function valley(c: Campus) {
   const oldSeed = c.seed;
   c.seed = 218;
   for (const [u, v, scale] of [
-    [-16.9, -6.9, 1.01],
+    [-23.8, -5.4, 1.01],
     [-19.2, -11.8, 1.31],
-    [-15.4, -16.6, 1.2],
-    [-17.6, -21.7, 1.51],
-    [-15.75, -28, 1.14],
-    [12.5, -5.7, 1.24],
-    [11.32, -11.7, 1.45],
-    [9.4, -17.85, 1.2],
-    [6.7, -23.4, 1.17],
-    [5.93, -29, 1.39],
-    [-10.8, -32.4, 1.5],
-    [-6.6, -34.21, 1.1],
-    [1.23, -33.64, 1.43],
+    [-19.9, -16.6, 1.2],
+    [-19.6, -21.7, 1.51],
+    [-18.5, -28, 1.14],
+    [16.5, -9.7, 1.24],
+    [13.94, -12.4, 1.45],
+    [11.6, -18.55, 1.2],
+    [9.7, -24.4, 1.17],
+    [7.93, -30.1, 1.39],
+    [-13.8, -34.4, 1.5],
+    [-6.6, -37.21, 1.1],
+    [1.23, -36.64, 1.43],
   ] as const) {
     const { x, z } = dockPoint(u, v);
-    if (inside(reservoir, x, z) || c.game.solid(x, z, 0.7)) continue;
+    if (inside(reservoir, x, z) || nearReservoirLink(x, z, 3.1) || c.game.solid(x, z, 0.7))
+      continue;
     c.tree(x, z, false, scale);
     for (let k = 0; k < 5; k++)
       c.add(

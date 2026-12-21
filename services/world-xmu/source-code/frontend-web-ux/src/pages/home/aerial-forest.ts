@@ -2,6 +2,7 @@ import * as T from "three";
 import type { Game } from "./game";
 import { grid, terrainHeight } from "./relief";
 import { map, type Outline } from "./geography";
+import { reservoirLink } from "./reservoir-loop";
 import { surfaceRoads } from "./paving";
 import { overviewShade } from "./terrain";
 import { studyLight } from "./light-study";
@@ -51,6 +52,9 @@ function planting(game: Game, high: boolean) {
     ctx.lineWidth = width + (rim ? 20 : width >= 6 ? 11 : 7);
     ctx.stroke();
   }
+  path(reservoirLink);
+  ctx.lineWidth = 15;
+  ctx.stroke();
   for (const b of game.obstacles) {
     if (b.height < 1.8 || Math.max(b.w, b.d) < 1.9) continue;
     if (b.outline) clear(b.outline, b.height > 8 ? 5 : 3.2);

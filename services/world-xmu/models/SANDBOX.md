@@ -63,14 +63,14 @@ VITE_PORT=5396 bun run dev
 | [campus-site.glb](../source-code/frontend-web-ux/public/assets/campus-site.glb)                                               | 「沙盘 · 实体场地」集合，含雕塑、曾呈奎楼和水上训练基地  | `glb`                                            |
 | [watersports.glb](../source-code/frontend-web-ux/public/assets/watersports.glb)                                               | 从实体场地单独导出的游戏水上训练设施，沙盘中只计一次     | `waterTraining.gameGLB`                          |
 
-**统计范围**　[共用建筑](manifest.json)实例展开后有 8,814,934 个三角面。[总装清单](sandbox.json)另列曾呈奎楼楼翼、回廊与顶盖（`architectureSchool`，60,328 个三角面）和水上训练设施（`waterTraining`，12 个网格对象，56,484 个三角面）。
+**统计范围**　[共用建筑](manifest.json)实例展开后有 8,814,934 个三角面。[总装清单](sandbox.json)另列曾呈奎楼楼翼、回廊与顶盖（`architectureSchool`，60,328 个三角面）和水上训练设施（`waterTraining`，12 个网格对象，69,908 个三角面）。
 
 224 条 OSM 主体轮廓均有建筑分组。其余 314 个分组包括补绘楼群、通道、围墙、公交设施和附属物。曾呈奎楼缺少独立 OSM 轮廓，作为沙盘实体场地的补绘单列。分组、模板、构件和实际楼栋的计数不可互换。
 
 - **地表与交通**　[地图快照](../data/osm/README.md)由 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 提供，采用 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。[路网脚本](../source-code/blender/shore.py)在 `roadNetwork.ways` 记录 419 个编号，另有 11 条估算路径。[白城天桥](../source-code/blender/baicheng.py)单独建模。部分道路按沙盘边界截断，路宽、桥面高度和桥墩间距含估值。
 - **山体与水岸**　[地形脚本](../source-code/blender/relief_solid.py)依据[建筑主工程的地形](../source-code/blender/master-relief.ts)和 OSM 轴线开挖芙蓉、凌云两条隧道。凌云覆土和开挖断面为造型推定。五老峰采用 [hills.json](../source-code/frontend-web-ux/src/pages/home/hills.json) 的 50 米采样，插值为 8 米网格并在边缘收坡。原始高程来自 [Mapzen Terrarium](https://registry.opendata.aws/terrain-tiles/)，含 USGS GMTED2010、SRTM 和 NOAA ETOPO1。详见[数据署名](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)。
 - **场地与植被**　[运动场](../source-code/blender/playing_fields.py)使用 44 个场地轮廓。[树木脚本](../source-code/blender/grove.py)按道路、水岸、庭院与坡地布置 5,202 株树木，位置和树种为推估。各区数量见[总装清单](sandbox.json)的 `trees`。其中上弦场的 52 株棕榈在场地中只保存树冠，树干来自共用建筑。网页按共享网格合并为 6 个实例批次。
-- **单独建模的细部**　总装引入[陈嘉庚铜像](chen-jiageng.blend)与[鲁迅像](luxun.blend)，并增加[建筑细部](../source-code/blender/landmark_trim.py)、[洞口和题字](../source-code/blender/portals.py)、[曾呈奎楼](../source-code/blender/architecture_school.py)和[水上训练设施](../source-code/blender/watersports.py)。水上场景含 1 座折角浮台、3 条龙舟、4 艘皮艇、2 块桨板和 15 个浮标。1、2 号龙舟停在支臂外侧，3 号停在横台另一端。岸上有 1 座船屋、4 组三层艇架、12 条存放的艇身和 14 件救生衣。临水檐下挂 5 件，另 9 件挂在侧檐下。以上为模型清单，照片中的器材会随训练安排变动。
+- **单独建模的细部**　总装引入[陈嘉庚铜像](chen-jiageng.blend)与[鲁迅像](luxun.blend)，并增加[建筑细部](../source-code/blender/landmark_trim.py)、[洞口和题字](../source-code/blender/portals.py)、[曾呈奎楼](../source-code/blender/architecture_school.py)和[水上训练设施](../source-code/blender/watersports.py)。水上场景含 1 座折角浮台、3 条龙舟、4 艘皮艇、2 块桨板和 15 个浮标。1、2 号龙舟停在支臂外侧，3 号停在横台另一端。岸上有 1 座船屋、4 组三层艇架、12 条存放的艇身和 14 件救生衣。模型中，东南侧步道经绿网门下 13 级台阶到临湖入口。船屋长檐下的开放过道两侧各设一间房。实际间数、级数和转角仍待核实，见[台阶与分室](../data/survey/watersports/recent.md#台阶与分室)。临水檐下挂 5 件，另 9 件挂在侧檐下。以上为模型清单，照片中的器材会随训练安排变动。
 - **位置和单位**　原点为东经 118.100°、北纬 24.437°。Blender 三轴朝东、北、上，网页和 GLB 三轴朝东、上、南，故 Blender 的 `(X, Y, Z)` 对应网页的 `(X, Z, -Y)`。校图、[手工布局](../source-code/frontend-web-ux/src/pages/home/east-plan.ts)与实拍补充地图空白，尺寸和高程仅供场景观察。
 
 ### 水上设施的坐标
@@ -146,7 +146,7 @@ python3 -m venv .venv-models
   --python-exit-code 1 -P source-code/blender/check_watersports.py
 ```
 
-3. 在 `artifacts/rebuild/astra/` 下查看 `terrain.json` 与 `wulao.json` 的坏边和坏顶点数。[水上设施检查](../artifacts/rebuild/astra/watersports-check.json)覆盖 12 个对象。重新打开保存的沙盘后，检查脚本确认船屋接触干地，岸台衔接山体和石岸，9 个浮箱和 15 个浮标落在水域内，窄桥两侧留有水隙。另在船屋外侧的台阶、平台和顺坡段抽查了网格高度。浮箱与其余对象检查了 11 对，其余对象之间检查了 55 对，`unexpectedContacts` 为 0。浮箱检查排除系缆等附件。上述检查针对 Blender 静态网格，游戏通行需另行验证。只比较既有报告时，在最后一条命令末尾加 `-- --check`。
+3. 在 `artifacts/rebuild/astra/` 下查看 `terrain.json` 与 `wulao.json` 的坏边和坏顶点数。[水上设施检查](../artifacts/rebuild/astra/watersports-check.json)覆盖 12 个对象。重新打开保存的沙盘后，检查脚本确认船屋接触干地，岸台衔接山体和石岸，9 个浮箱和 15 个浮标落在水域内，窄桥两侧留有水隙。另核对两间房的隔墙、门洞和净空，并用上下两侧射线检测了 588 处步道与台阶支撑、200 处船屋基座。浮箱与其余对象检查了 11 对，其余对象之间检查了 55 对，`unexpectedContacts` 为 0。浮箱检查排除系缆等附件。上述检查针对 Blender 静态网格，游戏通行需另行验证。只比较既有报告时，在最后一条命令末尾加 `-- --check`。
 
 4. 可选渲染全部 43 帧。默认 Cycles 输出 1920 × 1200 PNG。以下命令把本次结果写到新目录，便于与旧预览分开。
 

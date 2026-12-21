@@ -337,7 +337,7 @@ def solve(source, plane, pads, course, limits, dist, cover, off):
             centre["z"] + u * np.sin(dock_angle) - v * np.cos(dock_angle),
         )
 
-    side = frame["sideSteps"]["left"] - 0.3
+    side = frame["courtPadU"]
     court = Polygon([berth(side, -5), berth(8, -5), berth(1.4, -31), berth(side, -31)])
     locks[mask(court, 5.66)] = LAKE
     locks[mask(box(-117, 195, -0.092, 51, 26))] = 17.15

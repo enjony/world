@@ -10,6 +10,7 @@ import {
   eastPaths,
 } from "./east-plan";
 import { artsApproach } from "./haibin-plan";
+import { reservoirLink } from "./reservoir-loop";
 import { terrainHeight, grid, tunnelYaw, tunnelZ } from "./relief";
 import { map, type Outline } from "./geography";
 import { distance, Game, stops, type Point } from "./game";
@@ -97,9 +98,9 @@ const approaches: [number, number, number, number][] = [
 // Level ground on the east bank, facing the pontoon. Leave the deck free
 // for pedestrians and space beside the car to get out.
 const shoreParking: [number, number, number, number] = [
-  93,
-  -334,
-  Math.atan2(dockOrigin.x - 93, -334 - dockOrigin.z),
+  90.5,
+  -332.5,
+  Math.atan2(dockOrigin.x - 90.5, -332.5 - dockOrigin.z),
   0.16,
 ];
 
@@ -162,7 +163,8 @@ function drawBase(c: CanvasRenderingContext2D) {
   }
   c.lineJoin = "round";
   c.lineCap = "round";
-  for (const [id, w, , p] of [...map.roads, artsApproach]) {
+  const lakeside: (typeof map.roads)[number] = [-302, 2.2, 0, reservoirLink];
+  for (const [id, w, , p] of [...map.roads, artsApproach, lakeside]) {
     c.setLineDash(id === 151338217 || id === 152575078 ? [15, 8] : []);
     c.beginPath();
     for (const [x, z] of p) c.lineTo(x, z);

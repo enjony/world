@@ -4,6 +4,7 @@ import { framing } from "./framing";
 import { gates, gatePoint, type Gate } from "./gates";
 import { terrainHeight, tunnelFloor, lakeLevel } from "./relief";
 import { dockHeading, dockPoint } from "./training-dock";
+import { dockView, viewpointName } from "./model-transfer";
 import registry from "./reference-views.json" with { type: "json" };
 import { setLight, sunVector } from "./light-study";
 import * as T from "three";
@@ -189,8 +190,8 @@ export function viewpoints(
     library[name] = library[name]!.map((shot, i) => surveyShot(name, i, shot));
     place.add(new Option(name, name));
   }
-  library["情人谷水上训练基地"] = dockCameras();
-  place.add(new Option("情人谷水上训练基地", "情人谷水上训练基地"));
+  library[dockView] = dockCameras();
+  place.add(new Option(dockView, dockView));
   for (const [name, { entry }] of guideEntries) library[name] = entry.views;
   const gateOptions = document.createElement("optgroup");
   gateOptions.label = "校门漫游";
@@ -267,7 +268,7 @@ export function viewpoints(
   };
   const search = new URLSearchParams(location.search);
   const key = "gate-" + search.get("gate");
-  const requested = routes.has(key) ? key : (guide.requested(search) ?? search.get("place"));
+  const requested = routes.has(key) ? key : (guide.requested(search) ?? viewpointName(search));
   if (requested && Object.hasOwn(library, requested)) {
     place.value = requested;
     el("photos").click();
@@ -349,7 +350,7 @@ export function viewpoints(
       const [x, y, z, tx, ty, tz, fov] = shot;
       const target = new T.Vector3(tx, ty, tz);
       camera.position.set(x, y, z);
-      if (place.value === "情人谷水上训练基地" && index !== 1) {
+      if (place.value === dockView && index !== 1) {
         // Pull back along the same bearing on narrow screens. Fit the deck,
         // the skyline, the boats and the east-bank shelter in their own views.
         const halfWidth = [13.9, 0, 11.9, 25][index]!;
