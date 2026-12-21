@@ -1,5 +1,5 @@
 [Unit]
-Description=World XMU campus game and save API
+Description=World XMU health, version and save API
 After=network.target
 
 [Service]
@@ -14,7 +14,7 @@ Environment=HOST=127.0.0.1
 Environment=PORT=3022
 Environment=WORLD_XMU_DATA_DIRECTORY=/var/lib/world-xmu
 Environment=BACKEND_VERSION_FILE=/srv/world/services/world-xmu/version.json
-ExecStart=/usr/local/bin/bun --no-env-file --smol source-code/backend-service/index.ts
+ExecStart=/usr/local/bin/bun --no-env-file --no-install --smol source-code/backend-service/index.ts
 Restart=on-failure
 RestartSec=3
 NoNewPrivileges=true

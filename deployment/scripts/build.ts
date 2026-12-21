@@ -1,5 +1,6 @@
 import { parseArgs } from "node:util";
-import { buildPlan } from "./inventory";
+import { buildPlan, root } from "./inventory";
+import { requireLocalBuild } from "./local-build";
 
 const { values } = parseArgs({
   options: { plan: { type: "boolean" }, verify: { type: "boolean" }, service: { type: "string" } },
@@ -15,6 +16,7 @@ if (values.plan) {
     ),
   );
 } else {
+  requireLocalBuild(root);
   for (const service of plan) {
     console.log(service.name, task, service.origin);
     const child = Bun.spawn([process.execPath, "run", task], {

@@ -14,6 +14,7 @@ test("gzip and Brotli preserve binary assets and skip already compressed images"
     await Bun.write(join(directory, "image.webp"), data);
     await compressAssets(directory);
     await compressAssets(directory);
+    expect((await Bun.file(file + ".gz").bytes())[9]).toBe(3);
     expect(gunzipSync(await Bun.file(file + ".gz").bytes())).toEqual(data);
     expect(brotliDecompressSync(await Bun.file(file + ".br").bytes())).toEqual(data);
     expect((await readdir(directory)).sort()).toEqual([

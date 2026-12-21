@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "bun source-code/development-automation/dev.ts",
     "build": "bun source-code/development-automation/build.ts",
-    "preview": "bun run start",
+    "preview": "bun source-code/development-automation/preview.ts",
     "start": "bun --smol source-code/backend-service/index.ts",
     "check": "bun source-code/development-automation/check.ts",
     "format": "bun source-code/development-automation/format.ts",
@@ -21,16 +21,12 @@
     "test:cold": "node source-code/frontend-web-ux/tests/cold-load.mjs"
   },
   "dependencies": {
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
     "three": "0.187.0"
   },
   "devDependencies": {
     "@libraries/development-automation": "file:../../services-libraries/development-automation",
     "@playwright/test": "1.66.0",
     "@types/bun": "1.4.2",
-    "@types/react": "19.3.0",
-    "@types/react-dom": "19.3.0",
     "@types/three": "0.187.0",
     "prettier": "3.6.2",
     "typescript": "5.9.3",

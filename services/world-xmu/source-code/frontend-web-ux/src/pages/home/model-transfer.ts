@@ -1,0 +1,73 @@
+// Keep this entry dependency free of Three and scene data. Model transfers
+// can start while the browser downloads and evaluates the game bundle.
+import { simingTransfer } from "./siming-transfer";
+
+export const campusFile = import.meta.env.PROD ? simingTransfer : "siming.glb";
+export const dockFile = "watersports.glb";
+export const heroFile = "hero.glb";
+const pending = new Map<string, Promise<ArrayBuffer>>();
+
+export function dockRequested() {
+  return new URLSearchParams(location.search).get("place") === "情人谷水上训练基地";
+}
+
+async function request(file: string): Promise<ArrayBuffer> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const response = await fetch("/assets/" + file, {
+        signal: AbortSignal.timeout(45000),
+      });
+      if (response.status === 404 && file === simingTransfer) {
+        // Older static releases may only have the original GLB.
+        throw new MissingTransfer();
+      }
+      if (!response.ok) throw new Error(file + " HTTP " + response.status);
+      const bytes = await response.arrayBuffer();
+      const header = new DataView(bytes);
+      if (
+        bytes.byteLength < 20 ||
+        header.getUint32(0, true) !== 0x46546c67 ||
+        header.getUint32(8, true) !== bytes.byteLength
+      )
+        throw new Error(file + " incomplete model");
+      return bytes;
+    } catch (error) {
+      if (error instanceof MissingTransfer || attempt >= 1) throw error;
+      if (!navigator.onLine)
+        await new Promise<void>((resolve) =>
+          window.addEventListener("online", () => resolve(), { once: true }),
+        );
+      else await new Promise((resolve) => setTimeout(resolve, 350));
+    }
+  }
+}
+
+export class MissingTransfer extends Error {}
+
+function transfer(file: string) {
+  let job = pending.get(file);
+  if (!job) {
+    job = request(file);
+    pending.set(file, job);
+    // Warming may precede a consumer by several seconds.
+    void job.catch(() => {});
+  }
+  return job;
+}
+
+export function warmModels() {
+  if (dockRequested()) transfer(dockFile);
+  transfer(campusFile);
+  transfer(heroFile);
+}
+
+export async function modelBytes(file: string) {
+  const job = transfer(file);
+  try {
+    return await job;
+  } finally {
+    // The loader now owns the buffer. Do not retain the complete file after
+    // creating its GPU resources and collision surfaces.
+    if (pending.get(file) === job) pending.delete(file);
+  }
+}

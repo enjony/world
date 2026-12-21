@@ -1,3 +1,4 @@
+import { dockRequested } from "./model-transfer";
 import { dockOrigin, atDockShelter } from "./training-dock";
 import { protagonist } from "./hero";
 import { tram } from "./tram";
@@ -174,25 +175,29 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
   });
   let autosave: (time: number) => void = () => {};
   let waterTraining: Promise<void> | undefined;
+  let retryDock = 0,
+    retryMonuments = 0;
   const loadDock = () => {
     if (!waterTraining) {
       canvas.dataset.watersports = "loading";
-      waterTraining = buildings
-        .then(({ surfaces }) => loadWaterTraining(scene, surfaces))
+      waterTraining = loadWaterTraining(scene, buildings)
         .then(() => {
           canvas.dataset.watersports = "ready";
         })
         .catch((error) => {
           canvas.dataset.watersports = "error";
+          waterTraining = undefined;
+          retryDock = performance.now() + 15000;
           throw error;
         });
     }
     return waterTraining;
   };
+  const initialDock = dockRequested() ? loadDock().catch(console.warn) : undefined;
   void connectSaves(game, async (state) => {
-    await buildings;
     const { x, z } = state.approachPoint ?? state.player;
     if (state.rooftop && atDockShelter(x, z, 1)) await loadDock();
+    else await buildings;
   }).then((save) => {
     autosave = save;
   });
@@ -203,11 +208,10 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
   if (tier === "mobile") sun.shadow.mapSize.set(768, 768);
   const adapt = resolution(renderer, camera, tier);
   buildWorld(scene, game, tier === "high");
-  const campus = await buildings;
-  streamFinishes();
+  const [campus, student] = await Promise.all([buildings, playerModel, initialDock]);
   scene.add(campus.scene);
   canvas.dataset.buildingParts = String(campus.count);
-  const updateActors = actors(scene, await playerModel);
+  const updateActors = actors(scene, student);
   const railway = tram(scene, game);
   let skyMode = -1;
   const walk = pedestrians(scene),
@@ -251,21 +255,20 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
     }
     // Load the independent Blender collection when approaching Siyuan Valley.
     if (
-      !canvas.dataset.watersports &&
+      !waterTraining &&
+      now >= retryDock &&
       Math.hypot(camera.position.x - dockOrigin.x, camera.position.z - dockOrigin.z) < 680
     ) {
-      void loadDock().catch(console.error);
+      void loadDock().catch(console.warn);
     }
-    // Leave initial bandwidth to the campus textures, unless the visitor
-    // is already viewing the monuments. Balanced mode has no detail atlases.
+    // The two large sculptures are out of sight on the normal approach and
+    // at the reservoir. Start streaming before reaching either plaza.
     if (
-      !canvas.dataset.monuments &&
-      (canvas.dataset.quality !== "high" ||
-        canvas.dataset.materials ||
-        photo ||
-        (camera.position.x < -705 && Math.abs(camera.position.z + 154) < 145) ||
-        elapsed > 9)
+      now >= retryMonuments &&
+      (Math.hypot(camera.position.x + 986, camera.position.z + 230) < 240 ||
+        Math.hypot(camera.position.x + 752, camera.position.z + 71) < 240)
     ) {
+      retryMonuments = Infinity;
       canvas.dataset.monuments = "loading";
       void import("./monuments")
         .then(({ loadMonuments }) => loadMonuments(scene))
@@ -274,7 +277,8 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
         })
         .catch((error) => {
           canvas.dataset.monuments = "error";
-          console.error(error);
+          retryMonuments = performance.now() + 15000;
+          console.warn(error);
         });
     }
   }
@@ -297,7 +301,10 @@ export function boot() {
 }
 
 function markPlayable() {
-  requestAnimationFrame(() => performance.mark("xmu-playable"));
+  requestAnimationFrame(() => {
+    performance.mark("xmu-playable");
+    streamFinishes();
+  });
   return false;
 }
 

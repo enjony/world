@@ -1,6 +1,6 @@
 # World
 
-[Play World XMU](https://world-xmu.leikunx.com/) · [Explore the campus model](https://world-xmu.leikunx.com/campus.html?mode=sandbox)
+[Play World XMU](https://world-xmu.leikunx.com/) · [Explore the campus model](https://world-xmu.leikunx.com/campus?mode=sandbox)
 
 World hosts independently built 3D experiences. Its first service, [World XMU](services/world-xmu/README.md), lets you walk, drive, fly and explore Xiamen University's Siming campus and the nearby coast.
 
@@ -32,12 +32,13 @@ Open [the game](http://127.0.0.1:5298/) or [the campus viewer](http://127.0.0.1:
 | `bun run build:plan` | List selected services and canonical origins without writing files |
 | `bun run build --service world-xmu` | Build the selected service with its public origin |
 | `bun run build:dev` | Check the inventory and libraries, type-check, format-check, build, test and verify the release |
-| `bun run start` | Serve the built game and API at [127.0.0.1:3022](http://127.0.0.1:3022/) |
+| `bun run preview` | Preview the built game and proxied API at [127.0.0.1:5298](http://127.0.0.1:5298/) |
+| `bun run start` | Serve only the Bun API on [127.0.0.1:3022](http://127.0.0.1:3022/api/health) |
 | `bun run test` | Run deployment, shared library and service unit tests |
 | `bun run services:status` | Query local health. Add `--public` to check the HTTPS site |
 | `bun run --cwd services/world-xmu test:e2e` | Run the project browser tests using Chrome and a temporary database |
 
-Run either the dev server or the built server on port 3022. The build commands write local files only. [Release instructions](nginx-routing/README.md) cover the separate deployment step.
+Both development and preview start their own API process. Production Nginx serves static files and forwards only `/api/` to Bun. All release builds and model compression run on a workstation. [Release instructions](nginx-routing/README.md) cover the separate deployment step.
 
 ## Repository layout
 

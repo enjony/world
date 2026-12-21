@@ -5,6 +5,7 @@
   "packageManager": "bun@1.4.2",
   "scripts": {
     "dev": "bun run --cwd services/world-xmu dev",
+    "preview": "bun run --cwd services/world-xmu preview",
     "start": "bun run --cwd services/world-xmu start",
     "check": "bun run --cwd services/world-xmu check",
     "test": "bun run test:deployment && bun run --cwd services/world-xmu test",

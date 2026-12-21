@@ -4,7 +4,8 @@
   "frontends": [],
   "services": {
     "world-xmu": {
-      "mode": "backend",
+      "mode": "api",
+      "staticRoot": "/srv/world/services/world-xmu/dist/client",
       "hostname": "world-xmu.leikunx.com",
       "port": 3022,
       "unit": "world-xmu.service",

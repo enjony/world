@@ -1,3 +1,4 @@
+/** @jsxImportSource ../../shared/dom */
 import { gameTitle } from "../../shared/site";
 import { stops } from "../../../../backend-service/landmarks";
 function Header() {
@@ -47,7 +48,7 @@ function Menu() {
         <button id="hour" title="调整光照 (N)">
           时段
         </button>
-        <a href="/campus.html?mode=sandbox" target="_blank" rel="noopener">
+        <a href="/campus?mode=sandbox" target="_blank" rel="noopener">
           校园沙盘 ↗
         </a>
         <span>观光电车</span>

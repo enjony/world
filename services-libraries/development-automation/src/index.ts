@@ -8,7 +8,11 @@ export async function compressAssets(directory: string) {
     if (!entry.isFile() || !/\.(js|css|glb|bin)$/.test(entry.name)) continue;
     const file = resolve(directory, entry.name);
     const bytes = await Bun.file(file).bytes();
-    await Bun.write(file + ".gz", Bun.gzipSync(bytes, { level: 9 }));
+    const gzip = Bun.gzipSync(bytes, { level: 9 });
+    // RFC 1952 OS byte. Use Unix across workstations so identical model
+    // sidecars can be reused from an existing Linux release byte for byte.
+    gzip[9] = 3;
+    await Bun.write(file + ".gz", gzip);
     await Bun.write(
       file + ".br",
       brotliCompressSync(bytes, {

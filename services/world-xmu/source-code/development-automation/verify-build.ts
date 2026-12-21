@@ -1,28 +1,45 @@
-import { resolve } from "node:path";
-import { output } from "./config";
 import assert from "node:assert/strict";
+import { resolve } from "node:path";
+import { gameTitle, siteOrigin } from "../frontend-web-ux/src/shared/site";
+import { output } from "./config";
+
 const client = resolve(output, "client");
-const html = await Bun.file(resolve(client, "index.html")).text();
-for (const expected of [
-  'id="world"',
-  'id="page-state"',
-  "厦门大学",
-  "<title>厦大漫游</title>",
-  '<meta property="og:title" content="厦大漫游"',
-  '"name":"厦大漫游"',
-  "<h1>厦大漫游</h1>",
-  "<strong>厦大漫游</strong>",
-  'id="save"',
-]) {
-  assert(html.includes(expected), "Missing " + expected);
+const read = (name: string) => Bun.file(resolve(client, name)).text();
+const { origin } = new URL(process.env.WORLD_XMU_ORIGIN || siteOrigin);
+const html = await read("index.html");
+const missing = await read("404.html");
+
+for (const page of [html, missing]) {
+  assert(page.includes('<html lang="zh-CN">'));
+  assert(page.includes('<link rel="canonical" href="' + origin + '/"'));
+  assert(page.includes('<meta property="og:url" content="' + origin + '/"'));
+  assert.doesNotMatch(page, /\/src\/|<!--app-|page-state|id="(?:world|hud|save)"|\.(?:glb|bin)\b/);
+  for (const match of page.matchAll(/(?:src|href)="(\/[^"]+)"/g)) {
+    if (match[1] === "/") continue;
+    const { pathname } = new URL(match[1]!, origin);
+    assert(await Bun.file(resolve(client, "." + pathname)).exists(), "Missing " + match[1]);
+  }
 }
-assert(!html.includes("/src/") && !html.includes("<!--app-"));
-for (const match of html.matchAll(/(?:src|href)="(\/[^"]+)"/g)) {
-  const { pathname } = new URL(match[1]!, "http://localhost");
-  assert(await Bun.file(resolve(client, "." + pathname)).exists(), "Missing " + match[1]);
-}
+assert(html.includes("<title>" + gameTitle + "</title>"));
+assert(html.includes('<meta property="og:title" content="' + gameTitle + '"'));
+assert(html.includes('id="startup" role="status"'));
+const data = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+assert(data, "Missing structured data");
+const details = JSON.parse(data[1]!);
+assert.equal(details["@type"], "VideoGame");
+assert.equal(details.name, gameTitle);
+assert.equal(details.inLanguage, "zh-CN");
+assert.equal(details.url, origin + "/");
+assert.equal(details.description, html.match(/<meta name="description" content="([^"]+)"/)?.[1]);
+
+const entries = [...html.matchAll(/<script\b[^>]*\bsrc="(\/assets\/[^"]+\.js)"/g)];
+assert.equal(entries.length, 1, "Expected one static module entry");
+assert(
+  missing.includes("noindex") && missing.includes("<title>页面未找到 · " + gameTitle + "</title>"),
+);
+assert(missing.includes('href="/"') && !missing.includes("<script"));
+assert((await read("robots.txt")).includes("Sitemap: " + origin + "/sitemap.xml"));
+assert((await read("sitemap.xml")).includes("<loc>" + origin + "/</loc>"));
 for (const name of ["campus.html", "assets/campus-site.glb", "assets/watersports.glb"])
   assert(await Bun.file(resolve(client, name)).exists(), "Missing " + name);
-const missing = await Bun.file(resolve(client, "404.html")).text();
-assert(missing.includes("noindex") && missing.includes("<title>页面未找到 · 厦大漫游</title>"));
-console.log("Verified prerendered HTML, static assets and 404 page");
+console.log("Verified static game entry, metadata, assets and 404 page");

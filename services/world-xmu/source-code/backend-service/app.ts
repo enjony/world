@@ -1,4 +1,3 @@
-import { pages } from "./pages";
 import { isSaveData } from "./save";
 import type { openSaves } from "./store";
 
@@ -41,17 +40,20 @@ async function saves(request: Request, store: Store) {
   return reply({ revision: body.revision + 1 });
 }
 
-export function createApp(store: Store, root?: string, version: unknown = null) {
-  const frontend = root ? pages(root) : undefined;
+// The process listening on loopback handles API traffic only.
+export function createApp(store: Store, version: unknown = null) {
   return async (request: Request) => {
     const path = new URL(request.url).pathname;
-    const options = { headers: { "Cache-Control": "no-store" } };
     if (path === "/api/save") return saves(request, store);
-    if (path === "/api/health")
-      return Response.json({ service: "world-xmu", status: "ok" }, options);
-    if (path === "/api/version") return Response.json(version, options);
-    if (path.startsWith("/api/") || !frontend)
-      return Response.json({ error: "Not found" }, { ...options, status: 404 });
-    return frontend(request);
+    const headers = new Headers({ "Cache-Control": "no-store" });
+    if (path !== "/api/health" && path !== "/api/version")
+      return Response.json({ error: "Not found" }, { status: 404, headers });
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      headers.set("Allow", "GET, HEAD");
+      return Response.json({ error: "Use GET or HEAD" }, { status: 405, headers });
+    }
+    const data = path === "/api/version" ? version : { service: "world-xmu", status: "ok" };
+    headers.set("Content-Type", "application/json; charset=utf-8");
+    return new Response(request.method === "HEAD" ? null : JSON.stringify(data), { headers });
   };
 }

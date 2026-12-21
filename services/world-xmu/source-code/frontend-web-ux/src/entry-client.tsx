@@ -1,7 +1,17 @@
-import { boot } from "./pages/home/main";
-import "./styles.css";
+import "./shared/telemetry";
+import { canonicalPath } from "./shared/site";
+import { warmModels } from "./pages/home/model-transfer";
 
-// The build-time React renderer already produced the whole HUD. Only Vite's
-// empty development shell needs the client-side view library.
-if (document.getElementById("world")) boot();
-else if (!document.getElementById("page-state")) void import("./preview");
+if (canonicalPath(location.pathname)) {
+  const root = document.getElementById("root")!;
+  warmModels();
+  void import("./App")
+    .then(({ start }) => start(root))
+    .catch((error) => {
+      root.textContent = "校园加载失败，请刷新重试";
+      console.error(error);
+    });
+} else {
+  // Vite's development fallback can serve index.html for unknown routes.
+  location.replace("/404.html");
+}

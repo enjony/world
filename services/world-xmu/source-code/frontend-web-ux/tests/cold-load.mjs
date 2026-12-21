@@ -1,7 +1,7 @@
 // Run against an already built release with Chrome. Use a new profile for every sample.
 import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
-const origin = process.argv[2] || "http://127.0.0.1:3022/";
+const origin = process.argv[2] || "http://127.0.0.1:5298/";
 const trials = Number(process.argv[3] || 3);
 const results = [];
 for (let trial = 0; trial < trials; trial++) {

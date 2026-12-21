@@ -48,7 +48,7 @@ Start `WORLD_XMU_DATA_DIRECTORY="$(mktemp -d)" bun run dev` in a managed termina
 
 - Open [the game](http://127.0.0.1:5298/) and [the campus viewer](http://127.0.0.1:5298/campus.html?mode=sandbox) in a WebGL 2 browser when available. Confirm a rendered scene and working controls. Report HTTP-only checks separately if a browser is unavailable.
 - Run `bun run services:status` in another terminal. Request [the proxied health endpoint](http://127.0.0.1:5298/api/health) and confirm `service` is `world-xmu` and `status` is `ok`.
-- Vite uses 5298 and Bun uses 3022. If occupied, leave existing processes alone and set free `VITE_PORT` and `PORT` values together. Check `/api/health` on both selected ports directly since `services:status` checks the default backend. The built server (`bun run start`) also defaults to 3022.
+- Vite uses 5298 and Bun uses 3022. If occupied, leave existing processes alone and set free `VITE_PORT` and `PORT` values together. Check `/api/health` on both selected ports directly since `services:status` checks the default backend. For a built game use `bun run preview` with the same ports. The standalone `bun run start` serves only the API on port 3022.
 - For a browser smoke test with Node.js and Google Chrome installed, run `bun run --cwd services/world-xmu test:e2e quality.e2e.ts`. Playwright starts its own servers on 5328 and 3138 with isolated saves. Omit the filename to run the full suite.
 
 Compare Git status with the initial state. Report the Bun version, actual URLs, verified checks, any blockers and how to stop or restart the server. Stop only processes started for verification. Leave the development server running if the contributor wants to use it.

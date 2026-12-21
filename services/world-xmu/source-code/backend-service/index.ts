@@ -14,7 +14,7 @@ export async function startBackend() {
     hostname: process.env.HOST ?? "127.0.0.1",
     port: Number(process.env.PORT ?? 3022),
     maxRequestBodySize: 8192,
-    fetch: createApp(store, root, version),
+    fetch: createApp(store, version),
   });
   console.log("world-xmu · Bun " + Bun.version + " · " + server.url);
   return async () => {

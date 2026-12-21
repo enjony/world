@@ -41,3 +41,22 @@ test("each service has a local build, matching unit and enabled proxy to its own
     ).toBe(true);
   }
 });
+
+test("production keeps static and anonymous telemetry traffic outside the Bun API", async () => {
+  const [service] = buildPlan("world-xmu");
+  expect(service!.mode).toBe("api");
+  const config = await Bun.file(
+    join(root, "nginx-routing/nginx/sites-available", service!.hostname),
+  ).text();
+  expect(config).toContain("root " + service!.staticRoot + ";");
+  expect(config).toContain("location = / { try_files /index.html =404; }");
+  expect(config).toContain("location = /campus { try_files /campus.html =404; }");
+  expect(config.match(/proxy_pass http:\/\/127\.0\.0\.1:/g)).toHaveLength(1);
+  expect(config).toMatch(/location \^~ \/api\/ \{\s+proxy_pass http:\/\/127\.0\.0\.1:3022;/);
+  expect(config).toContain('"POST:https://world-xmu.leikunx.com" 1;');
+  expect(config).toContain("proxy_pass https://analytics.leikunx.com;");
+  expect(config).toContain("proxy_pass_request_headers off;");
+  expect(config).toContain("proxy_ssl_verify on;");
+  expect(config).toContain("client_max_body_size 2k;");
+  expect(config.match(/location = \/a535fc15ff8fc233661c047ea66cac62\.txt/g)).toHaveLength(2);
+});

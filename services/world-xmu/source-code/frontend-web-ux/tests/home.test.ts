@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { canonicalPath, render } from "../src/entry-server";
+import { canonicalPath, gameTitle, siteOrigin } from "../src/shared/site";
 import { distance, Game } from "../src/pages/home/game";
 
 test("sprint caps at 10 m/s on straight and diagonal input, walking remains 4.35 m/s", () => {
@@ -18,12 +18,24 @@ test("sprint caps at 10 m/s on straight and diagonal input, walking remains 4.35
   }
 });
 
-test("the standalone and shared server homepage routes agree", () => {
+test("only the two homepage paths start the game", () => {
   expect(canonicalPath("/")).toBe("/");
   expect(canonicalPath("/index.html")).toBe("/");
-  expect(canonicalPath("/other")).toBeNull();
-  expect(render({ path: "/", year: 2026 }).html).toContain('id="world"');
-  expect(render({ path: null, year: 2026 }).head).toContain("noindex");
+  for (const path of ["/other", "/404.html", "/campus.html", "/api/version"])
+    expect(canonicalPath(path)).toBeNull();
+});
+
+test("the static entry loads controls and models from JavaScript", async () => {
+  const html = await Bun.file(new URL("../index.html", import.meta.url)).text();
+  expect(html).toContain("<title>" + gameTitle + "</title>");
+  expect(html).toContain('rel="canonical" href="' + siteOrigin + '/"');
+  expect(html).toContain('id="startup" role="status"');
+  expect(html).toContain('src="/src/entry-client.tsx"');
+  expect(html).not.toMatch(/\.glb|\.bin|page-state|id="world"|id="hud"|<!--app-/);
+  const missing = await Bun.file(new URL("../404.html", import.meta.url)).text();
+  expect(missing).toContain("noindex");
+  expect(missing).toContain('href="/"');
+  expect(missing).not.toMatch(/<script|\.glb|\.bin/);
 });
 
 test("blocked spawn after a map change resets positions and retains stamps", () => {

@@ -2,7 +2,7 @@ import { mapFile, mapFiles } from "../frontend-web-ux/maps";
 import { compressAssets } from "@libraries/development-automation";
 import { build } from "vite";
 import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { siteOrigin } from "../frontend-web-ux/src/shared/site";
 import {
   packSiming,
   simingTransfer,
@@ -11,39 +11,32 @@ import {
 import { configFile, output, root } from "./config";
 
 const client = resolve(output, "client");
-const server = resolve(output, "server");
 const web = resolve(root, "source-code/frontend-web-ux");
 await build({
   configFile,
   build: {
     outDir: client,
     rollupOptions: {
-      input: { main: resolve(web, "index.html"), campus: resolve(web, "campus.html") },
+      input: {
+        main: resolve(web, "index.html"),
+        campus: resolve(web, "campus.html"),
+        missing: resolve(web, "404.html"),
+      },
     },
   },
 });
-await build({
-  configFile,
-  build: {
-    ssr: resolve(root, "source-code/frontend-web-ux/src/entry-server.tsx"),
-    outDir: server,
-    copyPublicDir: false,
-  },
-});
-const renderer = await import(pathToFileURL(resolve(server, "entry-server.js")).href);
-const template = (await Bun.file(resolve(client, "index.html")).text()).replace(
-  "/assets/siming.glb",
-  "/assets/" + simingTransfer,
-);
-await Bun.write(resolve(server, "template.html"), template);
-for (const path of ["/", null]) {
-  const page = renderer.render({ path, year: new Date().getFullYear() });
-  await Bun.write(
-    resolve(client, path ? "index.html" : "404.html"),
-    renderer.renderDocument(template, page),
-  );
+const { origin, protocol } = new URL(process.env.WORLD_XMU_ORIGIN || siteOrigin);
+if (protocol !== "https:" && protocol !== "http:") throw new Error("Invalid WORLD_XMU_ORIGIN");
+if (origin !== siteOrigin) {
+  // Keep social previews, structured data and discovery files on the same host.
+  for (const page of ["index.html", "404.html"]) {
+    const file = Bun.file(resolve(client, page));
+    await Bun.write(
+      file,
+      (await file.text()).replaceAll(siteOrigin, () => origin),
+    );
+  }
 }
-const origin = renderer.site.origin;
 await Bun.write(
   resolve(client, "robots.txt"),
   "User-agent: *\nAllow: /\nSitemap: " + origin + "/sitemap.xml\n",

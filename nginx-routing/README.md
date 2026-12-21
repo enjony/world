@@ -1,34 +1,45 @@
 # World releases
 
-[Production inventory](production.json) · [Nginx site](nginx/sites-available/world-xmu.leikunx.com) · [Systemd unit](systemd/world-xmu.service) · [Host preparation](../deployment/docs/azure-vm-dependencies.md)
+[Inventory](production.json) · [Site](nginx/sites-available/world-xmu.leikunx.com) · [Unit](systemd/world-xmu.service) · [Host setup](../deployment/docs/azure-vm-dependencies.md)
 
-Nginx redirects HTTP to HTTPS except for ACME challenges. The site proxies requests to Bun on `127.0.0.1:3022`. Bun serves the game, campus model, compressed assets and save API. Only `dist/client`, the backend entry modules, package metadata and release version are copied to the release. The service runs as a dedicated dynamic user.
+Nginx serves the static game and campus viewer, selects precompressed Brotli or gzip files and proxies only `/api/` to Bun at `127.0.0.1:3022`. The three `/_telemetry/` routes go directly to Analytics. The HTTP listener redirects to HTTPS except for ACME and the domain verification file. Keep both verification routes and the file in `/var/www/world-xmu` across upgrades.
 
-## Publish a reviewed revision
+## Build on the workstation
 
-A push to GitHub updates source. Release activation is a separate operation. Use a disposable clean checkout on the prepared VM and a non-root build user with administrative permission for activation. The public repository supports anonymous HTTPS checkouts. The command below builds only World XMU.
+Use a clean checkout of the reviewed commit, Bun 1.4.2 and Python 3. Run these commands from the repository root. Pushing source and activating a release are separate actions. Never run builds or dependency installation on the Azure host.
 
 ```sh
-GIT_TERMINAL_PROMPT=0 git clone --filter=blob:none --no-checkout https://github.com/leikunx/world.git world-release
-cd world-release
-git sparse-checkout set deployment nginx-routing services-libraries \
-  services/world-xmu/source-code services/world-xmu/data services/world-xmu/not-code
-git checkout --detach "$REVIEWED_COMMIT"
-bash deployment/scripts/deploy-production.sh "$REVIEWED_COMMIT"
+REVISION=$(git rev-parse HEAD)
+CURRENT=$(curl -fsS https://world-xmu.leikunx.com/api/version | python3 -c 'import json,sys;print(json.load(sys.stdin)["commitId"])')
+OUT=$(mktemp -d)
+python3 -I -B deployment/scripts/tests/receive-release.test.py
+bun --no-env-file deployment/scripts/package-release.ts "$REVISION" "$OUT"
 ```
 
-Use the full reviewed commit ID. Include the survey data alongside OpenStreetMap data because the game imports campus footprints from both. The script installs frozen dependencies, verifies the build and stages a revision under `/srv/world/releases/world-xmu/`. It switches the `/srv/world/services/world-xmu` symlink, checks Nginx and the service and reloads routing. Failed activation restores earlier routing and the previous release if present. The VM needs no ongoing GitHub access to serve a release.
+The packager creates a clean local checkout, installs frozen dependencies, runs the development build and validates the compressed assets. The resulting archive and SHA-256 file contain only the static client, API modules, version, package metadata and activation files. Keep the output outside the repository.
 
-## Verify
+To send a smaller update, append a previous local service directory containing `dist/client` to the package command. An incremental archive lists byte-identical assets in `REUSE`. The receiver copies them from the specified active release and verifies all hashes before switching. Missing or different files stop the upgrade. Build a full package if the previous local assets differ from production.
+
+## Transfer and check
+
+Publish the reviewed commit to GitHub main after local checks. For a previously verified SSH route, set `WORLD_XMU_SSH_HOST` to the configured SSH destination. The remote user needs passwordless sudo. For a small incremental archive, Azure Run Command is also supported. Leave the SSH destination unset and export `AZURE_SUBSCRIPTION_ID` and `AZURE_RESOURCE_GROUP=VM-WORLD-LEIKUNX_GROUP` after confirming your Azure identity and target. Large packages need a protected transfer channel such as SSH. Do not open public management ports.
 
 ```sh
+bash deployment/scripts/deploy-production.sh "$REVISION" "$CURRENT" "$OUT/world-xmu-$REVISION.tar.gz"
 bun run services:status --public
 curl -fsS https://world-xmu.leikunx.com/api/version
-curl -I http://world-xmu.leikunx.com/campus.html
 ```
 
-Compare `commitId` with the published revision. Check [the game](https://world-xmu.leikunx.com/), [campus sandbox](https://world-xmu.leikunx.com/campus.html?mode=sandbox) and [water training base](https://world-xmu.leikunx.com/campus.html?mode=sandbox&topic=watersports). Verify a save and reload in a fresh browser profile.
+Check that the public revision matches. Visit [the game](https://world-xmu.leikunx.com/), [campus sandbox](https://world-xmu.leikunx.com/campus?mode=sandbox) and [training base](https://world-xmu.leikunx.com/?place=情人谷水上训练基地&angle=3). Check save and reload with an isolated profile. Open [Analytics](https://analytics.leikunx.com/?timeRange=7d) and confirm `world-xmu` appears. Allow time for Azure ingestion.
 
 ## Recover
 
-Inspect `journalctl -u world-xmu`, `nginx -t` and the active release symlink. To recover a previous version, use the publication procedure with its reviewed commit, including any corresponding route or unit changes. If a database migration is involved, check schema compatibility first. The persistent database in `/var/lib/world-xmu/game.sqlite` uses WAL. Use the SQLite backup API for a consistent backup. Never replace the save directory with a local development database.
+If transport is interrupted, check the live version before retrying. An activation failure restores the previous Nginx site, certificate hook, systemd unit and release link. Check `journalctl -u world-xmu`, `nginx -t` and `readlink /srv/world/services/world-xmu`. Retry the identical package when the failure has been resolved.
+
+For a deliberate rollback to an installed compatible release, set `ACTIVE` and `PREVIOUS` to their full Git IDs on the host and run the following.
+
+```sh
+sudo bash "/srv/world/releases/world-xmu/.deploy/$ACTIVE/activate-release.sh" "$PREVIOUS" "$ACTIVE"
+```
+
+The persistent database in `/var/lib/world-xmu/game.sqlite` uses WAL. Use the SQLite backup API for a consistent backup. Never replace it with a development database.

@@ -2,7 +2,7 @@
 import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
 
-const origin = process.argv[2] || "http://127.0.0.1:3022/";
+const origin = process.argv[2] || "http://127.0.0.1:5298/";
 const channels = process.argv.slice(3);
 for (const channel of channels.length ? channels : ["chrome", "msedge"]) {
   const browser = await chromium.launch({ channel });

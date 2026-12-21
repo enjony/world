@@ -1,3 +1,4 @@
+import { heroFile, modelBytes } from "./model-transfer";
 import { cockpit } from "./cockpit";
 import { flightKit } from "./flight-kit";
 import * as T from "three";
@@ -175,7 +176,7 @@ function armView(mesh: T.SkinnedMesh) {
   };
 }
 export async function protagonist(scene: T.Scene) {
-  const asset = await new GLTFLoader().loadAsync("/assets/hero.glb");
+  const asset = await new GLTFLoader().parseAsync(await modelBytes(heroFile), "/assets/");
   const root = new T.Group();
   scene.add(root);
   const hero = asset.scene;

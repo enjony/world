@@ -1,3 +1,4 @@
+import { modelBytes } from "./model-transfer";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { daylight, surroundings } from "./daylight";
@@ -95,7 +96,9 @@ export async function loadMonuments(scene: T.Scene) {
   ] as const;
   await Promise.all(
     collection.map(async ([name, x, z, yaw]) => {
-      const { scene: sculpture } = await loader.loadAsync("/assets/" + name + ".glb");
+      if (scene.getObjectByName(name)) return;
+      const bytes = await modelBytes(name + ".glb");
+      const { scene: sculpture } = await loader.parseAsync(bytes, "/assets/");
       sculpture.name = name;
       sculpture.position.set(x, terrainHeight(x, z), z);
       sculpture.rotation.y = yaw;

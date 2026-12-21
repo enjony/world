@@ -1,9 +1,53 @@
+# The workstation supplies precompressed files. Stock Nginx does not need
+# a Brotli module, a JavaScript runtime or an on-request compressor here.
+map $http_accept_encoding $xmu_suffix {
+    default "";
+    "~*(^|,)\s*br\s*(;\s*q=(1(\.0+)?|0?\.\d*[1-9]\d*))?\s*(,|$)" .br;
+    "~*(^|,)\s*gzip\s*(;\s*q=(1(\.0+)?|0?\.\d*[1-9]\d*))?\s*(,|$)" .gz;
+}
+
+# try_files sets $uri to the file actually selected, including fallback to
+# identity when a sidecar does not exist. Keep the requested MIME type.
+map $uri $xmu_encoding {
+    default "";
+    ~\.br$ br;
+    ~\.gz$ gzip;
+}
+map $uri $xmu_vary {
+    default "";
+    ~^/assets/.+\.(js|css|glb|bin)(\.(br|gz))?$ Accept-Encoding;
+}
+map $uri $xmu_disposition {
+    default "";
+    ~^/assets/.+\.(glb|bin)(\.(br|gz))?$ inline;
+}
+map $uri $xmu_cache {
+    default "no-cache";
+    ~^/(api|_telemetry)/ "";
+    ~^/assets/.+-[A-Za-z0-9_-]+\.(js|css)(\.(br|gz))?$ "public, max-age=31536000, immutable";
+}
+
+# Relay just the three anonymous Analytics endpoints. Keep the game API,
+# visitor cookies and URL parameters out of the cross-site request.
+map "$request_method:$uri" $xmu_metrics_method {
+    default 0;
+    "GET:/_telemetry/client.js" 1;
+    "GET:/_telemetry/config" 1;
+    "POST:/_telemetry/v2/track" 1;
+}
+map "$request_method:$http_origin" $xmu_metrics_origin {
+    default 0;
+    ~^GET: 1;
+    "POST:https://world-xmu.leikunx.com" 1;
+}
+
 server {
     listen 80;
     listen [::]:80;
     server_name world-xmu.leikunx.com;
     if ($host != world-xmu.leikunx.com) { return 404; }
     location ^~ /.well-known/acme-challenge/ { root /var/www/acme; }
+    location = /a535fc15ff8fc233661c047ea66cac62.txt { root /var/www/world-xmu; }
     location / { return 308 https://world-xmu.leikunx.com$request_uri; }
 }
 
@@ -19,10 +63,22 @@ server {
     ssl_session_cache shared:WorldTLS:10m;
     ssl_session_timeout 1d;
 
+    root /srv/world/services/world-xmu/dist/client;
     client_max_body_size 8k;
+    gzip off;
+    etag on;
+    sendfile on;
     add_header Referrer-Policy strict-origin-when-cross-origin always;
     add_header X-Frame-Options SAMEORIGIN always;
-    location / {
+    add_header X-Content-Type-Options nosniff always;
+    add_header Cache-Control $xmu_cache;
+    add_header Vary $xmu_vary;
+    add_header Content-Encoding $xmu_encoding;
+    add_header Content-Disposition $xmu_disposition;
+    error_page 404 /404.html;
+
+    location = /a535fc15ff8fc233661c047ea66cac62.txt { root /var/www/world-xmu; }
+    location ^~ /api/ {
         proxy_pass http://127.0.0.1:3022;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
@@ -30,7 +86,63 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header X-Forwarded-Proto $scheme;
-        # Bun serves negotiation-aware, precompressed meshes and scripts.
-        proxy_buffering off;
+        proxy_intercept_errors off;
     }
+
+    location = / { try_files /index.html =404; }
+    # Use one canonical path per page. Shared Analytics excludes file extensions.
+    location = /index.html { return 308 /$is_args$args; }
+    location = /campus.html { return 308 /campus$is_args$args; }
+    location = /campus { try_files /campus.html =404; }
+    location = /404.html { try_files $uri =404; }
+    location ~ ^/_telemetry/(client\.js|config|v2/track)$ {
+        if ($xmu_metrics_method = 0) { return 405; }
+        if ($xmu_metrics_origin = 0) { return 403; }
+        if ($args != "") { return 400; }
+        client_max_body_size 2k;
+        client_body_buffer_size 2k;
+        proxy_pass_request_headers off;
+        proxy_set_header Host analytics.leikunx.com;
+        proxy_set_header Origin $http_origin;
+        proxy_set_header Content-Type application/json;
+        proxy_hide_header Set-Cookie;
+        proxy_ssl_server_name on;
+        proxy_ssl_verify on;
+        proxy_ssl_verify_depth 3;
+        proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 10s;
+        proxy_send_timeout 10s;
+        proxy_buffering off;
+        proxy_next_upstream off;
+        proxy_pass https://analytics.leikunx.com;
+        access_log off;
+    }
+    location ~ ^/(favicon\.svg|favicon\.ico|favicon-192\.png|apple-touch-icon\.png|robots\.txt|sitemap\.xml)$ {
+        try_files $uri =404;
+    }
+    location ~ ^/assets/[\w.-]+\.js$ {
+        types { }
+        default_type application/javascript;
+        try_files $uri$xmu_suffix $uri =404;
+    }
+    location ~ ^/assets/[\w.-]+\.css$ {
+        types { }
+        default_type text/css;
+        try_files $uri$xmu_suffix $uri =404;
+    }
+    location ~ ^/assets/[\w.-]+\.glb$ {
+        types { }
+        default_type model/gltf-binary;
+        try_files $uri$xmu_suffix $uri =404;
+    }
+    location ~ ^/assets/[\w.-]+\.bin$ {
+        types { }
+        default_type application/octet-stream;
+        try_files $uri$xmu_suffix $uri =404;
+    }
+    location ~ ^/assets/(materials/)?[\w.-]+\.(webp|json|ttf|txt)$ {
+        try_files $uri =404;
+    }
+    location / { return 404; }
 }

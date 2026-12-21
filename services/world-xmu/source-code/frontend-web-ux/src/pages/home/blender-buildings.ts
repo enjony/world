@@ -5,11 +5,16 @@ import * as T from "three";
 import { masonry } from "./atmosphere";
 import { enamel } from "./details";
 import { gateFinish } from "./gate-stone";
+import { campusFile, dockFile, MissingTransfer, modelBytes } from "./model-transfer";
 import { simingTransfer, unpackSiming } from "./siming-transfer";
 import { lakeLevel } from "./geography";
 
-export async function loadWaterTraining(world: T.Scene, surfaces: ReturnType<typeof roofSurfaces>) {
-  const { scene } = await new GLTFLoader().loadAsync("/assets/watersports.glb");
+export async function loadWaterTraining(world: T.Scene, campus: ReturnType<typeof loadBuildings>) {
+  // Fetch and parse independently. Only the shelter collision index needs the campus.
+  const [{ scene }, { surfaces }] = await Promise.all([
+    modelBytes(dockFile).then((bytes) => new GLTFLoader().parseAsync(bytes, "/assets/")),
+    campus,
+  ]);
   scene.position.y = lakeLevel + 0.018 - mooring.blenderLake;
   scene.updateMatrixWorld(true);
   scene.traverse((node) => {
@@ -19,17 +24,22 @@ export async function loadWaterTraining(world: T.Scene, surfaces: ReturnType<typ
     // Keep the umbrella and racks out of the roof index.
     if (node.name.includes("折檐船屋")) surfaces.add(node, 0, box);
   });
+  world.userData.lightAddedMeshes?.(scene);
   world.add(scene);
 }
 
 async function loadCampus() {
   const loader = new GLTFLoader();
-  if (import.meta.env.PROD) {
-    const response = await fetch("/assets/" + simingTransfer);
-    if (response.ok)
-      return loader.parseAsync(unpackSiming(await response.arrayBuffer()), "/assets/");
+  try {
+    const bytes = await modelBytes(campusFile);
+    return loader.parseAsync(
+      campusFile === simingTransfer ? unpackSiming(bytes) : bytes,
+      "/assets/",
+    );
+  } catch (error) {
+    if (!(error instanceof MissingTransfer)) throw error;
+    return loader.parseAsync(await modelBytes("siming.glb"), "/assets/");
   }
-  return loader.loadAsync("/assets/siming.glb");
 }
 
 // The scene's footprints also drive navigation and labels. Its architecture is

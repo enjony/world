@@ -9,10 +9,10 @@ Run these commands from `services/world-xmu` with Bun 1.4.2. Keep the repository
 ```sh
 bun install --frozen-lockfile
 bun run build:dev
-bun run start
+bun run preview
 ```
 
-Open [the built game](http://127.0.0.1:3022/). One Bun process runs with --smol, streams precompressed JS and CSS, and stores per-browser SQLite saves. The browser handles WebGL 2 rendering. For active development use `bun run dev` to run the same API alongside [Vite](http://127.0.0.1:5298/). Use a separate PORT for the built server if both are running.
+Open [the preview](http://127.0.0.1:5298/). Vite serves the static client and proxies the API. Use `bun run dev` for editing. Both commands start the API on port 3022. Use `bun run start` for a standalone API. Nginx serves the production pages and precompressed assets. The browser renders the game with WebGL 2.
 
 ## Controls
 
@@ -42,13 +42,18 @@ The HTTP-only browser cookie associates a profile with an entry in not-code/runt
 
 The defaults are HOST=127.0.0.1, PORT=3022 and WORLD_XMU_VITE_PORT=5298. Override WORLD_XMU_DATA_DIRECTORY to set the persistent directory. SERVICE_ROOT locates the service, BUILD_OUTPUT_ROOT selects the build output and BACKEND_VERSION_FILE specifies backend release metadata. WORLD_XMU_ORIGIN optionally sets the canonical URL during build. The server also provides /api/version, /api/health and /api/save.
 
-The [live game](https://world-xmu.leikunx.com/) and [campus sandbox](https://world-xmu.leikunx.com/campus.html?mode=sandbox) use the same Bun service. Production saves live outside the release directory. Keep local databases and runtime files out of Git.
+The [live game](https://world-xmu.leikunx.com/) and [campus sandbox](https://world-xmu.leikunx.com/campus?mode=sandbox) use the same static release. Production saves live outside the release directory. Keep local databases and runtime files out of Git.
+
+A failed read retries without blocking play. An interrupted write is acknowledged only when the server advances one revision and returns exactly the submitted state. Changes made offline remain in the current tab until synchronization succeeds.
+
+## Page views
+
+[Analytics](https://analytics.leikunx.com/?timeRange=7d) counts `/` and `/campus` under `world-xmu`. The shared collector uses a 90-day secure pseudonymous visitor cookie across leikunx.com sites. Query strings, fragments, save data and camera changes stay out of the events. Nginx forwards only the telemetry script, configuration and page views to Analytics over verified HTTPS. The collector skips local previews and Do Not Track. Game startup and saves work if collection is blocked.
 
 ## Checks
 
 - `bun run build:dev` checks TypeScript, formatting, the Vite release build, tests, generated HTML and assets. `bun run test:e2e` uses local Chrome with separate ports 5328/3138 and an isolated database. It covers gameplay, collisions, the original continuous 13-stop walk, travel to all 19 landmarks, both climbs on foot and by car, a pedestrian tunnel crossing, the gate-to-beach drive, touch controls, saves, the map, camera views and mobile resource selection.
-- With the built service running, use `bun run test:cold http://127.0.0.1:3022/ 3` for three Chrome mobile simulations. Use `bun run test:desktop http://127.0.0.1:3022/` with Chrome and Edge installed for desktop high-tier timing. A channel name such as chrome can follow the URL to test that browser alone. Both scripts use Node and Playwright, a 4 Mbps download limit, 100 ms latency and no HTTP cache. Driver shader caches may persist.
-- On an Apple M4 Pro, one Bun 1.4.2 process reached a sampled peak RSS of 32,980,992 bytes in the local release test. One client wrote and read back 300 saves and fetched ten complete releases including all five texture files. This is a sample of server RAM. Larger loads, different operating systems and longer sessions may exceed it.
+- With `bun run preview` running, use `bun run test:cold http://127.0.0.1:5298/ 3` for three Chrome mobile simulations. Use `bun run test:desktop http://127.0.0.1:5298/` with Chrome and Edge installed for desktop high-tier timing. A channel name such as chrome can follow the URL to test that browser alone. Both scripts use Node and Playwright, a 4 Mbps download limit, 100 ms latency and no HTTP cache. Driver shader caches may persist.
 
 ## Geography and image references
 
