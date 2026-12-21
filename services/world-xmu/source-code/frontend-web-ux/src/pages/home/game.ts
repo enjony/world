@@ -315,18 +315,23 @@ export class Game {
         this.relocations++;
         return "已取消起飞";
       }
-      // Carry a little forward momentum into a clear, level approach. Keep
-      // stationary drops exact, especially on narrow docks and beside water.
-      if (!offset && this.speed > 1 && dockHeight(target.x, target.z) === undefined) {
+      // A clear, level approach carries the pilot forward, even from hover.
+      // Narrow decks, islands and water keep their exact touchdown point.
+      if (!offset && !this.preciseApproach()) {
         const y = groundLevel(target.x, target.z);
-        const run = Math.min(5, this.speed * 0.18, (this.height - y - 2) * 0.23);
-        for (let d = 0.4; d <= run; d += 0.4) {
+        const available = Math.max(0, this.height - y - 3);
+        const run = Math.min(
+          5,
+          2.4 + this.speed * 0.1,
+          available * (0.13 + Math.min(0.1, this.speed * 0.004)),
+        );
+        for (let d = 0.3; d <= run; d += 0.3) {
           const x = this.player.x + Math.sin(this.player.yaw) * d;
           const z = this.player.z - Math.cos(this.player.yaw) * d;
           if (
             Math.abs(groundLevel(x, z) - y) > 0.2 ||
             !this.clearLanding(x, z, this.view, true, true) ||
-            this.airFloor(x, z) > this.height - 0.5
+            this.airFloor(x, z) > y + 2.8
           )
             break;
           target.x = x;
@@ -348,6 +353,13 @@ export class Game {
     this.manualView = 0;
     this.relocations++;
     return this.biking ? "飞翼已展开 · 松开即可悬停" : "喷气背包启动 · 松开即可悬停";
+  }
+
+  private preciseApproach() {
+    const { x, z } = this.player;
+    return (
+      dockHeight(x, z) !== undefined || onIsland(furong, x, z) || waterHeight(x, z) !== undefined
+    );
   }
 
   private beginLanding(target?: Point) {
@@ -390,9 +402,13 @@ export class Game {
     const offset = target ? distance(p, target) : 0;
     let gap = this.touchdownClearance;
     if (target && offset > 0.001) {
-      // Brake laterally before the final approach. Clear roofs at flying
-      // height before bringing the suspended pilot down.
-      this.speed = approach(this.speed, Math.min(16, Math.sqrt(32 * offset)), 18 * dt);
+      // Spread short glides over the descent, then flare vertically for the
+      // last three metres. Escape paths over a roof must clear it first.
+      const glide =
+        gap > 3 && offset <= (gap - 3) * 0.32 && this.airFloor(p.x, p.z) < this.height - gap + 3
+          ? Math.max(0.2, (this.fallSpeed! * offset) / (gap - 3))
+          : 16;
+      this.speed = approach(this.speed, Math.min(glide, Math.sqrt(32 * offset)), 18 * dt);
       const fraction = Math.min(1, (dt * this.speed) / offset);
       const x = p.x + (target.x - p.x) * fraction;
       const z = p.z + (target.z - p.z) * fraction;
@@ -482,9 +498,6 @@ export class Game {
     const strength = Math.min(1, Math.hypot(lateral, forward));
     const heading = this.view + Math.atan2(lateral, forward);
     if (strength) p.yaw += angleDiff(heading, p.yaw) * (1 - Math.exp(-dt * 9));
-    const step = strength * (fast ? 86 : 26) * dt;
-    const x = clamp(p.x + Math.sin(heading) * step, bounds.west, bounds.east);
-    const z = clamp(p.z - Math.cos(heading) * step, bounds.north, bounds.south);
     const y = this.height;
     if (lift) this.launchTarget = 0;
     const ascent = lift
@@ -497,6 +510,29 @@ export class Game {
           )
         : y;
     if (ascent >= this.launchTarget) this.launchTarget = 0;
+    let x = p.x,
+      z = p.z;
+    const step = strength * (fast ? 86 : 26) * dt;
+    if (step) {
+      x = clamp(p.x + Math.sin(heading) * step, bounds.west, bounds.east);
+      z = clamp(p.z - Math.cos(heading) * step, bounds.north, bounds.south);
+    } else if (ascent !== y && !this.preciseApproach()) {
+      // Lead a vertical input by about six degrees once clear of the surface.
+      // Use actual altitude change so hovering, a ceiling or a wall never
+      // translates the pilot. Explicit steering always takes precedence.
+      const nextY = clamp(ascent, this.airFloor(x, z), flightCeiling);
+      const drift = Math.min(0.11 * Math.abs(nextY - y), 2.6 * dt);
+      const nx = x + Math.sin(p.yaw) * drift;
+      const nz = z - Math.cos(p.yaw) * drift;
+      if (
+        drift &&
+        this.clearLanding(nx, nz, p.yaw, true, true) &&
+        this.airFloor(nx, nz) <= Math.min(y, nextY)
+      ) {
+        x = nx;
+        z = nz;
+      }
+    }
     const floor = this.airFloor(x, z);
     // Stop at a façade and climb along it, instead of clipping or jumping to the roof.
     if (floor > Math.max(y, ascent) + dt * 45 && step > 0) {

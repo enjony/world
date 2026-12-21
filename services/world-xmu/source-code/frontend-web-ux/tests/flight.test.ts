@@ -335,3 +335,61 @@ test("a moving pilot glides a short distance and uses a clear landing spot even 
   expect(distance(s.approachPoint!, h.player)).toBeCloseTo(0);
   expect(h.solid(h.player.x, h.player.z, 0.34)).toBe(false);
 });
+
+for (const hz of [30, 60, 120]) {
+  test(
+    "unsteered climbs and glides lead gently, hover and flare stop drift at " + hz + " Hz",
+    () => {
+      const g = new Game();
+      g.player.yaw = g.view = 0;
+      const start = { ...g.player };
+      const run = (seconds: number, lift = 0) => {
+        for (let i = 0; i < hz * seconds; i++) g.tick(1 / hz, 0, 0, false, false, lift);
+      };
+      g.toggleFlight();
+      run(2);
+      expect(start.z - g.player.z).toBeGreaterThan(1.5);
+      expect(start.z - g.player.z).toBeLessThan(2);
+      const hover = { ...g.player };
+      run(1);
+      expect(g.player).toEqual(hover);
+      run(1, 1);
+      expect(hover.z - g.player.z).toBeCloseTo(1.87);
+      run(1, -1);
+      expect(hover.z - g.player.z).toBeCloseTo(3.74);
+      run(0.2);
+      const top = g.player.z;
+      g.toggleFlight();
+      const dest = g.snapshot().approachPoint!;
+      expect(top - dest.z).toBeGreaterThan(1.5);
+      expect(top - dest.z).toBeLessThan(2.5);
+      run(1);
+      expect(g.player.z).toBeGreaterThan(dest.z + 0.7);
+      expect(g.player.z).toBeLessThan(top - 0.2);
+      const saved = g.snapshot();
+      g.restore(saved);
+      for (let i = 0; i < 5 * hz && g.flying && g.touchdownClearance > 1; i++) run(1 / hz);
+      expect(g.falling).toBe(true);
+      expect(g.player.z).toBeCloseTo(dest.z, 4);
+      expect(g.player.x).toBe(start.x);
+      run(2);
+      expect(g.flying).toBe(false);
+      expect(g.player.z).toBeCloseTo(dest.z, 4);
+    },
+  );
+}
+
+test("vertical flight never drifts into a facade or creeps along the ceiling", () => {
+  const g = new Game();
+  const { x, z } = g.player;
+  g.view = g.player.yaw = 0;
+  g.obstacles.push({ x, z: z - 1, w: 6, d: 1, height: 31 });
+  g.toggleFlight();
+  advance(g, 2);
+  expect(g.player.z).toBeGreaterThanOrEqual(z - 0.16);
+  advance(g, 20, 0, 1);
+  const atLimit = { ...g.player };
+  expect(g.height).toBe(flightCeiling);
+  advance(g, 1, 0, 1);
+  expect(g.player).toEqual(atLimit);
+});
