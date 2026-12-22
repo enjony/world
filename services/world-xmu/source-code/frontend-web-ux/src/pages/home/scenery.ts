@@ -10,6 +10,7 @@ import { onRange } from "./golf-plan";
 import { athleticGrounds, onCourt } from "./athletic-grounds";
 import { street } from "./opening";
 import { kindergarten } from "./kindergarten";
+import { dananKindergarten } from "./danan-kindergarten";
 import { nanguang } from "./nanguang";
 import { buildStairs } from "./hillside-steps";
 import { buildDuskDetails } from "./dusk-details";
@@ -286,6 +287,8 @@ export function* worldSections(scene: T.Scene, game: Game, high: boolean) {
     clearLakeCanopy(c);
     yield;
     kindergarten(c);
+    yield;
+    dananKindergarten(c);
     yield;
   }
   c.flush();

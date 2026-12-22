@@ -37,6 +37,12 @@
 - 篮球、网球、足球场地参照 OSM 路径 1486219855 至 1486219857，环形跑道保留[关系 20294581](https://www.openstreetmap.org/relation/20294581)的内孔。北区各场地称呼用于游戏定位，校图没有提供单独的区域编号。垒包、投手丘、灯柱、围网和场地标高均为估计。三块平台由缓坡和通道衔接。
 - `haiyun-sports.test.ts` 检查场地坡度、运动区和小地图内外环。`haiyun-sports.e2e.ts` 在两档画质中检查实际通路、指引和切换。
 
+## 大南园区的幼儿园
+
+- [厦大幼儿园（大南）](https://world-xmu.leikunx.com/?scene=danan-kindergarten)在国光楼旁，与[白城园区](https://world-xmu.leikunx.com/?scene=kindergarten)各有一个入口。校方[园所介绍](https://xdyey.xmu.edu.cn/ysgk/ysjs.htm)列出两个思明园区。园所概况中提到的山坡面积没有明确归属，未作为大南的场地尺寸。
+- [校图 389862](https://map.xmu.edu.cn/#/detail/fireBound/389862)的范围包括空地和路面，详情点在原有[校舍 560033648](https://www.openstreetmap.org/way/560033648)内。保留楼壳和基础，替换原先推定的坡屋顶、门窗与装饰。青绿色双平顶、红橙色窗柱、浅蓝色活动区及圆弧边界来自校图鸟瞰。楼高沿用游戏估值，层数、色彩、标识、种植池及地面跳格属示意。没有据此推断当季使用情况。
+- `danan-kindergarten.test.ts` 加载原始楼模，检查两档画质的门廊、通路、屋顶伞降和存档。`siming-visits.e2e.ts` 从别名和鸟瞰分别进入场地，再从室外步行点重新读档。
+
 ## 从坡地到墙脚
 
 1. [对齐脚本](../source-code/terrain/align.mjs)先按实际导出顺序应用地块位移和被替换部件的移除记录。重新生成时须使用当前模型配套的 Blender 实例清单，命令见[地形重建说明](terrain.md)。

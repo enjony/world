@@ -1,0 +1,69 @@
+import { expect, test } from "@playwright/test";
+import { campusPlaces, walkStart } from "../src/pages/home/campus-index";
+
+const sites = [["大南幼儿园", "b389862", "厦大幼儿园（大南）", "danan-kindergarten", 3]] as const;
+for (const phone of [false, true]) {
+  test.describe(phone ? "touch" : "desktop", () => {
+    test.use(
+      phone
+        ? {
+            isMobile: true,
+            hasTouch: true,
+            viewport: { width: 390, height: 844 },
+            deviceScaleFactor: 3,
+          }
+        : {},
+    );
+    for (const [query, key, title, id, views] of sites)
+      test(query + " lands at its own campus, in the gallery and on foot", async ({ page }) => {
+        const saves: string[] = [],
+          errors: string[] = [];
+        page.on("request", (r) => {
+          if (r.url().includes("/api/save")) saves.push(r.url());
+        });
+        page.on("pageerror", (e) => errors.push(e.message));
+        const choose = (q: string) => (phone ? page.locator(q).tap() : page.locator(q).click());
+        await page.goto("/?place=" + encodeURIComponent(query));
+        const scene = page.locator("#sceneName");
+        await expect(scene).toHaveText(title, { timeout: 30000 });
+        await expect(page.locator("#placeStudy")).toHaveValue("scene-" + id);
+        await expect(page.locator("#world")).toHaveAttribute(
+          "data-quality",
+          phone ? "mobile" : "high",
+        );
+        for (let i = 1; i <= views; i++) {
+          if (i > 1) await choose("#nextView");
+          await expect(page.locator("#caption")).toContainText(i + " / " + views);
+        }
+        await choose("#visitSite");
+        await expect(page.locator("#hud")).toBeVisible();
+        const place = campusPlaces.find((p) => p.key === key)!;
+        const { x, z } = walkStart(place);
+        await choose("#pause");
+        await choose("#birdOpen");
+        const find = async () => {
+          await page.locator("#birdSearch").fill(query);
+          await choose("#birdList [data-key=" + key + "]");
+          await expect(page.locator("#birdName")).toContainText(title);
+        };
+        await find();
+        await choose("#birdScene");
+        await expect(scene).toHaveText(title);
+        await choose("#visitSite");
+        await choose("#pause");
+        await choose("#birdOpen");
+        await find();
+        await choose("#birdWalk");
+        await expect(page.locator("#hud")).toBeVisible();
+        await expect(page.locator("#world")).toHaveAttribute("data-travel", "walk");
+        const pos = await page.evaluate(() => window.game.player);
+        expect(pos.x).toBeCloseTo(x, 1);
+        expect(pos.z).toBeCloseTo(z, 1);
+        await page.goto("/");
+        await expect(page.locator("#hud")).toBeVisible({ timeout: 30000 });
+        expect(await page.evaluate(() => window.game.player)).toEqual(pos);
+        expect(errors).toEqual([]);
+        expect(saves).toEqual([]);
+      });
+  });
+}

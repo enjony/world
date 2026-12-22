@@ -93,7 +93,14 @@ const roofLots = new Map(
 if (roofLots.size !== roofIds.size) throw Error("Unknown roof lot");
 let aprons = 0;
 let hallInstances = 0;
+let dananFittings = 0;
 function offset(name, x, z, localHeight) {
+  // One original shell and foundation. Replace only the generic trim,
+  // windows and pitched roof, which would break through the new flat roof.
+  if (name === "OSM 560033648" && localHeight !== 0) {
+    dananFittings++;
+    return null;
+  }
   // The slab and 30 mortar joints between Song’en and the water now
   // follow the measured grade in furong-walks. Retain the tower steps.
   if (name === "OSM 156122776" && localHeight < 0.03) {
@@ -181,6 +188,8 @@ const shifts = groups.map((group, index) => {
 });
 for (const [name, roof] of roofLots)
   if (roof.count !== 13) throw Error("Unexpected roof detail " + name);
+if (dananFittings + 1 !== manifest.entries["OSM 560033648"].parts)
+  throw Error("Unexpected Danan kindergarten shell or fittings");
 if (hallInstances + 13 !== manifest.entries["OSM 152570634"].parts)
   throw Error("Unexpected Fengyu Hall shell or fittings");
 console.log("Terrain aprons", aprons);
