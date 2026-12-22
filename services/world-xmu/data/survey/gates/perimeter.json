@@ -18,12 +18,12 @@
     "source-code/frontend-web-ux/src/pages/home/perimeter.ts": "4a26c83cce1d1c26557f0b2cb06365908d0a3842b042b59e887cc2ebd302aed9"
   },
   "runtimeUpdate": {
-    "reason": "校图 390053 和俯视影像中的东岸花圃、棚房被旧推算墙截断，游戏围墙外移至棚房东侧。旧版凌云段推算线穿越思明高尔夫场地。游戏沿 OSM 152570613 外缘与 152570618 道路之间重新估绘，保留北侧门洞。其余校门、旧版建模数据和下方导出记录按原样存档。",
+    "reason": "凌云路西侧推算线绕过攀岩场后方山坡，避免穿过岩壁和场地。校图 390053 和俯视影像中的东岸花圃、棚房被旧推算墙截断，游戏围墙外移至棚房东侧。旧版凌云段推算线穿越思明高尔夫场地。游戏沿 OSM 152570613 外缘与 152570618 道路之间重新估绘，保留北侧门洞。其余校门、旧版建模数据和下方导出记录按原样存档。",
     "dateUTC": "2026-12-22",
-    "perimeterLinesSHA256": "1e72ede4d718b88aa06deed46fdc1839fe4c01124188deaf5d48634c2ed2fcba",
-    "lingyun": { "vertices": 55, "builtLengthM": 2510.072 },
-    "wallRuns": 269,
-    "wallRunsLengthM": 9857.024
+    "perimeterLinesSHA256": "17439c0b8a3311acf907dccbdba71d92fa904a9cd77ffdd1ea1ff253a3a90d26",
+    "lingyun": { "vertices": 59, "builtLengthM": 2563.105 },
+    "wallRuns": 273,
+    "wallRunsLengthM": 9910.057
   },
   "geometry": "perimeter-lines.ts 提供节点。perimeter.ts 以实际岗亭和翼墙边缘裁出开口。支路门禁是推定的场景通行设施，不计作实地确认的独立校门。",
   "lineCount": 11,

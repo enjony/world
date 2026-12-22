@@ -1,4 +1,5 @@
 import { factoryScene, factoryRoofs, bottlingPlant } from "../src/pages/home/jiannan-water";
+import { climbingScene, wallRoofs, climbingWall } from "../src/pages/home/climbing";
 import { expect, test } from "bun:test";
 import { InstancedMesh, MeshBasicMaterial, Scene } from "three";
 import { isSaveData } from "../../backend-service/save";
@@ -11,7 +12,7 @@ import { terrainHeight } from "../src/pages/home/relief";
 import { inside } from "../src/pages/home/geography";
 import { wallRuns } from "../src/pages/home/perimeter";
 import { surfaceRoads } from "../src/pages/home/paving";
-import { inMappedYard, nurseryYard } from "../src/pages/home/mapped-lots";
+import { climbYard, inMappedYard, nurseryYard } from "../src/pages/home/mapped-lots";
 import { nurseryScene, nurseryRoofs, plantNursery } from "../src/pages/home/nursery";
 
 // Exercise the actual campus instancer and triangle-based roof index, not
@@ -100,7 +101,33 @@ function checkSite(
 }
 
 checkSite("b390058", factoryScene, bottlingPlant, factoryRoofs);
+checkSite("climbing", climbingScene, climbingWall, wallRoofs);
 checkSite("b390053", nurseryScene, plantNursery, nurseryRoofs);
+test("the climbing mat is level with a clear sloped approach inside the perimeter", () => {
+  const [x, z, yaw] = wallRoofs[0];
+  const at = (u: number, v: number): [number, number] => [
+    x + Math.cos(yaw) * u + Math.sin(yaw) * v,
+    z - Math.sin(yaw) * u + Math.cos(yaw) * v,
+  ];
+  const g = lot(climbingWall, false);
+  for (const u of [-9.3, 0, 9.3])
+    for (const v of [2.3, 6.4, 10.58]) expect(terrainHeight(...at(u, v))).toBeCloseTo(68.35, 2);
+  let previous = terrainHeight(...at(0, 6));
+  for (let v = 7; v <= 30; v++) {
+    const p = at(0, v),
+      y = terrainHeight(...p);
+    expect(g.solid(...p, 0.65)).toBe(false);
+    expect(Math.abs(y - previous)).toBeLessThan(0.23);
+    previous = y;
+  }
+  expect(previous).toBeLessThan(67);
+  for (const { x, z, yaw, length } of wallRuns()) {
+    if (Math.hypot(x + 260, z + 766) > 60 + length / 2) continue;
+    for (let i = -length / 2; i <= length / 2; i++)
+      expect(inside(climbYard, x + Math.cos(yaw) * i, z - Math.sin(yaw) * i)).toBe(false);
+  }
+});
+
 test("the east shore path and nursery share the yard without an interior campus fence", () => {
   const g = lot(plantNursery, false);
   const wc = campusPlaces.find((p) => p.key === "p390044")!,

@@ -111,6 +111,12 @@ export const perimeterLines: { name: string; points: [number, number][]; source:
       [-196.59, -801.52],
       [-205.81, -810.68],
       [-242, -785],
+      // Follow the outside of the climbing yard west of Lingyun Road,
+      // then return to the original alignment before the hiking trail.
+      [-255, -793],
+      [-281, -788],
+      [-277, -743],
+      [-256.8, -727.576],
       [-267, -688],
       [-297, -647],
       [-315, -627],

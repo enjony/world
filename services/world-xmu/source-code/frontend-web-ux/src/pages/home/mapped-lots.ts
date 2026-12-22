@@ -30,7 +30,15 @@ export const factoryYard: Outline = [
   [-206, -708],
   [-224, -715],
 ];
-export const mappedYards = [factoryYard, nurseryYard];
+export const climbYard: Outline = [
+  [-274, -784],
+  [-247, -785],
+  [-221, -772],
+  [-229, -729],
+  [-249, -729],
+  [-270, -751],
+];
+export const mappedYards = [climbYard, factoryYard, nurseryYard];
 const boxes = mappedYards.map((ring) => {
   const x = ring.map((p) => p[0]),
     z = ring.map((p) => p[1]);

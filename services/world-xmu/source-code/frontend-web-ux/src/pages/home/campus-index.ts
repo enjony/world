@@ -51,6 +51,17 @@ export const campusPlaces: Place[] = [
   ...records.map(playable),
   ...fieldVisits,
   {
+    key: "climbing",
+    name: "攀岩基地",
+    kind: "运动",
+    x: -260,
+    z: -766,
+    walk: [-243.5, -761.1],
+    aliases: ["思源谷攀岩场", "攀岩墙", "攀岩中心", "攀岩场", "厦大攀岩基地"],
+    origin: { label: "体育教学部", url: "https://tyjxb.xmu.edu.cn/info/1050/1520.htm" },
+    view: "?scene=climbing",
+  },
+  {
     key: "watersports",
     name: "水上运动中心",
     aliases: ["水上训练基地", "情人谷水上训练基地", "水上运动基地"],

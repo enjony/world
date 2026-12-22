@@ -344,6 +344,9 @@ def solve(source, plane, pads, course, limits, dist, cover, off):
         # Reading room in the west wing of the apartment teaching block.
         # Lock the perimeter and south entry plus a grid interpolation margin.
         (1084, -282, 0, 34, 34, 20.2),
+        # Game estimate. Flatten the climbing mat on the slope, including
+        # an interpolation margin. Keep the road and path elevations.
+        (-257.4, -765.2, 1.30, 33, 27, 68.35),
         (156.8, 228.5, -0.128, 32, 28, 20.7),
         (-1140, -234, -0.42, 55, 46, 5.5),
         (-1240, -150, 1.03, 49, 44, 4.2),
