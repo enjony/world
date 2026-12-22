@@ -3,6 +3,7 @@
 import { transitChecks } from "./release-transit.mjs";
 import { albumChecks } from "./release-album.mjs";
 import { arrivalChecks } from "./release-travel.mjs";
+import { walkingChecks } from "./release-walking.mjs";
 import { landmarkChecks } from "./release-landmarks.mjs";
 import { monumentChecks } from "./release-monuments.mjs";
 import { campusPauseTests } from "./campus-pause.mjs";
@@ -1156,6 +1157,7 @@ try {
   for (const check of [
     ...albumChecks(origin, playable, modelCount),
     ...transitChecks(origin, playable, modelCount),
+    ...walkingChecks(origin, playable, modelCount),
     earlyDesktopMenu,
     desktopAtlasOrder,
     desktopDataSaver,

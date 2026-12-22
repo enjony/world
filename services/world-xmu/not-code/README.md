@@ -28,6 +28,14 @@ Walk toward either pavement at Danan Gate. A student who sees you coming will tu
 
 The [pedestrian simulation](pedestrians.md) runs locally. It adds no network calls or saved crowd state.
 
+## Follow a walking route
+
+Open the map and select a place name. The teal line on the map and the arrows on the road lead around obstacles. Try walking from Danan Gate to Furong Lake past the parked red car. You can revisit a stamped location. The separate **传送** button jumps straight to the selected place.
+
+Tap the distance at the bottom of the screen or press **G** to face the next turn. Hold forward to follow the path. Steer sideways, walk backward, look around or press **G** again to take over. With reduced motion on, your view stays steady through turns. Open the map and choose **取消导航** to clear the route.
+
+The planner reads the game’s roads and checks the ground, tunnel entrances, water, buildings and parked car. It loads on demand and runs locally. You still need to watch for people and traffic. **直线** shows the direct distance and bearing when walking guidance is unavailable, including on a vehicle or in flight. The route is temporary and stays out of the saved tour.
+
 ## Explore Siming from above
 
 Open the [whitebox](https://world-xmu.leikunx.com/sky-view) to inspect building footprints or the [sandbox](https://world-xmu.leikunx.com/sky-view?mode=sandbox) for façades and terrain. Only `mode=sandbox` selects color on this route. The default and `?mode=whitebox` show the same model. Older `/campus` links still open gates and topics in color.

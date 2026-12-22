@@ -1,0 +1,228 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const destination = (page: Page, id: number) =>
+  page.locator("#places li").nth(id).locator("button").first();
+const route = (page: Page) => page.locator("#target");
+const ready = async (page: Page) =>
+  expect(route(page)).toHaveAttribute("data-route", "ready", { timeout: 30000 });
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#hud")).toBeVisible();
+});
+
+test("keyboard, car and map preserve a walking destination and cancel cleanly", async ({
+  page,
+}) => {
+  test.setTimeout(60000);
+  const start = await page.evaluate(() => window.game.snapshot());
+  await page.keyboard.press("Escape");
+  await destination(page, 1).click();
+  await ready(page);
+  await expect(route(page)).toHaveText(/芙蓉湖.*步行.*m/);
+  expect(await page.evaluate(() => window.game.snapshot())).toEqual(start);
+  await page.keyboard.press("g");
+  await expect(route(page)).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("c");
+  await expect(route(page)).toHaveAttribute("aria-pressed", "false");
+  await page.keyboard.press("e");
+  await expect(route(page)).toHaveText(/芙蓉湖.*直线/);
+  await expect(route(page)).toBeDisabled();
+  await page.keyboard.press("e");
+  await ready(page);
+  await page.keyboard.press("m");
+  await expect(page.locator("#compact")).toBeVisible();
+  await page.keyboard.press("m");
+  await page.locator("#pause").click();
+  await page.getByRole("button", { name: "取消导航" }).click();
+  await expect(route(page)).toHaveAttribute("data-route", "");
+  await expect(route(page)).toBeDisabled();
+  await expect(page.locator("#hud")).toBeVisible();
+});
+
+test("a delayed guide request cannot replace a new destination or resurrect a cancelled walk", async ({
+  page,
+}) => {
+  test.setTimeout(65000);
+  let unblock!: () => void;
+  const wait = new Promise<void>((r) => (unblock = r));
+  const pending = page.waitForRequest(/\/walking-route\.ts/);
+  await page.route(/\/walking-route\.ts/, async (route) => {
+    await wait;
+    await route.continue();
+  });
+  await page.locator("#pause").click();
+  await destination(page, 9).click();
+  await pending;
+  await expect(route(page)).toHaveAttribute("data-route", "planning");
+  await page.locator("#pause").click();
+  await destination(page, 5).click();
+  await expect(route(page)).toContainText("白城沙滩");
+  unblock();
+  await ready(page);
+  await expect(route(page)).toContainText("白城沙滩");
+  await page.locator("#pause").click();
+  await page.locator("#reset").click();
+  await expect(route(page)).toHaveAttribute("data-route", "");
+  await expect(page.locator("#enter")).toBeVisible();
+});
+
+test("a photography break and an outing preserve the selected route", async ({ page }) => {
+  test.setTimeout(80000);
+  await page.keyboard.press("Escape");
+  await destination(page, 1).click();
+  await ready(page);
+  await page.keyboard.press("g");
+  await expect(route(page)).toHaveAttribute("aria-pressed", "true");
+  await expect(route(page)).toContainText("跟随中");
+  const path = await route(page).textContent();
+  const start = await page.evaluate(() => window.game.snapshot());
+  await page.keyboard.press("p");
+  await page.locator("#album [data-place=gate]").click();
+  await expect(page.locator(".rollMeter")).toContainText("正好看向你", { timeout: 15000 });
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#album")).toHaveAttribute("data-page", "index");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#album")).toBeHidden();
+  await expect(route(page)).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("r");
+  await page.locator('[data-course="track"]').click();
+  await page.locator("#trialStart").click();
+  await expect(page.locator("#trialChrono")).toBeVisible({ timeout: 15000 });
+  await expect(route(page)).toBeHidden();
+  await page.keyboard.press("p");
+  await expect(page.locator("#album")).toBeHidden();
+  await page.keyboard.press("Escape");
+  await page.locator("#trialExit").click();
+  await ready(page);
+  await expect(route(page)).toBeVisible();
+  await expect(route(page)).toHaveAttribute("aria-pressed", "true");
+  await expect(route(page)).toHaveText(path!);
+  expect(await page.evaluate(() => window.game.snapshot())).toEqual(start);
+});
+
+test.describe("phone", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  test("the follow control stays clear of the joystick and travel buttons", async ({ page }) => {
+    test.setTimeout(60000);
+    await page.locator("#pause").tap();
+    await destination(page, 1).tap();
+    await ready(page);
+    const target = route(page);
+    for (const [width, height] of [
+      [402, 714],
+      [320, 480],
+      [390, 844],
+      [568, 265],
+      [667, 300],
+      [844, 390],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await expect(target).toBeInViewport({ ratio: 1 });
+      const box = (await target.boundingBox())!;
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      for (const id of ["#enter", "#boost", "#stick"]) {
+        const other = (await page.locator(id).boundingBox())!;
+        const clearance = Math.max(
+          other.x - box.x - box.width,
+          box.x - other.x - other.width,
+          box.y - other.y - other.height,
+        );
+        expect(clearance, width + "px " + id).toBeGreaterThanOrEqual(6);
+      }
+      const previous = await target.getAttribute("aria-pressed");
+      await target.tap();
+      await expect(target).toHaveAttribute("aria-pressed", String(previous !== "true"));
+    }
+  });
+  test("a stamped stop remains selectable, and facing the route does not move the player", async ({
+    page,
+  }) => {
+    test.setTimeout(65000);
+    await page.locator("#pause").tap();
+    const places = page.locator("#places li");
+    await places.nth(1).getByRole("button", { name: "传送到芙蓉湖" }).tap();
+    await expect(page.locator("#count")).toContainText("1 / 20");
+    await page.locator("#pause").tap();
+    await page.locator("#reset").tap();
+    await page.locator("#pause").tap();
+    await expect(destination(page, 1)).toContainText("✓");
+    await destination(page, 1).tap();
+    await ready(page);
+    const state = await page.evaluate(() => ({ ...window.game.subject }));
+    await route(page).tap();
+    await expect(route(page)).toHaveAttribute("aria-pressed", "true");
+    await expect
+      .poll(async () =>
+        page
+          .locator("#bearing")
+          .evaluate((el) => +(el.style.transform.match(/\((.*)rad/)?.[1] ?? "NaN")),
+      )
+      .toBeCloseTo(0, 3);
+    expect(await page.evaluate(() => ({ ...window.game.subject }))).toEqual(state);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect(route(page)).toBeInViewport({ ratio: 1 });
+    await page.mouse.move(364, 177);
+    await page.mouse.down();
+    await page.mouse.move(441, 179, { steps: 4 });
+    await page.mouse.up();
+    await expect(route(page)).toHaveAttribute("aria-pressed", "false");
+    await ready(page);
+    await page.locator("#pause").tap();
+    await page.getByRole("button", { name: "取消导航" }).tap();
+    await expect(route(page)).toHaveAttribute("data-route", "");
+  });
+});
+
+test("walk the gate, water, tunnel and stadium routes against the loaded district", async ({
+  page,
+}) => {
+  test.setTimeout(65000);
+  await page.locator("#pause").click();
+  await destination(page, 1).click();
+  await ready(page);
+  await expect(page.locator("#world")).toHaveAttribute("data-buildings", "ready");
+  const results = await page.evaluate(async () => {
+    const home = "/src/pages/home/";
+    const { Game, stops }: typeof import("../src/pages/home/game") = await import(home + "game.ts");
+    const { travelTo }: typeof import("../src/pages/home/atlas") = await import(home + "atlas.ts");
+    const { WalkingGuide }: typeof import("../src/pages/home/walking-route") = await import(
+      home + "walking-route.ts"
+    );
+    const rows = [];
+    for (const [from, id] of [
+      [-1, 1],
+      [1, 7],
+      [19, 3],
+      [16, 17],
+      [13, 19],
+      [17, 0],
+    ] as const) {
+      const g = new Game();
+      g.obstacles = window.game.obstacles;
+      g.footbridge = window.game.footbridge;
+      g.bridges = window.game.bridges;
+      if (from >= 0 && !travelTo(g, stops[from]!, from)) throw Error("No approach");
+      const nav = new WalkingGuide(g, id);
+      let idle = 0;
+      for (let k = 0; k < 5400 && !g.visited.has(id); k++) {
+        nav.update();
+        const aim = nav.aim;
+        if (!aim) {
+          if (++idle > 150 || nav.state === "direct") break;
+          continue;
+        }
+        idle = 0;
+        const heading = Math.atan2(aim.x - g.player.x, g.player.z - aim.z) - g.view;
+        for (let i = 0; i < 6; i++)
+          g.tick(1 / 60, Math.sin(heading), Math.cos(heading), true, false);
+        if (g.boating || g.onBridge) break;
+      }
+      if (!g.visited.has(id))
+        rows.push({ from, id, at: [g.player.x, g.player.z], state: nav.state });
+      nav.dispose();
+    }
+    return rows;
+  });
+  expect(results).toEqual([]);
+});

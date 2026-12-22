@@ -227,6 +227,21 @@ svg {
   right: var(--right);
   color: var(--gold);
 }
+#target:disabled {
+  pointer-events: none;
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+}
+#target[data-route="ready"] {
+  color: #87fff0;
+  font-variant-numeric: tabular-nums;
+  min-height: 36px;
+  box-shadow: inset 0 0 0 1px #70efd870;
+}
+#target[aria-pressed="true"] {
+  background: #93f4dd;
+  color: #103b3a;
+}
 kbd {
   color: white;
   background: #ffffff20;
@@ -322,6 +337,18 @@ body.mobile #target {
   width: max-content;
   padding: 5px 12px;
   font-size: 12px;
+}
+body.mobile #target[data-route="ready"] {
+  min-height: 44px;
+  max-width: calc(100vw - var(--left) - var(--right));
+  white-space: normal;
+  line-height: 16px;
+}
+/* On narrow screens the tappable route needs a separate row below both thumbs. */
+@media (max-width: 719px) {
+  body.mobile #hud:has(> #target[data-route="ready"]) :is(#stick, #actions) {
+    bottom: calc(var(--bottom) + 52px);
+  }
 }
 dialog {
   color: #eaf7ff;

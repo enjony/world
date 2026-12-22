@@ -243,19 +243,43 @@ export function mapContext(g: Game, full: boolean, compact = false) {
   }
   return { ctx, x, z, circle, canvas, radius: full ? pinRadius : 7 };
 }
-export function guide(g: Game, chosen: number, waypoint?: Point & { name: string }) {
-  const id = chosen >= 0 && !g.visited.has(chosen) ? chosen : g.nearest(true);
+export function guide(
+  g: Game,
+  chosen: number,
+  waypoint?: Point & { name: string },
+  route?: import("./walking-route").WalkingGuide,
+  loading = false,
+) {
+  const id = chosen >= 0 ? chosen : g.nearest(true);
   const next = waypoint ?? stops[id];
   const arrow = document.getElementById("bearing")!;
-  arrow.toggleAttribute("hidden", !next);
+  const state = chosen < 0 ? "" : loading ? "planning" : (route?.state ?? "direct");
+  arrow.toggleAttribute("hidden", !next || state === "planning");
   if (next) {
-    const bearing = Math.atan2(next.x - g.subject.x, g.subject.z - next.z);
+    const aim = route?.aim ?? next;
+    const bearing = Math.atan2(aim.x - g.subject.x, g.subject.z - aim.z);
     arrow.style.transform = "rotate(" + (bearing - g.view) + "rad)";
   }
-  document.getElementById("destination")!.textContent = next
-    ? next.name +
-      "  ·  " +
-      Math.ceil(waypoint ? distance(waypoint, g.subject) : g.landmarkDistance(id)) +
-      " m"
-    : "✓ 全部打卡完成";
+  const label = document.getElementById("target") as HTMLButtonElement;
+  if (label.dataset.route !== state) {
+    label.dataset.route = state;
+    label.disabled = state !== "ready";
+    label.title = label.disabled ? "" : "切换跟随路线 (G)";
+  }
+  const active = state === "ready" && route?.following;
+  if (label.disabled) label.removeAttribute("aria-pressed");
+  else label.setAttribute("aria-pressed", String(!!active));
+  document.getElementById("destination")!.textContent =
+    next && state === "planning"
+      ? next.name + "  ·  正在规划步行路线"
+      : next
+        ? next.name +
+          "  ·  " +
+          (state === "direct" ? "直线 " : state === "ready" ? "步行 " : "") +
+          Math.ceil(
+            route?.remaining ?? (waypoint ? distance(waypoint, g.subject) : g.landmarkDistance(id)),
+          ) +
+          " m" +
+          (state === "ready" ? (active ? "  ·  跟随中" : "  ·  跟随") : "")
+        : "✓ 全部打卡完成";
 }

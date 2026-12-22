@@ -315,7 +315,9 @@ async function start(
   menu.addEventListener("close", () => {
     generation++;
   });
-  const { input, advance, arrived, bindGuide, followPoint } = controls(game, prepareArrival),
+  const { input, advance, arrived, bindGuide, followPoint } = controls(game, prepareArrival, () =>
+      campus.ready(),
+    ),
     sound = audio((message) => input.notify(message));
   const panel = document.querySelector<HTMLDialogElement>("#trialPanel")!;
   async function openTrials(link?: string) {
@@ -647,6 +649,7 @@ async function start(
     sound(game, !playing);
     if (!playing && !photo) return;
     adapt(t, dt);
+    input.navigation?.project(scene, !photo && !rider?.active && !trials?.active);
     const delta = Math.min(dt / 1000, 0.12) * (filming ? album!.rate : 1);
     elapsed += delta;
     if (filming) album!.compose(elapsed, delta);

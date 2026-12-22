@@ -107,12 +107,12 @@ export function Home() {
         </div>
         <Actions />
         <div id="help"></div>
-        <div id="target">
+        <button id="target" disabled>
           <svg id="bearing" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 3 21 21 12 16 3 21Z" fill="currentColor" />
           </svg>
           <span id="destination"></span>
-        </div>
+        </button>
       </main>
       <Menu />
       <dialog id="trialPanel" aria-label="厦园挑战">

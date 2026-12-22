@@ -39,6 +39,8 @@ export { stops };
 export type Point = { x: number; z: number };
 export type Obstacle = Point & { w: number; d: number; height: number; outline?: Outline };
 export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
+export const stampRadius = (id: number) =>
+  id === 0 ? 10 : id === 4 || id === 5 ? 45 : id === 1 ? 14 : 21;
 export const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
 export const angleDiff = (a: number, b: number) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const approach = (a: number, b: number, delta: number) => a + clamp(b - a, -delta, delta);
@@ -246,9 +248,9 @@ export class Game {
     return distance(this.player, this.car) < 4.95;
   }
 
-  landmarkDistance(id: number) {
-    if (id !== 1) return distance(this.subject, stops[id]!);
-    const { x, z } = this.subject;
+  landmarkDistance(id: number, point: Point = this.subject) {
+    if (id !== 1) return distance(point, stops[id]!);
+    const { x, z } = point;
     let nearest = edgeDistance(furong, x, z);
     for (const island of furongIslands) nearest = Math.min(nearest, edgeDistance(island, x, z));
     return nearest;
@@ -306,12 +308,12 @@ export class Game {
       return !b.outline || inside(b.outline, x, z) || edgeDistance(b.outline, x, z) < r;
     });
   }
-  private touchesCar(x: number, z: number) {
+  touchesCar(x: number, z: number, margin = 0) {
     const dx = x - this.car.x,
       dz = z - this.car.z,
       c = Math.cos(this.car.yaw),
       s = Math.sin(this.car.yaw);
-    return Math.abs(dx * c + dz * s) < 1.35 && Math.abs(dx * s - dz * c) < 2.55;
+    return Math.abs(dx * c + dz * s) < 1.35 + margin && Math.abs(dx * s - dz * c) < 2.55 + margin;
   }
   private blocked(x: number, z: number, yaw: number, relocating = false) {
     // The two tunnels cross in plan. Only entering a Furong portal changes levels.
@@ -1544,11 +1546,7 @@ export class Game {
   private discover() {
     if (this.onOuting) return -1;
     const i = this.nearest();
-    if (
-      stops[i] &&
-      !this.visited.has(i) &&
-      this.landmarkDistance(i) < (i === 0 ? 10 : i === 4 || i === 5 ? 45 : i === 1 ? 14 : 21)
-    ) {
+    if (stops[i] && !this.visited.has(i) && this.landmarkDistance(i) < stampRadius(i)) {
       this.visited.add(i);
       return i;
     }

@@ -7,7 +7,8 @@ import { dockOrigin, dockHeading } from "./training-dock";
 import { gatePoint, gates } from "./gates";
 import { orbitLimit } from "../../../../backend-service/save";
 import { west, east } from "./relief";
-import { Game, distance, stops, type Point } from "./game";
+import { Game, distance, stampRadius, stops, type Point } from "./game";
+import type { WalkingGuide } from "./walking-route";
 import {
   chenWalk,
   mapContext,
@@ -20,10 +21,12 @@ import {
 } from "./atlas";
 import { outfits } from "./outfits";
 const el = (id: string) => document.getElementById(id)!;
-function drawMap(g: Game, full: boolean, compact = false) {
+function drawMap(g: Game, full: boolean, route?: WalkingGuide, compact = false) {
   const { ctx, x, z, circle, canvas, radius: r } = mapContext(g, full, compact);
+  route?.draw(ctx, x, z, full);
   ctx.textBaseline = "middle";
   stops.forEach((s, i) => {
+    if (route?.id === i) circle(s.x, s.z, r + 5, "#48f6e7");
     circle(s.x, s.z, r + 2, "#123147");
     circle(s.x, s.z, r, g.visited.has(i) ? "#67ecc1" : "#ffce4c");
     if (full) {
@@ -61,18 +64,61 @@ function drawMap(g: Game, full: boolean, compact = false) {
   }
 }
 
+type WalkRequest = { guide?: WalkingGuide; failed?: boolean };
 export class Input {
   ride?: import("./passenger").Passenger;
   trials?: import("./trials").Trials;
   constructor(
     readonly g: Game,
     readonly prepareArrival: PrepareArrival,
+    private readonly district: () => Promise<unknown>,
   ) {}
   menu = el("menu") as HTMLDialogElement;
   world = el("world");
   keys = new Set<string>();
   mobile = navigator.maxTouchPoints > 0 || matchMedia("(pointer:coarse)").matches;
-  goal = -1;
+  private goal = -1;
+  private walk?: WalkRequest;
+  private revisit = false;
+  get navigation() {
+    return this.walk?.guide;
+  }
+  private selectGoal(id: number) {
+    this.goal = id;
+    this.revisit = id >= 0 && this.g.visited.has(id);
+    this.navigation?.dispose();
+    this.walk = undefined;
+    this.waypoint = undefined;
+    this.mapTime = -1;
+  }
+  private updateRoute() {
+    const { g, goal } = this;
+    if (goal < 0) return;
+    if (g.landmarkDistance(goal) < stampRadius(goal)) {
+      if (this.revisit) this.notify("已抵达 · " + stops[goal]!.name);
+      this.selectGoal(-1);
+      return;
+    }
+    if (g.flying || g.driving || g.biking || g.boating || g.onRoof || g.onBridge) {
+      this.navigation?.dispose();
+      this.walk = undefined;
+      return;
+    }
+    if (!this.walk) {
+      const request: WalkRequest = {};
+      this.walk = request;
+      void Promise.all([import("./walking-route"), this.district()])
+        .then(([mod]) => {
+          if (request === this.walk) request.guide = new mod.WalkingGuide(g, goal);
+        })
+        .catch(() => {
+          if (request !== this.walk) return;
+          request.failed = true;
+          this.notify("步行路线暂不可用，箭头指向目的地");
+        });
+    }
+    this.walk.guide?.update();
+  }
   waypoint?: Point & { name: string };
   // A named walk destination can be much closer than the nearest scored landmark.
   private arrival?: Point & { name: string };
@@ -203,6 +249,16 @@ export class Input {
         ? "第三人称"
         : "第一人称";
     el("enter").hidden = !mode && !this.g.canEnter;
+    // Slice an outstanding search over animation frames. Updating the rest of
+    // the map at its normal rate keeps the HUD cheap while following a route.
+    if (
+      !this.trials?.active &&
+      this.walk?.guide?.state === "planning" &&
+      time - this.mapTime < 0.08
+    ) {
+      this.walk.guide.update();
+      if (this.walk.guide.state !== "planning") this.mapTime = -1;
+    }
     if (time - this.mapTime < 0.08) return;
     this.mapTime = time;
     const { x, z } = this.g.subject;
@@ -280,11 +336,13 @@ export class Input {
                       : closest.en.toUpperCase())) +
       (this.g.height > 1 ? "  ·  ↑ " + Math.round(this.g.height) + " m" : "");
     el("count").textContent = this.g.visited.size + " / " + stops.length;
-    guide(this.g, this.goal, this.waypoint);
+    this.updateRoute();
+    const route = this.walk?.guide;
+    guide(this.g, this.goal, this.waypoint, route, !!this.walk && !route && !this.walk.failed);
     el("speed").textContent =
       (this.g.speed < 0 ? "R " : "") + Math.round(Math.abs(this.g.speed) * 3.6);
-    drawMap(this.g, false);
-    if (!el("compact").hidden) drawMap(this.g, true, true);
+    drawMap(this.g, false, route);
+    if (!el("compact").hidden) drawMap(this.g, true, route, true);
   }
   interact = () => {
     const msg = this.g.interact();
@@ -320,9 +378,7 @@ export class Input {
     this.arrival = destination
       ? { x: this.g.subject.x, z: this.g.subject.z, name: destination }
       : undefined;
-    this.waypoint = undefined;
-    this.goal = goal;
-    this.mapTime = -1;
+    this.selectGoal(goal);
     this.menu.close();
     el("compact").hidden = true;
     this.refresh(performance.now() / 1000);
@@ -375,7 +431,7 @@ export class Input {
     this.world.addEventListener(
       "districtready",
       () => {
-        if (this.menu.open) drawMap(this.g, true);
+        if (this.menu.open) drawMap(this.g, true, this.walk?.guide);
       },
       { once: true },
     );
@@ -457,18 +513,29 @@ export class Input {
     el("compact").hidden = true;
     el("travelPreview").hidden = true;
     el("parked").hidden = this.g.driving;
-    el("mapHint").textContent = this.g.driving
+    const hint = el("mapHint");
+    hint.textContent = this.g.driving
       ? "点击地图，连人带车传送到选中位置"
-      : "点击地图传送到选中位置，红点是停车处";
-    drawMap(this.g, true);
+      : "点地名步行导航，点地图传送。红点是停车处";
+    if (this.goal >= 0) {
+      const cancel = document.createElement("button");
+      cancel.textContent = "取消导航";
+      hint.textContent = stops[this.goal]!.name;
+      cancel.onclick = () => {
+        this.selectGoal(-1);
+        this.menu.close();
+        this.notify("已取消导航");
+      };
+      hint.append(cancel);
+    }
+    drawMap(this.g, true, this.walk?.guide);
     el("places").replaceChildren(
       ...stops.map((stop, i) => {
         const li = document.createElement("li");
         const btn = document.createElement("button");
         btn.textContent = i + 1 + "  " + stop.name;
         btn.onclick = () => {
-          this.waypoint = undefined;
-          this.goal = i;
+          this.selectGoal(i);
           this.menu.close();
         };
         btn.title = "导航到" + stop.name;
@@ -480,7 +547,6 @@ export class Input {
         if (this.g.visited.has(i)) {
           li.className = "done";
           btn.textContent += " ✓";
-          btn.disabled = true;
         }
         return li;
       }),
@@ -561,7 +627,7 @@ export class Input {
     });
     el("close").onclick = el("resume").onclick = () => this.menu.close();
     el("reset").onclick = () => {
-      this.waypoint = undefined;
+      this.selectGoal(-1);
       this.g.reset();
       this.arrival = undefined;
       this.menu.close();
@@ -655,6 +721,7 @@ export class Input {
       if (this.trials?.active && ["KeyM", "KeyE", "KeyB", "KeyF", "KeyN", "KeyT"].includes(e.code))
         return;
       if (e.code === "KeyP" && !this.trials?.active) return el("albumOpen").click();
+      if (e.code === "KeyG") return el("target").click();
       if (e.code === "KeyB") return bike();
       if (e.code === "KeyT") return outfit();
       if (e.code === "KeyN") return sky();
@@ -662,13 +729,16 @@ export class Input {
       if (e.code === "KeyV") return perspective();
       this.keys.add(e.code);
       if (e.code === "KeyE") this.interact();
-      if (e.code === "KeyC") this.g.recenter();
+      if (e.code === "KeyC") {
+        if (this.navigation) this.navigation.following = false;
+        this.g.recenter();
+      }
       if (e.code === "KeyM") {
         e.preventDefault();
         el("compact").hidden = !el("compact").hidden;
         if (!el("compact").hidden) {
           this.releaseMouse();
-          drawMap(this.g, true, true);
+          drawMap(this.g, true, this.walk?.guide, true);
         }
       }
       if (e.code === "Escape") {
@@ -775,6 +845,20 @@ export class Input {
     };
   }
   listen() {
+    const steady = matchMedia("(prefers-reduced-motion: reduce)");
+    el("target").onclick = () => {
+      const walk = this.navigation;
+      if (!walk?.aim || this.trials?.active || this.ride?.active) return;
+      walk.toggleFollow();
+      this.notify(
+        walk.following
+          ? this.mobile
+            ? "向前推摇杆沿路走，左右转向可退出"
+            : "按住 W 沿路走，左右转向可退出"
+          : "已恢复自由转向",
+      );
+      this.mapTime = -1;
+    };
     this.bindTravel();
     this.bindKeys();
     this.bindStick();
@@ -796,11 +880,14 @@ export class Input {
       const sprint = !!pressed("ShiftLeft", "ShiftRight", "boost");
       const lift = pressed("Space", "rise") - pressed("KeyQ", "sink");
       const brake = !!pressed("Space", "boost");
+      const guided = this.trials?.active
+        ? undefined
+        : this.navigation?.steer(x, y, dt, steady.matches);
       // Subdivide slow frames to prevent tunneling through walls on mobile GPUs.
       // Ignore subtraction residue. A zero-distance tick cancels running.
       while (dt > 1e-8) {
         const step = Math.min(1 / 60, dt);
-        const i = this.g.tick(step, x, y, sprint, brake, lift);
+        const i = this.g.tick(step, guided?.x ?? x, guided?.y ?? y, sprint, brake, lift);
         if (this.trials?.active) {
           if (this.trials.step(step)) break;
         } else if (i !== -1)
@@ -816,8 +903,12 @@ export class Input {
     };
   }
 }
-export function controls(game: Game, prepareArrival: PrepareArrival) {
-  const input = new Input(game, prepareArrival);
+export function controls(
+  game: Game,
+  prepareArrival: PrepareArrival,
+  district: () => Promise<unknown>,
+) {
+  const input = new Input(game, prepareArrival, district);
   return {
     input,
     advance: input.listen(),
