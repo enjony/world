@@ -82,6 +82,7 @@ for (const mobile of [false, true]) {
       expect(midway.under).toBe(true);
       expect(midway.y).toBe(tunnelFloor);
       await expect(canvas).toHaveAttribute("data-surface", "tunnel");
+      await expect(canvas).toHaveAttribute("data-headlights", "low");
       await expect(canvas).toHaveAttribute("data-pose", "Bike");
       await expect(page.locator("#flight")).toBeHidden();
       await expect(page.locator("#bike")).toBeVisible();
@@ -94,6 +95,7 @@ for (const mobile of [false, true]) {
       }, start);
       expect((end.x - start.x) * start.direction).toBeGreaterThan(1025);
       expect(end.bike && !end.under).toBe(true);
+      await expect(canvas).toHaveAttribute("data-headlights", "off");
       await expect(page.locator("#flight")).toBeVisible();
       expect(await page.pageErrors()).toEqual([]);
     });

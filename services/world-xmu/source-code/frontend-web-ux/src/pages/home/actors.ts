@@ -45,10 +45,43 @@ function standingHeight(x: number, z: number) {
   const ground = terrainHeight(x, z);
   return ground + (elevation(x, z, ground) || surfaceHeight(x, z));
 }
-export function actors(scene: T.Scene, updateStudent: Awaited<ReturnType<typeof protagonist>>) {
+export function actors(
+  scene: T.Scene,
+  updateStudent: Awaited<ReturnType<typeof protagonist>>,
+  renderer: T.WebGLRenderer,
+  camera: T.PerspectiveCamera,
+) {
+  const canvas = renderer.domElement;
   const updateCar = sportsCar(scene);
+  let beam: Awaited<ReturnType<typeof import("./headlamps").headlamps>> | undefined;
+  let pending = false;
+  let retryAt = 0;
   return (game: Game, t: number, hide: boolean) => {
     updateStudent(game, t, hide);
     updateCar(game, hide);
+    const lit =
+      !hide &&
+      game.passengerY === undefined &&
+      !game.flying &&
+      (game.driving || game.biking) &&
+      (game.daylight === 1 || game.daylight === 2 || game.underground);
+    if (lit && !beam && !pending && t >= retryAt) {
+      pending = true;
+      void import("./headlamps")
+        .then(({ headlamps }) => headlamps(scene, renderer, camera))
+        .then((update) => {
+          beam = update;
+        })
+        .catch((err) => {
+          retryAt = t + 15;
+          console.warn("Headlights unavailable", err);
+        })
+        .finally(() => {
+          pending = false;
+        });
+    }
+    const ready = beam?.(game, lit);
+    const state = !lit ? "off" : ready ? "low" : pending ? "loading" : "error";
+    if (canvas.dataset.headlights !== state) canvas.dataset.headlights = state;
   };
 }

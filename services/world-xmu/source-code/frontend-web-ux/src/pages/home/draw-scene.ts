@@ -49,5 +49,6 @@ export function sceneDraw(renderer: T.WebGLRenderer, camera: T.PerspectiveCamera
       renderer.compile(visibleMeshes(scene, camera), camera, scene);
     }
     renderer.render(scene, camera);
+    scene.userData.paintHeadlights?.();
   };
 }

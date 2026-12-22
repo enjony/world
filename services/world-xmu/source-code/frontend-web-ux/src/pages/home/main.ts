@@ -299,7 +299,7 @@ async function start(
   const adapt = resolution(renderer, camera, tier);
   const [, student, autosave] = await Promise.all([buildings, playerModel, saves, initialDock]);
   if (record.state && !tourLink) await student.prepare(game);
-  const updateActors = actors(scene, student);
+  const updateActors = actors(scene, student, renderer, camera);
   let skyMode = -1;
   const walk = pedestrians(scene, game, tier !== "high"),
     petals = drifting(scene);

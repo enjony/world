@@ -79,6 +79,39 @@ for (const [width, height, action, vehicle] of [
   });
 }
 
+test.describe("evening at the gate", () => {
+  test.use({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } });
+  test("switch from a lit motorcycle into flight while steering with the same thumb", async ({
+    page,
+  }) => {
+    const { send, tap, up, center, travel, idle } = await hands(page);
+    const world = page.locator("#world");
+    for (let i = 0; i < 2; i++) {
+      await page.locator("#pause").tap();
+      await page.locator("#hour").tap();
+      await expect(page.locator("#menu")).not.toBeVisible();
+    }
+    await send("touchStart", center);
+    await send("touchMove", up);
+    await page.waitForFunction(() => window.game.speed > 0);
+    await tap("bike");
+    await travel("bike");
+    await expect(world).toHaveAttribute("data-headlights", "low", { timeout: 15000 });
+    await page.waitForFunction(() => window.game.biking && window.game.speed > 5);
+    await tap("perspective");
+    await expect(page.locator("#perspective")).toHaveText(/第三人称/);
+    await tap("flight");
+    await travel("wing");
+    await expect(world).toHaveAttribute("data-headlights", "off");
+    await tap("bike");
+    await travel("jet");
+    await page.waitForFunction(() => window.game.flying && window.game.speed > 5);
+    await send("touchEnd");
+    await idle();
+    await page.waitForFunction(() => window.game.speed === 0);
+  });
+});
+
 test.describe("leaving a landmark", () => {
   test.use({ isMobile: true, hasTouch: true, viewport: { width: 667, height: 312 } });
   test("the reading action can disappear without moving a held stick", async ({ page }) => {
