@@ -5,17 +5,28 @@ import { mapFile, mapFiles } from "./maps";
 import { defineConfig } from "vite";
 import { campusOverview } from "../development-automation/campus-overview";
 import { gates } from "./src/pages/home/gates";
-import { terrainHeight } from "./src/pages/home/relief";
+
+// The Blender sandbox and the walking game use different ground elevations.
+// Extract just the gate bases used by the exported model, once on the workstation.
+function gateBases() {
+  const plan = JSON.parse(
+    readFileSync(new URL("../../artifacts/rebuild/plan.json", import.meta.url), "utf8"),
+  ) as {
+    gates: { id: string; base: number }[];
+  };
+  const gateHeights = Object.fromEntries(plan.gates.map(({ id, base }) => [id, base]));
+  for (const gate of gates) {
+    if (!Number.isFinite(gateHeights[gate.id])) throw Error("Missing sandbox base for " + gate.id);
+  }
+  return gateHeights;
+}
+
 const port = Number(process.env.VITE_PORT ?? process.env.WORLD_XMU_VITE_PORT ?? 5298);
 export default defineConfig({
   root: fileURLToPath(new URL(".", import.meta.url)),
   clearScreen: false,
-  // The viewer only samples ground at gate cameras. Keep the game's entire
-  // height grid off its critical path.
   define: {
-    __CAMPUS_GATE_HEIGHTS__: JSON.stringify(
-      Object.fromEntries(gates.map(({ id, x, z }) => [id, terrainHeight(x, z)])),
-    ),
+    __CAMPUS_GATE_HEIGHTS__: JSON.stringify(gateBases()),
   },
   plugins: [
     browserChunks(),
@@ -116,6 +127,11 @@ export default defineConfig({
     {
       name: "campus-map-downloads",
       configureServer(server) {
+        server.middlewares.use((req, _res, next) => {
+          // Serve the viewer in place. Its pathname distinguishes legacy bookmarks.
+          if (req.url) req.url = req.url.replace(/^\/(?:sky-view|campus)(?=\?|$)/, "/campus.html");
+          next();
+        });
         server.middlewares.use("/assets/campus-overview.glb", async (_req, res, next) => {
           try {
             res.setHeader("Content-Type", "model/gltf-binary");

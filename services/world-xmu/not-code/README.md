@@ -30,6 +30,10 @@ The [pedestrian simulation](pedestrians.md) runs locally. It adds no network cal
 
 ## Explore Siming from above
 
+Open the [whitebox](https://world-xmu.leikunx.com/sky-view) to inspect building footprints or the [sandbox](https://world-xmu.leikunx.com/sky-view?mode=sandbox) for façades and terrain. Only `mode=sandbox` selects color on this route. The default and `?mode=whitebox` show the same model. Older `/campus` links still open gates and topics in color.
+
+Find a building, scene or gate at the top left. Use the top right tools to copy a link to your current view, save a picture or open help. At bottom left, choose **旋转** or **平移** for a mouse drag or one finger. Use the wheel or pinch to zoom. The bottom right buttons zoom and return to the selected location or campus overview. Press **H** for shortcuts. Browsing the model leaves the walking game save intact.
+
 Open the [aerial view](https://world-xmu.leikunx.com/?place=思明鸟瞰) or choose **鸟瞰 · 查楼** in the Esc menu. Search for a college, building or landmark. Choose **在此步行** to start nearby or **指引方向** to keep your position. The [map and terrain notes](siming-map.md) describe the source catalog, placement uncertainty and contact tests for sloping sites.
 
 ## Ride the bus
@@ -103,7 +107,7 @@ The game loads tours, the slope map, the aerial view and travel equipment on dem
 
 The bus fleet waits for the full district and five seconds of play. Automatic loading also waits for desktop textures and a connection suitable for background downloads. Opening the bus map explicitly requests the fleet even on a metered connection. The bus map and its styles load only when requested.
 
-The [campus sandbox](https://world-xmu.leikunx.com/campus?mode=sandbox) starts with a selectable color overview. Camera position, selected buildings and layer settings survive the transition to full detail. Switching between white and color pauses the inactive layer between requests. Returning to that layer retains completed work.
+The [campus sandbox](https://world-xmu.leikunx.com/sky-view?mode=sandbox) starts with a selectable color overview. Camera position, selected buildings and layer settings survive the transition to full detail. Switching between white and color pauses the inactive layer between requests. Returning to that layer retains completed work.
 
 The build rejects any client file of 100,000 bytes or more, including compressed variants. Vite splits the renderer, terrain grid and optional modules. Model data uses lossless Zstandard compression. Models and large images use content-hashed pieces of up to 98,000 bytes. Downloads check lengths and, on secure origins, hashes. Only failed pieces need retries. A worker decodes large models when available. The build verifies reconstruction against the source assets. The separate 地图数据 download stays a single gzip file so the complete ODbL extract remains available as JSON. Gameplay does not request that download.
 
@@ -121,11 +125,11 @@ To bring back a pre-migration save, open the pause menu with Esc or 暂停, sele
 
 The defaults are HOST=127.0.0.1, PORT=3022 and WORLD_XMU_VITE_PORT=5298. Override WORLD_XMU_DATA_DIRECTORY to set the persistent directory. SERVICE_ROOT locates the service, BUILD_OUTPUT_ROOT selects the build output and BACKEND_VERSION_FILE specifies backend release metadata. WORLD_XMU_ORIGIN optionally sets the canonical URL during build. The server also provides /api/version, /api/health and /api/save.
 
-The [live game](https://world-xmu.leikunx.com/) and [campus sandbox](https://world-xmu.leikunx.com/campus?mode=sandbox) use the same static release. Legacy server saves live outside the release directory. Keep local databases and runtime files out of Git.
+The [live game](https://world-xmu.leikunx.com/) and [campus sandbox](https://world-xmu.leikunx.com/sky-view?mode=sandbox) use the same static release. Legacy server saves live outside the release directory. Keep local databases and runtime files out of Git.
 
 ## Page views
 
-[Analytics](https://analytics.leikunx.com/?timeRange=7d) counts `/` and `/campus` under `world-xmu`. The shared collector uses a 90-day secure pseudonymous visitor cookie across leikunx.com sites. Query strings, fragments, save data and camera changes stay out of the events. Nginx forwards only the telemetry script, configuration and page views to Analytics over verified HTTPS. The collector skips local previews and Do Not Track. Game startup and saves work if collection is blocked.
+[Analytics](https://analytics.leikunx.com/?timeRange=7d) counts `/`, `/sky-view` and `/campus` under `world-xmu`. The shared collector uses a 90-day secure pseudonymous visitor cookie across leikunx.com sites. Query strings, fragments, save data and camera changes stay out of the events. Nginx forwards only the telemetry script, configuration and page views to Analytics over verified HTTPS. The collector skips local previews and Do Not Track. Game startup and saves work if collection is blocked.
 
 ## Checks
 

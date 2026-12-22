@@ -2,7 +2,7 @@ import { watchStartup } from "./critical-requests.mjs";
 import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
 
-const url = new URL("/campus?mode=sandbox", process.argv[2] || "http://127.0.0.1:5298/");
+const url = new URL("/sky-view?mode=sandbox", process.argv[2] || "http://127.0.0.1:5298/");
 const trials = Number(process.argv[3] || 3);
 assert.ok(Number.isInteger(trials) && trials > 0);
 

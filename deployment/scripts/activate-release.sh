@@ -118,6 +118,13 @@ check_site() {
   check_api "https://$host" "$1" || return 1
   fetch "https://$host/" "$work/home" && cmp "$work/home" "$web/index.html" || return 1
   fetch "https://$host/$campus" "$work/campus" && cmp "$work/campus" "$web/campus.html" || return 1
+  # Older releases have no sky-view entry and must still pass rollback checks.
+  if grep -Fq 'id="skyTools"' "$web/campus.html"; then
+    local path
+    for path in sky-view 'sky-view?mode=whitebox' 'sky-view?mode=sandbox'; do
+      fetch "https://$host/$path" "$work/sky" && cmp "$work/sky" "$web/campus.html" || return 1
+    done
+  fi
   # Pre-board releases remain valid rollback destinations.
   if [[ -f "$web/issues.html" ]]; then
     fetch "https://$board/" "$work/board" && cmp "$work/board" "$web/issues.html" || return 1

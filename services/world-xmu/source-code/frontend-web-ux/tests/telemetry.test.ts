@@ -31,7 +31,11 @@ function documentScripts(url: string, doNotTrack = "0") {
 }
 
 test("both public documents load the shared collector once without forwarding view parameters", () => {
-  for (const page of ["/?place=abc&angle=2#private", "/campus?gate=test&topic=arts"]) {
+  for (const page of [
+    "/?place=abc&angle=2#private",
+    "/campus?gate=test&topic=arts",
+    "/sky-view?mode=sandbox&view=private#local",
+  ]) {
     const scripts = documentScripts(siteOrigin + page);
     expect(scripts).toHaveLength(1);
     expect(scripts[0]).toMatchObject({
@@ -44,7 +48,8 @@ test("both public documents load the shared collector once without forwarding vi
 });
 
 test("DNT, local previews, files, the save API and error pages do not load the collector", () => {
-  expect(documentScripts(siteOrigin + "/", "1")).toHaveLength(0);
+  for (const page of ["/", "/sky-view", "/campus"])
+    expect(documentScripts(siteOrigin + page, "1")).toHaveLength(0);
   for (const path of [
     "/404.html",
     "/api/save",

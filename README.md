@@ -4,7 +4,9 @@
 
 World hosts independently built 3D experiences. Its first service, [World XMU](services/world-xmu/README.md), lets you walk, drive, fly and explore Xiamen University's Siming campus and the nearby coast.
 
-Start at the [water training base in 情人谷](https://world-xmu.leikunx.com/?place=情人谷水上训练基地&angle=1) or [view the cove from above](https://world-xmu.leikunx.com/campus.html?mode=sandbox&topic=watersports). Both views default to high quality on computers and lower rendering resolution on phones and tablets.
+Start at the [water training base in 情人谷](https://world-xmu.leikunx.com/?place=情人谷水上训练基地&angle=1) or [view the cove from above](https://world-xmu.leikunx.com/sky-view?mode=sandbox&topic=watersports). Both views default to high quality on computers and lower rendering resolution on phones and tablets.
+
+Open the [Siming whitebox](https://world-xmu.leikunx.com/sky-view) or the [full-color sandbox](https://world-xmu.leikunx.com/sky-view?mode=sandbox). Use the corner controls to find places, share a viewpoint, save a photo, pan and zoom. The [explicit whitebox link](https://world-xmu.leikunx.com/sky-view?mode=whitebox) opens the same view as the default. Existing `/campus` links still work.
 
 [![World XMU from the air](services/world-xmu/artifacts/flight/aerial.jpg)](https://world-xmu.leikunx.com/)
 
@@ -27,7 +29,7 @@ cd ../..
 bun run dev
 ```
 
-Open [the game](http://127.0.0.1:5298/) or [the campus viewer](http://127.0.0.1:5298/campus.html?mode=sandbox) in a WebGL 2 browser. Vite forwards API requests to Bun on port 3022. Click the scene to look around with the mouse. Press **Esc** to release it, then **Esc** again to open the map. Use **WASD** to move, **E** for the electric sports car and **F** to fly or land. Use **B** to switch between the jetpack and the winged motorcycle in flight. The canopy opens automatically during landing.
+Open [the game](http://127.0.0.1:5298/) or [the campus viewer](http://127.0.0.1:5298/sky-view?mode=sandbox) in a WebGL 2 browser. Vite forwards API requests to Bun on port 3022. Click the scene to look around with the mouse. Press **Esc** to release it, then **Esc** again to open the map. Use **WASD** to move, **E** for the electric sports car and **F** to fly or land. Use **B** to switch between the jetpack and the winged motorcycle in flight. The canopy opens automatically during landing.
 
 ### Xiamen University Zhangzhou
 

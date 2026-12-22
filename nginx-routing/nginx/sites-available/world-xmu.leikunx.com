@@ -138,9 +138,14 @@ server {
         default_type text/html;
         try_files /index.html$xmu_suffix /index.html =404;
     }
-    # Use one canonical path per page. Shared Analytics excludes file extensions.
+    # Keep legacy campus links and their query parameters working.
     location = /index.html { return 308 /$is_args$args; }
     location = /campus.html { return 308 /campus$is_args$args; }
+    location = /sky-view {
+        types { }
+        default_type text/html;
+        try_files /campus.html$xmu_suffix /campus.html =404;
+    }
     location = /campus {
         types { }
         default_type text/html;

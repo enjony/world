@@ -16,18 +16,47 @@
         <svg viewBox="0 0 40 40" aria-hidden="true">
           <path d="m3 18 9-4 8-8 8 8 9 4M5 20h30M9 20v12m7-12v12m8-12v12m7-12v12M4 33h32M17 14h6" />
         </svg>
-        <span>厦门大学<small>思明校区 · 全景沙盘</small></span>
+        <span>厦门大学<small>思明校区 · 校园全景</small></span>
       </h1>
       <nav aria-label="模型">
         <button id="color" aria-pressed="false">全景沙盘</button>
         <button id="white" aria-pressed="true">建筑白模</button>
       </nav>
-      <a href="/">返回游戏 ↗</a>
+      <div id="skyTools" role="group" aria-label="鸟瞰工具">
+        <button id="share" aria-label="复制当前视角链接" title="复制当前视角链接" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 1 0 7 7l2-2"
+            />
+          </svg>
+        </button>
+        <button
+          id="capture"
+          aria-label="拍摄鸟瞰照片"
+          title="拍摄鸟瞰照片 (P)"
+          aria-haspopup="dialog"
+          disabled
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 7h4l2-3h6l2 3h4v13H3z" />
+            <circle cx="12" cy="13" r="4" />
+          </svg>
+        </button>
+        <button id="help" aria-label="鸟瞰操作指南" title="鸟瞰操作指南 (H)" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M9 9a3 3 0 1 1 5 2.24c-1.2 1-2 1.1-2 2.76M12 17h.01" />
+          </svg>
+        </button>
+        <a href="/">返回游戏 ↗</a>
+      </div>
     </header>
     <main>
-      <canvas id="viewer" aria-label="思明校区三维模型"></canvas>
-      <div id="markers" role="group" aria-label="校园区域" inert></div>
-      <div class="views panel">
+      <div id="surface">
+        <canvas id="viewer" aria-label="思明校区三维模型"></canvas>
+        <div id="markers" role="group" aria-label="校园区域" inert></div>
+      </div>
+      <div class="views panel" role="group" aria-label="快捷视角">
         <button id="overview">全校鸟瞰</button>
         <button id="plan">垂直俯视</button>
         <button id="lake">芙蓉湖</button>
@@ -99,84 +128,93 @@
         <p id="results" role="status"></p>
         <div id="scenes"></div>
       </dialog>
-      <button id="north" class="panel" aria-label="朝北" title="朝北">
-        <svg viewBox="0 0 36 44" aria-hidden="true">
-          <path d="M15 11V3l6 8V3" stroke="currentColor" fill="none" stroke-width="1.6" />
-          <path d="M18 14 7 38l11-6z" fill="#c4573c" />
-          <path d="M18 14 29 38l-11-6z" fill="currentColor" />
-        </svg>
-      </button>
-      <button id="trees" class="panel layer" aria-pressed="true" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 2 6 10h3l-5 7h16l-5-7h3zM12 17v5" />
-        </svg>
-        植被
-      </button>
-      <button id="cutaway" class="panel layer" aria-pressed="false" title="剖开山体" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M9 6 2 19h7zm6 3 7 10h-7zM12 3v4m0 4v3m0 4v3" />
-        </svg>
-        <span>剖开山体</span>
-      </button>
-      <button id="labels" class="panel layer" aria-pressed="true" title="全景区域标注" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
-          <circle cx="12" cy="10" r="3" />
-        </svg>
-        区域标注
-      </button>
-      <button
-        id="perimeter"
-        class="panel layer"
-        aria-pressed="true"
-        title="园区围墙（位置为估算）"
-        hidden
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M2 5h20v14H2zM2 12h20M8 5v7m8-7v7m-4 0v7" />
-        </svg>
-        围墙
-      </button>
+      <div class="layers" role="group" aria-label="方向与图层">
+        <button id="north" class="panel" aria-label="朝北" title="朝北">
+          <svg viewBox="0 0 36 44" aria-hidden="true">
+            <path d="M15 11V3l6 8V3" stroke="currentColor" fill="none" stroke-width="1.6" />
+            <path d="M18 14 7 38l11-6z" fill="#c4573c" />
+            <path d="M18 14 29 38l-11-6z" fill="currentColor" />
+          </svg>
+        </button>
+        <button id="trees" class="panel layer" aria-pressed="true" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2 6 10h3l-5 7h16l-5-7h3zM12 17v5" />
+          </svg>
+          植被
+        </button>
+        <button id="cutaway" class="panel layer" aria-pressed="false" title="剖开山体" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 6 2 19h7zm6 3 7 10h-7zM12 3v4m0 4v3m0 4v3" />
+          </svg>
+          <span>剖开山体</span>
+        </button>
+        <button id="labels" class="panel layer" aria-pressed="true" title="全景区域标注" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
+          区域标注
+        </button>
+        <button
+          id="perimeter"
+          class="panel layer"
+          aria-pressed="true"
+          title="园区围墙（位置为估算）"
+          hidden
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 5h20v14H2zM2 12h20M8 5v7m8-7v7m-4 0v7" />
+          </svg>
+          围墙
+        </button>
+      </div>
       <section class="panel" aria-live="polite">
         <div id="summary">
           <strong id="count">校园全景</strong>
           <p id="tip">拖动旋转，缩放查看建筑</p>
         </div>
         <div id="detail" hidden>
-          <button id="close" aria-label="取消选择">×</button>
-          <strong id="name"></strong>
-          <div id="gateInfo" hidden>
-            <p id="gateMeta"></p>
-            <p id="gateNote"></p>
+          <div class="detailHead">
+            <strong id="name"></strong>
+            <button id="expand" aria-expanded="false" aria-controls="facts">详情</button>
+            <button id="close" aria-label="取消选择">×</button>
           </div>
-          <div id="topicInfo" hidden>
-            <p id="topicNote"></p>
-            <a id="topicSource" target="_blank" rel="noreferrer"></a>
+          <div id="facts">
+            <div id="gateInfo" hidden>
+              <p id="gateMeta"></p>
+              <p id="gateNote"></p>
+            </div>
+            <div id="topicInfo" hidden>
+              <p id="topicNote"></p>
+              <a id="topicSource" target="_blank" rel="noreferrer"></a>
+            </div>
+            <dl id="attributes">
+              <dt>OSM ID</dt>
+              <dd id="osm"></dd>
+              <dt>白模高度</dt>
+              <dd id="height"></dd>
+              <dt>轮廓来源</dt>
+              <dd id="source"></dd>
+            </dl>
+            <dl id="estimate" hidden>
+              <dt>模型序号</dt>
+              <dd id="serial"></dd>
+              <dt>估算面宽 × 进深</dt>
+              <dd id="dimensions"></dd>
+              <dt>估算依据</dt>
+              <dd>校园示意图、实景与道路</dd>
+              <dd class="notice">编号按楼群内的模型顺序排列，实际楼号与尺寸未经测绘核验。</dd>
+            </dl>
           </div>
-          <dl id="attributes">
-            <dt>OSM ID</dt>
-            <dd id="osm"></dd>
-            <dt>白模高度</dt>
-            <dd id="height"></dd>
-            <dt>轮廓来源</dt>
-            <dd id="source"></dd>
-          </dl>
-          <dl id="estimate" hidden>
-            <dt>模型序号</dt>
-            <dd id="serial"></dd>
-            <dt>估算面宽 × 进深</dt>
-            <dd id="dimensions"></dd>
-            <dt>估算依据</dt>
-            <dd>校园示意图、实景与道路</dd>
-            <dd class="notice">编号按楼群内的模型顺序排列，实际楼号与尺寸未经测绘核验。</dd>
-          </dl>
           <div id="angles" hidden>
             <button id="previous" aria-label="上一机位">‹</button>
             <span id="angle"></span>
             <button id="next" aria-label="下一机位">›</button>
           </div>
-          <button id="sheet" hidden>正交三视图 · 即梦 AI 参考</button>
           <div class="actions">
+            <button id="sheet" hidden aria-haspopup="dialog">
+              <span id="sheetLabel">正交三视图 · 即梦 AI 参考</span><span>图纸</span>
+            </button>
             <button id="focus">聚焦建筑</button>
             <a id="photo" hidden target="_blank" rel="noopener">游戏取景 ↗</a>
           </div>
@@ -197,20 +235,87 @@
         <img id="picture" alt="建筑正交三视图" />
         <p id="caption"></p>
       </dialog>
-      <div class="zoom panel">
-        <button id="plus" aria-label="放大">+</button>
-        <button id="minus" aria-label="缩小">−</button>
+      <div class="zoom" role="group" aria-label="定位与缩放">
+        <button
+          id="recenter"
+          class="panel"
+          title="回到所选地点或全校鸟瞰 (C)"
+          aria-label="视角回正"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="7.5" />
+            <path d="M12 2v5m0 10v5M2 12h5m10 0h5" />
+            <circle cx="12" cy="12" r="1" />
+          </svg>
+        </button>
+        <div class="panel">
+          <button id="plus" aria-label="放大">+</button>
+          <button id="minus" aria-label="缩小">−</button>
+        </div>
       </div>
       <div id="status" role="status" class="panel">正在载入校园模型…</div>
-      <footer>
-        <div>
-          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer"
-            >© OpenStreetMap contributors</a
-          >
-          · <a download href="/assets/osm-siming.json">地图数据</a>
+      <div id="notice" role="status" hidden></div>
+      <dialog id="guide" aria-labelledby="guideTitle">
+        <form method="dialog">
+          <strong id="guideTitle">鸟瞰操作指南</strong><button aria-label="关闭操作指南">×</button>
+        </form>
+        <p>用建筑白模查看楼宇轮廓，切到全景沙盘观察立面和地形。切换模型会保留你的视角。</p>
+        <dl>
+          <dt>旋转与平移</dt>
+          <dd>
+            在左下角选好操作，再用鼠标或单指拖动。双指拖动、按住右键拖动或用方向键、WASD 平移。
+          </dd>
+          <dt>缩放与方向</dt>
+          <dd>
+            滚轮、双指捏合或 ＋ / − 缩放。点罗盘或按 N 朝北。按 C 回到所选地点，Home 查看全校。
+          </dd>
+          <dt>探索校园</dt>
+          <dd>点选楼宇或按 / 搜索实景。使用左右机位按钮换个角度，再从详情卡进入漫游。</dd>
+          <dt>分享与拍照</dt>
+          <dd>
+            右上角可复制当前视角链接，按 P 拍摄无界面照片。H 打开指南，Esc 关闭窗口或取消选择。
+          </dd>
+        </dl>
+      </dialog>
+      <dialog id="postcard" aria-labelledby="photoTitle">
+        <form method="dialog">
+          <strong id="photoTitle">思明校区</strong><button aria-label="关闭鸟瞰照片">×</button>
+        </form>
+        <img id="snapshot" alt="思明校区鸟瞰照片" />
+        <div class="photoFoot">
+          <span>© OpenStreetMap contributors</span><a id="download" download>保存照片</a>
         </div>
-        <span class="mouse">拖动旋转　右键平移　滚轮缩放</span>
-        <span class="touch">单指旋转　双指平移或缩放</span>
+      </dialog>
+      <dialog id="copyLink" aria-labelledby="linkTitle">
+        <form method="dialog">
+          <strong id="linkTitle">复制当前视角链接</strong><button aria-label="关闭链接">×</button>
+        </form>
+        <input readonly aria-label="当前视角链接" />
+        <p>选中链接后，长按或用系统快捷键复制。</p>
+      </dialog>
+      <footer>
+        <div class="drag" role="group" aria-label="拖动方式">
+          <button id="rotate" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M19 11a8 8 0 1 0-1 6M19 5v6h-6M9 12h6m-3-3v6" />
+            </svg>
+            旋转
+          </button>
+          <button id="pan" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2v20M2 12h20M8 6l4-4 4 4m-8 12 4 4 4-4M6 8l-4 4 4 4m12-8 4 4-4 4" />
+            </svg>
+            平移
+          </button>
+        </div>
+        <span class="mouse">右键平移　滚轮缩放　H 指南</span>
+        <span class="touch">双指平移或缩放</span>
+        <div class="credit">
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer"
+            >© OpenStreetMap<span> contributors</span></a
+          >
+          <a download href="/assets/osm-siming.json">地图数据</a>
+        </div>
         <span id="scale"></span>
       </footer>
     </main>

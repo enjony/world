@@ -16,7 +16,8 @@ try {
           server.middlewares.use(async (req, res, next) => {
             const url = new URL(req.url ?? "/", "http://localhost");
             if (url.pathname === "/") url.pathname = "/index.html";
-            if (url.pathname === "/campus") url.pathname = "/campus.html";
+            if (url.pathname === "/sky-view" || url.pathname === "/campus")
+              url.pathname = "/campus.html";
             if (
               url.pathname === "/assets/osm-siming.json" &&
               (req.method === "GET" || req.method === "HEAD")

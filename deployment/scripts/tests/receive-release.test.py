@@ -66,7 +66,7 @@ def payload(script=b"#!/bin/bash\nexit 1\n"):
     ).encode()
     files[rx.CLIENT + "campus.html"] += (
         '<link rel="preload" as="fetch" href="/' + model_path("campus-overview") + '" crossorigin>'
-        '<a href="/assets/osm-siming.json">Map</a>'
+        '<a href="/assets/osm-siming.json">Map</a><div id="skyTools"></div>'
     ).encode()
     for name in list(files):
         if name.endswith((".js", ".css", ".html", ".svg")):
@@ -374,6 +374,9 @@ elif command.name == "curl":
         else:
             query = "" if fail("redirect") else "?check=release&v=1"
             code = "308https://" + host + route + query
+    elif url.startswith("https://" + host + "/sky-view"):
+        assert not old
+        body = b"stale" if fail("sky") else (current / "dist/client/campus.html").read_bytes()
     elif url in ("https://" + host + "/", "https://" + host + ("/campus.html" if legacy else "/campus")):
         page = "index.html" if url.endswith("/") else "campus.html"
         body = b"stale" if fail("static") else (current / "dist/client" / page).read_bytes()
@@ -462,6 +465,9 @@ class Host(unittest.TestCase):
         lag.touch()
         self.receive()
         self.assertFalse(lag.exists())
+        requests = (self.base / "events").read_text().splitlines()
+        for suffix in ("", "?mode=whitebox", "?mode=sandbox"):
+            self.assertTrue(any(line.endswith("/sky-view" + suffix) for line in requests))
         self.assertEqual(self.current.resolve(), self.releases / NEW)
         self.assertEqual(self.prior.readlink(), self.releases / OLD)
         self.assertEqual((self.base / "running").read_text(), NEW)
@@ -516,7 +522,7 @@ class Host(unittest.TestCase):
     def test_failed_switches_restore_service_link_and_all_configs(self):
         older = self.releases / ("c" * 40)
         older.mkdir()
-        for point in ("nginx", "restart", "reload", "version", "static", "board", "issues", "redirect", "http-proof", "https-proof"):
+        for point in ("nginx", "restart", "reload", "version", "static", "sky", "board", "issues", "redirect", "http-proof", "https-proof"):
             with self.subTest(point=point):
                 if point == "reload":
                     self.prior.symlink_to(older)

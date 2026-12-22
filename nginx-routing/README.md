@@ -52,7 +52,7 @@ bun run services:status --public
 curl -fsS https://world-xmu.leikunx.com/api/version
 ```
 
-Check that the public revision matches. Verify [the issue list](https://world-issues.leikunx.com/api/issues?limit=1) and the game feedback dialog. Use a local database for test submissions. Visit [the game](https://world-xmu.leikunx.com/), [campus sandbox](https://world-xmu.leikunx.com/campus?mode=sandbox) and [training base](https://world-xmu.leikunx.com/?place=情人谷水上训练基地&angle=3). Check save and reload with an isolated profile. Open [Analytics](https://analytics.leikunx.com/?timeRange=7d) and confirm `world-xmu` appears. Allow time for Azure ingestion.
+Check that the public revision matches. Verify [the issue list](https://world-issues.leikunx.com/api/issues?limit=1) and the game feedback dialog. Use a local database for test submissions. Visit [the game](https://world-xmu.leikunx.com/), [default whitebox](https://world-xmu.leikunx.com/sky-view), [explicit whitebox](https://world-xmu.leikunx.com/sky-view?mode=whitebox), [campus sandbox](https://world-xmu.leikunx.com/sky-view?mode=sandbox), [legacy sandbox](https://world-xmu.leikunx.com/campus?mode=sandbox) and [training base](https://world-xmu.leikunx.com/?place=情人谷水上训练基地&angle=3). Check save and reload with an isolated profile. Open [Analytics](https://analytics.leikunx.com/?timeRange=7d) and confirm `world-xmu` appears. Allow time for Azure ingestion.
 
 To check an upgrade, leave a game tab open without using feedback. After activation, open feedback in that tab and a fresh tab. Both should show the in-game editor without a reload. Tabs that span more than one deployment may need a refresh.
 

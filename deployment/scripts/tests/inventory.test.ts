@@ -157,6 +157,7 @@ test("pages and icons negotiate sidecars and only content-addressed model URLs a
   );
   for (const [route, type, file] of [
     ["/", "text/html", "/index.html"],
+    ["/sky-view", "text/html", "/campus.html"],
     ["/campus", "text/html", "/campus.html"],
     ["/favicon.svg", "image/svg+xml", "$uri"],
   ]) {

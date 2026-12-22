@@ -4,6 +4,9 @@ import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MissingTransfer, yieldForInput } from "../shared/download";
 import { campusModels } from "./models";
+import { campusRenderer } from "./render";
+import { setupGuide, setupTools } from "./tools";
+import { readView, writeView, sandbox } from "./view-link";
 import { contextOptions, detectTier, profiles, renderRatio } from "../shared/quality";
 import {
   academics,
@@ -88,7 +91,11 @@ function setupMarkers(camera: T.OrthographicCamera, choose: (scene: CampusScene)
     const button = document.createElement("button");
     button.textContent = title;
     button.title = "前往" + name;
-    button.onclick = () => choose(scene);
+    button.onclick = (event) => {
+      // Pointer taps are resolved below, after excluding drags. Keep native
+      // keyboard and assistive technology activation on the button.
+      if (event.detail === 0) choose(scene);
+    };
     layer.append(button);
     return { button, point: new T.Vector3(x, y, z) };
   });
@@ -138,6 +145,7 @@ function setupMarkers(camera: T.OrthographicCamera, choose: (scene: CampusScene)
 }
 
 async function start() {
+  setupGuide();
   const tier = detectTier();
   const renderer = new T.WebGLRenderer({ canvas, ...contextOptions(tier) });
   canvas.dataset.quality = tier;
@@ -147,7 +155,10 @@ async function start() {
   renderer.shadowMap.autoUpdate = false;
   const scene = new T.Scene();
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 1, 18000);
-  const orbit = new OrbitControls(camera, canvas);
+  // A pinch may begin on a label and end on the underlying model.
+  // One pointer surface lets OrbitControls see both fingers.
+  const surface = el("surface");
+  const orbit = new OrbitControls(camera, surface);
   orbit.maxPolarAngle = Math.PI * 0.44;
   orbit.screenSpacePanning = false;
   orbit.zoomToCursor = true;
@@ -182,21 +193,42 @@ async function start() {
   scene.add(sun, sun.target, new T.HemisphereLight(0xe8f3ff, 0xffeddb, 1.65));
   renderer.shadowMap.needsUpdate = true;
   const updateMarkers = setupMarkers(camera, selectScene);
-  const params = new URLSearchParams(location.search);
+  const entry = new URL(location.href);
+  const params = entry.searchParams;
+  const sky = entry.pathname === "/sky-view";
+  const initialScene = sky && scenes.find((item) => item.name === params.get("place"));
   const initialView =
     gates.find((gate) => gate.id === params.get("gate")) ??
     topics.find((entry) => entry.id === params.get("topic"));
-  let wantColor = !!initialView || params.get("mode") === "sandbox";
+  let wantColor = sandbox(entry, !!initialView);
   let isOverview = false;
+  let manual = false;
+  let restoring = true;
+  let fullRatio = 1,
+    movingRatio = 1,
+    ratio = 0;
+  const { draw, move } = campusRenderer(paint, syncLocation);
+  const compass = el("north").querySelector("svg")!;
 
-  function draw() {
-    const metres = 100 / camera.zoom;
-    const unit = 10 ** Math.floor(Math.log10(metres));
-    const distance = unit * (metres >= unit * 5 ? 5 : metres >= unit * 2 ? 2 : 1);
-    el("scale").style.width = distance * camera.zoom + "px";
-    el("scale").textContent = Number(distance.toPrecision(3)) + " m";
-    el("north").querySelector("svg")!.style.transform =
-      "rotate(" + orbit.getAzimuthalAngle() + "rad)";
+  const scale = el("scale");
+  let scaleZoom = 0;
+  function paint(moving: boolean) {
+    const next = moving ? movingRatio : fullRatio;
+    if (ratio !== next) {
+      ratio = next;
+      renderer.setDrawingBufferSize(canvas.clientWidth, canvas.clientHeight, ratio);
+    }
+    // Avoid invalidating label layout while the map rotates or pans.
+    if (scaleZoom !== camera.zoom) {
+      scaleZoom = camera.zoom;
+      const metres = 100 / camera.zoom;
+      const unit = 10 ** Math.floor(Math.log10(metres));
+      const distance = unit * (metres >= unit * 5 ? 5 : metres >= unit * 2 ? 2 : 1);
+      scale.style.width = distance * camera.zoom + "px";
+      scale.textContent = Number(distance.toPrecision(3)) + " m";
+    }
+    compass.style.transform = "rotate(" + orbit.getAzimuthalAngle() + "rad)";
+    canvas.dataset.view = cameraView();
     renderer.render(scene, camera);
     updateMarkers();
   }
@@ -206,10 +238,26 @@ async function start() {
     renderer.shadowMap.needsUpdate = true;
     draw();
   });
-  orbit.addEventListener("change", draw);
-  orbit.addEventListener("start", () => {
+  let framing = false;
+  orbit.addEventListener("change", () => {
+    if (framing) return;
+    manual = true;
+    pendingReading = false;
     isOverview = false;
+    move();
   });
+
+  function cameraView() {
+    const { x, y, z } = orbit.target;
+    return writeView([
+      x,
+      y,
+      z,
+      orbit.getAzimuthalAngle(),
+      orbit.getPolarAngle(),
+      Math.min(canvas.clientWidth, canvas.clientHeight) / camera.zoom,
+    ]);
+  }
 
   function view(target: T.Vector3, direction: T.Vector3, zoom: number) {
     isOverview = false;
@@ -219,11 +267,16 @@ async function start() {
     camera.position.copy(target).addScaledVector(direction.normalize(), reading ? 4 : 8000);
     camera.zoom = T.MathUtils.clamp(zoom, orbit.minZoom, orbit.maxZoom);
     camera.updateProjectionMatrix();
-    if (!orbit.update()) draw();
+    framing = true;
+    orbit.update();
+    framing = false;
+    draw();
+    syncLocation();
   }
 
   function overview(plan = false) {
     const size = canvas.getBoundingClientRect();
+    manual = plan;
     if (plan) {
       view(
         center,
@@ -267,6 +320,13 @@ async function start() {
   let activeGate: Gate | undefined;
   let angle = 1;
   let reading = false;
+  let pendingReading =
+    sky &&
+    params.get("inscription") === "1" &&
+    !!initialScene &&
+    initialScene.name === "陈嘉庚铜像" &&
+    !initialView &&
+    wantColor;
   const photo = el("photo") as HTMLAnchorElement;
 
   function canRead() {
@@ -279,19 +339,34 @@ async function start() {
     orbit.maxZoom = reading ? 520 : 50;
   }
 
+  let lastWidth = 0,
+    lastHeight = 0;
   function resize() {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
     // The on-demand desktop viewer can retain full detail on large displays.
-    const ratio =
+    fullRatio =
       tier === "high"
         ? Math.min(devicePixelRatio, profiles.high.dpr)
         : renderRatio(tier, w, h, devicePixelRatio);
-    renderer.setDrawingBufferSize(w, h, ratio);
+    movingRatio = Math.min(fullRatio, Math.sqrt((tier === "mobile" ? 540000 : 1450000) / (w * h)));
+    if (lastWidth === w && lastHeight === h && ratio === fullRatio) return;
+    const previous = Math.min(lastWidth, lastHeight);
+    lastWidth = w;
+    lastHeight = h;
+    ratio = 0;
     Object.assign(camera, { left: -w / 2, right: w / 2, top: h / 2, bottom: -h / 2 });
     orbit.minZoom = Math.min(w, h) / (radius * 6);
-    if (activeScene || activeTopic || activeGate) focus();
+    if (manual && previous && !reading) {
+      camera.zoom = T.MathUtils.clamp(
+        (camera.zoom * Math.min(w, h)) / previous,
+        orbit.minZoom,
+        orbit.maxZoom,
+      );
+      camera.updateProjectionMatrix();
+      draw();
+    } else if (activeScene || activeTopic || activeGate || current || landmark) focus();
     else overview();
   }
 
@@ -305,23 +380,30 @@ async function start() {
   };
   el("lake").onclick = () => {
     select();
+    manual = true;
     view(
       new T.Vector3(-613, 12, -276),
       new T.Vector3(0.42, 0.82, 1),
       Math.min(canvas.clientWidth / 525, canvas.clientHeight / 390),
     );
   };
-  el("north").onclick = () =>
+  el("north").onclick = () => {
+    manual = true;
     view(
       orbit.target,
       new T.Vector3(0, Math.cos(orbit.getPolarAngle()), Math.sin(orbit.getPolarAngle())),
       camera.zoom,
     );
+  };
   function zoom(factor: number) {
+    const next = T.MathUtils.clamp(camera.zoom * factor, orbit.minZoom, orbit.maxZoom);
+    if (camera.zoom === next) return;
+    manual = true;
     isOverview = false;
-    camera.zoom = T.MathUtils.clamp(camera.zoom * factor, orbit.minZoom, orbit.maxZoom);
+    camera.zoom = next;
     camera.updateProjectionMatrix();
     draw();
+    syncLocation();
   }
   el("plus").onclick = () => zoom(1.5);
   el("minus").onclick = () => zoom(1 / 1.5);
@@ -348,15 +430,52 @@ async function start() {
       el("angle").textContent = reading ? "铜像铭文" : "机位 " + angle + " / " + shot.views.length;
   }
 
+  // Sharing deliberately excludes unrelated query parameters and fragments.
+  // Keep the old /campus bookmark rules local to the old pathname.
+  function link(share: boolean) {
+    const url = share ? new URL("/sky-view", location.origin) : new URL(location.href);
+    const search = url.searchParams;
+    if (wantColor) search.set("mode", "sandbox");
+    else if (share || (sky && search.has("mode"))) search.set("mode", "whitebox");
+    else search.delete("mode");
+    for (const name of ["topic", "gate"]) search.delete(name);
+    if (activeTopic) search.set("topic", activeTopic.id);
+    if (activeGate) search.set("gate", activeGate.id);
+    if (sky || share) {
+      for (const name of [
+        "place",
+        "angle",
+        "building",
+        "block",
+        "view",
+        "cut",
+        "hide",
+        "inscription",
+      ])
+        search.delete(name);
+      if (activeScene) {
+        search.set("place", activeScene.name);
+        search.set("angle", String(angle));
+      } else if (current) {
+        const lot = lots.get(current);
+        if (lot) search.set("block", lot.id + "." + lot.number);
+        else search.set("building", String(current.userData.osm_id));
+      } else if (landmark) search.set("place", landmark.id);
+      const hidden = ["trees", "labels", "perimeter"].filter(
+        (name) => el(name).getAttribute("aria-pressed") === "false",
+      );
+      if (hidden.length) search.set("hide", hidden.join(","));
+      if (cut) search.set("cut", "1");
+      if (reading || pendingReading) search.set("inscription", "1");
+      else if (manual || share) search.set("view", cameraView());
+    }
+    return url.href;
+  }
+
   function syncLocation() {
-    const url = new URL(location.href);
-    if (wantColor) url.searchParams.set("mode", "sandbox");
-    else url.searchParams.delete("mode");
-    if (activeTopic) url.searchParams.set("topic", activeTopic.id);
-    else url.searchParams.delete("topic");
-    if (activeGate) url.searchParams.set("gate", activeGate.id);
-    else url.searchParams.delete("gate");
-    if (url.href !== location.href) history.replaceState(null, "", url);
+    if (restoring) return;
+    const href = link(false);
+    if (href !== location.href) history.replaceState(null, "", href);
   }
 
   function select(
@@ -391,6 +510,7 @@ async function start() {
       el("gateNote").textContent = activeGate.note;
     }
     activeScene = item;
+    if (item !== initialScene) pendingReading = false;
     activeTopic = topic;
     topicPicker.value = topic?.id ?? "";
     el("topicInfo").hidden = !topic;
@@ -399,7 +519,6 @@ async function start() {
       topicSource.href = topic.url;
       topicSource.textContent = topic.source + " ↗";
     }
-    syncLocation();
     if (item?.name === "芙蓉隧道内部") {
       if (!cut) {
         autoCut = true;
@@ -414,7 +533,7 @@ async function start() {
     el("summary").hidden = !!(mesh || landmark || selection);
     el("detail").hidden = !mesh && !landmark && !selection;
     el("sheet").hidden = !landmark;
-    el("sheet").textContent = estimate
+    el("sheetLabel").textContent = estimate
       ? "楼群代表建筑 · 三视图与参考图"
       : "正交三视图 · 即梦 AI 参考";
     el("attributes").hidden = !mesh || !!estimate;
@@ -437,21 +556,37 @@ async function start() {
         ? "—"
         : Number(Number(data.height_m).toFixed(2)) + " m" + (source ? " · " + source : "");
     el("source").textContent = data?.source || (mesh ? "OpenStreetMap" : "—");
+    if (!keepView) {
+      el("expand").setAttribute("aria-expanded", "false");
+      el("expand").textContent = "详情";
+      el("detail").closest("section")!.scrollTop = 0;
+    }
     if (selection && !keepView) focus();
     else draw();
+    syncLocation();
   }
 
   function frame(target: T.Vector3, direction: T.Vector3, zoom: number) {
-    // Reserve the lower third for the building details on narrow displays.
-    if (canvas.clientWidth < 720) {
+    // Frame the subject between the directory and the detail card on phones.
+    // In landscape it fits beside the card, above the bottom action strip.
+    if (canvas.clientWidth < 720 || canvas.clientHeight < 500) {
       const right = new T.Vector3().crossVectors(camera.up, direction).normalize();
       const up = new T.Vector3().crossVectors(direction, right).normalize();
-      target.addScaledVector(up, -Math.min(105, canvas.clientHeight * 0.16) / zoom);
+      const canvasBox = canvas.getBoundingClientRect();
+      const picker = document.querySelector(".pickers")!.getBoundingClientRect();
+      const card = el("detail").closest("section")!.getBoundingClientRect();
+      const footer = document.querySelector("footer")!.getBoundingClientRect();
+      const beside = canvasBox.width > canvasBox.height;
+      const bottom = beside ? footer.top : card.top;
+      const top = beside ? canvasBox.top : picker.bottom;
+      const offset = (bottom + top - canvasBox.top - canvasBox.bottom) / 2;
+      target.addScaledVector(up, offset / zoom);
     }
     view(target, direction, zoom);
   }
 
   function focus() {
+    manual = false;
     const size = Math.min(canvas.clientWidth, canvas.clientHeight);
     if (reading) {
       // The sandbox's gilded name is only 78 cm wide. Keep the original
@@ -531,7 +666,7 @@ async function start() {
     const mesh = buildings.find((node) => Number(node.userData.osm_id) === place?.osm_id);
     select(mesh, place, item, keepView);
   }
-  const directory = setupDirectory((item) => {
+  setupDirectory((item) => {
     selectScene(item);
     if (!wantColor) void switchModel(true);
   });
@@ -555,10 +690,17 @@ async function start() {
   el("previous").onclick = () => stepAngle(-1);
   el("next").onclick = () => stepAngle(1);
   el("close").onclick = () => select();
-  window.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !dialog.open && !directory.open && !gateDirectory.dialog.open)
-      select();
-  });
+  setupTools(
+    canvas,
+    orbit,
+    () => link(true),
+    draw,
+    () => {
+      if (el("detail").hidden) overview();
+      else focus();
+    },
+    () => select(),
+  );
   el("focus").onclick = () => {
     if (canRead()) {
       showInscription(!reading);
@@ -637,20 +779,33 @@ async function start() {
   // model combines many facades into instanced meshes without building IDs.
   const ray = new T.Raycaster();
   let down: PointerEvent | undefined;
-  canvas.addEventListener("pointerdown", (event) => {
+  surface.addEventListener("pointerdown", (event) => {
     down = !reading && event.button === 0 && event.isPrimary ? event : undefined;
   });
-  canvas.addEventListener("pointercancel", () => {
+  surface.addEventListener("pointermove", (event) => {
+    if (
+      down &&
+      (event.pointerId !== down.pointerId ||
+        Math.hypot(event.clientX - down.clientX, event.clientY - down.clientY) > 5)
+    )
+      down = undefined;
+  });
+  surface.addEventListener("pointercancel", () => {
     down = undefined;
   });
-  canvas.addEventListener("pointerup", (event) => {
+  surface.addEventListener("pointerup", (event) => {
     if (
       !down ||
       event.pointerId !== down.pointerId ||
       Math.hypot(event.clientX - down.clientX, event.clientY - down.clientY) > 5
     )
       return;
+    const target = down.target;
     down = undefined;
+    if (target instanceof HTMLButtonElement) {
+      target.click();
+      return;
+    }
     const rect = canvas.getBoundingClientRect();
     ray.setFromCamera(
       new T.Vector2(
@@ -678,12 +833,14 @@ async function start() {
     autoCut = false;
     setCutaway(!cut);
     draw();
+    syncLocation();
   };
   for (const button of [trees, perimeter]) {
     button.onclick = () => {
       button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") !== "true"));
       updateLayers();
       draw();
+      syncLocation();
     };
   }
 
@@ -703,9 +860,15 @@ async function start() {
   function present() {
     updateLayers();
     const stage = models.stage(wantColor);
+    if (pendingReading && canRead()) {
+      pendingReading = false;
+      showInscription(true);
+      focus();
+    }
     if (activeScene?.name === "陈嘉庚铜像") updateShot(activeScene);
     const error = failed.has(wantColor);
     canvas.dataset.stage = error ? "error" : stage;
+    canvas.dataset.model = wantColor ? "sandbox" : "whitebox";
     Object.assign(canvas.dataset, models.stats());
     trees.hidden = !wantColor || !models.layers.vegetation.length;
     perimeter.hidden = !wantColor || !models.walls.length;
@@ -756,6 +919,7 @@ async function start() {
   }
 
   function switchModel(showColor: boolean, initial = false) {
+    if (!showColor) pendingReading = false;
     if (!showColor && reading) {
       showInscription(false);
       focus();
@@ -767,12 +931,12 @@ async function start() {
       for (const resume of paused) resume();
       paused.clear();
     }
-    if (!showColor && (activeTopic || activeGate)) {
+    if (!sky && !showColor && (activeTopic || activeGate)) {
       select();
       isOverview = true;
     } else if (!showColor && current && lots.has(current)) select();
     el("count").textContent = showColor
-      ? buildings.length + " 个 OSM 轮廓 · " + lots.size + " 栋海韵估算楼"
+      ? buildings.length + " 个轮廓 · " + lots.size + " 栋估算楼"
       : buildings.length + " 个校园及周边建筑轮廓";
     el("labels").hidden = !showColor;
     el("white").setAttribute("aria-pressed", String(!showColor));
@@ -787,7 +951,7 @@ async function start() {
     if (!initial) void refine(showColor);
     present();
     if (initial) resize();
-    else if (isOverview) overview();
+    else if (!sky && isOverview) overview();
     else draw();
     status.hidden = true;
   }
@@ -795,8 +959,54 @@ async function start() {
   el("color").onclick = () => switchModel(true);
   el("retry").onclick = () =>
     failed.get(wantColor) === "reload" ? location.reload() : switchModel(wantColor);
+  if (sky) {
+    const hidden = params.get("hide")?.split(",") ?? [];
+    for (const name of ["trees", "labels", "perimeter"]) {
+      if (hidden.includes(name)) el(name).setAttribute("aria-pressed", "false");
+    }
+  }
+  el("labels").addEventListener("click", syncLocation);
   switchModel(wantColor, true);
+  let pendingPlace = sky ? params.get("place") : null;
   if (initialView) select(undefined, undefined, initialView);
+  else if (initialScene) {
+    selectScene(initialScene);
+    const requested = Number(params.get("angle"));
+    if (Number.isInteger(requested) && requested > 0 && requested <= initialScene.views.length) {
+      angle = requested;
+      updateShot(initialScene);
+      focus();
+    }
+  } else if (sky) {
+    const building = buildings.find(
+      (node) => String(node.userData.osm_id) === params.get("building"),
+    );
+    const lot =
+      wantColor &&
+      [...lots].find(([, item]) => item.id + "." + item.number === params.get("block"));
+    const mesh = building ?? (lot && lot[0]);
+    if (mesh) {
+      select(mesh);
+      focus();
+    }
+  }
+  if (activeScene || activeGate || activeTopic || current) pendingPlace = null;
+  if (sky && params.get("cut") === "1") {
+    setCutaway(true);
+    draw();
+  }
+  const saved = sky && readView(params.get("view"));
+  if (saved) {
+    const [x, y, z, yaw, pitch, span] = saved;
+    manual = true;
+    view(
+      new T.Vector3(x, y, z),
+      new T.Vector3().setFromSphericalCoords(1, pitch, yaw),
+      Math.min(canvas.clientWidth, canvas.clientHeight) / span,
+    );
+  }
+  restoring = false;
+  if (!pendingPlace) syncLocation();
   new ResizeObserver(resize).observe(canvas);
   // Let the overview paint before starting the surrounding buildings. A
   // hidden tab can still finish its selected layer without waiting on RAF.
@@ -815,7 +1025,17 @@ async function start() {
     places.disabled = false;
     // A visitor can already have changed cameras while the index was in flight.
     if (activeScene?.landmark) selectScene(activeScene, true);
-    else if (current) select(current);
+    else if (current) select(current, undefined, undefined, true);
+    else if (pendingPlace && new URL(location.href).searchParams.get("place") === pendingPlace) {
+      const target = landmarks.find((entry) => entry.id === pendingPlace);
+      if (target) {
+        select(
+          buildings.find((node) => Number(node.userData.osm_id) === target.osm_id),
+          target,
+        );
+        if (!manual) focus();
+      } else syncLocation();
+    }
   } catch (error) {
     console.warn(error);
     places.hidden = true;
