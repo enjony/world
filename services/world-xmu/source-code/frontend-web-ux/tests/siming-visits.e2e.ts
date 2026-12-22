@@ -2,6 +2,14 @@ import { expect, test } from "@playwright/test";
 import { campusPlaces, walkStart } from "../src/pages/home/campus-index";
 
 const sites = [
+  [
+    "海韵学生公寓分馆",
+    "b390034",
+    "曾厝垵学生公寓教学楼",
+    "zengcuoan-teaching",
+    4,
+    "曾厝垵学生公寓教学楼",
+  ],
   ["大南幼儿园", "b389862", "厦大幼儿园（大南）", "danan-kindergarten", 3, "厦大幼儿园（大南）"],
   ["海滨小区", "b510887", "海滨小区", "haibin-residences", 3, "海滨16"],
 ] as const;
@@ -59,11 +67,35 @@ for (const phone of [false, true]) {
         await choose("#birdWalk");
         await expect(page.locator("#hud")).toBeVisible();
         await expect(page.locator("#world")).toHaveAttribute("data-travel", "walk");
-        if (id === "haibin-residences") {
+        if (id === "haibin-residences" || id === "zengcuoan-teaching") {
           await expect(page.locator("#location")).toHaveText(pin);
           await choose("#reportIssue");
           await expect(page.locator("#issueScene")).toHaveText(pin);
           await choose("#issueClose");
+        }
+        if (id === "zengcuoan-teaching") {
+          // Follow the whole path into the reading room with the real
+          // furniture, mature trees and graded building collisions loaded.
+          const blocked = await page.evaluate(() => {
+            const g = window.game;
+            let { x, z } = g.player;
+            for (const [a, b] of [
+              [1102, -270],
+              [1084, -266],
+              [1084, -273],
+            ] as const) {
+              const n = Math.ceil(Math.hypot(a - x, b - z) * 2);
+              for (let i = 0; i <= n; i++) {
+                const u = x + ((a - x) * i) / n,
+                  v = z + ((b - z) * i) / n;
+                if (g.solid(u, v, 0.36)) return [u, v];
+              }
+              x = a;
+              z = b;
+            }
+            return null;
+          });
+          expect(blocked).toBeNull();
         }
         const pos = await page.evaluate(() => window.game.player);
         expect(pos.x).toBeCloseTo(x, 1);

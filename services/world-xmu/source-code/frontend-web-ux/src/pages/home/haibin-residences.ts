@@ -211,6 +211,7 @@ export function haibinApartment(c: Campus, [n, x, z, yaw, width, depth]: HaibinH
   const centre = c.project(0, -2.55);
   c.game.areas.push({
     name: homeName(n),
+    rebuilt: true,
     en: n > 100 ? "Postdoc Apartments" : "Haibin",
     outline: blockOutline([centre.x, centre.z, yaw, width + 0.8, depth + 7.5]),
   });

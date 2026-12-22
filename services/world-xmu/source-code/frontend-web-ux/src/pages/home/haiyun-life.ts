@@ -1,3 +1,4 @@
+import { branch, referenceBranch } from "./zengcuoan-plan";
 import { terrainHeight } from "./relief";
 import * as T from "three";
 import { Campus, cube, disk, ridge, roof } from "./campus";
@@ -892,7 +893,10 @@ function piano(r: Room) {
   r.frame();
 }
 function library(c: Campus) {
-  const r = new Room(c, 884, -115);
+  // Preserve the source schedule when rebuilding the Blender reference.
+  // In play the translated GLB, furniture, collisions and sign move together.
+  const { x, z } = c.scene.userData.recordLot ? referenceBranch : branch;
+  const r = new Room(c, x, z);
   c.add(disk, 0, -0.017, 0, 11.79, 0.162, 11.79, stone);
   c.add(disk, 0, 4.375, 0, 12.15, 0.41, 12.15, cream);
   c.add(disk, 0, 4.633, 0, 12.19, 0.14, 12.19, stone);

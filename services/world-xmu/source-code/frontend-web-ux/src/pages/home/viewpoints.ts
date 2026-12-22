@@ -1,3 +1,4 @@
+import { branch } from "./zengcuoan-plan";
 import { fieldLevel } from "./heightmap";
 import type { Game, Point } from "./game";
 import { fieldVisits } from "./field-trip";
@@ -79,7 +80,7 @@ function surveyShot(name: string, index: number, shot: Readonly<Shot>): Shot {
   } else if (name === "海韵学生公寓餐厅") {
     eye = target = terrainHeight(x < 1000 ? 803 : 1154, x < 1000 ? -330 : -342);
   } else if (name === "海韵学生公寓图书馆") {
-    eye = target = terrainHeight(884, -115);
+    eye = target = terrainHeight(branch.x, branch.z);
   }
   return [x, eye + y, z, tx, target + ty, tz, fov, light];
 }

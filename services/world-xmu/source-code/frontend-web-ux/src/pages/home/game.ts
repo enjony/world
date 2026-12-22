@@ -136,7 +136,14 @@ export class Game {
   obstacles: Obstacle[] = [];
   // Local area names and map shading are independent of the numbered
   // landmarks. Adding a site must not renumber a player's discoveries.
-  areas: { name: string; en: string; outline: Outline; color?: string; holes?: Outline[] }[] = [];
+  areas: {
+    name: string;
+    en: string;
+    outline: Outline;
+    color?: string;
+    holes?: Outline[];
+    rebuilt?: boolean;
+  }[] = [];
   kerbHeight?: (x: number, z: number) => number | undefined;
   busAt?: (x: number, z: number, r: number, height: number) => boolean;
   // During streaming the player may turn, climb and retreat even if the
@@ -797,6 +804,15 @@ export class Game {
       visited: [...this.visited],
     };
   }
+  // Only move blocked dry-land saves in a lot whose footprint has changed.
+  // Other invalid positions keep the existing validation and recovery rules.
+  private rebuilt({ x, z }: Point) {
+    return (
+      this.areas.some(
+        (a) => a.rebuilt && inside(a.outline, x, z) && !a.holes?.some((h) => inside(h, x, z)),
+      ) && waterHeight(x, z) === undefined
+    );
+  }
   restore(saved: SaveData) {
     this.reset();
     this.visited = new Set(saved.visited);
@@ -816,7 +832,9 @@ export class Game {
         return !this.collides(u, v, 1.05, 0, true);
       });
       const avoid = saved.driving || saved.flightY !== undefined ? undefined : saved.player;
-      const parked = flooded && clear && this.landing(saved.car, yaw, true, false, avoid);
+      const parked =
+        ((flooded && clear) || this.rebuilt(saved.car)) &&
+        this.landing(saved.car, yaw, true, false, avoid);
       if (!parked) {
         this.reset();
         return;
@@ -843,12 +861,15 @@ export class Game {
       if (player) saved = { ...saved, player, rooftop: undefined };
       else return;
     }
-    // A moved hull, rail or shelter may occupy a previously valid save.
+    // A moved hull, rail, shelter or building may occupy a previously valid save.
     // Put the player on the nearest walkable surface and keep their progress.
     if (
       !saved.driving &&
       saved.flightY === undefined &&
-      mooringBlocked(saved.player.x, saved.player.z, 0.34)
+      (mooringBlocked(saved.player.x, saved.player.z, 0.34) ||
+        (!saved.boating &&
+          this.rebuilt(saved.player) &&
+          this.solid(saved.player.x, saved.player.z, 0.34)))
     ) {
       const player = this.landing(saved.player, saved.player.yaw, true);
       if (player) saved = { ...saved, player, boating: false, biking: false, firstPerson: false };

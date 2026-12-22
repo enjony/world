@@ -1,6 +1,7 @@
 // The static Blender viewer preserves the original survey. Bake vertical offsets
 // for the game only, one level per building, in the verified GLB node order.
 import { terrainHeight as original } from "../blender/master-relief.ts";
+import { branch, referenceBranch } from "../frontend-web-ux/src/pages/home/zengcuoan-plan.ts";
 import { hall } from "../frontend-web-ux/src/pages/home/fengyu-plan.ts";
 import { foundations } from "./foundations.mjs";
 import { resolve } from "node:path";
@@ -17,6 +18,7 @@ const groups = await Bun.file(process.argv[2]).json();
 const levels = new Map();
 const offsets = new Map();
 const origins = new Map();
+offsets.set("海韵图书馆", [branch.x - referenceBranch.x, branch.z - referenceBranch.z]);
 for (const [label, source, target] of [
   ["海韵学生住宿", plan.masterResidences, plan.residencePlan],
   ["海韵北区教工住宿", plan.masterStaff, plan.staffPlan],
@@ -56,7 +58,7 @@ for (const [name, x, z] of [
   ["演武场看台", -974.7, -92.8],
   ["学生公寓第一餐厅", 803, -330],
   ["学生公寓第二餐厅", 1154, -342],
-  ["海韵图书馆", 884, -115],
+  ["海韵图书馆", branch.x, branch.z],
   ["海滨餐厅", 156.8, 228.5],
   ["勤业餐厅", -461, -409],
   ["明培体育馆", -1140, -234],

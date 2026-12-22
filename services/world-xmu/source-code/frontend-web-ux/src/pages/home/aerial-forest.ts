@@ -49,6 +49,28 @@ function planting(game: Game, high: boolean) {
   for (const [id, p] of map.water) clear(p, id === 152570681 ? 5.6 : 2.7);
   clear(rangeOutline, 7);
   clear(dananYard, 4);
+  // The dining room has walk-through walls. Thin wall collisions alone
+  // do not mask its roof from the canopy atlas.
+  clear(
+    [
+      [1136, -354],
+      [1172, -354],
+      [1172, -330],
+      [1136, -330],
+    ],
+    4.5,
+  );
+  // Leave the courtyard and the southern library approach open.
+  clear(
+    [
+      [1069, -294],
+      [1156, -306],
+      [1156, -289],
+      [1126, -262],
+      [1071, -259],
+    ],
+    3.5,
+  );
   ctx.lineWidth = 7;
   for (const [x, z, u, v] of haibinLinks) {
     path([
