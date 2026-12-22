@@ -1,4 +1,5 @@
 import records from "../../../../../data/survey/xmu-map/places.json" with { type: "json" };
+import { fieldVisits } from "./field-trip";
 import { sportScenes } from "./sport-scenes";
 import { dockHeading, dockOrigin } from "./training-dock";
 import type { Point } from "./game";
@@ -9,6 +10,7 @@ export type Place = Point & {
   kind: string;
   walk: number[];
   aliases?: string[];
+  origin?: { label: string; url: string };
   view?: string;
   order?: number;
 };
@@ -24,6 +26,7 @@ export const campusPlaces: Place[] = [
   ...records.map((p: Place) =>
     localNames[p.key] ? { ...p, aliases: [...(p.aliases ?? []), ...localNames[p.key]!] } : p,
   ),
+  ...fieldVisits,
   {
     key: "watersports",
     name: "水上运动中心",

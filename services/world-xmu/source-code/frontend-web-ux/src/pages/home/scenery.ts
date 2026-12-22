@@ -4,6 +4,7 @@ import { baichengPortals } from "./baicheng-portals";
 import { baichengRamp, baichengApproaches, openRampRail } from "./baicheng-ramps";
 import { CoastalAsphalt, roadFinish } from "./road-surfaces";
 import { hallForecourt } from "./fengyu-plan";
+import { haiyunSports } from "./haiyun-sports";
 import { golfRange } from "./golf";
 import { onRange } from "./golf-plan";
 import { athleticGrounds, onCourt } from "./athletic-grounds";
@@ -265,6 +266,8 @@ export function* worldSections(scene: T.Scene, game: Game, high: boolean) {
   yield;
   if (!scene.userData.recordLot) {
     athleticGrounds(c);
+    yield;
+    haiyunSports(c);
     yield;
     golfRange(c);
     yield;

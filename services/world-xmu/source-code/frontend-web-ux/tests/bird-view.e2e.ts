@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
-import places from "../../../data/survey/xmu-map/places.json" with { type: "json" };
+import { campusPlaces as places } from "../src/pages/home/campus-index";
+import catalog from "../../../data/survey/xmu-map/places.json" with { type: "json" };
 
 const aerial = "/?place=" + encodeURIComponent("思明鸟瞰");
 async function choose(page: Page, name: string) {
@@ -48,7 +49,7 @@ test("Esc opens a lazy aerial directory, pans independently and returns to the p
   await expect(page.locator("#birdName")).toContainText("颂恩楼");
   await page.locator("#birdStar").click();
   await page.locator("#birdDirectory").click();
-  await expect(page.locator("#birdCount")).toHaveText("350 处");
+  await expect(page.locator("#birdCount")).toHaveText(places.length + " 处");
   await page.keyboard.press("Escape");
   await expect(page.locator("#birdResults")).toBeHidden();
   await expect(page.locator("#bird")).toBeVisible();
@@ -75,8 +76,10 @@ test("all public Siming records have reachable exterior starts and valid view li
 }) => {
   await page.goto(aerial);
   await page.locator("#birdDirectory").click();
-  await expect(page.locator("#birdList button")).toHaveCount(350);
-  expect(new Set(places.map((p) => p.key)).size).toBe(349);
+  await expect(page.locator("#birdList button")).toHaveCount(places.length);
+  expect(new Set(catalog.map((p) => p.key)).size).toBe(349);
+  expect(new Set(places.map((p) => p.key)).size).toBe(places.length);
+  expect(places.length).toBeGreaterThanOrEqual(354);
   const invalid = await page.evaluate((rows) => {
     const menu = document.querySelector<HTMLSelectElement>("#placeStudy")!;
     const available = Array.from(menu.options, (o) => o.value);

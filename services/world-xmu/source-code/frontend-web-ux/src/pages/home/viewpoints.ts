@@ -1,5 +1,6 @@
 import { fieldLevel } from "./heightmap";
 import type { Game, Point } from "./game";
+import { fieldVisits } from "./field-trip";
 import { guideEntries, sceneGuide } from "./scene-guide";
 import { framing } from "./framing";
 import { gates, gatePoint, type Gate } from "./gates";
@@ -273,6 +274,12 @@ export function viewpoints(
   let requested = routes.has(key) ? key : (guide.requested(search) ?? viewpointName(search));
   // Prefer the original photo library when a tour shares a place name.
   if (requested && !Object.hasOwn(library, requested)) {
+    const site = fieldVisits.find((p) => p.name === requested || p.aliases.includes(requested!));
+    if (site) {
+      const url = new URLSearchParams(site.view);
+      requested = guide.requested(url) ?? requested;
+      if (!search.has("angle")) search.set("angle", url.get("angle") ?? "1");
+    }
     for (const [id, { entry }] of guideEntries) {
       if (entry.name === requested || entry.aliases?.includes(requested)) {
         requested = id;

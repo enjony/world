@@ -143,7 +143,7 @@ function drawBase(c: CanvasRenderingContext2D, areas: Game["areas"]) {
     }
   for (const p of map.sand) area(p, "#d9bd7d");
   for (const [, p] of map.fields) area(p, "#82ae61");
-  for (const site of areas) if (site.color) area(site.outline, site.color);
+  for (const site of areas) if (site.color) area(site.outline, site.color, site.holes);
   for (const [id, p] of map.water) area(p, "#36a3b8", map.waterHoles[id]);
   for (const [, h, p] of map.buildings) area(p, h > 26 ? "#294752" : "#395753");
   for (const b of [...residencePlan, ...staffPlan, ...coastalHousing, ...academics])

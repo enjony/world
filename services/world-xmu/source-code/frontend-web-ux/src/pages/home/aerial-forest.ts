@@ -8,6 +8,7 @@ import { paving } from "./paving";
 import { overviewShade } from "./terrain";
 import { studyLight } from "./light-study";
 
+import { fieldOutline } from "./haiyun-sports";
 import { rangeOutline } from "./golf-plan";
 import { crowns, randomSequence } from "./crown-atlas";
 
@@ -45,6 +46,7 @@ function planting(game: Game, high: boolean) {
   for (const p of map.sand) clear(p, 6);
   for (const [id, p] of map.water) clear(p, id === 152570681 ? 5.6 : 2.7);
   clear(rangeOutline, 7);
+  clear(fieldOutline, 7);
   for (const [id, p] of map.fields) clear(p, id === 152570610 ? 9 : 6);
   for (const [id, width, , line] of paving) {
     if (id === 151338217) continue;

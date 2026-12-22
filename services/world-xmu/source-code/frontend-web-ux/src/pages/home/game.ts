@@ -132,7 +132,7 @@ export class Game {
   obstacles: Obstacle[] = [];
   // Local area names and map shading are independent of the numbered
   // landmarks. Adding a site must not renumber a player's discoveries.
-  areas: { name: string; en: string; outline: Outline; color?: string }[] = [];
+  areas: { name: string; en: string; outline: Outline; color?: string; holes?: Outline[] }[] = [];
   kerbHeight?: (x: number, z: number) => number | undefined;
   busAt?: (x: number, z: number, r: number, height: number) => boolean;
   // During streaming the player may turn, climb and retreat even if the

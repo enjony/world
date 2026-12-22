@@ -1,3 +1,4 @@
+import { fieldOutline } from "./haiyun-sports";
 import { dongyuan } from "./net-courts";
 import { type Campus, post } from "./campus";
 import { map, span, inside, edgeDistance } from "./geography";
@@ -7,6 +8,7 @@ import { Paving } from "./postcard-paving";
 const lots = map.fields
   .filter(([id]) => id === 152570610 || (id >= 1116456166 && id <= 1116456184))
   .map(([, poly]) => ({ poly, ...span(poly) }));
+lots.push({ poly: fieldOutline, ...span(fieldOutline) });
 export const onCourt = (x: number, z: number) =>
   lots.some(
     (b) =>

@@ -186,7 +186,9 @@ class Input {
     const { x, z } = this.g.subject;
     const closest = this.g.underground
       ? stops[16]!
-      : (this.g.areas.find((area) => inside(area.outline, x, z)) ?? stops[this.g.nearest()]!);
+      : (this.g.areas.find(
+          (area) => inside(area.outline, x, z) && !area.holes?.some((ring) => inside(ring, x, z)),
+        ) ?? stops[this.g.nearest()]!);
     if (flying && !falling) {
       const label = this.g.overRoof ? "屋顶降落" : "降落";
       const action = el("flight");

@@ -206,7 +206,8 @@ export function birdView(
       : (p.aliases?.join(" · ") ?? "");
     hint.hidden = !hint.textContent;
     const link = el("birdSource") as HTMLAnchorElement;
-    const origin = publicMap(p);
+    const origin = p.origin?.url ?? publicMap(p);
+    link.textContent = (p.origin?.label ?? "校图") + " ↗";
     link.hidden = !origin;
     if (origin) link.href = origin;
     el("birdScene").hidden = !p.view;

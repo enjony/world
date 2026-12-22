@@ -5,7 +5,7 @@
 - [raw/siming.osm](raw/siming.osm) 是解压后的 XML 原件，含 9,857 个节点、840 条路径、43 个关系。接口返回命中范围的路径的全部节点，部分路径延伸至请求框外。跨区域关系的成员可能不全。
 - [raw/source.json](raw/source.json) 记录请求范围、响应时间、原件字节数与 SHA-256。
 - [siming.json](siming.json) 保存投影后的几何及来源。原点为东经 118.1°、北纬 24.437°。以米为单位，x 向东、z 向南，按原游戏的局部近似公式换算，保留一位小数。此精度只表示数值取整粒度。
-- [recreation.json](recreation.json) 保留普通 `pitch` 之外的 `leisure` 区域。键以 w 和 r 区分路径和关系，外轮廓与内孔分别保存。高尔夫练习场位于山谷，单独处理场地起伏。运行同一个 `siming.py --check` 即可离线核对。快照包含校园以外的地块，使用前另查校区归属。
+- [recreation.json](recreation.json) 保留所有 `leisure` 区域，包括普通 `pitch`，用于和游戏里实际投放的运动场逐一对照。键以 w 和 r 区分路径和关系，外轮廓与内孔分别保存。高尔夫练习场位于山谷，单独处理场地起伏。运行同一个 `siming.py --check` 即可离线核对。快照包含校园以外的地块，使用前另查校区归属。
 - [coverage.json](coverage.json) 记录三份文件散列、原有对象匹配、增删编号、几何差异分类和每条改宽道路的新旧值。
 
 ## 校区范围

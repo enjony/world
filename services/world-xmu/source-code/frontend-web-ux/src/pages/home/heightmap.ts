@@ -1,3 +1,4 @@
+import { levelHaiyunSports } from "./haiyun-sports-grade";
 import { levelGallery } from "./golf-grade";
 import survey from "./initial-survey";
 
@@ -44,11 +45,15 @@ export function unpack(cm: string) {
 export const gridHeights = unpack(survey.cm);
 
 export let completeGrid = !import.meta.env?.PROD;
-if (completeGrid) levelGallery(gridHeights, grid);
+function levelFields() {
+  levelGallery(gridHeights, grid);
+  levelHaiyunSports(gridHeights, grid);
+}
+if (completeGrid) levelFields();
 export async function loadGround() {
   if (completeGrid) return;
   const full = await import("../../../../../data/survey/terrain/ground.json");
   gridHeights.set(unpack(full.default.cm));
-  levelGallery(gridHeights, grid);
+  levelFields();
   completeGrid = true;
 }

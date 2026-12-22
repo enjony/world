@@ -168,10 +168,9 @@ def convert(raw, old):
             "coastlines",
         )
     }
-    # The terrain exporter levels the ordinary pitches. Keep other leisure
-    # areas separate so that a valley, a hill garden or a roof pool retains
-    # its relief. Preserve element type as well as id (ways and relations
-    # have separate id spaces).
+    # Keep the existing terrain layer, and independently account for *all*
+    # leisure features. A pitch may fall outside the legacy GLB district.
+    # Preserve element type (ways and relations have separate id spaces).
     recreation = {}
     buildings, roads, heights = [], [], {}
     for n, t in sorted(tags.items()):
@@ -191,7 +190,7 @@ def convert(raw, old):
             layers["beaches"][n] = ring(n)
         if t.get("leisure") == "pitch":
             layers["fields"][n] = ring(n)
-        elif "leisure" in t:
+        if "leisure" in t:
             recreation.setdefault(t["leisure"], {})[f"w{n}"] = {
                 "outer": [ring(n)], "inner": []
             }
@@ -210,7 +209,7 @@ def convert(raw, old):
         layer = {"water": "water", "beach": "beaches"}.get(t.get("natural"))
         if t.get("leisure") == "pitch":
             layer = "fields"
-        elif "leisure" in t:
+        if "leisure" in t:
             parts = {"outer": [], "inner": []}
             for member in rel.findall("member"):
                 if member.get("type") != "way" or member.get("role") not in parts:
