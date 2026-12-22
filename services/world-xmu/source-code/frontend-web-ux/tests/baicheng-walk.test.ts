@@ -78,3 +78,51 @@ test("the viaduct covers the first flight and both rails constrain side movement
     expect(cur.side * side).toBeCloseTo(0.82, 2);
   }
 });
+
+test("a parachute can land on the crest and resume walking without falling through to Huandao Road", () => {
+  const at = point(0.5);
+  const g = start(0.5);
+  g.restore({ ...g.snapshot(), onOverpass: undefined, flightY: 38, biking: true });
+  expect(g.toggleFlight()).toContain("桥面");
+  for (let i = 0; i < 60; i++) g.tick(1 / 60, 0, 0, false, false);
+  expect(g.canopy).toBe(1);
+  expect(g.touchdownClearance).toBeCloseTo(g.height - 15.3, 3);
+  const saved = g.snapshot();
+  expect(isSaveData(saved)).toBe(true);
+  g.restore(saved);
+  expect(g.snapshot()).toEqual(saved);
+  for (let i = 0; i < 600 && g.flying; i++) {
+    const last = g.height;
+    g.tick(1 / 60, 0, 0, false, false);
+    expect(g.height).toBeLessThanOrEqual(last);
+    expect(g.height).toBeGreaterThanOrEqual(15.299);
+  }
+  expect(g.onFootbridge).toBe(true);
+  expect(g.biking || g.flying || g.boating).toBe(false);
+  expect(g.player.x).toBeCloseTo(at.x, 4);
+  expect(g.player.z).toBeCloseTo(at.z, 4);
+  expect(g.height).toBeCloseTo(15.3, 3);
+  g.restore(g.snapshot());
+  const tangent = walk.curve.getTangentAt(0.5);
+  g.view = Math.atan2(tangent.x, -tangent.z);
+  for (let i = 0; i < 40; i++) g.tick(1 / 60, 0, 1, false, false);
+  expect(walk.deck(g.player.x, g.player.z)!.t).toBeGreaterThan(0.53);
+  expect(g.onFootbridge).toBe(true);
+  g.toggleFlight();
+  expect(g.toggleFlight()).toContain("取消");
+  expect(g.onFootbridge).toBe(true);
+});
+
+test("aiming directly above a railing makes a short glide to the inside of the same tread", () => {
+  for (const side of [-1.15, 1.15]) {
+    const g = start(0.5),
+      p = point(0.5, side);
+    g.restore({ ...g.snapshot(), player: { ...p, yaw: 0 }, flightY: 37, onOverpass: undefined });
+    expect(g.overBridge).toBe(true);
+    g.toggleFlight();
+    for (let i = 0; i < 600 && g.falling; i++) g.tick(1 / 60, 0, 0, false, false);
+    expect(g.onFootbridge).toBe(true);
+    expect(Math.abs(walk.deck(g.player.x, g.player.z)!.side)).toBeLessThanOrEqual(0.82);
+    expect(Math.hypot(p.x - g.player.x, p.z - g.player.z)).toBeLessThan(0.8);
+  }
+});

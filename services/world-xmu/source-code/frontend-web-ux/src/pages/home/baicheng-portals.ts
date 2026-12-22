@@ -41,6 +41,18 @@ function height(b: Bore, u: number, s: number) {
 const start = -20;
 const back = 2.85;
 
+// The grass mesh is clipped here without changing the shared terrain
+// grid. Match its exposed approach and stop short of the covered portal.
+export function approachGround(x: number, z: number, ground: number) {
+  if (ground <= deck - 0.085 || x < -230 || x > -190 || z < 145 || z > 185) return ground;
+  const dx = x - originX,
+    dz = z - originZ;
+  const s = dx * uz - dz * ux;
+  if (s < start || s > -0.88) return ground;
+  const t = dx * ux + dz * uz;
+  return tubes.some((b) => Math.abs(t - b.t - s * b.skew) < b.width) ? deck - 0.085 : ground;
+}
+
 // Only the rendered turf is cut. Split intersecting triangles at the
 // four edges of each approach so neighbouring slopes retain their original
 // heights, UVs, shading and tile seams. No global height-grid mutation.

@@ -1,3 +1,4 @@
+import type { BridgeDecks } from "./bridge-decks";
 import { yanwuOpening } from "./yanwu-ramps";
 import * as T from "three";
 import { distanceToSegment, inside, map, type Outline, type Pair } from "./geography";
@@ -112,7 +113,7 @@ export function rampVertex(row: Section, t: number, dy = 0): Point {
   return [x, y + dy, z];
 }
 
-export function baichengApproaches(scene: T.Scene) {
+export function baichengApproaches(scene: T.Scene, decks?: BridgeDecks) {
   const vertices: number[] = [],
     colors: number[] = [],
     indices: number[] = [];
@@ -143,6 +144,17 @@ export function baichengApproaches(scene: T.Scene) {
       const bt = (t: number, y = 0) => rampVertex(b, t, y);
       const s = (a.s + b.s) * 0.5;
       const split = s > (south ? 54 : 43);
+      decks?.add(
+        south ? 127162288 : 1551188289,
+        "演武大桥 · 白城匝道",
+        at(0),
+        at(1),
+        bt(0),
+        bt(1),
+        a.end < 6,
+        split ? 0.61 : 0,
+        0.61,
+      );
       const twoLanes = south || s > 131.3;
       // The receiving surface road lives on the terrain atlas. Match both
       // colour and crossfall gradually as the approach reaches pavement.

@@ -6,7 +6,7 @@ const origin = process.argv[2] || "http://127.0.0.1:5298/";
 const browser = await chromium.launch({ channel: "chrome" });
 const saveKey = "world-xmu:save:v1";
 try {
-  for (const scenario of ["cancel", "teleport", "failure", "flight", "tour", "roof"]) {
+  for (const scenario of ["cancel", "teleport", "failure", "flight", "tour", "roof", "bridge"]) {
     const page = await browser.newPage({ viewport: { width: 1360, height: 880 } });
     try {
       const errors = [],
@@ -16,7 +16,7 @@ try {
         if (new URL(r.url()).pathname === "/api/save") saves.push(r.method());
       });
       const world = page.locator("#world");
-      const release = Promise.withResolvers();
+      let release = Promise.withResolvers();
       let requests = 0;
       await page.route(detailFile, async (route) => {
         requests++;
@@ -42,29 +42,48 @@ try {
         await page.keyboard.press("f");
         await expect(world).toHaveAttribute("data-pose", "Drop");
         await expect(world).toHaveAttribute("data-travel", "walk", { timeout: 15000 });
-      } else if (scenario === "roof") {
+      } else if (scenario === "roof" || scenario === "bridge") {
+        const bridge = scenario === "bridge";
         release.resolve();
         await expect(world).toHaveAttribute("data-buildings", "ready", { timeout: 20000 });
         await page.locator("#pause").click();
         await page.locator("#save").click();
-        await page.evaluate((key) => {
-          const data = JSON.parse(localStorage.getItem(key));
-          Object.assign(data.state, {
-            player: { x: -757, z: -337, yaw: 0 },
-            flightY: 120,
-            biking: true,
-          });
-          localStorage.setItem(key, JSON.stringify(data));
-        }, saveKey);
+        await page.evaluate(
+          ({ key, player }) => {
+            const data = JSON.parse(localStorage.getItem(key));
+            Object.assign(data.state, { player, flightY: 120, biking: true });
+            localStorage.setItem(key, JSON.stringify(data));
+          },
+          {
+            key: saveKey,
+            player: bridge ? { x: -870.5, z: 276.75, yaw: 0 } : { x: -757, z: -337, yaw: 0 },
+          },
+        );
         await page.reload({ waitUntil: "commit" });
-        await expect(page.locator("#flight")).toContainText("屋顶降落", { timeout: 15000 });
+        await expect(page.locator("#flight")).toContainText(bridge ? "桥面降落" : "屋顶降落", {
+          timeout: 15000,
+        });
         await page.keyboard.press("f");
         await expect(world).toHaveAttribute("data-pose", "Drop");
-        await expect(world).toHaveAttribute("data-surface", "roof", { timeout: 20000 });
+        await expect(world).toHaveAttribute("data-surface", scenario, { timeout: 20000 });
         await page.locator("#pause").click();
         await page.locator("#save").click();
+        const saved = await page.evaluate((key) => localStorage.getItem(key), saveKey);
+        const before = requests;
+        release = Promise.withResolvers();
         await page.reload({ waitUntil: "commit" });
-        await expect(world).toHaveAttribute("data-surface", "roof", { timeout: 15000 });
+        // Keep the previous save intact and the controls locked until its
+        // surface exists, even with water directly below the character.
+        try {
+          await expect.poll(() => requests).toBeGreaterThan(before);
+          await expect(page.locator("#hud")).toBeHidden();
+          expect(await page.evaluate((key) => localStorage.getItem(key), saveKey)).toBe(saved);
+        } finally {
+          release.resolve();
+        }
+        await expect(world).toHaveAttribute("data-surface", scenario, { timeout: 15000 });
+        await expect(world).toHaveAttribute("data-travel", "walk");
+        if (bridge) await expect(page.locator("#location")).toHaveText("演武大桥");
       } else {
         await page.locator("#pause").click();
         const menu = page.locator("#menu");

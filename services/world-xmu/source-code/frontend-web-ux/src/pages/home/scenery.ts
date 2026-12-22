@@ -1,3 +1,5 @@
+import { walkway } from "./bridge-walkways";
+import { BridgeDecks } from "./bridge-decks";
 import { crossesRoad } from "./paving";
 import { deckCenter, yanwuApproaches, yanwuRamp } from "./yanwu-ramps";
 import { baichengPortals } from "./baicheng-portals";
@@ -58,13 +60,32 @@ import type { Game } from "./game";
 import { groundMap } from "./grades";
 import { groundSections, segments } from "./terrain";
 
-function bridge(c: Campus, w: number, points: Outline, deck: number, id: number) {
+export function elevatedRoad(
+  c: Campus,
+  id: number,
+  w: number,
+  path: Outline,
+  asphalt?: CoastalAsphalt,
+) {
+  if (asphalt && (baichengRamp(id) || yanwuRamp(id))) return;
+  const points = coastalDeck(id, path);
+  if (c.game.bridges && w < 3) return walkway(c, id, w, points);
+  const deck = deckCenter(id);
+  const surface = asphalt?.add(id, w, points, deck);
+  if (c.game.bridges && surface === undefined) walkway(c, id, w, points);
+  c.game.bridges?.flat(
+    id,
+    w,
+    points,
+    surface ?? deck + 0.68,
+    surface === undefined ? "高架桥" : "演武大桥",
+  );
   c.base = 0;
   segments(points, (x, z, len, a) => {
     c.place(x, z, a);
     c.box(0, deck, 0, len + 2, 1.36, w, "#bbbdb6");
     for (const s of [-1, 1])
-      if (!openRampRail(id, s, x))
+      if (!openRampRail(asphalt ? id : 0, s, x))
         c.box(0, deck + 0.83, s * w * 0.5, len + 1, 0.51, 0.31, "#ece3d4");
     for (let i = 0; i < len; i += 35) {
       const support = c.project(i - len / 2, 0);
@@ -238,6 +259,7 @@ export function* worldSections(
     scene.userData.recordLot || typeof HTMLCanvasElement === "undefined"
       ? undefined
       : new CoastalAsphalt();
+  if (asphalt) game.bridges = new BridgeDecks();
   buildings(c);
   yield;
   sportsHalls(c);
@@ -251,17 +273,12 @@ export function* worldSections(
   c.lot = "";
   for (const [id, w, elevated, path] of map.roads)
     if (id === 308027982) baichengBridge(c);
-    else if (elevated) {
-      const deck = coastalDeck(id, path);
-      const deckY = deckCenter(id);
-      if (asphalt && (baichengRamp(id) || yanwuRamp(id))) continue;
-      bridge(c, w, deck, deckY, asphalt ? id : 0);
-      asphalt?.add(id, w, deck, deckY);
-    } else if (!graded.has(id) && id !== 151338217) street(c, id, w, path);
+    else if (elevated) elevatedRoad(c, id, w, path, asphalt);
+    else if (!graded.has(id) && id !== 151338217) street(c, id, w, path);
   asphalt?.finish(scene);
   if (asphalt) {
-    baichengApproaches(scene);
-    yanwuApproaches(scene);
+    baichengApproaches(scene, game.bridges);
+    yanwuApproaches(scene, game.bridges);
     baichengPortals(scene);
   }
   for (const [id, p] of map.fields) if (id === 1485932619 || id === 1485989280) track(c, p);

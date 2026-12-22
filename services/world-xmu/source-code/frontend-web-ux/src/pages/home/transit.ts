@@ -29,7 +29,7 @@ function actors(game: Game): Body[] {
       dz: -Math.cos(p.yaw),
       width: 0.32,
       half: game.biking ? 1.15 : 0.32,
-      y: game.height,
+      y: game.trafficHeight,
     });
   }
   return bodies;
