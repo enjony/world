@@ -105,37 +105,50 @@ test("distant trim retains walls and colour without editing the architectural in
   expect(scene.children.length).toBe(0);
 });
 
-test("walkers keep their colours and poses on either side of the shadow range", async () => {
-  const { pedestrians } = await import("../src/pages/home/actors");
+test("walkers keep their colours and pose through all three detail levels", async () => {
+  const { pedestrians } = await import("../src/pages/home/pedestrians");
+  const { Game } = await import("../src/pages/home/game");
   const scene = new T.Scene(),
-    update = pedestrians(scene),
+    game = new Game(),
+    update = pedestrians(scene, game),
     camera = new T.PerspectiveCamera(61, 1.6, 0.19, 2000);
-  const [near, far] = scene.children as T.InstancedMesh[];
-  function walkers() {
-    const m = new T.Matrix4(),
-      tint = new T.Color(),
-      records: string[] = [];
-    for (const batch of [near!, far!]) {
-      for (let i = 0; i < batch.count; i++) {
-        batch.getMatrixAt(i, m);
-        batch.getColorAt(i, tint);
-        records.push(m.elements.join(",") + " " + tint.getHex());
-      }
+  const get = (name: string) => scene.getObjectByName(name) as T.InstancedMesh;
+  const near = get("Shirts"),
+    mid = get("Street"),
+    far = get("Distance");
+  expect(far.castShadow).toBe(false);
+  const crowd = game.crowd!;
+  for (let i = 0; i < 110; i++) crowd.step(1 / 60, game);
+  // Follow the actual chest of a beach walker. Proxy geometry is centred
+  // higher than the near mesh's hip pivot. Compare its world centre, pose
+  // and tint while the camera backs away and then jumps to the same view.
+  const p = crowd.people[55]!;
+  const before = crowd.people.map(({ x, z, yaw, distance }) => [x, z, yaw, distance]);
+  const m = new T.Matrix4(),
+    c = new T.Color();
+  const v = new T.Vector3(),
+    axis = new T.Vector3();
+  function chest(mesh: T.InstancedMesh, distance: number) {
+    camera.position.set(p.x, 3, p.z + distance);
+    update(16, false, camera, 900);
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, m);
+      if (mesh !== near && Math.abs(v.setFromMatrixColumn(m, 1).length() - 0.46 * p.scale) > 0.0001)
+        continue;
+      v.set(0, mesh === near ? 0.22 : 0, 0).applyMatrix4(m);
+      if (Math.hypot(v.x - p.x, v.z - p.z) > 0.2) continue;
+      mesh.getColorAt(i, c);
+      axis.setFromMatrixColumn(m, 1).normalize();
+      return [c.getHex(), ...v.toArray(), ...axis.toArray()].map((x) => Math.round(x * 1000));
     }
-    return records.sort();
+    throw new Error("Missing torso in " + mesh.name);
   }
-  update(153, false);
-  const initial = walkers();
-  camera.position.set(-764, 13, -519);
-  update(153, false, camera, 900);
-  expect(near!.count).toBeGreaterThan(0);
-  expect(near!.count).toBeLessThan(far!.count);
-  expect(far!.castShadow).toBe(false);
-  expect(walkers()).toEqual(initial);
-  camera.position.set(-155, 12, 283);
-  update(153, false, camera, 1518);
-  expect(near!.count).toBeGreaterThanOrEqual(8 * 126);
-  expect(walkers()).toEqual(initial);
+  const close = chest(near, 3);
+  expect(get("Trainers").count).toBe(near.count * 2);
+  expect(chest(mid, 48)).toEqual(close);
+  expect(chest(far, 220)).toEqual(close);
+  expect(chest(near, 3)).toEqual(close);
+  expect(crowd.people.map(({ x, z, yaw, distance }) => [x, z, yaw, distance])).toEqual(before);
 });
 
 test("a retired gate palm is no longer updated with the permanent district", () => {
@@ -203,4 +216,56 @@ test("a distant batch follows its source between scenes and retires only its own
   expect(scene.children).toHaveLength(0);
   expect(instances).toBe(1);
   expect(shared).toBe(0);
+});
+
+test("phone chase keeps a nearby pedestrian in detail and turns their head towards the driver", async () => {
+  const { pedestrians } = await import("../src/pages/home/pedestrians");
+  const { Game } = await import("../src/pages/home/game");
+  const scene = new T.Scene(),
+    game = new Game(),
+    update = pedestrians(scene, game, true);
+  const camera = new T.PerspectiveCamera(66, 0.5, 0.19, 2000);
+  const p = game.crowd!.people[0]!;
+  game.crowd!.people.splice(1);
+  game.driving = true;
+  // Look along -Z. The car passes on the walker's right.
+  Object.assign(p, { yaw: 0, pace: 0, look: 0.85 });
+  Object.assign(game.car, { x: p.x + 1.6, z: p.z - 2.1, yaw: 0 });
+  camera.position.set(p.x, 10, p.z + 12);
+  camera.lookAt(p.x, 9, p.z);
+  const face = scene.getObjectByName("Face 0") as T.InstancedMesh;
+  update(0, false, camera, 390);
+  expect(face.count).toBe(1);
+  const m = new T.Matrix4();
+  face.getMatrixAt(0, m);
+  expect(new T.Vector3(0, 0, -1).transformDirection(m).x).toBeGreaterThan(0.4);
+  game.car.x += 25;
+  update(0, false, camera, 390);
+  expect(face.count).toBe(0);
+  expect((scene.getObjectByName("Street") as T.InstancedMesh).count).toBeGreaterThan(0);
+});
+
+test("fully culled masonry stays out of the draw list and returns with its colours", () => {
+  const scene = new T.Scene(),
+    camera = new T.PerspectiveCamera(60, 1, 0.2, 2400),
+    detail = distanceDetail();
+  const trim = new T.InstancedMesh(new T.BoxGeometry(), new T.MeshLambertMaterial(), 32);
+  trim.userData.trim = true;
+  trim.material.userData.surface = "masonry";
+  const tint = new T.Color("#e1d2aa");
+  for (let i = 0; i < trim.count; i++) {
+    trim.setMatrixAt(i, new T.Matrix4().makeScale(0.1, 0.1, 0.1).setPosition(i, 3, -620));
+    trim.setColorAt(i, tint);
+  }
+  scene.add(trim);
+  detail.add(trim);
+  for (const z of [0, -600, 0]) {
+    camera.position.z = z;
+    detail.update(camera, 900);
+    expect(trim.visible).toBe(z === -600);
+    expect(scene.children).toHaveLength(1);
+    const actual = new T.Color();
+    trim.getColorAt(0, actual);
+    expect(actual.getHex()).toEqual(tint.getHex());
+  }
 });

@@ -53,3 +53,17 @@ export function coastalOutlines(land: Outline, sand: Outline[]) {
     sand: sand.map((ring) => (ring === beach ? corrected : ring)),
   };
 }
+
+// Observation promenade along the water side of the sand.
+export const beachPromenade: Outline = [
+  [-517, 268],
+  [-484, 255],
+  [-437, 243],
+  [-377, 244],
+  [-322, 253],
+  [-256, 273],
+  [-205, 288],
+  [-138, 317],
+  [-87, 347],
+  [-62, 363],
+];

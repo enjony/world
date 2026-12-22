@@ -1,6 +1,5 @@
 import { expect, test } from "bun:test";
-import { InstancedMesh, Matrix4, Scene } from "three";
-import { pedestrians } from "../src/pages/home/actors";
+import { Crowd } from "../src/pages/home/crowd";
 import { baichengCoast } from "../src/pages/home/baicheng-coast";
 import { seaLevel } from "../src/pages/home/beach-profile";
 import { mapFile, mapFiles } from "../maps";
@@ -75,25 +74,21 @@ test("observed cross-shore widths match the map, walking and swimming boundaries
 });
 
 test("beach walkers stay on dry sand through a full return trip", () => {
-  const scene = new Scene();
-  const update = pedestrians(scene);
-  const crowd = scene.children.find((child) => child instanceof InstancedMesh)!;
-  const pose = new Matrix4();
+  const crowd = new Crowd();
+  const visitors = crowd.people.filter((p) => p.route.place === "sand");
+  expect(visitors).toHaveLength(126);
   const beach = map.sand[1]!;
   let clearance = Infinity;
-  // The slowest walker takes 246 / 1.12 seconds for a round trip.
-  for (let t = 0; t < 220; t++) {
-    update(t, false);
-    // Each body has eight instances, starting with the torso. The first
-    // 24 people walk on the campus paths before the 126 beach visitors.
-    for (let i = 24; i < 150; i++) {
-      crowd.getMatrixAt(i * 8, pose);
-      const x = pose.elements[12],
-        z = pose.elements[14];
-      if (!inside(beach, x, z) || waterHeight(x, z) !== undefined)
-        throw Error(`Beach walker ${i} left the sand at ${t}s near ${x},${z}`);
-      clearance = Math.min(clearance, edgeDistance(beach, x, z));
-    }
+  // Sample every visitor for the same 220 seconds as the original routes,
+  // through several turns, including stops and person-to-person avoidance.
+  for (let step = 0; step < 220 * 30; step++) {
+    if (step % 6 === 0)
+      for (const { id, x, z } of visitors) {
+        if (!inside(beach, x, z) || waterHeight(x, z) !== undefined)
+          throw Error(`Beach walker ${id} left the sand at ${step / 30}s near ${x},${z}`);
+        clearance = Math.min(clearance, edgeDistance(beach, x, z));
+      }
+    crowd.step(1 / 30);
   }
   expect(clearance).toBeGreaterThan(3);
 });

@@ -130,7 +130,9 @@ export function distanceDetail() {
           ? Math.max(195, pixels * 0.28)
           : Math.max(220, pixels * 0.34);
         const use = bounds.distanceToPoint(camera.position) > threshold;
-        if (use && proxy.parent !== mesh.parent) mesh.parent.add(proxy);
+        // A batch made entirely of small trim has no distant instances.
+        // Attaching it would compile the masonry shader without its colour attribute.
+        if (use && proxy.count && proxy.parent !== mesh.parent) mesh.parent.add(proxy);
         if (proxy.visible !== use) {
           proxy.visible = use;
           mesh.visible = !use;

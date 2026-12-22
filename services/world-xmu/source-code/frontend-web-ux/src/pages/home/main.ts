@@ -26,7 +26,8 @@ import { connectSaves, type localSave } from "./persistence";
 import * as T from "three";
 import { Game, type Point } from "./game";
 import { streamCampus, needsDistrict } from "./stream-campus";
-import { actors, pedestrians } from "./actors";
+import { actors } from "./actors";
+import { pedestrians } from "./pedestrians";
 import { controls } from "./hud";
 
 let canvas: HTMLCanvasElement;
@@ -274,7 +275,7 @@ async function start(
   if (record.state && !tourLink) await student.prepare(game);
   const updateActors = actors(scene, student);
   let skyMode = -1;
-  const walk = pedestrians(scene),
+  const walk = pedestrians(scene, game, tier !== "high"),
     petals = drifting(scene);
 
   const draw = await graphics(scene, camera, sun, renderer, tier);

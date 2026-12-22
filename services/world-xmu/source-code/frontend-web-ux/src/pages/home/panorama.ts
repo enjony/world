@@ -1,3 +1,4 @@
+import { beachPromenade } from "./baicheng-coast";
 import { deckCenter, yanwuRamp, lookout } from "./yanwu-ramps";
 import { baichengRamp, openRampRail } from "./baicheng-ramps";
 import * as T from "three";
@@ -6,7 +7,7 @@ import { canopy } from "./plants";
 import { terrainHeight } from "./relief";
 import { waterLevels } from "./heightmap";
 import { studyLight } from "./light-study";
-import { span, map, distanceToSegment, type Outline } from "./geography";
+import { span, map, distanceToSegment } from "./geography";
 import { segments } from "./terrain";
 import { inGateApproach } from "./gate-clearance";
 import { GradedPaving } from "./graded-paving";
@@ -253,20 +254,7 @@ function waterfront(c: Campus) {
       }
     });
   }
-  // Observation promenade along the water side of the sand.
-  const deck: Outline = [
-    [-517, 268],
-    [-484, 255],
-    [-437, 243],
-    [-377, 244],
-    [-322, 253],
-    [-256, 273],
-    [-205, 288],
-    [-138, 317],
-    [-87, 347],
-    [-62, 363],
-  ];
-  segments(deck, (x, z, len, a) => {
+  segments(beachPromenade, (x, z, len, a) => {
     c.place(x, z, a);
     c.box(0, 0.73, 0, len + 0.83, 0.55, 4.44, "#849ab8");
     for (const s of [-1, 1]) {

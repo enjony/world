@@ -1,3 +1,4 @@
+import type { Crowd } from "./crowd";
 import { egret } from "./outfits";
 import type { BridgeContact, BridgeDecks } from "./bridge-decks";
 import type { BaichengWalk } from "./baicheng-walk";
@@ -40,7 +41,7 @@ export const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.mi
 export const angleDiff = (a: number, b: number) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const approach = (a: number, b: number, delta: number) => a + clamp(b - a, -delta, delta);
 const forkLevels = trailLevels(terrainHeight);
-function groundLevel(x: number, z: number) {
+export function groundLevel(x: number, z: number) {
   const deck = dockHeight(x, z);
   if (deck !== undefined) return lakeLevel + 0.018 + deck;
   const ground = kindergartenSurface(x, z, terrainHeight(x, z));
@@ -50,6 +51,7 @@ function groundLevel(x: number, z: number) {
 }
 
 export class Game {
+  crowd?: Crowd;
   player = { ...spawn.player };
   car = { ...spawn.car };
   driving = false;
@@ -302,17 +304,53 @@ export class Game {
     return false;
   }
 
-  private exitPoint({ x, z }: Point, yaw: number) {
-    for (const [turn, step] of [
-      [-Math.PI / 2, 1.85],
-      [Math.PI / 2, 1.85],
-      [Math.PI, 3],
+  // Only used by pedestrian contact after clipping a walking step.
+  clearFootstep(x: number, z: number) {
+    return !this.blocked(x, z, this.player.yaw);
+  }
+
+  private exitPoint({ x, z }: Point, yaw: number, steppingOut = false) {
+    const dx = Math.sin(yaw),
+      dz = -Math.cos(yaw);
+    let fallback: Point | undefined;
+    // A door can open beside a pillar yet leave no room for the next
+    // step. Prefer the other door or the nose when the pavement ends.
+    for (const [side, ahead] of [
+      [-1.85, 0],
+      [1.85, 0],
       [0, 3],
+      [0, -3],
     ] as const) {
-      const px = x + Math.sin(yaw + turn) * step;
-      const pz = z - Math.cos(yaw + turn) * step;
-      if (!this.solid(px, pz, 0.4)) return { x: px, z: pz };
+      const px = x - dz * side + dx * ahead;
+      const pz = z + dx * side + dz * ahead;
+      if (this.solid(px, pz, 0.4)) continue;
+      // A map preview only needs a viable position. Passing people must
+      // never change where a teleport lands or invalidate a saved car.
+      if (!steppingOut) return { x: px, z: pz };
+      if (this.crowd?.people.some((p) => !p.tunnel && (p.x - px) ** 2 + (p.z - pz) ** 2 < 0.7 ** 2))
+        continue;
+      fallback ??= { x: px, z: pz };
+      if (ahead < 0) continue;
+      let clear = true;
+      for (let d = 0.35; d <= 1.8; d += 0.35) {
+        if (this.solid(px + dx * d, pz + dz * d, 0.38)) {
+          clear = false;
+          break;
+        }
+      }
+      if (
+        clear &&
+        !this.crowd?.people.some((p) => {
+          if (p.tunnel) return false;
+          const u = p.x - px,
+            v = p.z - pz;
+          const along = u * dx + v * dz;
+          return along > 0 && along < 2.5 && Math.abs(v * dx - u * dz) < 0.82;
+        })
+      )
+        return { x: px, z: pz };
     }
+    return fallback;
   }
 
   // A single centre hit could be the tip of a spire. Require support under
@@ -900,7 +938,7 @@ export class Game {
     } else {
       if (Math.abs(this.speed) > 1) return "请先刹车停稳";
       const a = this.car.yaw;
-      const exit = this.exitPoint(this.car, a);
+      const exit = this.exitPoint(this.car, a, true);
       if (!exit) return "请换个位置停车";
       this.player = { ...exit, yaw: a };
       this.onOverpass = inPassage(exit.x, exit.z);
@@ -1172,6 +1210,7 @@ export class Game {
     }
   }
   tick(dt: number, lateral: number, forward: number, sprint: boolean, brake: boolean, lift = 0) {
+    this.crowd?.step(dt, this);
     this.boosted =
       this.launchSpeed === undefined &&
       !this.falling &&
@@ -1377,6 +1416,7 @@ export class Game {
       }
     } else if (!this.blocked(actor.x + dx, actor.z, actor.yaw)) actor.x += dx;
     else if (!this.blocked(actor.x, actor.z + dz, actor.yaw)) actor.z += dz;
+    this.crowd?.contact(this, oldX, oldZ);
     if (!this.driving) {
       const enteredPortal = oldX < -198.4 || oldX > 805.4;
       this.onOverpass = inPassage(actor.x, actor.z) && !below && !enteredPortal;

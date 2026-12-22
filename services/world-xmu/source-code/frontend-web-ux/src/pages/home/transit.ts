@@ -45,7 +45,23 @@ export async function transit(scene: T.Scene, game: Game, high: boolean, backgro
   const group = new T.Group();
   group.name = "思明公交";
   const { stops, routes } = transitNetwork();
-  const fleet = new Fleet(routes, actors(game));
+  // Reuse the same passenger footprints for the 10 Hz traffic solver.
+  // Beach visitors and walkers below the hill never occupy a bus lane.
+  const walkers = game.crowd?.people.filter((p) => !p.tunnel && p.route.place !== "sand") ?? [];
+  const people = walkers.map(() => ({ x: 0, y: 0, z: 0, dx: 1, dz: 0, width: 0.3, half: 0.3 }));
+  function roadUsers() {
+    const list = actors(game);
+    for (let i = 0; i < walkers.length; i++) {
+      const p = walkers[i]!,
+        foot = people[i]!;
+      foot.x = p.x;
+      foot.z = p.z;
+      foot.y = terrainHeight(p.x, p.z);
+      list.push(foot);
+    }
+    return list;
+  }
+  const fleet = new Fleet(routes, roadUsers());
   const atlas = printSigns(stops, routes, high);
   const boards = panels(group, atlas, stops.size * 2),
     leds = panels(group, atlas, fleet.buses.length * 3);
@@ -134,6 +150,7 @@ export async function transit(scene: T.Scene, game: Game, high: boolean, backgro
   scene.userData.lightAddedMeshes?.(group);
   scene.add(group);
   for (const p of stops.values()) game.obstacles.push(...furniture(p));
+  if (game.crowd) game.crowd.buses = fleet.buses;
   game.busAt = (x, z, r, height) => {
     for (const bus of fleet.buses) {
       const p = bus.pose;
@@ -154,7 +171,7 @@ export async function transit(scene: T.Scene, game: Game, high: boolean, backgro
   const range = high ? 650 : 365,
     near = high ? 210 : 110;
   function update(camera: T.Camera, dt: number) {
-    fleet.advance(dt, actors(game));
+    fleet.advance(dt, roadUsers());
     coaches.count = wheels.count = 0;
     const eye = camera.position;
     for (const bus of fleet.buses) {
