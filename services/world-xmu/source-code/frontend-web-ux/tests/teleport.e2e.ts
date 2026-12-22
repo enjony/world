@@ -144,6 +144,7 @@ test.describe("mobile", () => {
     await page.reload();
     await expect(page.locator("#saveStatus")).toContainText("已读取");
     await expect(world).toHaveAttribute("data-watersports", "ready", { timeout: 15000 });
+    await expect(page.locator("#hud")).toBeVisible();
     expect(await page.evaluate(() => window.game.snapshot())).toEqual(state);
   });
 });
