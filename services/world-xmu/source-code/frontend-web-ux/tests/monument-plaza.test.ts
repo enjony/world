@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { Scene } from "three";
 import { canReadInscription, chenWalk } from "../src/pages/home/atlas";
+import { chenPlaque } from "../src/pages/home/chen-plaza";
 import { Campus } from "../src/pages/home/campus";
 import { angleDiff, Game } from "../src/pages/home/game";
 import { historic } from "../src/pages/home/historic";
@@ -16,7 +17,7 @@ test("跟随路线抵达后只转向铜像，原地取景并保留车位", () =>
   const start = { x: chenWalk.x - 0.54, z: chenWalk.z + 0.25 };
   expect(g.walkTo(start, -1.8)).toBe(true);
   expect(canReadInscription(g)).toBe(true);
-  g.faceArrival(center, 0.167, chenWalk.pitch);
+  g.faceArrival(chenPlaque, chenPlaque.offset, chenWalk.pitch);
   for (let i = 0; i < 190; i++) {
     const before = g.view;
     g.tick(1 / 60, 0, 0, false, false);
@@ -24,7 +25,10 @@ test("跟随路线抵达后只转向铜像，原地取景并保留车位", () =>
   }
   expect(g.player.x).toBeCloseTo(start.x, 5);
   expect(g.player.z).toBeCloseTo(start.z, 5);
-  expect(g.view).toBeCloseTo(Math.atan2(center.x - start.x, start.z - center.z) - 0.167, 5);
+  expect(g.view).toBeCloseTo(
+    Math.atan2(chenPlaque.x - start.x, start.z - chenPlaque.z) - chenPlaque.offset,
+    5,
+  );
   expect(g.player.yaw).toBe(g.view);
   expect(g.pitch).toBe(chenWalk.pitch);
   expect(g.car).toEqual(car);
@@ -36,7 +40,7 @@ test("转身过程中手动转动镜头或开始走路立即接管视角", () =>
   for (const moving of [true, false]) {
     const g = new Game();
     expect(g.walkTo(chenWalk, -1.8)).toBe(true);
-    g.faceArrival(center, 0.167, chenWalk.pitch);
+    g.faceArrival(chenPlaque, chenPlaque.offset, chenWalk.pitch);
     g.tick(1 / 60, 0, 0, false, false);
     const view = g.view;
     expect(view).toBeGreaterThan(-1.8);
@@ -45,6 +49,45 @@ test("转身过程中手动转动镜头或开始走路立即接管视角", () =>
     g.manualView = 0;
     for (let i = 0; i < 150; i++) g.tick(1 / 60, 0, 0, false, false);
     expect(g.view).toBe(view);
+    expect(g.framingArrival).toBe(false);
+  }
+});
+
+test("步行和冲刺停在不同位置，看向基座正面，读档后保留取景", () => {
+  for (const stop of [chenWalk, { x: -988.397, z: -225.815 }, { x: -989.74, z: -226.846 }]) {
+    const g = new Game();
+    expect(g.walkTo(stop, -0.94)).toBe(true);
+    g.faceArrival(chenPlaque, chenPlaque.offset, chenWalk.pitch);
+    for (let i = 0; i < 120; i++) g.tick(1 / 60, 0, 0, false, false);
+    expect(g.framingArrival).toBe(true);
+    expect(g.player.x).toBe(stop.x);
+    expect(g.player.z).toBe(stop.z);
+    if (stop === chenWalk) expect(g.view).toBeCloseTo(chenWalk.yaw, 6);
+    const dx = center.x + Math.sin(center.yaw) * 1.057 - stop.x;
+    const dz = center.z + Math.cos(center.yaw) * 1.057 - stop.z;
+    expect(Math.atan2(dx, -dz) - g.view).toBeCloseTo(0.247, 3);
+
+    const saved = g.snapshot();
+    const resumed = new Game();
+    resumed.restore(saved);
+    expect(resumed.framingArrival).toBe(true);
+    expect(resumed.snapshot()).toEqual(saved);
+    resumed.tick(1 / 60, 0, 1, false, false);
+    expect(resumed.framingArrival).toBe(true);
+    for (let i = 0; i < 55; i++) resumed.tick(1 / 60, 1, 0, false, false);
+    expect(resumed.framingArrival).toBe(false);
+    expect(resumed.pitch).toBeCloseTo(0.025, 4);
+
+    // Free look, a turn and a change of pitch survive a reload as authored.
+    for (const changed of [
+      { ...saved, view: saved.view + 0.05 },
+      { ...saved, view: 2, player: { ...saved.player, yaw: 2 } },
+      { ...saved, pitch: 0.13 },
+    ]) {
+      resumed.restore(changed);
+      expect(resumed.framingArrival).toBe(false);
+      expect(resumed.snapshot()).toEqual(changed);
+    }
   }
 });
 

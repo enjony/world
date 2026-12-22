@@ -31,7 +31,7 @@ import { streamCampus, needsDistrict } from "./stream-campus";
 import { actors } from "./actors";
 import { pedestrians } from "./pedestrians";
 import { controls } from "./hud";
-import { canReadInscription } from "./atlas";
+import { canReadInscription } from "./chen-plaza";
 
 let canvas: HTMLCanvasElement;
 let status: HTMLElement;
@@ -63,6 +63,7 @@ type Chase = {
   wing: number;
   chute: number;
   bridge: number;
+  shoulder: number;
   reveal: number;
   roadPitch: number;
   location: number;
@@ -110,8 +111,9 @@ function follow(game: Game, camera: T.PerspectiveCamera, chase: Chase, dt: numbe
   // Dampen the change in slope through crests instead of moving the
   // eye off the ground. A teleport starts on its own tangent immediately.
   const tangent = Math.atan(T.MathUtils.clamp(game.groundGrade(game.view), -0.42, 0.42));
+  const relocated = chase.location !== game.relocations;
   chase.roadPitch =
-    chase.location !== game.relocations || under || game.flying || game.boating || game.onRoof
+    relocated || under || game.flying || game.boating || game.onRoof
       ? tangent
       : damp(chase.roadPitch, tangent, 9, dt);
   chase.location = game.relocations;
@@ -167,6 +169,18 @@ function follow(game: Game, camera: T.PerspectiveCamera, chase: Chase, dt: numbe
       z += fx * shift;
       dist += 0.93 * amount;
     }
+  }
+  // At the plaza look over the right shoulder. Move both the target and
+  // the collision ray so a passing shuttle can shorten the boom without
+  // bringing the helmet back over the letters.
+  const shoulder = onFoot && game.framingArrival && canReadInscription(game) ? 0.55 : 0;
+  chase.shoulder =
+    relocated || !onFoot || chase.reduced.matches
+      ? shoulder
+      : damp(chase.shoulder, shoulder, 8, dt);
+  if (chase.shoulder > 0.001) {
+    x -= fz * chase.shoulder;
+    z += fx * chase.shoulder;
   }
   // Back out of the cockpit as the lines extend, keeping the camera
   // behind the helmet from the first frame where the pilot is visible.
@@ -254,6 +268,7 @@ async function start(
     wing: 0,
     chute: 0,
     bridge: 0,
+    shoulder: 0,
     reveal: 1,
     roadPitch: 0,
     location: -1,

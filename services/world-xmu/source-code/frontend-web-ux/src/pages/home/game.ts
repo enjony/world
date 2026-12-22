@@ -1,4 +1,5 @@
 import { DriveMotion } from "./drive-motion";
+import { savedPlazaView } from "./chen-plaza";
 import type { Crowd } from "./crowd";
 import { egret } from "./outfits";
 import type { BridgeContact, BridgeDecks } from "./bridge-decks";
@@ -163,6 +164,9 @@ export class Game {
     | boolean
     | (Point & { yaw: number })
     | { lookAt: Point; offset: number; pitch: number } = false;
+  get framingArrival() {
+    return typeof this.arrivalView === "object";
+  }
   visited = new Set<number>();
   // Append static footprints or replace the array when swapping districts.
   obstacles: Obstacle[] = [];
@@ -1350,6 +1354,7 @@ export class Game {
     }
     this.view = saved.view;
     this.pitch = saved.pitch;
+    if (savedPlazaView(this)) this.arrivalView = { ...this.player };
   }
 
   // A guided walk ends where the player actually stopped. Once braking

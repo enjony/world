@@ -10,9 +10,8 @@ import { orbitLimit } from "../../../../backend-service/save";
 import { west, east } from "./relief";
 import { Game, distance, stampRadius, stops, type Point } from "./game";
 import type { WalkingGuide } from "./walking-route";
-import { chenCenter } from "./nearby";
+import { chenPlaque, chenWalk } from "./chen-plaza";
 import {
-  chenWalk,
   mapContext,
   guide,
   mapSelection,
@@ -111,10 +110,9 @@ export class Input {
       // End an assisted approach at the entrance. A free walker keeps control.
       if (this.navigation?.following) {
         this.clearInput();
-        // Leave room for the player's shoulder without losing the last
-        // character off the right edge on tall phones.
+        // Braking from a sprint and a walk leaves different sight lines.
         if (distance(waypoint, chenWalk) < 0.1 && !this.steady.matches)
-          g.faceArrival(chenCenter, 0.167, chenWalk.pitch);
+          g.faceArrival(chenPlaque, chenPlaque.offset, chenWalk.pitch);
       }
       this.arrival = waypoint;
       this.selectGoal(-1);

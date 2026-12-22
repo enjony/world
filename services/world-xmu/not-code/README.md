@@ -44,7 +44,7 @@ Find a building, scene or gate at the top left. Use the top right tools to copy 
 
 Open the [aerial view](https://world-xmu.leikunx.com/?place=思明鸟瞰) or choose **鸟瞰 · 查楼** in the Esc menu. Search for a college, building or landmark. Choose **在此步行** to start nearby or **步行导航** to walk there from your current position. In a vehicle or in flight, choose **指引方向** for a bearing. Walking guidance resumes when you return to ground on foot.
 
-Try [陈嘉庚雕像](https://world-xmu.leikunx.com/?place=思明鸟瞰&site=陈嘉庚雕像) from Danan Gate. Enable **跟随** and hold forward. The walker stops at the plaza. Tap **读铭文** or press **G** to read the stone. **看全像** shows the sculpture, and **返回游戏** takes you back to where you stood. You can also walk up to the statue on your own.
+Try [陈嘉庚雕像](https://world-xmu.leikunx.com/?place=思明鸟瞰&site=陈嘉庚雕像) from Danan Gate. Enable **跟随** and hold forward. At the plaza the camera looks over your right shoulder so the name, years and dedication stay in view. You can take over the camera at any time. Tap **读铭文** or press **G** for the name and dates. Use either arrow for the complete inscription. **看全像** shows the sculpture, and **返回游戏** takes you back to where you stood. You can also walk up to the statue on your own.
 
 The [map and terrain notes](siming-map.md) describe the source catalog, placement uncertainty and contact tests for sloping sites.
 

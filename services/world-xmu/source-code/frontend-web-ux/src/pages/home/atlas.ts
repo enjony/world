@@ -8,10 +8,10 @@ import { reservoirLink } from "./reservoir-loop";
 import { terrainHeight, grid, tunnelYaw, tunnelZ } from "./relief";
 import { map, isYanwuCourt, type Outline } from "./geography";
 import { distance, Game, stops, type Point } from "./game";
+import { canReadInscription } from "./chen-plaza";
+export { chenWalk, canReadInscription } from "./chen-plaza";
 export const centerOfMap = { x: -280, z: -135 };
 export const mapScale = 0.19;
-// Stand on the plaza side of the shuttle loop, just left of the inscription.
-export const chenWalk = { x: -989.46, z: -226.63, yaw: 0.527, pitch: -0.197 };
 export const songenWalk: [number, number, number, number] = [-711, -316, -1.14, -0.48];
 const pinRadius = 8;
 
@@ -307,8 +307,4 @@ export function guide(
           "\u00a0m" +
           (state === "ready" ? (active ? "  ·  跟随中" : "  ·  跟随") : "")
         : "✓ 全部打卡完成";
-}
-
-export function canReadInscription(g: Game) {
-  return g.walkingOnGround && !g.underground && distance(g.player, chenWalk) < 3.4;
 }
