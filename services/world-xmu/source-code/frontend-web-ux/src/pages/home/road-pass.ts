@@ -21,6 +21,7 @@ uniform sampler2D pattern;
 uniform highp sampler2D blocker;
 uniform mat4 projection;
 uniform float intensity;
+uniform float halfSpacing;
 uniform float reach;
 uniform bool hdr;
 uniform bool desktop;
@@ -32,15 +33,23 @@ float visibleAt(vec3 st,vec2 offset){
   float depth=texture2D(blocker,st.xy+offset).r;
   return smoothstep(-.00023,.00023,depth-st.z);
 }
+float lens(vec2 p){
+  return texture2D(pattern,p*.5+.5).r*(1.-smoothstep(.42,1.,dot(p,p)));
+}
 void main(){
   vec3 n=normalize(cross(dFdx(q),dFdy(q)));
   if(q.z>=-.19 || q.z< -reach)discard;
   vec4 clip=projection*vec4(q,1.);
   vec2 xy=clip.xy/clip.w;
-  float r=dot(xy,xy);
-  if(r>=1.)discard;
-  vec2 uv=xy*.5+.5;
-  float mask=texture2D(pattern,uv).r*(1.-smoothstep(.55,1.,r));
+  if(max(abs(xy.x),abs(xy.y))>=1.)discard;
+  float mask;
+  if(halfSpacing>0.){
+    // Preserve each lamp's horizontal origin near the hood. Down the
+    // street the projections converge, sharing the same shadow samples.
+    float scale=projection[1][1]/clip.w;
+    vec2 centre=vec2(q.x*scale,xy.y),halfWidth=vec2(halfSpacing*scale,0.);
+    mask=.5*(lens(centre+halfWidth)+lens(centre-halfWidth))*(1.-smoothstep(.76,1.,abs(xy.x)));
+  }else mask=lens(xy);
   float d=length(q);
   float facing=max(0.,dot(n,-q/d));
   if(facing<=0. || mask<.002)discard;
@@ -73,7 +82,8 @@ export async function roadPass(
   const map = new T.MeshDepthMaterial({ colorWrite: false, side: T.BackSide });
   const viewToRoad = new T.Matrix4();
   const cone = new T.Frustum();
-  const power = { value: 0 };
+  const power = { value: 0 },
+    offset = { value: 0 };
   const desktop = renderer.domElement.dataset.quality === "high";
   const hdr = desktop && renderer.extensions.has("EXT_color_buffer_float");
   const glow = new T.ShaderMaterial({
@@ -83,6 +93,7 @@ export async function roadPass(
       blocker: { value: depth },
       pattern: { value: pattern },
       intensity: power,
+      halfSpacing: offset,
       reach: { value: eye.far },
       hdr: { value: hdr },
       desktop: { value: desktop },
@@ -122,7 +133,8 @@ export async function roadPass(
     crowd.dispose();
     geometry.dispose();
   }
-  function paint(intensity: number) {
+  function paint(intensity: number, halfSpacing: number) {
+    offset.value = halfSpacing;
     eye.updateMatrixWorld();
     cone.setFromProjectionMatrix(
       viewToRoad.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse),

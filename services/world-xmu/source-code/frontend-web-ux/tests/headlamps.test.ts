@@ -77,6 +77,9 @@ function setup(quality: string, fail?: "prepare" | "depth" | "light", hdr = true
         expect(material.blendDstAlpha).toBe(T.OneFactor);
         expect(material.blendSrcAlpha).toBe(T.ZeroFactor);
         if (fail === "light") throw Error("light interrupted");
+        expect(material.uniforms.halfSpacing!.value).toBe(eye.aspect === 1 ? 0 : 0.69);
+        const projection = material.uniforms.projection!.value as T.Matrix4;
+        expect(projection.elements).toEqual(eye.projectionMatrix.elements);
         lights.push(material.uniforms.intensity!.value);
       }
     },
@@ -155,6 +158,8 @@ for (const [tier, hdr] of [
       update(game, true);
       paint();
       clean();
+      expect(eye.aspect).toBeGreaterThan(1);
+      const cutoff = eye.projectionMatrix.elements[5];
       const direction = eye.getWorldDirection(new T.Vector3());
       expect(direction.y).toBeCloseTo(0.16 / Math.hypot(1, 0.16));
       expect(Math.atan2(direction.x, -direction.z)).toBeCloseTo(yaw + 0.145);
@@ -171,6 +176,8 @@ for (const [tier, hdr] of [
       game.groundGrade = () => -0.21;
       update(game, true);
       paint();
+      expect(eye.aspect).toBe(1);
+      expect(eye.projectionMatrix.elements[5]).toBe(cutoff);
       expect(eye.getWorldDirection(direction).y).toBeCloseTo(-0.21 / Math.hypot(1, 0.21));
       expect(eye.position.y - game.height).toBeCloseTo(0.86 - (0.21 * 1.08) / Math.hypot(1, 0.21));
       update(game, false);

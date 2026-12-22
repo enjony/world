@@ -4,7 +4,7 @@ import type { Game } from "./game";
 
 const angle = 0.64;
 
-// One projector for the two overlapping dipped beams. Coordinates are
+// Both dipped beams share the same lens pattern. Coordinates are
 // lateral and vertical metres per metre of road in front of the lamps.
 export function beamAt(x: number, y: number) {
   const right = T.MathUtils.smoothstep(x, -0.045, 0.17);
@@ -52,12 +52,13 @@ export async function headlamps(
   const eye = new T.PerspectiveCamera(T.MathUtils.radToDeg(angle * 2), 1, 0.19, 49);
   const aim = new T.Vector3();
   const { paint, dispose } = await roadPass(scene, renderer, camera, eye, pattern());
-  let power = 0;
+  let power = 0,
+    halfSpacing = 0;
   let failed = false;
   scene.userData.paintHeadlights = () => {
     if (!power) return;
     try {
-      paint(power);
+      paint(power, halfSpacing);
     } catch (error) {
       // A lost context is restored by the game loop. For other failures
       // keep the base scene and controls available without retrying every frame.
@@ -76,6 +77,14 @@ export async function headlamps(
     }
     const { x, z, yaw } = game.subject;
     const car = game.driving;
+    // Lens centres on the two front fenders. Widen the shared depth
+    // camera only horizontally, leaving the dipped cutoff unchanged.
+    const spacing = car ? 0.69 : 0;
+    if (spacing !== halfSpacing) {
+      halfSpacing = spacing;
+      eye.aspect = car ? 1.76 : 1;
+      eye.updateProjectionMatrix();
+    }
     const nose = car ? 2.28 : 1.08;
     const grade = game.groundGrade(yaw);
     const offset = nose / Math.hypot(1, grade);
