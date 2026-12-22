@@ -128,7 +128,8 @@
   border-top: 1px solid #28565c;
   margin-top: 13px;
 }
-#busGo {
+#busGo,
+#busRide {
   border-radius: 12px;
   background: #ffcf68;
   color: #1b353c;
@@ -183,7 +184,30 @@
     margin-top: 10px;
     padding-top: 10px;
   }
-  #busGo {
+  #busGo,
+  #busRide {
     padding: 10px 14px;
+  }
+}
+
+#busRide {
+  background: #99efd5;
+}
+.busFooter {
+  gap: 8px;
+}
+#busStatus {
+  flex: 1;
+}
+@media (max-width: 520px) {
+  .busFooter {
+    flex-wrap: wrap;
+  }
+  #busStatus {
+    flex-basis: 100%;
+  }
+  .busFooter button {
+    flex: 1;
+    min-height: 44px;
   }
 }

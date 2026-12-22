@@ -4,6 +4,7 @@ import { map, type Outline } from "./geography";
 import { lines, platforms, type Line, type PlatformId } from "./transit-lines";
 import type { Kerb } from "./transit-path";
 import { waitingPoint } from "./transit-platform";
+import type { ShowTickets } from "./ride-stops";
 import type { Transit } from "./transit";
 import "./transit-map.css";
 
@@ -41,6 +42,9 @@ function Panel() {
       </div>
       <div className="busFooter">
         <p id="busStatus" role="status"></p>
+        <button id="busRide" aria-haspopup="dialog">
+          乘车
+        </button>
         <button id="busGo">步行到站</button>
       </div>
       <p className="busNote">
@@ -58,6 +62,7 @@ export function openTransit(
   game: Game,
   t: Transit,
   arrived: (message: string, goal?: number, destination?: string) => void,
+  tickets: ShowTickets,
 ) {
   const panel = Panel() as HTMLDialogElement;
   document.body.append(panel);
@@ -169,6 +174,12 @@ export function openTransit(
         return b;
       }),
     );
+    el("busRide").hidden = !t.routes.some(
+      (r) =>
+        r.line.service !== "限行绕行" &&
+        (!route || r.line === route) &&
+        r.calls.some((call, i) => call.id === p.id && (r.loop || i + 1 < r.calls.length)),
+    );
     const count = t.fleet.buses.filter((b) => b.track.line === route).length;
     status.textContent = route
       ? count
@@ -197,6 +208,7 @@ export function openTransit(
       p = candidates[1];
     choose(p, p.services.some((s) => s.line === focus) ? focus : undefined);
   };
+  el("busRide").onclick = () => tickets(selected.id, focus?.number);
   el("busGo").onclick = () => {
     for (const sign of [1, -1]) {
       const { point, yaw } = waitingPoint(selected, sign);

@@ -24,9 +24,11 @@ The [pedestrian simulation](pedestrians.md) runs locally. It adds no network cal
 
 Open the [aerial view](https://world-xmu.leikunx.com/?place=思明鸟瞰) or choose **鸟瞰 · 查楼** in the Esc menu. Search for a college, building or landmark. Choose **在此步行** to start nearby or **指引方向** to keep your position. The [map and terrain notes](siming-map.md) describe the source catalog, placement uncertainty and contact tests for sloping sites.
 
-## Find a bus stop
+## Ride the bus
 
-Open **公交** from the Esc menu or touch map. Choose a direction or line, then **步行到站** to walk from that stop while your car stays parked. The [Siming transit guide](transit.md) lists 40 simulated lines, their sources, special services, the Blender kit and ways to test the fleet. Buses follow local road segments and stop along the way. The game does not provide live arrivals or passenger boarding.
+[Take Line 2 from 胡里山 to 厦大白城](https://world-xmu.leikunx.com/?ride=coast) or [board the campus loop at 三家村](https://world-xmu.leikunx.com/?ride=campus). Open **公交** in the pause menu to choose a platform and a line. You can also walk up to a stop. Choose **乘车** to board, or **步行到站** to explore on foot. Your car stays parked.
+
+Drag to look around. **V** or the camera button switches between front, both windows and an outside view. Press **E** or tap the bell to leave at the next stop. Tap the stop name or press **M** to select a later stop or fast-forward. **返回原处** restores your trip before boarding. [Siming transit](transit.md) describes the simulated services, map boundaries, sources and controls.
 
 ## Visit the Water Sports Center
 

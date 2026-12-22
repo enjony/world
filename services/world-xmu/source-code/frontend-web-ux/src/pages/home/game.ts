@@ -56,6 +56,9 @@ export function groundLevel(x: number, z: number) {
 
 export class Game {
   crowd?: Crowd;
+  // Passenger journeys use the coach deck even above elevated roads.
+  // Only the last safe walking or driving position is saved during a ride.
+  passengerY?: number;
   player = { ...spawn.player };
   car = { ...spawn.car };
   driving = false;
@@ -173,6 +176,7 @@ export class Game {
   }
   get underground() {
     return (
+      this.passengerY === undefined &&
       !this.flying &&
       !this.onRoof &&
       !this.driving &&
@@ -217,6 +221,7 @@ export class Game {
     );
   }
   get height() {
+    if (this.passengerY !== undefined) return this.passengerY;
     const { x, z } = this.subject;
     if (this.flightY !== undefined) return this.flightY;
     if (this.roofY !== undefined) return this.roofY;
@@ -985,6 +990,7 @@ export class Game {
     this.manualView = 0;
   }
   reset() {
+    this.passengerY = undefined;
     this.cancelFlight();
     this.biking = this.boosted = false;
     this.boatY = undefined;

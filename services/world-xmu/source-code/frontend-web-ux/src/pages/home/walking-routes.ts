@@ -46,7 +46,7 @@ export type Walk = ReturnType<typeof walk>;
 export const routes = [
   walk("avenue", -704.8, -488.0, 1.968, 67, 0.61, 6),
   walk("avenue", -701.7, -495.4, 1.968, 67, 0.61, 6),
-  walk("avenue", -621.6, -451.1, 2.025, 67, 0.64, 6),
+  walk("avenue", -618.68, -449.12, 2.025, 55, 0.64, 6),
   walk("avenue", -618.1, -458.3, 2.025, 67, 0.64, 6),
   // The shore bends sharply beyond the eastern end. Keep visitors on the
   // dry side and vary walk lengths, orientations and group sizes.
@@ -70,16 +70,16 @@ export const routes = [
   walk("campus", -289, 145, 3.026, 9, 0.86, 4),
   walk("campus", -725, 57.2, 1.765, 26, 0.93, 7),
   walk("campus", -713, 52, 1.765, 17, 0.93, 5),
-  walk("campus", -709, -316, -1.15, 13, 0.87, 5),
+  walk("campus", -706.26, -314.77, -1.15, 13, 0.87, 5),
   walk("campus", -492.05, -100.66, 1.75, 11, 0.79, 6),
   walk("campus", -495, -92, 1.75, 11, 0.89, 5),
   walk("campus", -493.61, -109.88, 1.75, 7.36, 0.8, 6),
   walk("campus", 883, -220, 0.96, 15, 0.82, 6),
   walk("campus", 855, -199, 0.966, 12, 0.91, 5),
   walk("campus", 801, 491, 1.52, 43, 0.96, 7),
-  walk("campus", 243, 224, 1.6, 14, 0.94, 4),
+  walk("campus", 243.07, 221.5, 1.6, 14, 0.94, 4),
   walk("campus", 467.9, 318, 1.6, 12, 0.83, 3),
-  walk("qunxian", -986.11, -214.35, 1.13, 38, 0.98, 6),
+  walk("qunxian", -993.58, -210.27, 1.13, 18, 0.98, 6),
   // Stay inside the portals and the black and yellow kerbs. Leave the
   // centre of the bore to people on bikes, including at the turns.
   walk("tunnel", 303.5, tunnelZ(303.5) - 2.1, Math.PI / 2 - tunnelYaw, 990, 0.67, 25),

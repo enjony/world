@@ -66,13 +66,7 @@ type Chase = {
   roadPitch: number;
   location: number;
 };
-function follow(
-  game: Game,
-  camera: T.PerspectiveCamera,
-  sun: T.DirectionalLight,
-  chase: Chase,
-  dt: number,
-) {
+function follow(game: Game, camera: T.PerspectiveCamera, chase: Chase, dt: number) {
   // Blend camera offsets rather than smoothing the world position. The camera
   // follows the actual pilot even during a fast dive or a map teleport.
   const damp = T.MathUtils.damp;
@@ -193,8 +187,6 @@ function follow(
   const eyeY = Math.max(0.45, focus + dist * vertical);
   camera.position.set(x - fx * dist * horizontal, eyeY, z - fz * dist * horizontal);
   camera.lookAt(x + fx * horizontal, eyeY - (dist + 1) * vertical, z + fz * horizontal);
-  sun.target.position.set(Math.round(x), Math.round(game.height), Math.round(z));
-  sun.position.copy(sun.target.position).add(lightOffset);
 }
 const lightOffset = new T.Vector3(14, 43, 49);
 function offerRefresh(target: HTMLElement, reason: string) {
@@ -273,6 +265,7 @@ async function start(
   const initialDock = needsDockModel() ? loadDock() : undefined;
   const tourLink = directView();
   let trials: import("./trials").Trials | undefined;
+  let rider: import("./passenger").Passenger | undefined;
   const saves = connectSaves(
     game,
     async (state) => {
@@ -286,7 +279,7 @@ async function start(
       ]);
     },
     record,
-    () => trials?.home ?? game.snapshot(),
+    () => rider?.home ?? trials?.home ?? game.snapshot(),
   );
   // Tours hide the player. A slow equipment chunk must not delay a photo.
   if (!tourLink) {
@@ -330,6 +323,7 @@ async function start(
       waiting ||
       panel.open ||
       trials?.active ||
+      rider?.active ||
       !document.getElementById("viewfinder")!.hidden ||
       document.querySelector("dialog[open]:not(#menu)")
     )
@@ -533,8 +527,11 @@ async function start(
   function loadBuses(background = false) {
     if (loading) return loading;
     canvas.dataset.transit = "loading";
-    return (loading = import("./transit")
-      .then((m) => m.transit(scene, game, tier === "high", background))
+    // Direct tickets can open on the gate tile. Import the code immediately,
+    // but sample route heights and attach shelters only once the full survey
+    // and its collision list have replaced the temporary district.
+    return (loading = Promise.all([import("./transit"), campus.ready()])
+      .then(([m]) => m.transit(scene, game, tier === "high", background, tickets))
       .then((t) => {
         buses = t;
         canvas.dataset.transit = "ready";
@@ -546,13 +543,44 @@ async function start(
         throw e;
       }));
   }
+  const tickets: import("./ride-stops").ShowTickets = async (id, line) => {
+    if (
+      rider?.active ||
+      trials?.active ||
+      document.getElementById("rideTicket") ||
+      !document.getElementById("viewfinder")!.hidden
+    )
+      return;
+    input.releaseMouse();
+    input.clearInput();
+    const ticket = document.createElement("dialog");
+    ticket.id = "rideTicket";
+    ticket.setAttribute("aria-label", "公交乘车");
+    ticket.innerHTML =
+      '<form method="dialog" class="buttons"><span role="status">正在查询班次…</span><button>取消</button></form>';
+    ticket.onclose = () => ticket.remove();
+    document.body.append(ticket);
+    ticket.showModal();
+    try {
+      const [mod] = await Promise.all([import("./passenger"), loadBuses()]);
+      if (!ticket.open || !buses) return;
+      rider ??= new mod.Passenger(input, buses, scene, sound.cue);
+      input.ride = rider;
+      rider.choose(ticket, id, line);
+    } catch (error) {
+      console.warn(error);
+      if (!ticket.open) return;
+      ticket.querySelector("span")!.textContent = "班次加载失败，请稍后再试";
+    }
+  };
   document.getElementById("busOpen")!.onclick = () => {
     if (waiting || !menu.open) return;
     const request = generation;
     const panel = import("./transit-map");
     waitFor(
       Promise.all([loadBuses(), panel]).then(([, m]) => {
-        if (request === generation && menu.open && buses) m.openTransit(game, buses, arrived);
+        if (request === generation && menu.open && buses)
+          m.openTransit(game, buses, arrived, tickets);
       }),
     );
   };
@@ -599,7 +627,11 @@ async function start(
         setLight(scene, sun, skyMode);
         lightOffset.copy(sunVector).multiplyScalar(67);
       }
-      follow(game, camera, sun, chase, Math.min(dt / 1000, 0.12));
+      if (rider?.active) rider.view.compose(camera);
+      else follow(game, camera, chase, Math.min(dt / 1000, 0.12));
+      const { x, z } = game.subject;
+      sun.target.position.set(Math.round(x), Math.round(game.height), Math.round(z));
+      sun.position.copy(sun.target.position).add(lightOffset);
       trials?.draw(t);
     } else skyMode = -1;
     // Pick pedestrian detail from this frame’s camera, including immediately after a jump.
@@ -625,7 +657,8 @@ async function start(
     }
     // Station collisions belong to the district. Keep explicit bus map
     // visits available even when the connection cannot spare background work.
-    if (buses) buses.update(camera, Math.min(dt / 1000, 0.12));
+    if (buses)
+      buses.update(camera, rider?.active ? 0 : Math.min(dt / 1000, 0.12), rider?.hiddenBus);
     else if (
       playable &&
       !loading &&
@@ -649,9 +682,13 @@ async function start(
         background();
         streamFinishes();
         startTelemetry();
-        const requested = new URLSearchParams(location.search).get("challenge");
-        if (requested && !tourLink && !document.querySelector("dialog[open]"))
-          void openTrials(requested);
+        const params = new URLSearchParams(location.search);
+        const requested = params.get("challenge");
+        if (!tourLink && !document.querySelector("dialog[open]")) {
+          if (requested) void openTrials(requested);
+          else if (params.get("ride") === "coast") tickets("huliBack", "2");
+          else if (params.get("ride") === "campus") tickets("village", "思明校区环线");
+        }
       });
     }
     if (!playable) return;
@@ -661,7 +698,8 @@ async function start(
     if (photo) pause();
     const focus = photo && photograph ? photograph.focus() : camera.position;
     if (!focus) return;
-    const walking = !game.driving && !game.boating && !game.biking && !game.flying;
+    const walking =
+      !rider?.active && !game.driving && !game.boating && !game.biking && !game.flying;
     const landmark =
       canvas.dataset.buildings === "ready"
         ? visitLandmarks(focus.x, focus.z, photo ? photograph?.inFrame : undefined)

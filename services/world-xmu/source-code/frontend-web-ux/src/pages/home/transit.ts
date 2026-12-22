@@ -1,9 +1,10 @@
+import { platformButton, type ShowTickets } from "./ride-stops";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { modelBytes } from "./model-transfer";
 import { type Game } from "./game";
 import { terrainHeight } from "./relief";
-import { carBody, Fleet, destination, coachPose, type Body } from "./transit-fleet";
+import { carBody, Fleet, destination, coachPose, type Bus, type Body } from "./transit-fleet";
 import { transitNetwork, sample, type Kerb } from "./transit-path";
 import { type Outline } from "./geography";
 import { beside, furniture, platformBase } from "./transit-platform";
@@ -13,7 +14,13 @@ import { coachGap, passingClearance } from "./transit-camera";
 function actors(game: Game): Body[] {
   const car = game.car;
   const bodies: Body[] = [carBody(car.x, car.z, car.yaw)];
-  if (!game.driving && !game.underground && !game.boating && !game.onRoof) {
+  if (
+    game.passengerY === undefined &&
+    !game.driving &&
+    !game.underground &&
+    !game.boating &&
+    !game.onRoof
+  ) {
     const p = game.player;
     bodies.push({
       ...p,
@@ -27,7 +34,13 @@ function actors(game: Game): Body[] {
   return bodies;
 }
 
-export async function transit(scene: T.Scene, game: Game, high: boolean, background = false) {
+export async function transit(
+  scene: T.Scene,
+  game: Game,
+  high: boolean,
+  background = false,
+  tickets?: ShowTickets,
+) {
   const loader = new GLTFLoader();
   // Only the development server serves the adjacent GLB. Keep Vite from
   // emitting a second, uncompressed copy in the production bundle.
@@ -154,14 +167,31 @@ export async function transit(scene: T.Scene, game: Game, high: boolean, backgro
     }
     return false;
   };
+  const atStop = tickets && platformButton(game, stops, routes, tickets);
   const range = high ? 650 : 365,
     near = high ? 210 : 110;
-  function update(camera: T.Camera, dt: number) {
+  function move(dt: number) {
     fleet.advance(dt, roadUsers());
+  }
+  function skipWait() {
+    return {
+      bodies: roadUsers,
+      advance() {
+        // A person in the road when the ticket opens has to be able to
+        // finish crossing. The ticket can be canceled, so keep the actual
+        // player and the parked vehicle protected during the wait.
+        for (let i = 0; i < 3; i++) game.crowd?.step(1 / 30, game);
+        move(0.1);
+      },
+    };
+  }
+  function update(camera: T.Camera, dt: number, inside?: Bus) {
+    if (dt > 0) move(dt);
+    atStop?.();
     coaches.count = wheels.count = 0;
     const eye = camera.position;
     for (const bus of fleet.buses) {
-      if (bus.away) continue;
+      if (bus.away || bus === inside) continue;
       const { track, scale, pose } = bus;
       const dist = (pose.x - eye.x) ** 2 + (pose.z - eye.z) ** 2;
       if (dist > range * range) continue;
@@ -201,6 +231,6 @@ export async function transit(scene: T.Scene, game: Game, high: boolean, backgro
     }
     leds.flush();
   }
-  return { update, stops, routes, fleet };
+  return { update, stops, routes, fleet, move, skipWait };
 }
 export type Transit = Awaited<ReturnType<typeof transit>>;

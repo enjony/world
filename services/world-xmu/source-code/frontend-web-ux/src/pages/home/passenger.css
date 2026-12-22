@@ -1,0 +1,445 @@
+#rideTicket,
+#ridePause {
+  width: min(414px, 94vw);
+  max-height: 94dvh;
+  padding: 0;
+  background: #10313b;
+  color: #edf8f4;
+  text-align: left;
+  overflow: auto;
+  border: 1px solid #f0fffc36;
+  border-radius: 22px;
+  line-height: 1.5;
+}
+#rideTicket::backdrop,
+#ridePause::backdrop {
+  background: #071b26aa;
+}
+#rideTicket button,
+#rideTicket select,
+#ridePause button,
+#passenger button {
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: 13px;
+}
+#rideTicket :focus-visible,
+#ridePause :focus-visible,
+#passenger :focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+#rideTicket > form {
+  padding: 22px;
+  align-items: center;
+}
+.ticketHead {
+  overflow: hidden;
+  position: relative;
+  background: #dbf3e6;
+  color: #133d41;
+  padding: 20px 20px 17px;
+}
+.ticketHead > div {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  color: #39746f;
+}
+#rideTicket h2,
+#ridePause h2 {
+  font-size: 25px;
+  margin: 5px 0 0;
+  font-weight: 750;
+  line-height: 1.3;
+}
+#rideTicket h2 {
+  max-width: 62%;
+  position: relative;
+  z-index: 1;
+}
+.ticketHead svg {
+  width: 42%;
+  height: auto;
+  position: absolute;
+  bottom: -1px;
+  right: 0;
+  stroke: none;
+}
+#rideCancel {
+  position: absolute;
+  right: 9px;
+  color: #113f42;
+  background: #ffffffbd;
+  border-radius: 50% !important;
+  top: 5px;
+  width: 44px;
+  font-size: 22px !important;
+}
+.ticketBody,
+#ridePause {
+  padding: 20px;
+}
+#rideRoute {
+  font: inherit;
+  font-weight: 640;
+  width: 100%;
+  border: 1px solid #9ad7cf50;
+  background: #1b4853;
+  color: #dffff3;
+  padding: 9px 10px;
+}
+.rideLine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 26% minmax(0, 1fr);
+  margin: 18px 0 13px;
+  gap: 7px;
+}
+.rideLine div:last-child {
+  text-align: right;
+}
+.rideLine b {
+  font-size: 17px;
+  display: block;
+}
+.rideLine small,
+#ridePause small {
+  color: #9ee5ce;
+  font-size: 12px;
+}
+.rideLine span {
+  text-align: center;
+  align-self: center;
+}
+.rideLine i {
+  display: block;
+  width: 100%;
+  height: 3px;
+  background: #80ddbd;
+  position: relative;
+  margin: 6px 0;
+}
+.rideLine i:after,
+.rideLine i:before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  width: 7px;
+  height: 7px;
+  border: 2px solid #92efd0;
+  background: #113039;
+  border-radius: 50%;
+}
+.rideLine i:before {
+  left: 0;
+}
+.rideLine i:after {
+  right: 0;
+  background: #92efd0;
+}
+#rideItinerary,
+#ridePause p,
+#rideMessage {
+  font-size: 13px;
+  color: #c6dcdd;
+  line-height: 1.65;
+  margin: 12px 0;
+}
+#rideItinerary {
+  max-height: min(88px, 13dvh);
+  overflow: auto;
+}
+#rideMessage {
+  border-top: 1px dashed #bce0d74a;
+  padding-top: 13px;
+  color: #ffdf9c;
+}
+.rideButtons,
+.rideConsole {
+  display: flex;
+  gap: 10px;
+}
+.rideButtons button,
+#rideStay,
+#rideSeat {
+  background: #254752;
+  padding: 10px 17px;
+}
+#rideStart,
+#rideResume {
+  background: #a1f3d6;
+  color: #0e3537;
+  flex: 1;
+}
+#rideStart:disabled {
+  opacity: 0.67;
+}
+body[data-aboard] #hud {
+  z-index: 3;
+  background: none;
+}
+body[data-aboard] #hud > :not(header) {
+  display: none !important;
+}
+
+body[data-aboard] #hud header > :not(.tools),
+body[data-aboard] :is(#center, #reportIssue) {
+  display: none;
+}
+#passenger {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(#03191d36, transparent 19%, transparent 78%, #02151b54);
+}
+#rideLook {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+#rideLook:active {
+  cursor: grabbing;
+}
+#rideBoard,
+.rideConsole,
+#rideHint {
+  position: absolute;
+  box-shadow: 0 4px 20px #00171c38;
+  background: #0b2b34e8;
+  border: 1px solid #ffffff29;
+}
+#rideBoard {
+  left: var(--left);
+  top: var(--top);
+  width: min(254px, calc(100vw - var(--left) - var(--right) - 112px));
+  padding: 13px 16px;
+  border-radius: 17px;
+}
+.rideHeading,
+.rideReadout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+}
+#rideNumber {
+  background: #adf4d7;
+  color: #0f3b39;
+  border-radius: 6px;
+  padding: 3px 7px;
+  line-height: 1.3;
+}
+#rideStatus {
+  color: #ffda87;
+  flex-shrink: 0;
+  font-weight: 700;
+}
+.rideStop {
+  margin: 6px 0;
+  font-size: 20px;
+}
+.rideTravel {
+  background: #80969b63;
+  height: 4px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+#rideProgress {
+  background: #9be9cd;
+  display: block;
+  height: 100%;
+  transform-origin: left;
+}
+.rideReadout {
+  margin-top: 6px;
+  color: #cde6e7;
+  font-variant-numeric: tabular-nums;
+}
+.rideConsole,
+#rideHint {
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.rideConsole {
+  padding: 7px;
+  bottom: var(--bottom);
+  border-radius: 21px;
+}
+.rideConsole button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+}
+#rideBell {
+  color: #193238;
+  background: #ffcf60;
+  min-width: 128px;
+  padding: 10px 14px;
+}
+#rideBell[aria-pressed="true"] {
+  background: #aeefd4;
+}
+#rideStay,
+#rideSeat {
+  min-width: 104px;
+}
+#rideHint {
+  bottom: calc(var(--bottom) + 72px);
+  font-size: 13px;
+  border-radius: 18px;
+  padding: 6px 12px;
+}
+#rideHint:empty {
+  display: none;
+}
+@media (max-width: 520px), (max-height: 470px) {
+  #rideBoard {
+    padding: 9px 11px;
+    width: min(196px, calc(100vw - var(--left) - var(--right) - 100px));
+  }
+  .rideHeading,
+  .rideReadout {
+    font-size: 11px;
+  }
+  .rideStop {
+    font-size: 16px;
+    margin: 4px 0;
+  }
+  .rideReadout {
+    margin-top: 3px;
+  }
+  .rideConsole button {
+    font-size: 14px;
+  }
+}
+@media (max-height: 470px) {
+  #rideTicket {
+    width: min(620px, 94vw);
+  }
+  .ticketHead {
+    padding: 10px 18px;
+  }
+  .ticketHead svg {
+    height: 100%;
+    width: auto;
+    right: 55px;
+  }
+  #rideTicket h2 {
+    font-size: 19px;
+    margin: 0;
+  }
+  .ticketBody {
+    padding: 10px 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 18px;
+    align-items: center;
+  }
+  #rideRoute,
+  .rideLine,
+  #rideMessage,
+  #rideItinerary {
+    margin: 0;
+  }
+  #rideMessage {
+    padding: 0;
+    border: none;
+  }
+  #rideItinerary {
+    max-height: 42px;
+  }
+  .rideButtons {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  #rideMessage {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  #rideItinerary {
+    grid-column: 1/-1;
+  }
+}
+#passenger #rideBoard {
+  pointer-events: auto;
+  color: #f8fffc;
+  text-align: left;
+  background: #0b2b34ed;
+  border-radius: 16px;
+}
+.rideStop {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  align-items: center;
+  line-height: 1.25;
+}
+.rideStop > span {
+  color: #a1f3d6;
+  font-size: 22px;
+}
+.rideTravel {
+  display: block;
+}
+#ridePause h2 {
+  margin-bottom: 14px;
+}
+#ridePause label {
+  color: #9ee5ce;
+  font-size: 13px;
+  font-weight: 650;
+}
+#rideDestination,
+#rideSkip {
+  width: 100%;
+  padding: 10px;
+  font: inherit;
+  font-size: 16px;
+  border-radius: 12px;
+  margin-top: 6px;
+  min-height: 44px;
+}
+#rideDestination {
+  color: #f0fcf9;
+  border: 1px solid #97d8c966;
+  background: #1b4853;
+}
+#rideSkip {
+  background: #ffcf60;
+  color: #193238;
+  margin-top: 12px;
+}
+#ridePause[data-skipping] #rideSkip {
+  display: none;
+}
+#ridePause[data-skipping] p {
+  color: #ffde95;
+}
+@media (max-height: 470px) and (min-width: 540px) {
+  #ridePause {
+    width: min(620px, 94vw);
+    padding: 13px 17px;
+  }
+  #ridePause h2 {
+    font-size: 20px;
+    margin: 0 0 4px;
+  }
+  #rideDestination,
+  #rideSkip {
+    width: 49%;
+    margin-top: 0;
+  }
+  #ridePause label:not([hidden]) {
+    display: block;
+  }
+  #ridePause p {
+    margin: 6px 0;
+  }
+}

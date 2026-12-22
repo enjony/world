@@ -244,7 +244,13 @@ export class Crowd {
       this.nextIndex = this.elapsed + 0.125;
     }
     this.focus.length = 0;
-    const live = game && !game.flying && !game.boating && !game.onBridge && !game.onRoof;
+    const live =
+      game &&
+      game.passengerY === undefined &&
+      !game.flying &&
+      !game.boating &&
+      !game.onBridge &&
+      !game.onRoof;
     const { actor, parked } = this;
     if (live)
       setBody(

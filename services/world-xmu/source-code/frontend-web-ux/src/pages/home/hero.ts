@@ -328,7 +328,7 @@ export async function protagonist(scene: T.Scene, outfit: number = egret) {
   function update(g: Game, t: number, photo: boolean) {
     const dt = Math.min(0.12, t - prev);
     prev = t;
-    root.visible = !photo && !g.driving;
+    root.visible = !photo && !g.driving && g.passengerY === undefined;
     if (!root.visible) {
       if (!photo && world.dataset.canopy !== "closed") world.dataset.canopy = "closed";
       return;

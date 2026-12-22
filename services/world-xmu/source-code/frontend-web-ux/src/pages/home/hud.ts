@@ -62,6 +62,7 @@ function drawMap(g: Game, full: boolean, compact = false) {
 }
 
 export class Input {
+  ride?: import("./passenger").Passenger;
   trials?: import("./trials").Trials;
   constructor(
     readonly g: Game,
@@ -449,6 +450,7 @@ export class Input {
     el("parked").onclick = () => this.jump(this.g.car);
   }
   openMap = () => {
+    if (this.ride?.active) return this.ride.pause();
     if (this.trials?.active) return this.trials.pause();
     this.releaseMouse();
     this.clearInput();
@@ -642,6 +644,7 @@ export class Input {
           this.menu.close();
         return;
       }
+      if (this.ride?.active) return this.ride.key(e);
       if (e.code === "Space" || e.code.startsWith("Arrow")) e.preventDefault();
       if (e.repeat) return;
       if (e.code === "KeyR") {
@@ -678,6 +681,7 @@ export class Input {
       this.releaseMouse();
       this.clearInput();
       if (this.trials?.active && !document.querySelector("dialog[open]")) this.trials.pause();
+      if (this.ride?.active && !document.querySelector("dialog[open]")) this.ride.pause();
     };
   }
   bindStick() {
@@ -782,6 +786,10 @@ export class Input {
     if (new URLSearchParams(location.search).get("feedback") === "1") el("reportIssue").click();
     return (dt: number, time: number) => {
       if (document.querySelector("dialog[open]") || document.hidden) return false;
+      if (this.ride?.active) {
+        this.ride.advance(dt);
+        return true;
+      }
       const x = pressed("KeyD", "ArrowRight") - pressed("KeyA", "ArrowLeft") || this.h;
       const y = pressed("KeyW", "ArrowUp", "gas") - pressed("KeyS", "ArrowDown") || this.v;
       const sprint = !!pressed("ShiftLeft", "ShiftRight", "boost");
