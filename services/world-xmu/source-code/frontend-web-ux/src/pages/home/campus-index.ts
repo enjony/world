@@ -1,4 +1,5 @@
 import records from "../../../../../data/survey/xmu-map/places.json" with { type: "json" };
+import { haibinNames, homeEntrance } from "./haibin-lots";
 import { fieldVisits } from "./field-trip";
 import { sportScenes } from "./sport-scenes";
 import { dockHeading, dockOrigin } from "./training-dock";
@@ -22,10 +23,30 @@ const localNames: Record<string, string[]> = {
   b382452: ["南光五号楼", "国际学生公寓五号楼", "外国留学生宿舍五号楼", "留学生公寓五号楼"],
   b382454: ["南光四号楼", "国际学生公寓四号楼", "外国留学生宿舍四号楼", "留学生公寓四号楼"],
 };
+// Keep the school's original pin in the survey file. For the playable
+// directory use the roof and uphill approach registered against the aerial.
+function playable(p: Place): Place {
+  const home = haibinNames.get(p.name);
+  if (home) {
+    const [n, x, z] = home;
+    const aliases =
+      n > 100
+        ? ["博后公寓" + (n - 100)]
+        : ["海滨小区" + n + "号楼", ...(n === 16 ? ["海滨小区", "海滨教工住宅"] : [])];
+    return {
+      ...p,
+      x,
+      z,
+      walk: homeEntrance(home),
+      aliases: [...(p.aliases ?? []), ...aliases],
+      view: "?scene=haibin-residences",
+    };
+  }
+  return localNames[p.key] ? { ...p, aliases: [...(p.aliases ?? []), ...localNames[p.key]!] } : p;
+}
+
 export const campusPlaces: Place[] = [
-  ...records.map((p: Place) =>
-    localNames[p.key] ? { ...p, aliases: [...(p.aliases ?? []), ...localNames[p.key]!] } : p,
-  ),
+  ...records.map(playable),
   ...fieldVisits,
   {
     key: "watersports",

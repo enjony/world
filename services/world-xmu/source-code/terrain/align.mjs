@@ -94,7 +94,16 @@ if (roofLots.size !== roofIds.size) throw Error("Unknown roof lot");
 let aprons = 0;
 let hallInstances = 0;
 let dananFittings = 0;
+const coastalLots = new Map(
+  plan.coastalHousing.map((_, i) => ["海滨东区教工住宅 · " + (i + 1), 0]),
+);
 function offset(name, x, z, localHeight) {
+  // The old eight blocks straddled the actual alleys. The game now
+  // generates individual numbered shells on the grade, including roofs.
+  if (coastalLots.has(name)) {
+    coastalLots.set(name, coastalLots.get(name) + 1);
+    return null;
+  }
   // One original shell and foundation. Replace only the generic trim,
   // windows and pitched roof, which would break through the new flat roof.
   if (name === "OSM 560033648" && localHeight !== 0) {
@@ -188,6 +197,9 @@ const shifts = groups.map((group, index) => {
 });
 for (const [name, roof] of roofLots)
   if (roof.count !== 13) throw Error("Unexpected roof detail " + name);
+for (const [name, removed] of coastalLots)
+  if (!removed || removed !== manifest.entries[name].parts)
+    throw Error("Unexpected residential group " + name);
 if (dananFittings + 1 !== manifest.entries["OSM 560033648"].parts)
   throw Error("Unexpected Danan kindergarten shell or fittings");
 if (hallInstances + 13 !== manifest.entries["OSM 152570634"].parts)

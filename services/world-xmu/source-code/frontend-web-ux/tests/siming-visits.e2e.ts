@@ -1,7 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { campusPlaces, walkStart } from "../src/pages/home/campus-index";
 
-const sites = [["大南幼儿园", "b389862", "厦大幼儿园（大南）", "danan-kindergarten", 3]] as const;
+const sites = [
+  ["大南幼儿园", "b389862", "厦大幼儿园（大南）", "danan-kindergarten", 3, "厦大幼儿园（大南）"],
+  ["海滨小区", "b510887", "海滨小区", "haibin-residences", 3, "海滨16"],
+] as const;
 for (const phone of [false, true]) {
   test.describe(phone ? "touch" : "desktop", () => {
     test.use(
@@ -14,7 +17,7 @@ for (const phone of [false, true]) {
           }
         : {},
     );
-    for (const [query, key, title, id, views] of sites)
+    for (const [query, key, title, id, views, pin] of sites)
       test(query + " lands at its own campus, in the gallery and on foot", async ({ page }) => {
         const saves: string[] = [],
           errors: string[] = [];
@@ -44,7 +47,7 @@ for (const phone of [false, true]) {
         const find = async () => {
           await page.locator("#birdSearch").fill(query);
           await choose("#birdList [data-key=" + key + "]");
-          await expect(page.locator("#birdName")).toContainText(title);
+          await expect(page.locator("#birdName")).toContainText(pin);
         };
         await find();
         await choose("#birdScene");
@@ -56,6 +59,12 @@ for (const phone of [false, true]) {
         await choose("#birdWalk");
         await expect(page.locator("#hud")).toBeVisible();
         await expect(page.locator("#world")).toHaveAttribute("data-travel", "walk");
+        if (id === "haibin-residences") {
+          await expect(page.locator("#location")).toHaveText(pin);
+          await choose("#reportIssue");
+          await expect(page.locator("#issueScene")).toHaveText(pin);
+          await choose("#issueClose");
+        }
         const pos = await page.evaluate(() => window.game.player);
         expect(pos.x).toBeCloseTo(x, 1);
         expect(pos.z).toBeCloseTo(z, 1);

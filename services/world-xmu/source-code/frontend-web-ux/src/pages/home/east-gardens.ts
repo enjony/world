@@ -330,7 +330,7 @@ export function eastGardens(c: Campus) {
   promenade(c);
   dormitoryGate(c);
   courts(c);
-  seaside(c);
+  if (c.scene.userData.recordLot) seaside(c);
   c.place();
   c.seed = seed;
 }

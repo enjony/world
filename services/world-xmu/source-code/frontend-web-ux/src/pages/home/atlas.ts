@@ -1,14 +1,8 @@
+import { haibinLots } from "./haibin-lots";
 import { completeGrid } from "./heightmap";
 import { waterSportsCenter } from "../../../../backend-service/landmarks";
 import { dockHeading, dockOrigin } from "./training-dock";
-import {
-  residencePlan,
-  staffPlan,
-  academics,
-  coastalHousing,
-  blockOutline,
-  eastPaths,
-} from "./east-plan";
+import { residencePlan, staffPlan, academics, blockOutline, eastPaths } from "./east-plan";
 import { artsApproach } from "./haibin-plan";
 import { reservoirLink } from "./reservoir-loop";
 import { terrainHeight, grid, tunnelYaw, tunnelZ } from "./relief";
@@ -146,7 +140,7 @@ function drawBase(c: CanvasRenderingContext2D, areas: Game["areas"]) {
   for (const site of areas) if (site.color) area(site.outline, site.color, site.holes);
   for (const [id, p] of map.water) area(p, "#36a3b8", map.waterHoles[id]);
   for (const [, h, p] of map.buildings) area(p, h > 26 ? "#294752" : "#395753");
-  for (const b of [...residencePlan, ...staffPlan, ...coastalHousing, ...academics])
+  for (const b of [...residencePlan, ...staffPlan, ...haibinLots, ...academics])
     area(blockOutline(b), "#395753");
   area(
     Array.from({ length: 40 }, (_, i) => [

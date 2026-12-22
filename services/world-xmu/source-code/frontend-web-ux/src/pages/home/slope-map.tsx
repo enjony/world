@@ -1,6 +1,7 @@
 /** @jsxImportSource ../../shared/dom */
 import { distance, clamp, stops, type Game, type Point } from "./game";
-import { academics, coastalHousing, residencePlan, staffPlan, blockOutline } from "./east-plan";
+import { haibinLots } from "./haibin-lots";
+import { academics, residencePlan, staffPlan, blockOutline } from "./east-plan";
 import { map, distanceToSegment } from "./geography";
 import { grid, gridHeights } from "./heightmap";
 import { grade, surveySlopes, uphill, type Slope } from "./slope-survey";
@@ -10,7 +11,7 @@ import "./slope-map.css";
 const roads = surveySlopes();
 const hills = roads.filter((r) => r.small && r.area !== "周边");
 const areas = [...new Set(hills.map((r) => r.area))];
-const lots = [...residencePlan, ...staffPlan, ...coastalHousing, ...academics].map(blockOutline);
+const lots = [...residencePlan, ...staffPlan, ...haibinLots, ...academics].map(blockOutline);
 const palette = ["#96cfbd", "#f5da75", "#ff9652", "#fa615b"];
 const ink = (value: number) =>
   palette[Math.abs(value) < 3 ? 0 : Math.abs(value) < 6 ? 1 : Math.abs(value) < 10 ? 2 : 3]!;

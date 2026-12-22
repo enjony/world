@@ -10,6 +10,7 @@ import { studyLight } from "./light-study";
 
 import { fieldOutline } from "./haiyun-sports";
 import { rangeOutline } from "./golf-plan";
+import { haibinLinks } from "./haibin-links";
 import { dananYard } from "./danan-kindergarten";
 import { crowns, randomSequence } from "./crown-atlas";
 
@@ -48,6 +49,14 @@ function planting(game: Game, high: boolean) {
   for (const [id, p] of map.water) clear(p, id === 152570681 ? 5.6 : 2.7);
   clear(rangeOutline, 7);
   clear(dananYard, 4);
+  ctx.lineWidth = 7;
+  for (const [x, z, u, v] of haibinLinks) {
+    path([
+      [x, z],
+      [u, v],
+    ]);
+    ctx.stroke();
+  }
   clear(fieldOutline, 7);
   for (const [id, p] of map.fields) clear(p, id === 152570610 ? 9 : 6);
   for (const [id, width, , line] of paving) {

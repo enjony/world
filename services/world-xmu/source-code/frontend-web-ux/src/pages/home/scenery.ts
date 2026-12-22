@@ -10,6 +10,9 @@ import { onRange } from "./golf-plan";
 import { athleticGrounds, onCourt } from "./athletic-grounds";
 import { street } from "./opening";
 import { kindergarten } from "./kindergarten";
+import { haibinResidences } from "./haibin-residences";
+import { onHaibinPath } from "./haibin-links";
+import { nearHaibinHome } from "./haibin-lots";
 import { dananKindergarten } from "./danan-kindergarten";
 import { nanguang } from "./nanguang";
 import { buildStairs } from "./hillside-steps";
@@ -204,7 +207,12 @@ export function* worldSections(scene: T.Scene, game: Game, high: boolean) {
   const c = new Campus(scene, game, high);
   if (!scene.userData.recordLot)
     c.clearPlanting = (x, z) =>
-      onCourt(x, z) || onLakeWalk(x, z) || onRange(x, z) || hallForecourt(x, z);
+      onCourt(x, z) ||
+      onLakeWalk(x, z) ||
+      onRange(x, z) ||
+      hallForecourt(x, z) ||
+      nearHaibinHome(x, z) ||
+      onHaibinPath(x, z);
   yield* groundSections(scene, game, high);
   const asphalt =
     scene.userData.recordLot || typeof HTMLCanvasElement === "undefined"
@@ -290,6 +298,7 @@ export function* worldSections(scene: T.Scene, game: Game, high: boolean) {
     yield;
     dananKindergarten(c);
     yield;
+    yield* haibinResidences(c);
   }
   c.flush();
 }

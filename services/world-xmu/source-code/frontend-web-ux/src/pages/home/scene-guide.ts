@@ -1,6 +1,7 @@
 import { fieldTour } from "./field-trip";
 import { sportScenes } from "./sport-scenes";
 import { kindergartenScene } from "./kindergarten";
+import { haibinScene } from "./haibin-residences";
 import { dananScene } from "./danan-kindergarten";
 import { duskScenes } from "./dusk-scenes";
 import { trailScenes } from "./trail-scenes";
@@ -26,6 +27,7 @@ const groups = [
       ...sportScenes,
       fieldTour,
       dananScene,
+      haibinScene,
     ],
   },
 ] as const;

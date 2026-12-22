@@ -43,6 +43,13 @@
 - [校图 389862](https://map.xmu.edu.cn/#/detail/fireBound/389862)的范围包括空地和路面，详情点在原有[校舍 560033648](https://www.openstreetmap.org/way/560033648)内。保留楼壳和基础，替换原先推定的坡屋顶、门窗与装饰。青绿色双平顶、红橙色窗柱、浅蓝色活动区及圆弧边界来自校图鸟瞰。楼高沿用游戏估值，层数、色彩、标识、种植池及地面跳格属示意。没有据此推断当季使用情况。
 - `danan-kindergarten.test.ts` 加载原始楼模，检查两档画质的门廊、通路、屋顶伞降和存档。`siming-visits.e2e.ts` 从别名和鸟瞰分别进入场地，再从室外步行点重新读档。
 
+## 海滨小区
+
+- [海滨小区](https://world-xmu.leikunx.com/?scene=haibin-residences)从海滨校门上空、16 号楼门前和北坡三个角度看住宅群，沿主路可进入楼间小径。在「鸟瞰 · 查楼」中输入楼号可在这栋楼的入口起步。例如[海滨 01](https://world-xmu.leikunx.com/?place=思明鸟瞰&site=b510889)、[海滨 16](https://world-xmu.leikunx.com/?place=思明鸟瞰&site=b510887)和[博士后公寓 4](https://world-xmu.leikunx.com/?place=思明鸟瞰&site=b510841)。[海滨东区教工住宅](https://world-xmu.leikunx.com/?place=海滨东区教工住宅)的五个机位位于东侧的另一片楼群。
+- 2026 年 12 月 22 日 UTC 对照校图楼号、海滨校门和[海滨餐厅](https://map.xmu.edu.cn/#/detail/fireBound/388625)相对位置，用 World Imagery 俯视图辨认背山面海的各排屋面。影像拍摄时间未确认。以 [OSM 129281220](https://www.openstreetmap.org/way/129281220)、[1486350753](https://www.openstreetmap.org/way/1486350753) 和 [1486350754](https://www.openstreetmap.org/way/1486350754) 校验通行空间。校图图钉有偏移，原始记录保留。游戏按楼排顺序和屋面重新对齐，部分轮廓为避让现有道路、校门和围墙作了微调。
+- 海滨 01 至 14、16 至 45 和博士后公寓 3、4 共用一套分批生成的外墙、窗格、阳台、号码牌和屋面。原版八栋通用楼及其碰撞、硬地和种植带从游戏移除，保留 Blender 母版。其他楼身沿用已有测绘。门向、立面、层数、色彩、窄巷和树荫下的步道为游戏估计，不能用于现实寻址。
+- `haibin-residences.test.ts` 检查楼号、步行落点、楼前地面、主路净空和住宅四周实际边线的接地。加载原 GLB 检查旧屋顶已退出，再按两档画质逐栋降落和恢复存档。`siming-visits.e2e.ts` 验证两档的导览、步行、反馈地点与读档。
+
 ## 从坡地到墙脚
 
 1. [对齐脚本](../source-code/terrain/align.mjs)先按实际导出顺序应用地块位移和被替换部件的移除记录。重新生成时须使用当前模型配套的 Blender 实例清单，命令见[地形重建说明](terrain.md)。

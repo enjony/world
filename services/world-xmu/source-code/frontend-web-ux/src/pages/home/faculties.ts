@@ -501,6 +501,13 @@ export function faculties(c: Campus) {
   c.base = terrainHeight(479, 389);
   c.lot = "艺术学院 · 1486350758";
   arts(c);
+  // The eight schematic blocks remain in the Blender reference viewer.
+  // The game uses the numbered slopeside lots and their own collisions.
+  if (!c.scene.userData.recordLot) {
+    c.base = undefined;
+    c.place();
+    return;
+  }
   let block = 0;
   for (const [x, z, r, w, d] of coastalHousing) {
     c.lot = "海滨东区教工住宅 · " + ++block;
