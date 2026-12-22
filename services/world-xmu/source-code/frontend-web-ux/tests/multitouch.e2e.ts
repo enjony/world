@@ -280,37 +280,45 @@ test.describe("leaving a landmark", () => {
 
 test.describe("compact phone", () => {
   test.use({ isMobile: true, hasTouch: true, viewport: { width: 320, height: 330 } });
-  test("short landscape leaves room for the map, speed and vehicle actions", async ({ page }) => {
-    const { travel } = await hands(page, "route");
-    for (const mode of ["walk", "bike", "wing", "jet"]) {
-      if (mode !== "walk") await page.locator(mode === "wing" ? "#flight" : "#bike").tap();
-      await travel(mode);
-      for (const [width, height] of [
-        [480, 255],
-        [568, 265],
-        [390, 288],
-        [375, 320],
-      ] as const) {
-        await page.setViewportSize({ width, height });
-        const conflicts = await page.evaluate(() => {
-          const controls = document.querySelectorAll("#stick, #actions button");
-          const labels = document.querySelectorAll("#vehicle, #attribution, #notice, #target");
-          const overlaps: string[] = [];
-          for (const control of controls) {
-            const a = control.getBoundingClientRect();
-            if (!a.width) continue;
-            for (const label of labels) {
-              const b = label.getBoundingClientRect();
-              if (b.width && a.right > b.x && b.right > a.x && a.bottom > b.y && b.bottom > a.y)
-                overlaps.push(control.id + " / " + label.id);
+  for (const start of ["gate", "route"] as const) {
+    test(`short landscape leaves room for the map, speed and vehicle actions from ${start}`, async ({
+      page,
+    }) => {
+      const { travel } = await hands(page, start);
+      for (const mode of ["walk", "bike", "wing", "jet"]) {
+        if (mode !== "walk") await page.locator(mode === "wing" ? "#flight" : "#bike").tap();
+        await travel(mode);
+        for (const [width, height] of [
+          [320, 265],
+          [320, 300],
+          [360, 300],
+          [390, 265],
+          [480, 255],
+          [568, 265],
+          [390, 288],
+          [375, 320],
+        ] as const) {
+          await page.setViewportSize({ width, height });
+          const conflicts = await page.evaluate(() => {
+            const controls = document.querySelectorAll("#stick, #actions button");
+            const labels = document.querySelectorAll("#vehicle, #attribution, #notice, #target");
+            const overlaps: string[] = [];
+            for (const control of controls) {
+              const a = control.getBoundingClientRect();
+              if (!a.width) continue;
+              for (const label of labels) {
+                const b = label.getBoundingClientRect();
+                if (b.width && a.right > b.x && b.right > a.x && a.bottom > b.y && b.bottom > a.y)
+                  overlaps.push(control.id + " / " + label.id);
+              }
             }
-          }
-          return overlaps;
-        });
-        expect(conflicts, mode + " " + width + "×" + height).toEqual([]);
+            return overlaps;
+          });
+          expect(conflicts, mode + " " + width + "×" + height).toEqual([]);
+        }
       }
-    }
-  });
+    });
+  }
 
   test("a tap on Pause does not pass through to the newly opened Close button", async ({
     page,
@@ -375,6 +383,116 @@ for (const viewport of [
       await send("touchCancel");
       await idle();
       await page.waitForFunction(() => window.game.speed === 0);
+    });
+    test("slide between ascent and descent while the other thumb keeps flying", async ({
+      page,
+    }) => {
+      const { send, point, center, travel, idle } = await hands(page);
+      if (viewport.width > viewport.height) await page.locator("#bike").tap();
+      await page.locator("#flight").tap();
+      await travel(viewport.width > viewport.height ? "wing" : "jet");
+      const rise = await point("rise");
+      const sink = await point("sink");
+      const gap = { ...rise, x: (rise.x + sink.x) / 2, y: (rise.y + sink.y) / 2 };
+      const forward = { ...center, x: center.x + 4, y: center.y - 10 };
+      const held = () =>
+        page.locator("#actions .held").evaluateAll((nodes) => nodes.map((el) => el.id));
+      const cue = () =>
+        page.locator("#vehicle").evaluate((el) => getComputedStyle(el, "::before").content);
+      await send("touchStart", center);
+      await send("touchMove", forward);
+      await send("touchStart", forward, rise);
+      await page.waitForFunction(() => window.game.height > 44 && window.game.speed > 2);
+      await send("touchMove", forward, gap);
+      await expect.poll(held).toEqual(["rise"]);
+      expect(await cue()).toBe('"升"');
+      await send("touchMove", forward, sink);
+      await expect.poll(held).toEqual(["sink"]);
+      expect(await cue()).toBe('"降"');
+      expect(rise.x).toBeCloseTo(sink.x, 0);
+      expect(rise.y).toBeLessThan(sink.y);
+      const height = () => page.evaluate(() => window.game.height);
+      const high = await height();
+      await expect.poll(height).toBeLessThan(high - 2);
+      await send("touchMove", forward, rise);
+      await expect.poll(held).toEqual(["rise"]);
+      const low = await height();
+      await expect.poll(height).toBeGreaterThan(low + 2);
+      await send("touchEnd", rise);
+      await expect.poll(held).toEqual([]);
+      expect(await cue()).toBe("none");
+      expect(await page.evaluate(() => window.game.speed)).toBeGreaterThan(2);
+      const knob = await point("stick div");
+      expect(knob.x).toBeCloseTo(forward.x, 0);
+      expect(knob.y).toBeCloseTo(forward.y, 0);
+      await send("touchStart", forward, sink);
+      await send("touchMove", forward, rise);
+      await expect.poll(held).toEqual(["rise"]);
+      await send("touchCancel");
+      await idle();
+      expect(await cue()).toBe("none");
+      await page.waitForFunction(() => window.game.speed === 0);
+      const hover = await height();
+      await page.waitForTimeout(200);
+      expect(await height()).toBeCloseTo(hover, 3);
+    });
+    test("the flight challenge keeps the same controls when the right thumb starts first", async ({
+      page,
+    }) => {
+      const { send, point, center, travel, idle } = await hands(page);
+      await page.locator("#flight").tap();
+      await travel("jet");
+      const rise = await point("rise");
+      const sink = await point("sink");
+      const view = await point("perspective");
+      await page.locator("#pause").tap();
+      await page.locator("#trialOpen").tap();
+      await page.locator("[data-course=flight]").tap();
+      await page.locator("#trialStart").tap();
+      await travel("wing");
+      await expect(page.locator("#trialAdvice")).toBeVisible();
+      expect(await point("rise")).toEqual(rise);
+      expect(await point("sink")).toEqual(sink);
+      expect(await point("perspective")).toEqual(view);
+      expect(await point("stick", 1)).toEqual(center);
+      await send("touchStart", rise);
+      const forward = { ...center, y: center.y - 12 };
+      await send("touchStart", rise, forward);
+      await page.waitForFunction(() => window.game.speed > 2);
+      await send("touchMove", sink, forward);
+      await expect(page.locator("#sink")).toHaveClass(/held/);
+      await expect(page.locator("#rise")).not.toHaveClass(/held/);
+      await send("touchEnd", forward);
+      await expect(page.locator("#sink")).toHaveClass(/held/);
+      await send("touchEnd");
+      await idle();
+      await page.locator("#pause").tap();
+      await page.locator("#trialExit").tap();
+      await travel("jet");
+      await idle();
+    });
+    test("a held descent ends on the lake even before the thumb lifts", async ({ page }) => {
+      const { send, point, center, up, travel, idle } = await hands(page);
+      await page.locator("#pause").tap();
+      await page.getByRole("button", { name: "传送到芙蓉湖" }).tap();
+      await expect(page.locator("#menu")).toBeHidden();
+      await send("touchStart", center);
+      await send("touchMove", up);
+      await page.waitForFunction(() => window.game.boating && window.game.player.x < -549);
+      await send("touchEnd");
+      await page.locator("#flight").tap();
+      await travel("jet");
+      await page.waitForFunction(() => window.game.height > 17);
+      const sink = await point("sink");
+      await send("touchStart", sink);
+      await expect(page.locator("#sink")).toHaveClass(/held/);
+      await travel("water");
+      await idle();
+      await send("touchEnd");
+      await page.locator("#flight").tap();
+      await travel("jet");
+      await page.waitForFunction(() => window.game.height > 17);
+      await idle();
     });
     test("whole-point touches keep a straight course and stop at neutral after braking", async ({
       page,

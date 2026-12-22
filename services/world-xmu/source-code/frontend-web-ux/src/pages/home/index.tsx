@@ -283,12 +283,12 @@ function Actions() {
           <kbd>F</kbd>
           <span>腾云</span>
         </button>
+        <button id="rise" className="touch" hidden>
+          上升
+        </button>
         <button id="perspective" title="切换视角 (V)" hidden>
           <kbd>V</kbd>
           <span>第一人称</span>
-        </button>
-        <button id="rise" className="touch" hidden>
-          上升
         </button>
         <button id="sink" className="touch" hidden>
           下降

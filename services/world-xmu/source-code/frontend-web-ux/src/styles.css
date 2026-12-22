@@ -923,6 +923,41 @@ body.mobile #hud #notice {
     transform: none;
   }
 }
+@media (max-height: 335px) and (max-width: 369px) {
+  /* On a short square screen, keep takeoff and route messages in the
+     space between the map credit and the stick, clear of the flight pad. */
+  body.mobile #mapButton {
+    width: 44px;
+  }
+  body.mobile #location {
+    -webkit-line-clamp: 2;
+  }
+  body.mobile #attribution {
+    top: calc(var(--top) + 46px);
+  }
+  body.mobile #hud #notice {
+    left: var(--left);
+    top: calc(var(--top) + 64px);
+    max-width: calc(100vw - var(--left) - var(--right) - 159px);
+    transform: none;
+    padding: 3px 6px;
+    line-height: 14px;
+  }
+}
+@media (max-height: 289px) and (max-width: 399px) {
+  /* Leave the bearing on its own row. Recover space from the margins
+     instead of moving the controls when the route switches to a flight. */
+  body.mobile {
+    --top: max(4px, env(safe-area-inset-top));
+    --bottom: max(4px, env(safe-area-inset-bottom));
+  }
+  body.mobile #vehicle {
+    top: calc(var(--top) + 42px);
+  }
+  body.mobile #speed {
+    font-size: 20px;
+  }
+}
 @media (max-height: 300px) and (min-width: 400px) {
   /* Share the bottom edge when stacking would cover the speedometer. */
   body.mobile [data-travel] ~ #hud :is(#stick, #actions) {
@@ -1174,14 +1209,27 @@ body.mobile .flying #boost {
 body.mobile .flying #flight svg {
   display: none;
 }
+/* The pressed control is under a thumb. Echo the input beside the speed. */
+body.mobile .flying :is(#rise, #sink).held,
+body.mobile #vehicle:has(~ .flying :is(#rise, #sink).held)::before {
+  background: #83eddb;
+  color: #103544;
+  text-shadow: none;
+}
+body.mobile #vehicle::before {
+  align-self: center;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+body.mobile #vehicle:has(~ .flying #rise.held):not(:has(~ .flying #sink.held))::before {
+  content: "升";
+}
+body.mobile #vehicle:has(~ .flying #sink.held):not(:has(~ .flying #rise.held))::before {
+  content: "降";
+}
 @media (max-width: 355px) {
   body.mobile #flight svg {
     display: none;
-  }
-}
-@media (max-height: 440px) {
-  body.mobile #actions.flying {
-    bottom: max(12px, var(--bottom));
   }
 }
 #experience {

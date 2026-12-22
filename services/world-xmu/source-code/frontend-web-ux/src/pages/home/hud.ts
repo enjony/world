@@ -225,6 +225,13 @@ export class Input {
         this.release("boost");
         this.release("gas");
       }
+      // Descending onto water can deploy the canopy without a button
+      // press. Retire powered controls while keeping the steering thumb.
+      if (!flying || falling) {
+        this.release("rise");
+        this.release("sink");
+      }
+      if (falling) this.release("boost");
       this.world.dataset.travel = mode
         ? "car"
         : falling
@@ -598,7 +605,7 @@ export class Input {
       }),
     );
     el("instructions").textContent = this.mobile
-      ? "左手推住摇杆，右手滑动环顾，点摩托或靠近红车点上车。开车时左手转向，右手可在油门和刹车间滑动。摇杆回中，刹停再下车。点腾云起飞，骑摩托时展开飞翼。空中可切换飞翼、背包和视角。按住上升或下降，松开悬停。点降落后用摇杆调整落点，松手自动降落，落地前可点复飞。近水自动上艇，水面也可腾云。"
+      ? "左手推住摇杆，右手滑动环顾，点摩托或靠近红车点上车。开车时左手转向，右手可在油门和刹车间滑动。摇杆回中，刹停再下车。点腾云起飞，骑摩托时展开飞翼。空中可切换飞翼、背包和视角。右手在上升和下降之间滑动，松开双手悬停。点降落后用摇杆调整落点，松手自动降落，落地前可点复飞。近水自动上艇，水面也可腾云。"
       : (this.canLock
           ? "单击画面锁定鼠标，移动鼠标环顾。按 Esc 释放，再按一次暂停。"
           : "Esc 暂停。") +
@@ -709,11 +716,6 @@ export class Input {
     el("enter").onclick = this.interact;
     const flight = () => {
       const notice = this.g.toggleFlight();
-      // Keep the stick's pointer capture and held direction keys across
-      // liftoff, deployment and go-around. Only powered controls retire.
-      if (this.g.falling) {
-        for (const id of ["boost", "rise", "sink"]) this.release(id);
-      }
       this.notify(this.mobile && this.g.falling ? notice + " · 摇杆调整落点" : notice);
       this.mapTime = -1;
       this.refresh(performance.now() / 1000);
@@ -815,25 +817,27 @@ export class Input {
     const heldBy = (pointer: number) => {
       for (const [id, owner] of this.holds) if (owner === pointer) return id;
     };
-    for (const id of ["boost", "gas", "rise", "sink"]) {
+    const pairs = { boost: "gas", gas: "boost", rise: "sink", sink: "rise" };
+    for (const [id, opposite] of Object.entries(pairs)) {
       const btn = el(id);
       btn.onpointerdown = (e) => {
         if (this.holds.has(id)) return;
         btn.setPointerCapture(e.pointerId);
         hold(id, e.pointerId);
       };
-      // Keep capture on the original button. Crossing the gap alone must
-      // not swap pedals, and a retired sprint cannot start driving.
-      if (id === "boost" || id === "gas")
-        btn.onpointermove = (e) => {
-          if (!this.g.driving || e.pointerType !== "touch") return;
-          const active = heldBy(e.pointerId);
-          if (!active) return;
-          const next = active === "gas" ? "boost" : "gas";
-          if (document.elementFromPoint(e.clientX, e.clientY) !== el(next)) return;
-          this.release(active);
-          if (!this.holds.has(next)) hold(next, e.pointerId);
-        };
+      // Capture stays on the original button for the entire gesture.
+      // Switch only on entering its partner, never in the gap between them.
+      const vertical = id === "rise" || id === "sink";
+      btn.onpointermove = (e) => {
+        if (e.pointerType !== "touch") return;
+        if (vertical ? !this.g.flying || this.g.falling : !this.g.driving) return;
+        const active = heldBy(e.pointerId);
+        if (!active) return;
+        const next = active === id ? opposite : id;
+        if (document.elementFromPoint(e.clientX, e.clientY) !== el(next)) return;
+        this.release(active);
+        if (!this.holds.has(next)) hold(next, e.pointerId);
+      };
       btn.onpointerup =
         btn.onpointercancel =
         btn.onlostpointercapture =

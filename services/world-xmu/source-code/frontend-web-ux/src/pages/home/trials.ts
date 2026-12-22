@@ -18,7 +18,7 @@ const actionKeys: Record<CourseId, [string, string]> = {
   tunnel: ["W 前进 · Shift 氮气 · A / D 横移", "左摇杆向前 · 按住氮气"],
   flight: [
     "W 前进 · A / D 横移 · 空格上升 · Q 下降 · Shift 加速",
-    "左摇杆飞行 · 右侧上升或下降 · 松手悬停",
+    "左手转向，右手滑动切换上升和下降，松手悬停",
   ],
 };
 function controls(course: Course, mobile: boolean) {
