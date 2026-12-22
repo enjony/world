@@ -176,6 +176,73 @@ test("a photography break and an outing preserve the selected route", async ({ p
 
 test.describe("phone", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  test("walking notices leave the map credit and controls clear", async ({ page }) => {
+    test.setTimeout(60000);
+    await page.locator("#pause").tap();
+    await page.locator("#birdOpen").tap();
+    await page.locator("#birdSearch").fill("陈嘉庚雕像");
+    await page.locator("#birdList button").first().tap();
+    await page.locator("#birdPoint").tap();
+    const notice = page.locator("#notice");
+    await expect(notice).toHaveText("指向 · 陈嘉庚雕像");
+    const pointing = await notice.innerText();
+    await ready(page);
+    await route(page).tap();
+    await expect(notice).toContainText("向前推摇杆");
+    const following = await notice.innerText();
+    for (const [width, height] of [
+      [320, 330],
+      [320, 480],
+      [320, 568],
+      [390, 844],
+      [390, 360],
+      [420, 280],
+      [480, 255],
+      [568, 265],
+      [667, 312],
+      [844, 390],
+      [1024, 768],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      // Both announcements expire after 2.4 s. Replay their text during resize.
+      const collisions = await notice.evaluate(
+        (node, messages) => {
+          const errors: string[] = [];
+          for (const message of messages) {
+            node.removeAttribute("hidden");
+            node.textContent = message;
+            const a = node.getBoundingClientRect();
+            if (
+              !a.height ||
+              a.left < 0 ||
+              a.right > innerWidth ||
+              a.top < 0 ||
+              a.bottom > innerHeight
+            )
+              errors.push(message + " outside screen");
+            for (const id of [
+              "#attribution",
+              "#mapButton",
+              "#place",
+              ".tools",
+              "#stick",
+              "#actions",
+              "#target",
+            ]) {
+              const b = document.querySelector(id)!.getBoundingClientRect();
+              if (
+                Math.max(a.left - b.right, b.left - a.right, a.top - b.bottom, b.top - a.bottom) < 4
+              )
+                errors.push(message + " near " + id);
+            }
+          }
+          return errors;
+        },
+        [pointing, following],
+      );
+      expect.soft(collisions, width + "×" + height).toEqual([]);
+    }
+  });
   test("the follow control stays clear of the joystick and travel buttons", async ({ page }) => {
     test.setTimeout(60000);
     await page.locator("#pause").tap();

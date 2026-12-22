@@ -890,6 +890,35 @@ body:has(#viewfinder:not([hidden])) #world {
     top: calc(var(--top) + 71px);
   }
 }
+/* Keep walking directions below the map credit and away from the route button. */
+body.mobile [data-travel="walk"] ~ #hud #notice {
+  top: calc(var(--top) + clamp(80px, 15vmin, 150px) + 26px);
+  bottom: auto;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - var(--left) - var(--right));
+  white-space: normal;
+  text-wrap: balance;
+}
+@media (max-height: 500px) {
+  body.mobile [data-travel="walk"] ~ #hud #notice {
+    top: calc(var(--top) + 94px);
+    padding: 5px 8px;
+    font-size: 12px;
+    line-height: 15px;
+  }
+}
+@media (max-height: 500px) and (min-width: 400px) {
+  /* The 105px stick and 151px travel pad leave a narrow lane in landscape. */
+  body.mobile [data-travel="walk"] ~ #hud #notice {
+    top: calc(var(--top) + 76px);
+    left: calc(var(--left) + 113px);
+    right: calc(var(--right) + 159px);
+    max-width: calc(100vw - var(--left) - var(--right) - 272px);
+    margin-inline: auto;
+    transform: none;
+  }
+}
 #quality {
   font-size: 11px;
   color: #c9dfde;
