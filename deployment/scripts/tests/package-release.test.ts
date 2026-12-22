@@ -39,7 +39,16 @@ function fixture() {
     writeFileSync(path, bytes);
   };
   put(service + "package.json", '{"name":"world-xmu","private":true}');
-  for (const key of ["app", "index", "store", "save", "version", "landmarks"])
+  for (const key of [
+    "app",
+    "index",
+    "store",
+    "save",
+    "version",
+    "landmarks",
+    "issue-types",
+    "issues",
+  ])
     put(runtime + key + ".ts", "export {}");
   put("deployment/scripts/activate-release.sh", "#!/bin/bash\n");
   put("deployment/scripts/reload-certificate.sh", "#!/bin/bash\n");
@@ -51,6 +60,10 @@ function fixture() {
     '<link rel="canonical" href="https://world-xmu.leikunx.com/"/>' + script,
   );
   put(client + "campus.html", script);
+  put(
+    client + "issues.html",
+    '<link rel="canonical" href="https://world-issues.leikunx.com/"/>' + script,
+  );
   const js = client + "assets/game-01234567.js";
   put(js, "export {}");
   put(js + ".br", brotliCompressSync("export {}"));
@@ -97,11 +110,14 @@ test("release output is deterministic, checksummed and contains only the static 
   const files = await new Bun.Archive(bytes).files();
   const sums = await files.get("SHA256SUMS")!.text();
   files.delete("SHA256SUMS");
-  expect(files.size).toBe(32);
+  expect(files.size).toBe(35);
+  for (const module of ["issues", "issue-types"])
+    expect(files.has("release/source-code/backend-service/" + module + ".ts")).toBe(true);
   for (const encoding of ["", ".br", ".gz"])
     expect(files.has("release/dist/client/" + transit + encoding)).toBe(true);
   expect(files.has("release/dist/client/assets/hero-v1.bin.br")).toBe(true);
-  expect([...files.keys()].filter((path) => path.endsWith(".ts"))).toHaveLength(6);
+  expect([...files.keys()].filter((path) => path.endsWith(".ts"))).toHaveLength(8);
+  expect(files.has("release/dist/client/issues.html")).toBe(true);
   expect(files.has("release/source-code/backend-service/pages.ts")).toBe(false);
   expect(await files.get("release/version.json")!.json()).toEqual({
     version: commit.slice(0, 12),

@@ -1,5 +1,5 @@
 [Unit]
-Description=World XMU health, version and save API
+Description=World XMU health, version, save and feedback API
 After=network.target
 
 [Service]

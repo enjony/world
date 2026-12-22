@@ -37,6 +37,7 @@ await build({
       input: {
         main: resolve(web, "index.html"),
         campus: resolve(web, "campus.html"),
+        issues: resolve(web, "issues.html"),
         missing: resolve(web, "404.html"),
       },
     },

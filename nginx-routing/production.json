@@ -1,7 +1,15 @@
 {
   "root": "/srv/world",
   "bun": "/usr/local/bin/bun",
-  "frontends": [],
+  "frontends": [
+    {
+      "hostname": "world-issues.leikunx.com",
+      "service": "world-xmu",
+      "entry": "issues.html",
+      "api": "/api/issues",
+      "mode": "read-only"
+    }
+  ],
   "services": {
     "world-xmu": {
       "mode": "api",

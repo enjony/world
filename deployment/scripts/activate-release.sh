@@ -13,6 +13,7 @@ etc=/etc
 lock=/run/lock/world-xmu-deploy
 name=world-xmu
 host=world-xmu.leikunx.com
+board=world-issues.leikunx.com
 verification=a535fc15ff8fc233661c047ea66cac62.txt
 proof=/var/www/world-xmu/$verification
 current=$root/services/$name
@@ -52,6 +53,11 @@ done
 [[ $(wc -c < "$proof") -eq 40 ]]
 openssl x509 -in "$cert" -noout -checkend 3600
 openssl x509 -in "$cert" -noout -checkhost "$host" | grep -F 'does match certificate'
+if [[ -f "$target/dist/client/issues.html" ]]; then
+  boardcert=$etc/letsencrypt/live/$board/fullchain.pem
+  openssl x509 -in "$boardcert" -noout -checkend 3600
+  openssl x509 -in "$boardcert" -noout -checkhost "$board" | grep -F 'does match certificate'
+fi
 # Allow a manual rollback when the new API is down.
 if (( $# == 3 )); then systemctl is-active --quiet "$name"; fi
 systemctl is-active --quiet nginx
@@ -65,6 +71,7 @@ point_to() {
 fetch() {
   local status
   status=$(curl -q --noproxy '*' --resolve "$host:443:127.0.0.1" --resolve "$host:80:127.0.0.1" \
+    --resolve "$board:443:127.0.0.1" --resolve "$board:80:127.0.0.1" \
     -sS --connect-timeout 2 --max-time 4 --max-filesize 1048576 -H 'Accept-Encoding: identity' \
     -o "$2" -w '%{http_code}%{redirect_url}' "$1") || return 1
   [[ $status == "${3:-200}" ]] || { echo "Unexpected response $status from $1" >&2; return 1; }
@@ -103,6 +110,20 @@ check_site() {
   check_api "https://$host" "$1" || return 1
   fetch "https://$host/" "$work/home" && cmp "$work/home" "$web/index.html" || return 1
   fetch "https://$host/$campus" "$work/campus" && cmp "$work/campus" "$web/campus.html" || return 1
+  # Pre-board releases remain valid rollback destinations.
+  if [[ -f "$web/issues.html" ]]; then
+    fetch "https://$board/" "$work/board" && cmp "$work/board" "$web/issues.html" || return 1
+    fetch "https://$board/api/issues?limit=1" "$work/issues" || return 1
+    fetch "https://$host/api/issues?limit=1" "$work/reports" || return 1
+    python3 -I -B - "$work/issues" "$work/reports" <<'PY' || return 1
+import json, sys
+from pathlib import Path
+for path in sys.argv[1:]:
+    data = json.loads(Path(path).read_bytes())
+    if set(data["counts"]) != {"open", "progress", "resolved"} or not isinstance(data["items"], list):
+        sys.exit("Unexpected feedback response")
+PY
+  fi
   for protocol in http https; do
     fetch "$protocol://$host/$verification" "$work/proof" && cmp "$work/proof" "$proof" || return 1
   done

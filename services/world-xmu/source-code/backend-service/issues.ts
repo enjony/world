@@ -1,0 +1,189 @@
+import { Database } from "bun:sqlite";
+import { mkdirSync } from "node:fs";
+import { resolve } from "node:path";
+import {
+  categories,
+  statuses,
+  reportError,
+  type Report,
+  type Issue,
+  type IssuePage,
+} from "./issue-types";
+
+// Keep player saves independent. A retry identifier belongs to one report.
+// It is never returned, reused as a player ID or stored in the browser.
+export function openIssues(directory: string) {
+  mkdirSync(directory, { recursive: true });
+  const db = new Database(resolve(directory, "issues.sqlite"), { create: true, strict: true });
+  db.run("PRAGMA journal_mode=WAL");
+  db.run("PRAGMA busy_timeout=3000");
+  db.run(`CREATE TABLE IF NOT EXISTS issues (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    receipt TEXT NOT NULL UNIQUE,
+    category TEXT NOT NULL,
+    message TEXT NOT NULL,
+    scene TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','progress','resolved')),
+    created_at INTEGER NOT NULL DEFAULT(unixepoch()),
+    updated_at INTEGER NOT NULL DEFAULT(unixepoch()),
+    hidden INTEGER NOT NULL DEFAULT 0 CHECK(hidden IN (0,1))
+  ) STRICT`);
+  db.run("CREATE INDEX IF NOT EXISTS visible_issues ON issues(hidden, status, category, id DESC)");
+  const projection =
+    "id, category, message, scene, status, created_at AS createdAt, updated_at AS updatedAt";
+  const read = db.query<Issue, [number]>(
+    `SELECT ${projection} FROM issues WHERE hidden=0 AND id=?`,
+  );
+  const prior = db.query<Issue, [string]>(
+    `SELECT ${projection} FROM issues WHERE hidden=0 AND receipt=?`,
+  );
+  const put = db.query(
+    `INSERT INTO issues (receipt,category,message,scene) VALUES (?,?,?,?) ON CONFLICT(receipt) DO NOTHING`,
+  );
+  const filter =
+    "hidden=0 AND (?1='' OR category=?1) AND (?2='' OR instr(lower(message),lower(?2)) OR instr(lower(scene),lower(?2)) OR CAST(id AS TEXT)=?2)";
+  const totals = db.query<{ status: Issue["status"]; n: number }, [string, string]>(
+    `SELECT status, count(*) AS n FROM issues WHERE ${filter} GROUP BY status`,
+  );
+  const page = db.query<Issue, [string, string, string, number, number]>(
+    `SELECT ${projection} FROM issues WHERE ${filter} AND (?3='' OR status=?3) AND id < ?4 ORDER BY id DESC LIMIT ?5`,
+  );
+
+  return {
+    get: (id: number) => read.get(id),
+    create(receipt: string, report: Report) {
+      const { category, message, scene } = report;
+      const created = put.run(receipt, category, message, scene).changes === 1;
+      const issue = prior.get(receipt);
+      if (
+        !issue ||
+        issue.category !== category ||
+        issue.message !== message ||
+        issue.scene !== scene
+      )
+        return null;
+      return { issue, created };
+    },
+    list(category: string, q: string, status: string, cursor: number, limit: number): IssuePage {
+      const counts = { open: 0, progress: 0, resolved: 0 };
+      // A #number is a permalink-style lookup. Bare digits still match text.
+      if (/^#\d+$/.test(q)) {
+        const row = read.get(positive(q.slice(1)));
+        if (!row || (category && row.category !== category))
+          return { items: [], counts, nextCursor: null };
+        counts[row.status] = 1;
+        const show = row.id < cursor && (!status || row.status === status);
+        return { items: show ? [row] : [], counts, nextCursor: null };
+      }
+      for (const row of totals.all(category, q)) counts[row.status] = row.n;
+      const items = page.all(category, q, status, cursor, limit + 1);
+      const more = items.length > limit;
+      if (more) items.pop();
+      return { items, counts, nextCursor: more ? items.at(-1)!.id : null };
+    },
+    close: () => db.close(),
+  };
+}
+
+export type IssueStore = ReturnType<typeof openIssues>;
+
+function positive(s: string | null, fallback = 0) {
+  if (s === null) return fallback;
+  const i = Number(s);
+  return /^[1-9]\d*$/.test(s) && Number.isSafeInteger(i) ? i : 0;
+}
+
+const receipt = /^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/i;
+function canSubmit(request: Request) {
+  const from = request.headers.get("origin");
+  const site = request.headers.get("sec-fetch-site");
+  if (site && site !== "same-origin" && site !== "none") return false;
+  // Vite preview uses production mode on a loopback origin. Require its
+  // exact host and port. Production Nginx always forwards the public Host.
+  const target = new URL(request.url);
+  return (
+    !from ||
+    from === "https://world-xmu.leikunx.com" ||
+    (from === target.origin && ["127.0.0.1", "localhost", "[::1]"].includes(target.hostname))
+  );
+}
+
+export async function issueApi(request: Request, store: IssueStore) {
+  const { pathname, searchParams: p } = new URL(request.url);
+  const headers = new Headers({
+    "cache-control": "no-store",
+    "content-type": "application/json; charset=utf-8",
+    "x-content-type-options": "nosniff",
+  });
+  const reply = (data: unknown, status = 200) =>
+    new Response(request.method === "HEAD" ? null : JSON.stringify(data), { status, headers });
+  const fail = (error: string, status = 400) => reply({ error }, status);
+  const missing = () => fail("没有找到这条反馈", 404);
+  const collection = pathname === "/api/issues";
+  const id = positive(pathname.match(/^\/api\/issues\/(\d+)$/)?.[1] ?? null);
+  if (!collection && !id) return missing();
+  if (request.method === "GET" || request.method === "HEAD") {
+    if (id) {
+      const issue = store.get(id);
+      return issue ? reply({ issue }) : missing();
+    }
+    const category = p.get("category") ?? "",
+      status = p.get("status") ?? "",
+      q = (p.get("q") ?? "").trim();
+    const limit = positive(p.get("limit"), 20),
+      cursor = positive(p.get("cursor"), Number.MAX_SAFE_INTEGER);
+    if (
+      (category && !Object.hasOwn(categories, category)) ||
+      (status && !Object.hasOwn(statuses, status)) ||
+      !limit ||
+      limit > 50 ||
+      !cursor ||
+      q.length > 80 ||
+      [...p.keys()].some(
+        (k) =>
+          !["category", "status", "q", "limit", "cursor"].includes(k) || p.getAll(k).length !== 1,
+      )
+    )
+      return fail("筛选条件不正确");
+    return reply(store.list(category, q, status, cursor, limit));
+  }
+  if (!collection || request.method !== "POST") {
+    headers.set("Allow", collection ? "GET, HEAD, POST" : "GET, HEAD");
+    return fail("不支持此请求方式", 405);
+  }
+  if (!canSubmit(request)) return fail("请在厦大漫游中提交反馈", 403);
+  if (
+    request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() !== "application/json"
+  )
+    return fail("需要 JSON 格式", 415);
+  if (p.size) return fail("提交地址不正确");
+  const raw = await request.text();
+  if (Buffer.byteLength(raw) > 8192) return fail("反馈内容过长", 413);
+  let body;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return fail("反馈格式不正确");
+  }
+  if (
+    !body ||
+    typeof body.receipt !== "string" ||
+    !receipt.test(body.receipt) ||
+    typeof body.category !== "string" ||
+    typeof body.message !== "string" ||
+    typeof body.scene !== "string" ||
+    Object.keys(body).length !== 4
+  )
+    return fail("请检查反馈内容");
+  const report: Report = {
+    category: body.category,
+    message: body.message.trim().replace(/\r\n?/g, "\n"),
+    scene: body.scene.trim(),
+  };
+  const error = reportError(report);
+  if (error) return fail(error);
+  const saved = store.create(body.receipt, report);
+  if (!saved) return fail("这次提交已处理，请重新打开反馈窗口", 409);
+  headers.set("Location", "/api/issues/" + saved.issue.id);
+  return reply({ issue: saved.issue }, saved.created ? 201 : 200);
+}

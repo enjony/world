@@ -35,7 +35,10 @@ try {
       host: "127.0.0.1",
       port: Number(process.env.VITE_PORT ?? process.env.WORLD_XMU_VITE_PORT ?? 5298),
       strictPort: true,
-      proxy: { "/api": "http://127.0.0.1:" + (process.env.PORT ?? 3022) },
+      // Preserve the browser's same-origin Host for feedback, as in dev and Nginx.
+      proxy: {
+        "/api": { target: "http://127.0.0.1:" + (process.env.PORT ?? 3022), changeOrigin: false },
+      },
     },
   });
   server.printUrls();

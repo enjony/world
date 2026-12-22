@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { readdirSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { buildPlan, root } from "../inventory";
+import { frontends } from "../../../nginx-routing/production.json";
 
 test("all services are registered once and selected only by exact name", () => {
   const folders = readdirSync(join(root, "services"), { withFileTypes: true })
@@ -51,7 +52,7 @@ test("production keeps static and anonymous telemetry traffic outside the Bun AP
   expect(config).toContain("root " + service!.staticRoot + ";");
   expect(config).toContain("location = / { try_files /index.html =404; }");
   expect(config).toContain("location = /campus { try_files /campus.html =404; }");
-  expect(config.match(/proxy_pass http:\/\/127\.0\.0\.1:/g)).toHaveLength(1);
+  expect(config.match(/proxy_pass http:\/\/127\.0\.0\.1:/g)).toHaveLength(3);
   expect(config).toMatch(/location \^~ \/api\/ \{\s+proxy_pass http:\/\/127\.0\.0\.1:3022;/);
   expect(config).toContain('"POST:https://world-xmu.leikunx.com" 1;');
   expect(config).toContain("proxy_pass https://analytics.leikunx.com;");
@@ -59,6 +60,37 @@ test("production keeps static and anonymous telemetry traffic outside the Bun AP
   expect(config).toContain("proxy_ssl_verify on;");
   expect(config).toContain("client_max_body_size 2k;");
   expect(config.match(/location = \/a535fc15ff8fc233661c047ea66cac62\.txt/g)).toHaveLength(2);
+});
+
+test("one static issue board exposes the public list and details, without game save or write routes", async () => {
+  const [site] = frontends;
+  expect(site).toEqual({
+    hostname: "world-issues.leikunx.com",
+    service: "world-xmu",
+    entry: "issues.html",
+    mode: "read-only",
+    api: "/api/issues",
+  });
+  const [service] = buildPlan(site!.service);
+  const source = await Bun.file(
+    join(root, "nginx-routing/nginx/sites-available", service!.hostname),
+  ).text();
+  const board = source.split("server_name " + site!.hostname + ";")[2]!;
+  expect(board).toContain("root " + service!.staticRoot + ";");
+  expect(board).toContain("location = / { try_files /issues.html =404; }");
+  expect(board).toContain("location ~ ^/api/issues(/[1-9][0-9]*)?$");
+  expect(board).toContain("if ($request_method !~ ^(GET|HEAD)$) { return 405; }");
+  expect(board).not.toContain("/api/save");
+  expect(board).not.toContain("location ^~ /api/");
+  expect(board).not.toContain("_telemetry");
+  const write = source.split("location ^~ /api/issues {")[1]!.split("}")[0]!;
+  expect(write).toContain("limit_req zone=xmu_issue_create burst=3 nodelay;");
+  for (const scope of [write, board]) {
+    expect(scope).toContain('proxy_set_header Cookie "";');
+    expect(scope).toContain('proxy_set_header Authorization "";');
+    expect(scope).toContain("access_log off;");
+  }
+  expect(source).toContain('"POST:/api/issues" $binary_remote_addr;');
 });
 
 test("only the content-hashed transit GLB can outlive a release in the model cache", async () => {

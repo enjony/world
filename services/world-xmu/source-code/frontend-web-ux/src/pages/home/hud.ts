@@ -451,6 +451,23 @@ class Input {
       this.menu.close();
       this.notify("已返回校门 · 保留打卡记录");
     };
+    const feedback = el("feedback") as HTMLDialogElement;
+    let ready: Promise<() => void> | undefined;
+    el("reportIssue").onclick = async () => {
+      if (document.querySelector("dialog[open]")) return;
+      this.releaseMouse();
+      this.clearInput();
+      feedback.showModal();
+      try {
+        ready ??= import("./feedback").then((m) => m.bindFeedback(feedback));
+        const show = await ready;
+        if (feedback.open) show();
+      } catch {
+        ready = undefined;
+        feedback.close();
+        this.notify("暂时无法打开反馈，请检查网络后重试");
+      }
+    };
     el("center").onclick = () => this.g.recenter();
     el("enter").onclick = this.interact;
     const flight = () => {
@@ -494,6 +511,7 @@ class Input {
       if (!el("viewfinder").hidden || e.ctrlKey || e.metaKey || e.altKey) return;
       if (document.querySelector("dialog[open]")) {
         if (
+          this.menu.open &&
           e.code === "KeyM" &&
           !e.repeat &&
           !document.querySelector("#slopeMap[open], #busMap[open]")
@@ -626,6 +644,7 @@ class Input {
     el("hud").hidden = false;
     el("status").hidden = true;
     this.refresh(0);
+    if (new URLSearchParams(location.search).get("feedback") === "1") el("reportIssue").click();
     return (dt: number, time: number) => {
       if (document.querySelector("dialog[open]") || document.hidden) return false;
       const x = pressed("KeyD", "ArrowRight") - pressed("KeyA", "ArrowLeft") || this.h;

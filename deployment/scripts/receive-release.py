@@ -33,8 +33,8 @@ REQUIRED = {
     "release/package.json", "release/version.json",
     *("deploy/" + key for key in [*CONFIG, SCRIPT]),
     *("release/source-code/backend-service/" + name + ".ts"
-      for name in ("app", "index", "landmarks", "save", "store", "version")),
-    *(CLIENT + key for key in ("index.html", "404.html", "campus.html", "robots.txt",
+      for name in ("app", "index", "landmarks", "save", "store", "version", "issue-types", "issues")),
+    *(CLIENT + key for key in ("index.html", "404.html", "campus.html", "issues.html", "robots.txt",
                                "sitemap.xml", "assets/campus-site.glb", "assets/watersports.glb")),
 }
 STATIC = re.compile(
@@ -103,11 +103,14 @@ def validate(stage, names, revision, epoch):
     }, "Unexpected version metadata")
     require(json.loads((release / "package.json").read_bytes())["name"] == "world-xmu",
             "Wrong service")
-    for page in ("index.html", "campus.html"):
+    for page in ("index.html", "campus.html", "issues.html"):
         text = (stage / CLIENT / page).read_text(encoding="utf-8")
         require(re.search(r'<script\s[^>]*src="/assets/[^"]+\.js"', text), "Missing client script")
         for ref in re.findall(r'(?:src|href)="/(assets/[^"?#]+)', text):
             require(CLIENT + ref in names, "Missing asset: " + ref)
+        if page == "issues.html":
+            require('<link rel="canonical" href="https://world-issues.leikunx.com/"' in text,
+                    "Wrong issues board origin")
         if page == "index.html":
             require(f'<link rel="canonical" href="https://{HOST}/"' in text
                     and not re.search(r'page-state|id="(?:world|hud|save)"|<!--app-', text),

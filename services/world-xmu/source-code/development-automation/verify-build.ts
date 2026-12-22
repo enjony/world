@@ -13,6 +13,14 @@ const read = (name: string) => Bun.file(resolve(client, name)).text();
 const { origin } = new URL(process.env.WORLD_XMU_ORIGIN || siteOrigin);
 const html = await read("index.html");
 const missing = await read("404.html");
+const board = await read("issues.html");
+assert(board.includes('<link rel="canonical" href="https://world-issues.leikunx.com/"'));
+assert(board.includes("<title>玩家反馈 · 厦大漫游</title>"));
+assert.doesNotMatch(board, /\/src\/|\.(glb|bin)\b|\/api\/save|_telemetry/);
+assert.equal([...board.matchAll(/<script\b[^>]*src="\/assets\/[^"]+\.js"/g)].length, 1);
+for (const match of board.matchAll(/(?:src|href)="\/(assets\/[^"]+)"/g)) {
+  assert(await Bun.file(resolve(client, match[1]!)).exists(), "Missing " + match[1]);
+}
 
 for (const page of [html, missing]) {
   assert(page.includes('<html lang="zh-CN">'));

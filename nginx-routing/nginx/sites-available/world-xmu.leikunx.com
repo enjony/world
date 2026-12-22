@@ -29,6 +29,19 @@ map $uri $xmu_cache {
     "~^/assets/transit-[A-Za-z0-9_-]{8}\.glb(\.(br|gz))?$" "public, max-age=31536000, immutable";
 }
 
+# Empty limit keys skip all unrelated routes, including health and saves.
+# Client addresses are used transiently by Nginx, never written to reports.
+map "$request_method:$uri" $xmu_issue_writer {
+    default "";
+    "POST:/api/issues" $binary_remote_addr;
+}
+map "$request_method:$uri" $xmu_issue_reader {
+    default "";
+    ~^(GET|HEAD):/api/issues(/[1-9][0-9]*)?$ $binary_remote_addr;
+}
+limit_req_zone $xmu_issue_writer zone=xmu_issue_create:1m rate=6r/m;
+limit_req_zone $xmu_issue_reader zone=xmu_issue_read:1m rate=8r/s;
+
 # Relay just the three anonymous Analytics endpoints. Keep the game API,
 # visitor cookies and URL parameters out of the cross-site request.
 map "$request_method:$uri" $xmu_metrics_method {
@@ -80,6 +93,20 @@ server {
     error_page 404 /404.html;
 
     location = /a535fc15ff8fc233661c047ea66cac62.txt { root /var/www/world-xmu; }
+    location ^~ /api/issues {
+        proxy_pass http://127.0.0.1:3022;
+        limit_req zone=xmu_issue_create burst=3 nodelay;
+        limit_req zone=xmu_issue_read burst=24 nodelay;
+        limit_req_status 429;
+        access_log off;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header Connection "";
+        proxy_set_header Cookie "";
+        proxy_set_header Authorization "";
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_intercept_errors off;
+    }
     location ^~ /api/ {
         proxy_pass http://127.0.0.1:3022;
         proxy_http_version 1.1;
@@ -145,6 +172,72 @@ server {
     }
     location ~ ^/assets/(materials/)?[\w.-]+\.(webp|json|ttf|txt)$ {
         try_files $uri =404;
+    }
+    location / { return 404; }
+}
+
+# Same static release and API process. The board is read-only and cannot
+# reach the game save API. Keep search strings out of access logs.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name world-issues.leikunx.com;
+    location ^~ /.well-known/acme-challenge/ { root /var/www/acme; }
+    location / { return 308 https://world-issues.leikunx.com$request_uri; }
+}
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name world-issues.leikunx.com;
+    if ($host != world-issues.leikunx.com) { return 404; }
+    ssl_certificate /etc/letsencrypt/live/world-issues.leikunx.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/world-issues.leikunx.com/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_cache shared:WorldTLS:10m;
+    ssl_session_timeout 1d;
+
+    root /srv/world/services/world-xmu/dist/client;
+    client_max_body_size 8k;
+    gzip off;
+    sendfile on;
+    etag on;
+    add_header Content-Security-Policy "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" always;
+    add_header Referrer-Policy no-referrer always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header X-Robots-Tag "noindex, nofollow" always;
+    add_header Cache-Control $xmu_cache;
+    add_header Vary $xmu_vary;
+    add_header Content-Encoding $xmu_encoding;
+
+    location = / { try_files /issues.html =404; }
+    location = /issues.html { return 308 /$is_args$args; }
+    location ~ ^/api/issues(/[1-9][0-9]*)?$ {
+        if ($request_method !~ ^(GET|HEAD)$) { return 405; }
+        limit_req zone=xmu_issue_read burst=24 nodelay;
+        limit_req_status 429;
+        access_log off;
+        proxy_pass http://127.0.0.1:3022;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header Connection "";
+        proxy_set_header Cookie "";
+        proxy_set_header Authorization "";
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_intercept_errors off;
+    }
+    location ~ ^/(favicon\.ico|favicon-192\.png|apple-touch-icon\.png)$ {
+        try_files $uri =404;
+    }
+    location ~ ^/assets/[\w-]+\.js$ {
+        types { }
+        default_type application/javascript;
+        try_files $uri$xmu_suffix $uri =404;
+    }
+    location ~ ^/assets/[\w-]+\.css$ {
+        types { }
+        default_type text/css;
+        try_files $uri$xmu_suffix $uri =404;
     }
     location / { return 404; }
 }

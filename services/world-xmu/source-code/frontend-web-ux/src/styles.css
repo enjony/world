@@ -56,7 +56,6 @@ body {
   background: linear-gradient(#0e345340, transparent 23%, transparent 70%, #06142247);
 }
 button,
-:where(.tools) a,
 #stick {
   pointer-events: auto;
   cursor: pointer;
@@ -68,7 +67,6 @@ button,
   touch-action: none;
 }
 button:active,
-.tools a:active,
 .held {
   transform: scale(0.94);
   filter: brightness(1.24);

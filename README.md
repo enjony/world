@@ -1,6 +1,6 @@
 # World
 
-[Play World XMU](https://world-xmu.leikunx.com/) · [Explore the campus model](https://world-xmu.leikunx.com/campus?mode=sandbox)
+[Play World XMU](https://world-xmu.leikunx.com/) · [Send feedback in the game](https://world-xmu.leikunx.com/?feedback=1) · [Read player reports](https://world-issues.leikunx.com/) · [Explore the campus model](https://world-xmu.leikunx.com/campus?mode=sandbox)
 
 World hosts independently built 3D experiences. Its first service, [World XMU](services/world-xmu/README.md), lets you walk, drive, fly and explore Xiamen University's Siming campus and the nearby coast.
 
@@ -41,6 +41,8 @@ Open [the game](http://127.0.0.1:5298/) or [the campus viewer](http://127.0.0.1:
 | `bun run test` | Run deployment, shared library and service unit tests |
 | `bun run services:status` | Query local health. Add `--public` to check the HTTPS site |
 | `bun run --cwd services/world-xmu test:e2e` | Run the project browser tests using Chrome and a temporary database |
+
+The [local feedback board](http://127.0.0.1:5298/issues.html) and game use the same API. See [feedback storage and endpoints](services/world-xmu/not-code/feedback.md).
 
 Both development and preview start their own API process. Production Nginx serves static files and forwards only `/api/` to Bun. All release builds and model compression run on a workstation. [Release instructions](nginx-routing/README.md) cover the separate deployment step.
 

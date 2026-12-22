@@ -1,0 +1,324 @@
+#feedback {
+  width: min(468px, calc(100vw - 24px));
+  max-width: none;
+  margin: auto;
+  max-height: min(
+    92dvh,
+    calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px)
+  );
+  background: linear-gradient(153deg, #123b50, #0b293b 65%);
+  border: 1px solid #badff83b;
+  box-shadow: 0 26px 92px #03162075;
+  border-radius: 24px;
+  padding: clamp(18px, 4.8vw, 28px);
+  color: #f7fcff;
+  touch-action: pan-y;
+  text-align: left;
+  color-scheme: dark;
+  line-height: 1.5;
+}
+#feedback::backdrop {
+  background: #04192985;
+  backdrop-filter: blur(5px);
+}
+#feedback :is(a, button, label, input) {
+  touch-action: manipulation;
+}
+#feedback :is(a, button, input, textarea):focus-visible,
+#issueTypes input:focus-visible + span {
+  outline: 3px solid #60d7e3;
+  outline-offset: 3px;
+}
+.feedbackIntro,
+.feedbackScene,
+.feedbackScene span,
+.feedbackActions,
+.feedbackLabel {
+  display: flex;
+  align-items: center;
+}
+.feedbackIntro {
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.feedbackSymbol,
+#issueClose,
+.feedbackCheck {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.feedbackSymbol {
+  color: #9ff1e0;
+  background: #64dbcb20;
+  width: 39px;
+  height: 39px;
+  border-radius: 13px;
+}
+#feedback h2,
+#feedback h3 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+#issueClose {
+  margin: -6px -6px -6px auto;
+  color: #d5e9f1;
+  width: 42px;
+  height: 42px;
+}
+#issueClose:hover {
+  background: #fff1;
+}
+#feedback fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  margin: 0 0 19px;
+}
+#feedback legend,
+.feedbackLabel {
+  font-weight: 600;
+  font-size: 14px;
+  margin: 0 0 10px;
+  padding: 0;
+}
+#issueTypes {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+#issueTypes label {
+  position: relative;
+  cursor: pointer;
+  flex: 1 1 auto;
+}
+#issueTypes input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+#issueTypes span {
+  display: block;
+  font-size: 13px;
+  white-space: nowrap;
+  text-align: center;
+  padding: 8px 9px;
+  color: #d4e7f2;
+  background: #ffffff0b;
+  border: 1px solid #ffffff29;
+  border-radius: 10px;
+}
+#issueTypes input:checked + span {
+  color: #a3fff1;
+  background: #36bfac29;
+  border-color: #6ad7c5;
+  font-weight: 650;
+}
+#issueCount {
+  margin-left: auto;
+  color: #a6c2cf;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+#issueMessage {
+  display: block;
+  resize: vertical;
+  min-height: 92px;
+  max-height: 32dvh;
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.65;
+  color: inherit;
+  border: 1px solid #527283;
+  border-radius: 12px;
+  background: #041f3073;
+  padding: 12px 14px;
+  user-select: text;
+  -webkit-user-select: text;
+  touch-action: pan-y;
+}
+#issueMessage::placeholder {
+  color: #90afbf;
+  opacity: 1;
+  font-size: 14px;
+}
+.feedbackScene {
+  cursor: pointer;
+  gap: 8px;
+  margin-top: 15px;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+#issueAttach {
+  accent-color: #64e2cc;
+  margin: 0;
+  width: 18px;
+  height: 18px;
+}
+.feedbackScene span {
+  gap: 4px;
+  color: #9ae9e1;
+  margin-left: auto;
+  font-size: 13px;
+}
+.feedbackScene b {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+#feedback .feedbackScene svg {
+  width: 16px;
+  height: 16px;
+}
+#issueAttach:not(:checked) ~ span {
+  color: #94afba;
+  text-decoration: line-through;
+}
+#feedback p {
+  color: #b5cbd6;
+  line-height: 1.6;
+  margin: 14px 0 0;
+  font-size: 13px;
+}
+#feedback #issueError {
+  color: #ffc28f;
+}
+.feedbackActions {
+  margin-top: 22px;
+  padding-top: 19px;
+  gap: 12px;
+  justify-content: space-between;
+  border-top: 1px solid #ffffff1a;
+}
+.feedbackActions a {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  text-decoration: none;
+  font-size: 14px;
+  color: #c8e5ed;
+}
+.feedbackActions a:hover {
+  text-decoration: underline;
+}
+.feedbackActions button {
+  padding: 12px clamp(19px, 5vw, 30px);
+  min-height: 46px;
+  font-weight: 700;
+  color: #163045;
+  background: #ffd25c;
+  border-radius: 14px;
+  white-space: nowrap;
+}
+.feedbackActions button:hover {
+  background: #ffde86;
+}
+#feedback button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+#issueDone {
+  text-align: center;
+}
+.feedbackCheck {
+  margin: 7px auto 16px;
+  background: #95efda;
+  color: #0b3e3f;
+  width: 60px;
+  height: 60px;
+}
+#feedback .feedbackCheck svg {
+  width: 31px;
+  height: 31px;
+  stroke-width: 2.5;
+}
+#issueThanks {
+  outline: none;
+}
+#issueDone .feedbackActions {
+  margin-top: 32px;
+}
+@media (max-width: 449px) {
+  #feedback {
+    border-radius: 19px;
+  }
+  #issueTypes {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+  }
+  #issueTypes label {
+    grid-column: span 2;
+  }
+  #issueTypes label:nth-last-child(-n + 2) {
+    grid-column: span 3;
+  }
+  #issueTypes span {
+    padding: 9px 5px;
+    font-size: 13px;
+  }
+  .feedbackIntro {
+    margin-bottom: 17px;
+  }
+  .feedbackActions {
+    margin-top: 16px;
+    padding-top: 14px;
+  }
+}
+@media (max-height: 630px) and (max-width: 569px) {
+  #feedback {
+    padding: 15px;
+  }
+  #feedback fieldset,
+  .feedbackIntro {
+    margin-bottom: 11px;
+  }
+  .feedbackActions,
+  .feedbackScene,
+  #feedback p {
+    margin-top: 11px;
+  }
+  .feedbackActions {
+    padding-top: 11px;
+  }
+  #issueMessage {
+    height: 98px;
+    padding: 9px 11px;
+  }
+}
+@media (max-height: 570px) and (min-width: 570px) {
+  #feedback {
+    width: min(610px, 94vw);
+    padding: 13px 22px;
+  }
+  .feedbackIntro {
+    margin-bottom: 8px;
+  }
+  #feedback fieldset {
+    margin-bottom: 9px;
+  }
+  #feedback legend {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  #feedback .feedbackLabel {
+    margin-bottom: 5px;
+  }
+  #issueMessage {
+    height: 76px;
+    min-height: 70px;
+    padding: 7px 12px;
+  }
+  #feedback p,
+  .feedbackScene,
+  .feedbackActions {
+    margin-top: 8px;
+  }
+  .feedbackActions {
+    padding-top: 8px;
+  }
+}

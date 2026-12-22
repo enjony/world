@@ -39,6 +39,8 @@ def payload(script=b"#!/bin/bash\nexit 1\n"):
         buildTime="2027-01-15T08:00:00Z", timestampSource="git-commit")).encode()
     for page in ("index.html", "campus.html"):
         files[rx.CLIENT + page] = (SITE + '<script src="/' + ENTRY + '"></script>').encode()
+    files[rx.CLIENT + "issues.html"] = (
+        SITE.replace("world-xmu", "world-issues") + '<script src="/' + ENTRY + '"></script>').encode()
     files[rx.CLIENT + ENTRY] = b"export {}"
     files[rx.CLIENT + "assets/hero-v1.bin"] = b"character"
     for name in list(files):
@@ -213,6 +215,10 @@ elif command.name == "curl":
         body = b'{"service":"world-xmu","status":"ok"}'
     elif url.endswith("/api/version"):
         body = (current / "version.json").read_bytes() if not fail("version") else b'{}'
+    elif url == "https://world-issues.leikunx.com/":
+        body = b"stale issues" if fail("board") else (current / "dist/client/issues.html").read_bytes()
+    elif url.endswith("/api/issues?limit=1"):
+        body = b"{}" if fail("issues") else b'{"counts":{"open":0,"progress":0,"resolved":0},"items":[]}'
     elif url.endswith(".txt"):
         body = (base / "proof").read_bytes()
         if fail(url.split(":")[0] + "-proof"):
@@ -345,7 +351,7 @@ class Host(unittest.TestCase):
         self.assertFalse((self.releases / NEW).exists())
 
     def test_failed_switches_restore_service_link_and_all_configs(self):
-        for point in ("nginx", "restart", "reload", "version", "static", "redirect", "http-proof", "https-proof"):
+        for point in ("nginx", "restart", "reload", "version", "static", "board", "issues", "redirect", "http-proof", "https-proof"):
             with self.subTest(point=point):
                 failure = self.base / "failure"
                 failure.write_text(point)

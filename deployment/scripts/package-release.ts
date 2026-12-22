@@ -8,7 +8,7 @@ import { root } from "./inventory";
 import { requireLocalBuild } from "./local-build";
 import { writeArchive, type Contents } from "./release-archive";
 
-const backend = ["app", "index", "store", "version", "landmarks", "save"];
+const backend = ["app", "index", "store", "version", "landmarks", "save", "issue-types", "issues"];
 const deploy = [
   "nginx-routing/nginx/sites-available/world-xmu.leikunx.com",
   "nginx-routing/systemd/world-xmu.service",
@@ -52,7 +52,14 @@ function addClient(contents: Contents, service: string) {
   const kits = [...names].filter((name) => /^assets\/transit-[A-Za-z0-9_-]{8}\.glb$/.test(name));
   assert(kits.length === 1, "Expected one versioned transit model");
   const transit = kits[0]!;
-  const pages = ["index.html", "campus.html", "404.html", "robots.txt", "sitemap.xml"];
+  const pages = [
+    "index.html",
+    "campus.html",
+    "issues.html",
+    "404.html",
+    "robots.txt",
+    "sitemap.xml",
+  ];
   for (const name of [...pages, ...publicNames, "assets/campus-site.glb", "assets/watersports.glb"])
     assert(names.has(name), "Missing client file: " + name);
   const html = read(client, "index.html").toString();
@@ -61,8 +68,13 @@ function addClient(contents: Contents, service: string) {
     "Invalid origin",
   );
   assert(!/page-state|id="(?:world|hud|save)"|<!--app-/.test(html), "Expected a static entry");
-  for (const page of ["index.html", "campus.html"]) {
+  for (const page of ["index.html", "campus.html", "issues.html"]) {
     const document = read(client, page).toString();
+    if (page === "issues.html")
+      assert(
+        document.includes('<link rel="canonical" href="https://world-issues.leikunx.com/"'),
+        "Invalid board origin",
+      );
     assert(
       /<script\s[^>]*src="\/assets\/[^"]+\.js"/.test(document),
       "Missing client script: " + page,

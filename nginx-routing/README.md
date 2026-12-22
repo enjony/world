@@ -2,7 +2,9 @@
 
 [Inventory](production.json) · [Site](nginx/sites-available/world-xmu.leikunx.com) · [Unit](systemd/world-xmu.service) · [Host setup](../deployment/docs/azure-vm-dependencies.md)
 
-Nginx serves the static game and campus viewer, selects precompressed Brotli or gzip files and proxies only `/api/` to Bun at `127.0.0.1:3022`. The three `/_telemetry/` routes go directly to Analytics. The HTTP listener redirects to HTTPS except for ACME and the domain verification file. Keep both verification routes and the file in `/var/www/world-xmu` across upgrades.
+Nginx serves the static game, campus viewer and [public feedback board](https://world-issues.leikunx.com/), selects precompressed Brotli or gzip files and proxies only `/api/` to Bun at `127.0.0.1:3022`. The three `/_telemetry/` routes go directly to Analytics. The HTTP listener redirects to HTTPS except for ACME and the domain verification file. Keep both verification routes and the file in `/var/www/world-xmu` across upgrades.
+
+The board uses a separate TLS virtual host in the same site file, with its own certificate and no access to player saves. It serves `issues.html` at `/` and proxies read-only list and detail requests to the same API process. The game accepts submissions at `POST /api/issues`. Keep both certificates available before activating a release containing the board. Both use the same ACME webroot and renewal hook.
 
 ## Build on the workstation
 
@@ -30,7 +32,7 @@ bun run services:status --public
 curl -fsS https://world-xmu.leikunx.com/api/version
 ```
 
-Check that the public revision matches. Visit [the game](https://world-xmu.leikunx.com/), [campus sandbox](https://world-xmu.leikunx.com/campus?mode=sandbox) and [training base](https://world-xmu.leikunx.com/?place=情人谷水上训练基地&angle=3). Check save and reload with an isolated profile. Open [Analytics](https://analytics.leikunx.com/?timeRange=7d) and confirm `world-xmu` appears. Allow time for Azure ingestion.
+Check that the public revision matches. Verify [the issue list](https://world-issues.leikunx.com/api/issues?limit=1) and the game feedback dialog. Use a local database for test submissions. Visit [the game](https://world-xmu.leikunx.com/), [campus sandbox](https://world-xmu.leikunx.com/campus?mode=sandbox) and [training base](https://world-xmu.leikunx.com/?place=情人谷水上训练基地&angle=3). Check save and reload with an isolated profile. Open [Analytics](https://analytics.leikunx.com/?timeRange=7d) and confirm `world-xmu` appears. Allow time for Azure ingestion.
 
 ## Recover
 
@@ -42,4 +44,4 @@ For a deliberate rollback to an installed compatible release, set `ACTIVE` and `
 sudo bash "/srv/world/releases/world-xmu/.deploy/$ACTIVE/activate-release.sh" "$PREVIOUS" "$ACTIVE"
 ```
 
-The persistent database in `/var/lib/world-xmu/game.sqlite` uses WAL. Use the SQLite backup API for a consistent backup. Never replace it with a development database.
+The databases `game.sqlite` and `issues.sqlite` in `/var/lib/world-xmu` use WAL. See [feedback maintenance](../services/world-xmu/not-code/feedback.md). Use the SQLite backup API for a consistent backup. Never replace a production database with development data.

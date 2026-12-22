@@ -1,3 +1,4 @@
+import { issueApi, type IssueStore } from "./issues";
 import { isSaveData } from "./save";
 import type { openSaves } from "./store";
 
@@ -41,9 +42,19 @@ async function saves(request: Request, store: Store) {
 }
 
 // The process listening on loopback handles API traffic only.
-export function createApp(store: Store, version: unknown = null) {
+export function createApp(store: Store, version: unknown = null, issues?: IssueStore) {
   return async (request: Request) => {
     const path = new URL(request.url).pathname;
+    if (issues && (path === "/api/issues" || path.startsWith("/api/issues/"))) {
+      try {
+        return await issueApi(request, issues);
+      } catch {
+        return Response.json(
+          { error: "暂时无法处理反馈，请稍后重试" },
+          { status: 503, headers: { "cache-control": "no-store" } },
+        );
+      }
+    }
     if (path === "/api/save") return saves(request, store);
     const headers = new Headers({ "Cache-Control": "no-store" });
     if (path !== "/api/health" && path !== "/api/version")
