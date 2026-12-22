@@ -1,5 +1,10 @@
 import { expect, test } from "bun:test";
-import { ChaseMotion, walkingFov } from "../src/pages/home/chase-motion";
+import {
+  ChaseMotion,
+  groundCameraLift,
+  ridingTarget,
+  walkingFov,
+} from "../src/pages/home/chase-motion";
 import { coachGap, passingClearance } from "../src/pages/home/transit-camera";
 
 const shuttle = (x: number, z = 3) => ({
@@ -9,6 +14,71 @@ const shuttle = (x: number, z = 3) => ({
   scale: 0.69,
 });
 const ideal = 5.78;
+const riderLift = (back: number, blocked: (rise: number) => boolean) =>
+  groundCameraLift(back, blocked, true, false);
+test("dismounting beside a coach keeps the view clear, normal walking retains its pitch", () => {
+  for (const portrait of [false, true]) {
+    for (const gap of [0.08, 0.24, 0.48, 0.76, 1.12, 1.88, 2.3]) {
+      const lift = groundCameraLift(gap, () => false, false, portrait);
+      expect(Math.hypot(gap, lift)).toBeGreaterThan(1.85);
+    }
+    expect(groundCameraLift(3.06, () => true, false, portrait)).toBe(0);
+  }
+});
+test("the camera clears a rider even between a parked bus and the gate", () => {
+  const clear = () => false;
+  let previous = Infinity;
+  for (let n = 0; n <= 70; n++) {
+    const d = n / 10;
+    const lifted = riderLift(d, clear);
+    expect(Math.hypot(lifted, d)).toBeGreaterThan(2.1);
+    expect(lifted).toBeLessThanOrEqual(previous);
+    previous = lifted;
+  }
+  expect(riderLift(4.27, clear)).toBe(0);
+  expect(riderLift(0.48, clear)).toBeGreaterThan(3);
+});
+
+test("a low beam, bridge or tunnel cap takes precedence over raising the view", () => {
+  // A thin slab is clear again above 2.1 m. Do not go through it.
+  const y = riderLift(0.48, (h) => h >= 1.75 && h < 2.1);
+  expect(y).toBeLessThan(1.75);
+  expect(y).toBeGreaterThan(1.48);
+  expect(riderLift(1, () => true)).toBe(0);
+  expect(
+    riderLift(4.27, () => {
+      throw new Error("clear road");
+    }),
+  ).toBe(0);
+});
+
+test("the bike anticipates a coach across its line of sight without stored zoom", () => {
+  for (const hz of [20, 60, 120]) {
+    const motion = new ChaseMotion();
+    let d = ideal;
+    for (let i = 0; i <= hz * 2; i++) {
+      const x = (i / hz - 1) * 16;
+      const crossing = x >= 0 && x < 2.5;
+      const target = ridingTarget(
+        ideal,
+        16,
+        (away, ahead) => x + ahead >= 0 && x + ahead < 2.5 && away > 0.28,
+      );
+      const last = d;
+      d = motion.clearance(ideal, crossing ? 0.24 : ideal, 1 / hz, true, target);
+      if (crossing) expect(d).toBeLessThanOrEqual(0.24);
+      if (i === hz - 1) expect(d).toBeLessThan(1.3);
+      expect(d - last).toBeLessThanOrEqual(13.01 / hz);
+    }
+    expect(d).toBe(ideal);
+  }
+  expect(
+    ridingTarget(ideal, 0, () => {
+      throw new Error("stationary");
+    }),
+  ).toBe(ideal);
+  expect(ridingTarget(ideal, 39, () => false)).toBe(ideal);
+});
 const aim = (bus: ReturnType<typeof shuttle>) =>
   passingClearance([bus], 0, 6.56, 0, 0, -1, -0.2, ideal);
 

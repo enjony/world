@@ -8,6 +8,51 @@ export function walkingFov(aspect: number, base: number) {
     : Math.max(base, Math.min(80, (360 / Math.PI) * Math.atan(0.285 / aspect)));
 }
 
+// A rider can head sideways across the view at speed. Look ahead along
+// that path for parked coaches and corners that would cut across the boom.
+// This is only a preference. The current camera ray always has priority.
+export function ridingTarget(
+  ideal: number,
+  speed: number,
+  blocked: (back: number, ahead: number) => boolean,
+) {
+  if (speed < 2) return ideal;
+  let target = ideal;
+  const step = Math.min(1.2, speed * 0.08);
+  for (let i = 1; i <= 7; i++) {
+    const ahead = i * step;
+    const margin = ((ahead - step) / speed) * 13;
+    if (margin >= target) break;
+    for (let back = 0.5; back < target - margin; back += 1.15) {
+      if (!blocked(back, ahead)) continue;
+      target = Math.min(target, back - 0.26 + margin);
+      break;
+    }
+  }
+  return target;
+}
+
+// Leave the camera on the same bearing. As the boom retracts, lift the
+// eye over the player instead of ending up against the helmet. Check the
+// space above in small steps so we never jump through a thin ceiling.
+export function groundCameraLift(
+  back: number,
+  blocked: (rise: number) => boolean,
+  riding: boolean,
+  portrait: boolean,
+) {
+  const range = riding ? 3.95 : 2.85;
+  if (back >= range) return 0;
+  const t = Math.min(1, (range - back) / (range - 0.5));
+  const height = riding ? (portrait ? 4.5 : 3.8) : 3.25;
+  const rise = height * t * t * (3 - 2 * t);
+  const steps = Math.ceil(rise / 0.21);
+  for (let i = 1; i <= steps; i++) {
+    if (blocked((i * rise) / steps)) return ((i - 1) * rise) / steps;
+  }
+  return rise;
+}
+
 type Travel = Pick<
   Game,
   | "speed"

@@ -264,6 +264,27 @@ test.describe("evening at the gate", () => {
 
 test.describe("leaving a landmark", () => {
   test.use({ isMobile: true, hasTouch: true, viewport: { width: 667, height: 312 } });
+  test("after reading at rest, the motorcycle fits beside the planter and can pull away", async ({
+    page,
+  }) => {
+    const { send, center, travel, idle } = await hands(page, "plaza");
+    const start = await page.evaluate(() => window.game.snapshot());
+    await page.locator("#bike").tap();
+    await travel("bike");
+    const mounted = await page.evaluate(() => window.game.snapshot());
+    expect(mounted.view).toBe(start.view);
+    expect(mounted.player).toMatchObject({ x: start.player.x, z: start.player.z });
+    expect(mounted.car).toEqual(start.car);
+    const left = { ...center, x: center.x - 30 };
+    await send("touchStart", left);
+    await page.waitForFunction(
+      ({ x, z }) => Math.hypot(window.game.player.x - x, window.game.player.z - z) > 1,
+      start.player,
+    );
+    await send("touchEnd");
+    await idle();
+    await page.waitForFunction(() => window.game.speed === 0);
+  });
   test("the reading action can disappear without moving a held stick", async ({ page }) => {
     const { send, point, tap, center, travel, idle } = await hands(page, "plaza");
     const forward = { ...center, y: center.y - 30 };

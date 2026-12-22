@@ -645,7 +645,7 @@ export class Input {
   }
   bindKeys() {
     const bike = () => {
-      this.notify(this.g.toggleBike());
+      this.notify(this.g.toggleBike(!!(this.h || this.v || this.keys.size)));
       this.refresh(performance.now() / 1000);
     };
     el("bike").onclick = bike;

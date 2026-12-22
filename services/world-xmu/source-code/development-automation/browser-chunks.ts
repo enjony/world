@@ -139,7 +139,9 @@ export function moduleGroup(id: string) {
   if (!file) return;
   if (["east-plan.ts", "gates.ts", "mooring.json"].includes(file)) return "mooring";
   if (/^(model|siming|hero)-transfer\.ts$/.test(file)) return "launch";
-  if (file === "map-survey.ts" || file === "outline-transfer.ts") return "streets";
+  // The ground camera and street data are both needed on the first frame.
+  if (file === "map-survey.ts" || file === "outline-transfer.ts" || file === "chase-motion.ts")
+    return "streets";
   if (
     /^(draw-scene|gate-clearance|road-markings|gate-gardens|foundation|building-grades|relief|kindergarten-bank|kindergarten-ground|terrain|grades|noise|beach-profile|swans|atmosphere|campus|detail-shapes|static-batches|plants|gate-stone|signs)\.ts$/.test(
       file,

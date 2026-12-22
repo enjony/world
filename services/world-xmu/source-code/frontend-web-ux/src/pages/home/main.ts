@@ -21,7 +21,7 @@ import { contextOptions, detectTier, type Tier } from "../../shared/quality";
 import { terrainHeight, tunnelZ, tunnelFloor, lakeLevel } from "./relief";
 import { nearGate } from "./opening";
 import { audio } from "./sound";
-import { ChaseMotion, walkingFov } from "./chase-motion";
+import { ChaseMotion, groundCameraLift, ridingTarget, walkingFov } from "./chase-motion";
 import { drifting } from "./details";
 import { atmosphere } from "./atmosphere";
 import { connectSaves, type localSave } from "./persistence";
@@ -191,36 +191,78 @@ function follow(game: Game, camera: T.PerspectiveCamera, chase: Chase, dt: numbe
     dist = lerp(0.72, dist, T.MathUtils.smoothstep(chase.reveal, 0, 1));
   } else chase.reveal = 1;
   const ideal = dist;
-  for (let i = 0.5; i < dist; i += 0.24) {
-    const cx = x - fx * i * horizontal,
-      cz = z - fz * i * horizontal;
-    const y = focus + i * vertical;
+  const riding = game.biking && !game.flying && !game.firstPerson;
+  // Keep the same protection after dismounting. At the inscription the
+  // shoulder view has its own framing, including when a shuttle passes.
+  const watchGround = riding || (onFoot && !shoulder && chase.shoulder < 0.001);
+  const blocked = (cx: number, y: number, cz: number, radius = 0.16) => {
     const clearance = y - (game.bridges?.ground(cx, cz) ?? terrainHeight(cx, cz));
-    if (
-      under
-        ? Math.abs(cz - tunnelZ(cx)) > 3.52 || y > tunnelFloor + 3.94 || y < tunnelFloor + 0.3
-        : clearance < 0.28 ||
+    return under
+      ? Math.abs(cz - tunnelZ(cx)) > 3.52 || y > tunnelFloor + 3.94 || y < tunnelFloor + 0.3
+      : clearance < 0.28 ||
           game.footbridge?.cameraBlocked(cx, cz, y) ||
           game.bridges?.blocked(cx, cz, y - 0.29, y + 1.65) ||
           (game.onRoof || game.approachingRoof
             ? y < (game.roofSurface?.(cx, cz) ?? 0) + 0.25
             : (game.flying && y < (game.roofHeight?.(cx, cz) ?? 0) + 0.35) ||
               dockCameraBlocked(cx, cz, y - lakeLevel - 0.018) ||
-              game.solid(cx, cz, 0.16, clearance))
-    ) {
-      dist = Math.max(0.48, i - 0.22);
+              game.solid(cx, cz, radius, clearance));
+  };
+  for (let i = 0.5; i < dist; i += 0.24) {
+    if (blocked(x - fx * i * horizontal, focus + i * vertical, z - fz * i * horizontal)) {
+      dist = riding ? i - 0.26 : Math.max(0.48, i - 0.22);
       break;
     }
   }
   const ease = !chase.reduced.matches;
-  const target =
-    onFoot && ease && !under && !game.onRoof
+  let target =
+    (onFoot || riding) && ease && !under && !game.onRoof
       ? game.passingBus?.(x, focus, z, fx, fz, vertical, ideal)
       : undefined;
-  dist = chase.motion.clearance(ideal, dist, dt, (game.driving || onFoot) && ease, target);
+  if (riding && ease && !under && Math.cos(game.player.yaw - game.view) < 0.88) {
+    const dx = Math.sin(game.player.yaw),
+      dz = -Math.cos(game.player.yaw);
+    // Pad only the coarse prediction to catch a narrow sign or post
+    // between samples. The actual lens keeps its normal clearance.
+    target = ridingTarget(target ?? ideal, game.speed, (back, ahead) =>
+      blocked(
+        x + dx * ahead - fx * back,
+        focus + back * vertical,
+        z + dz * ahead - fz * back,
+        0.82,
+      ),
+    );
+  }
+  dist = chase.motion.clearance(
+    ideal,
+    dist,
+    dt,
+    (game.driving || onFoot || riding) && ease,
+    target,
+  );
+  // At a corner, even a short boom may put the lens inside the wall.
+  // Move in over the pivot before testing the path toward the ceiling.
+  if (watchGround && dist < 0.5 && blocked(x - fx * dist, focus + dist * vertical, z - fz * dist))
+    dist = 0.08;
   const eyeY = Math.max(0.45, focus + dist * vertical);
   camera.position.set(x - fx * dist * horizontal, eyeY, z - fz * dist * horizontal);
-  camera.lookAt(x + fx * horizontal, eyeY - (dist + 1) * vertical, z + fz * horizontal);
+  let aim = 1;
+  if (watchGround) {
+    const eye = camera.position;
+    const rise = groundCameraLift(
+      dist,
+      (h) => blocked(eye.x, eyeY + h, eye.z),
+      riding,
+      camera.aspect < 0.75,
+    );
+    eye.y += rise;
+    aim -= rise * 0.13;
+  }
+  camera.lookAt(
+    x + fx * horizontal * aim,
+    eyeY - (dist + aim) * vertical,
+    z + fz * horizontal * aim,
+  );
 }
 const lightOffset = new T.Vector3(14, 43, 49);
 function offerRefresh(target: HTMLElement, reason: string) {

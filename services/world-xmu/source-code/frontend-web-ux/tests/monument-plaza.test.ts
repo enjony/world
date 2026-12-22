@@ -10,6 +10,37 @@ import { monumentSites } from "../src/pages/home/nearby";
 const center = monumentSites().find((p) => p.name === "chen-jiageng")!;
 const radius = (p: { x: number; z: number }) => Math.hypot(p.x - center.x, p.z - center.z);
 
+test("在铜像前读档，站定可沿花坛骑车，方向键按住时不擅自转向", () => {
+  const g = new Game();
+  historic(new Campus(new Scene(), g));
+  expect(g.walkTo(chenWalk, chenWalk.yaw, chenWalk.pitch)).toBe(true);
+  const before = g.snapshot();
+  g.restore(before);
+  expect(g.framingArrival).toBe(true);
+  expect(g.toggleBike(true)).toContain("转向");
+  expect(g.snapshot()).toEqual(before);
+  g.toggleBike();
+  expect(g.biking).toBe(true);
+  expect(g.framingArrival).toBe(false);
+  expect(g.player.x).toBe(before.player.x);
+  expect(g.player.z).toBe(before.player.z);
+  expect(g.view).toBe(before.view);
+  expect(g.car).toEqual(before.car);
+  const { x, z, yaw } = g.player;
+  for (const offset of [-0.78, 0, 0.78]) {
+    expect(g.clearFootstep(x + offset * Math.sin(yaw), z - offset * Math.cos(yaw))).toBe(true);
+  }
+  const parked = g.snapshot();
+  g.restore(parked);
+  expect(g.snapshot()).toEqual(parked);
+  g.toggleBike();
+  expect(canReadInscription(g)).toBe(true);
+  g.restore(before);
+  g.busAt = (u, v) => Math.hypot(u - x, v - z) > 0.6;
+  expect(g.toggleBike()).toContain("转向");
+  expect(g.snapshot()).toEqual(before);
+});
+
 test("跟随路线抵达后只转向铜像，原地取景并保留车位", () => {
   const g = new Game();
   const car = { ...g.car };

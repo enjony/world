@@ -1,5 +1,5 @@
 import { DriveMotion } from "./drive-motion";
-import { savedPlazaView } from "./chen-plaza";
+import { plazaBikeYaw, savedPlazaView } from "./chen-plaza";
 import type { Crowd } from "./crowd";
 import { egret } from "./outfits";
 import type { BridgeContact, BridgeDecks } from "./bridge-decks";
@@ -76,7 +76,7 @@ export class Game {
   boosted = false;
   outfit: number = egret;
   daylight = 0;
-  toggleBike() {
+  toggleBike(steering = false) {
     if (this.driving) return "请先下车";
     if (this.boating) return "靠岸后可骑摩托";
     if (this.falling) return "请先重新腾云";
@@ -84,8 +84,11 @@ export class Game {
     if (this.onBridge) return this.bridgeName + "请步行通过";
     if (!this.biking && !this.flying) {
       const { x, z, yaw } = this.player;
-      if (this.blocked(x + frontAxle * Math.sin(yaw), z - frontAxle * Math.cos(yaw), yaw))
-        return "前轮放不下，转向再骑";
+      if (this.blocked(x + frontAxle * Math.sin(yaw), z - frontAxle * Math.cos(yaw), yaw)) {
+        const along = steering ? undefined : plazaBikeYaw(this, frontAxle);
+        if (along === undefined) return "前轮放不下，转向再骑";
+        this.player.yaw = along;
+      }
     }
     this.biking = !this.biking;
     this.inflation = 0;
@@ -384,7 +387,7 @@ export class Game {
     return false;
   }
 
-  // Only used by pedestrian contact after clipping a walking step.
+  // Test the same patch of ground used by footsteps and bike wheels.
   clearFootstep(x: number, z: number) {
     return !this.blocked(x, z, this.player.yaw);
   }

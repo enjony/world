@@ -22,6 +22,18 @@ export function canReadInscription(g: Game) {
   );
 }
 
+// The reading position faces the flowers. At rest, fit the bike along
+// the circular kerb without moving the player or changing the camera.
+export function plazaBikeYaw(g: Game, axle: number) {
+  if (!g.framingArrival || !canReadInscription(g) || g.manualView > 0 || g.speed !== 0) return;
+  const { x, z, yaw } = g.player;
+  const tangent = Math.atan2(chenCenter.z - z, chenCenter.x - x);
+  const dx = Math.sin(tangent) * axle,
+    dz = -Math.cos(tangent) * axle;
+  if (!g.clearFootstep(x + dx, z + dz) || !g.clearFootstep(x - dx, z - dz)) return;
+  return Math.cos(yaw - tangent) >= 0 ? tangent : tangent + Math.PI;
+}
+
 // Recover the over-the-shoulder framing from an existing local save. Allow
 // the first step up to the flowerbed, but leave a free look untouched.
 export function savedPlazaView(g: Game) {
