@@ -27,6 +27,8 @@ export interface SaveData {
   flightY?: number;
   takeoff?: Pose;
   firstPerson?: boolean;
+  // Keep car views separate. Older clients reject firstPerson in a car.
+  hoodView?: true;
   view: number;
   pitch: number;
   visited: number[];
@@ -76,6 +78,7 @@ export function isSaveData(input: unknown): input is SaveData {
     (s.outfit === undefined || [0, 1, 2].includes(s.outfit)) &&
     (s.daylight === undefined || [0, 1, 2, 3].includes(s.daylight)) &&
     (s.firstPerson === undefined || typeof s.firstPerson === "boolean") &&
+    (s.hoodView === undefined || (s.hoodView === true && s.driving)) &&
     (s.boating === undefined || typeof s.boating === "boolean") &&
     (!s.boating || (!s.driving && !s.onOverpass && s.flightY === undefined)) &&
     (s.fallSpeed === undefined ||

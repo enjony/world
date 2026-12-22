@@ -316,3 +316,54 @@ for (const viewport of [
     });
   });
 }
+
+for (const [width, height] of [
+  [390, 844],
+  [667, 312],
+  [320, 330],
+] as const) {
+  test.describe("hood view " + width, () => {
+    test.use({ isMobile: true, hasTouch: true, viewport: { width, height } });
+    test("a moving driver keeps the stick and the brake while changing the view", async ({
+      page,
+    }) => {
+      const { send, point, tap, center, up, travel, idle } = await hands(page);
+      const button = page.locator("#perspective");
+      await send("touchStart", center);
+      await send("touchMove", up);
+      await page.waitForFunction(() => window.game.speed > 0);
+      await tap("enter");
+      await travel("car");
+      const pedal = await point("boost");
+      await expect(button).toContainText("车头视角");
+      await page.waitForFunction(() => window.game.speed > 1);
+      await tap("perspective");
+      await expect(button).toContainText("跟车视角");
+      expect(await point("boost")).toEqual(pedal);
+      const pose = await page.evaluate(() => ({ ...window.game.car }));
+      const turn = { ...up, x: up.x + 10 };
+      await send("touchMove", turn);
+      await page.waitForFunction(
+        ({ x, yaw }) => window.game.car.x > x + 0.12 && window.game.car.yaw > yaw + 0.006,
+        pose,
+      );
+      await tap("perspective", turn);
+      await expect(button).toContainText("车头视角");
+      await send("touchMove", up);
+      await tap("perspective");
+      await expect(button).toContainText("跟车视角");
+      await send("touchStart", up, pedal);
+      await expect(page.locator("#boost")).toHaveClass(/held/);
+      await page.waitForFunction(() => window.game.speed === 0);
+      await send("touchMove", center, pedal);
+      await send("touchEnd", pedal);
+      await tap("enter", center);
+      await travel("walk");
+      await expect(button).toBeHidden();
+      await send("touchEnd");
+      await idle();
+      await page.locator("#enter").tap();
+      await expect(button).toContainText("车头视角");
+    });
+  });
+}

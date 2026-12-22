@@ -253,7 +253,7 @@ export class Input {
       el("bike").querySelector("span")!.textContent = bikeAction;
       el("bike").title = bikeAction + " (B)";
       el("rise").hidden = el("sink").hidden = !flying || falling;
-      el("perspective").hidden = !flying && !biking && !boating;
+      el("perspective").hidden = !mode && !flying && !biking && !boating;
       el("enter").querySelector("span")!.textContent = mode ? "下车" : "上车";
       el("boost").hidden = falling;
       el("boost").textContent = mode
@@ -278,10 +278,17 @@ export class Input {
         `<span class="movement">${movement}</span><span id="lookHint">${this.lookHint}</span>` +
         '<span class="mapShortcut"><kbd>M</kbd> 地图</span>';
     }
-    if (flying || boating || biking)
-      el("perspective").querySelector("span")!.textContent = this.g.firstPerson
-        ? "第三人称"
-        : "第一人称";
+    if (mode || flying || boating || biking) {
+      const view = el("perspective").querySelector("span")!;
+      const label = mode
+        ? this.g.hoodView
+          ? "跟车视角"
+          : "车头视角"
+        : this.g.firstPerson
+          ? "第三人称"
+          : "第一人称";
+      if (view.textContent !== label) view.textContent = label;
+    }
     el("enter").hidden = !mode && !this.g.canEnter;
     // Slice an outstanding search over animation frames. Updating the rest of
     // the map at its normal rate keeps the HUD cheap while following a route.
@@ -704,10 +711,7 @@ export class Input {
       this.mapTime = -1;
       this.refresh(performance.now() / 1000);
     };
-    const perspective = () => {
-      if (this.g.flying || this.g.biking || this.g.boating)
-        this.g.firstPerson = !this.g.firstPerson;
-    };
+    const perspective = () => this.g.changeView();
     el("flight").onclick = flight;
     el("perspective").onclick = perspective;
     window.onkeydown = (e) => {

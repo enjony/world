@@ -1230,6 +1230,22 @@ body.mobile .flying #flight svg {
     padding: 8px;
   }
 }
+/* Keep the view switch over the brake, clear of the steering thumb. */
+body.mobile #actions:not(.travel) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(72px, auto));
+  justify-items: center;
+  gap: 8px;
+}
+body.mobile #actions:not(.travel) :is(#perspective, #enter) {
+  position: static;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  font-size: 14px;
+  justify-content: center;
+}
 body.mobile #actions.travel {
   display: grid;
   grid-template-columns: repeat(2, 72px);

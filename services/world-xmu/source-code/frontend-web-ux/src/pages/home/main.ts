@@ -88,9 +88,15 @@ function follow(game: Game, camera: T.PerspectiveCamera, chase: Chase, dt: numbe
     !game.biking &&
     !game.falling;
   const baseFov = camera.aspect < 1 ? 66 : 61;
+  const hood = game.driving && game.hoodView;
+  const lens = hood
+    ? T.MathUtils.clamp(T.MathUtils.radToDeg(2 * Math.atan(0.46 / camera.aspect)), 66, 88)
+    : onFoot
+      ? walkingFov(camera.aspect, baseFov)
+      : baseFov;
   const fov =
-    (onFoot ? walkingFov(camera.aspect, baseFov) : baseFov) +
-    chase.motion.lens(game, dt, chase.reduced.matches) +
+    lens +
+    chase.motion.lens(game, dt, chase.reduced.matches || hood) +
     20 * wide +
     (game.flying ? 0 : 6 * T.MathUtils.smoothstep(-game.pitch, 0.51, 0.56));
   if (fov !== camera.fov) {
@@ -110,6 +116,19 @@ function follow(game: Game, camera: T.PerspectiveCamera, chase: Chase, dt: numbe
       : damp(chase.roadPitch, tangent, 9, dt);
   chase.location = game.relocations;
   const pitch = game.pitch + (game.firstPerson && game.boating ? 0.15 : 0) - chase.roadPitch * 0.82;
+  if (hood) {
+    // Just above the windscreen. Rotate the mount with the actual slope
+    // while the horizon follows the damped grade of the viewing direction.
+    const grade = game.groundGrade(game.car.yaw);
+    const length = Math.hypot(1, grade);
+    const along = (0.7 - 1.33 * grade) / length;
+    x += Math.sin(game.car.yaw) * along;
+    z -= Math.cos(game.car.yaw) * along;
+    const y = game.height + (1.33 + 0.7 * grade) / length;
+    camera.position.set(x, y, z);
+    camera.lookAt(x + fx, y - Math.tan(pitch), z + fz);
+    return;
+  }
   const seated = game.boating || game.biking;
   const eye = game.biking ? 1.39 : game.boating ? 1.45 : 1.62;
   const groundFocus = game.driving ? 1.6 : game.boating ? 1.42 : game.biking ? 1.3 : 1.56;

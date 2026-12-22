@@ -121,6 +121,13 @@ export class Game {
   }
   private takeoff = { ...spawn.player };
   firstPerson = false;
+  hoodView = false;
+  changeView() {
+    if (this.driving) {
+      this.hoodView = !this.hoodView;
+      this.recenter();
+    } else if (this.flying || this.biking || this.boating) this.firstPerson = !this.firstPerson;
+  }
   roofHeight?: (x: number, z: number) => number;
   // Only the roof flag is serialized. The surface is re-sampled from the
   // current building mesh both during a saved glide and after touchdown.
@@ -553,6 +560,7 @@ export class Game {
     this.cancelFlight();
     this.biking = this.boosted = false;
     this.boatY = undefined;
+    if (!this.driving) this.hoodView = false;
     Object.assign(this.subject, landing);
     this.onOverpass = inPassage(landing.x, landing.z) && Math.abs(landing.x - 187) < 8;
     this.drive.reset();
@@ -993,7 +1001,7 @@ export class Game {
       if (!exit) return "请换个位置停车";
       this.player = { ...exit, yaw: a };
       this.onOverpass = inPassage(exit.x, exit.z);
-      this.driving = false;
+      this.driving = this.hoodView = false;
     }
     this.drive.reset();
     this.speed = this.steer = 0;
@@ -1015,7 +1023,7 @@ export class Game {
     this.onOverpass = false;
     this.player = { ...spawn.player };
     this.car = { ...spawn.car };
-    this.driving = false;
+    this.driving = this.hoodView = false;
     this.drive.reset();
     this.speed = this.steer = this.stride = this.wheel = 0;
     this.recenter();
@@ -1048,6 +1056,7 @@ export class Game {
       inflation: this.inflation,
       takeoff: this.takeoff,
       firstPerson: this.firstPerson,
+      hoodView: this.hoodView,
       roofY: this.roofY,
       stride: this.stride,
       wheel: this.wheel,
@@ -1081,6 +1090,7 @@ export class Game {
       ...(this.biking ? { biking: true } : {}),
       ...(this.falling && this.resumeWing ? { resumeWing: true } : {}),
       ...(this.firstPerson ? { firstPerson: true } : {}),
+      ...(this.hoodView && this.driving ? { hoodView: true as const } : {}),
       ...(this.boating ? { boating: true } : {}),
       ...(this.roofY !== undefined ? { rooftop: true } : {}),
       ...(this.bridge ? { bridgeId: this.bridge.id } : {}),
@@ -1240,6 +1250,7 @@ export class Game {
     // Older saves kept the motorcycle equipped throughout the descent.
     this.biking = !!saved.biking && saved.fallSpeed === undefined;
     this.firstPerson = !!saved.firstPerson;
+    this.hoodView = this.driving && saved.hoodView === true;
     this.outfit = saved.outfit ?? egret;
     this.daylight = saved.daylight ?? 0;
     this.onOverpass =
@@ -1402,6 +1413,8 @@ export class Game {
       const change = this.steer * clamp(this.speed / 5, -1, 1) * dt * 1.72;
       if (!this.blocked(actor.x, actor.z, actor.yaw + change)) actor.yaw += change;
       heading = actor.yaw;
+      // A car-mounted camera turns with the chassis, including during a free look.
+      if (this.hoodView) this.view += heading - previousYaw;
       this.manualView -= dt;
       if (this.manualView <= 0 && Math.abs(this.speed) > 0.1) {
         this.view += angleDiff(heading, this.view) * (1 - Math.exp(-dt * 5));

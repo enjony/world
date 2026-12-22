@@ -129,3 +129,37 @@ test("白城沙滩与演武海岸旧存档回到陆地，可直接步行", async
     await page.keyboard.up("w");
   }
 });
+
+test("switch car view with V, save locally and resume with the same parked position", async ({
+  page,
+}) => {
+  const view = page.locator("#perspective");
+  await page.goto("/");
+  await expect(page.locator("#world")).toHaveAttribute("data-travel", "walk");
+  await page.keyboard.press("e");
+  await expect(view).toContainText("车头视角");
+  await page.keyboard.press("v");
+  await expect(view).toContainText("跟车视角");
+  await page.keyboard.down("w");
+  await page.waitForFunction(() => window.game.speed > 3);
+  await page.keyboard.up("w");
+  await page.keyboard.down("Space");
+  await page.waitForFunction(() => window.game.speed === 0);
+  await page.keyboard.up("Space");
+  await page.keyboard.press("Escape");
+  const save = await page.evaluate(() => window.game.snapshot());
+  expect(save).toMatchObject({ driving: true, hoodView: true });
+  expect(save).not.toHaveProperty("firstPerson");
+  await page.locator("#save").click();
+  await expect(page.locator("#saveStatus")).toContainText("已保存");
+  await page.reload();
+  await expect(view).toContainText("跟车视角");
+  expect(await page.evaluate(() => window.game.snapshot())).toEqual(save);
+  await page.keyboard.press("v");
+  await expect(view).toContainText("车头视角");
+  await page.keyboard.press("e");
+  await expect(view).toBeHidden();
+  await page.keyboard.press("b");
+  await expect(view).toContainText("第一人称");
+  expect(await page.pageErrors()).toEqual([]);
+});

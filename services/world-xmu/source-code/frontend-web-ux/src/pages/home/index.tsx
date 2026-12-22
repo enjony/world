@@ -283,7 +283,7 @@ function Actions() {
           <kbd>F</kbd>
           <span>腾云</span>
         </button>
-        <button id="perspective" title="切换空中视角 (V)" hidden>
+        <button id="perspective" title="切换视角 (V)" hidden>
           <kbd>V</kbd>
           <span>第一人称</span>
         </button>
