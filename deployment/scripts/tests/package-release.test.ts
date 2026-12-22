@@ -40,6 +40,10 @@ const modelNames = [
   "library-letters",
   "jiannan-letters",
   "haiyun-gables",
+  "jiannan-eaves",
+  "qunxian-carvings",
+  "songen-bays",
+  "furong-arcade",
 ];
 const osm = "assets/osm-siming.json";
 const localMap = "assets/siming-20261221.json";

@@ -207,6 +207,10 @@ test("pages and icons negotiate sidecars and only content-addressed model URLs a
     "library-letters",
     "jiannan-letters",
     "haiyun-gables",
+    "jiannan-eaves",
+    "qunxian-carvings",
+    "songen-bays",
+    "furong-arcade",
   ])
     expect(cached(name + "-0123456789abcdef.bin")).toBe(true);
   for (const prefix of ["materials/tree-v1", "seedream-library"]) {

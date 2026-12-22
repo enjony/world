@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { brotliDecompressSync, gunzipSync, zstdDecompressSync } from "node:zlib";
 import { unpackGeometry } from "../../services/world-xmu/source-code/frontend-web-ux/src/shared/geometry-transfer";
+import { landmarkFiles } from "../../services/world-xmu/source-code/development-automation/landmark-files";
 import { buildPlan, root } from "./inventory";
 import { requireLocalBuild } from "./local-build";
 import { writeArchive, type Contents } from "./release-archive";
@@ -41,9 +42,7 @@ const modelNames = [
   "transit",
   "luxun",
   "chen-jiageng",
-  "library-letters",
-  "jiannan-letters",
-  "haiyun-gables",
+  ...landmarkFiles,
 ];
 const clientLimit = 99_999;
 const partBytes = 98_000;

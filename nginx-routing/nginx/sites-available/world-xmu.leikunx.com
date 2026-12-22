@@ -26,7 +26,7 @@ map $uri $xmu_cache {
     default "no-cache";
     ~^/(api|_telemetry)/ "";
     # The bus kit and other models are shipped as independently hashed pieces.
-    "~^/assets/(campus-site|siming-gate|siming-detail|hero|egret|campus-overview|campus-white|watersports|transit|luxun|chen-jiageng|library-letters|jiannan-letters|haiyun-gables)-[a-f0-9]{16}\.bin$" "public, max-age=31536000, immutable";
+    "~^/assets/(campus-site|siming-gate|siming-detail|hero|egret|campus-overview|campus-white|watersports|transit|luxun|chen-jiageng|library-letters|jiannan-letters|haiyun-gables|jiannan-eaves|qunxian-carvings|songen-bays|furong-arcade)-[a-f0-9]{16}\.bin$" "public, max-age=31536000, immutable";
     "~^/assets/(materials/)?[A-Za-z0-9_-]+-[a-f0-9]{16}\.part$" "public, max-age=31536000, immutable";
     ~^/assets/.+-[A-Za-z0-9_-]+\.(js|css)(\.(br|gz))?$ "public, max-age=31536000, immutable";
 }
