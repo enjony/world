@@ -236,12 +236,17 @@ test("the white model preview omits the playable scene, furnished buildings and 
   await page.goto("/white.html");
   await expect(page.locator("nav button").first()).toBeVisible({ timeout });
   await expect(page.getByRole("link", { name: /OpenStreetMap/ })).toBeVisible();
+  await expect(page.locator("main canvas")).toHaveAttribute("data-detail", "six", { timeout });
   const assets = await timings(page);
-  expect(assets.some((r) => r.file.startsWith("white-"))).toBe(true);
+  for (const prefix of ["white-", "sz-overview-", "sz-horizon-"])
+    expect(assets.some((r) => r.file.startsWith(prefix))).toBe(true);
   expect(
     assets.filter(
       (r) =>
-        parts.test(r.file) || /^(street|garden|scene|collection|map|geometry-reader)-/.test(r.file),
+        (parts.test(r.file) && !/^sz-(overview|horizon)-[0-9]+-[0-9a-f]{8}\.bin$/.test(r.file)) ||
+        /^(street|garden|scene|collection|map|geometry-reader|east|north|south|blocks|walk|town|dressing|tiles|sandbox)-/.test(
+          r.file,
+        ),
     ),
   ).toEqual([]);
 });
@@ -460,4 +465,57 @@ test("failed and stale model fragments recover without downloading valid chunks 
   const good = trace.filter((r) => !r.file.startsWith("chinese_tea_table-0-"));
   expect(good.filter((r) => tea.test(r.file)).length).toBeGreaterThanOrEqual(3);
   expect(new Set(good.map((r) => r.file)).size).toBe(good.length);
+});
+
+test("a cold regional trip loads one landmark, warms only adjacent cells after play and reuses them", async ({
+  page,
+}) => {
+  test.setTimeout(70000);
+  const chunk = /^sz-blocks-/;
+  const visit = async (path: string) => {
+    await page.goto(path);
+    await expect(page.locator(city)).toHaveAttribute("data-ready", "true", { timeout });
+    await expect(page.locator(city)).toHaveAttribute("data-pose", /.+/, { timeout });
+  };
+  await visit("/?place=orient");
+  const start = await page.evaluate(
+    () => performance.getEntriesByName("suzhou-playable")[0]!.startTime,
+  );
+  const nearby = async () =>
+    (await requested(page)).filter((r) => chunk.test(r.file) && r.priority === "low");
+  await expect.poll(async () => (await nearby()).length, { timeout }).toBeGreaterThan(0);
+  const warm = await nearby();
+  expect(warm.length).toBeLessThanOrEqual(2);
+  await expect
+    .poll(
+      async () => (await timings(page)).filter((r) => warm.some((t) => t.file === r.file)).length,
+      { timeout },
+    )
+    .toBe(warm.length);
+  const assets = await timings(page);
+  expect(
+    assets.filter((r) => warm.some((t) => t.file === r.file)).every((r) => r.start >= start),
+  ).toBe(true);
+  expect(assets.some((r) => r.file.startsWith("east-gate-"))).toBe(true);
+  expect(
+    assets.filter((r) =>
+      /^(east-ifs|east-walk|east-arts|north|south|town|garden|map|atlas|white|travel|sound|sz-horizon|sz-overview)-/.test(
+        r.file,
+      ),
+    ),
+  ).toEqual([]);
+  const before = assets.filter((r) => chunk.test(r.file));
+  expect(before.every((r) => r.transfer > 0 && r.bytes < 100000)).toBe(true);
+  expect(new Set(before.map((r) => r.file)).size).toBe(before.length);
+  await visit("/?place=orient&prefetch=0");
+  const repeat = (await timings(page)).filter((r) => chunk.test(r.file));
+  expect(repeat.length).toBe(before.length - warm.length);
+  expect(repeat.every((r) => r.transfer === 0)).toBe(true);
+  expect(await nearby()).toEqual([]);
+  await page.locator("#areas").click();
+  await page.locator('[data-region="xiangcheng"]').click();
+  await page.locator('[data-stop="suzhou-north"]').click();
+  await expect(page.locator("#location")).toHaveText("苏州北站", { timeout });
+  expect((await timings(page)).some((r) => r.file.startsWith("north-station-"))).toBe(true);
+  expect(await nearby()).toEqual([]);
 });

@@ -10,6 +10,8 @@ export type Route = {
   move(p: Pose, forward: number, side: number, distance: number): void;
   look(p: Pose, yaw: number, pitch: number): void;
   ready(): boolean;
+  airspace?(x: number, z: number): boolean;
+  cruise?(): boolean;
 };
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(v, b));
 const approach = (a: number, b: number, step: number) => a + clamp(b - a, -step, step);
@@ -106,9 +108,23 @@ export function travel(scene: T.Scene, p: Pose, route: Route, notice: (msg: stri
         }
         return true;
       }
-      altitude = approach(altitude, clamp(24 + p.pitch * 36, 8, 64), dt * 28);
+      const regional = route.cruise?.();
+      altitude = regional
+        ? approach(altitude, clamp(48 + p.pitch * 220, 12, 360), dt * 72)
+        : approach(altitude, clamp(24 + p.pitch * 36, 8, 64), dt * 28);
     }
-    const maximum = (flying ? 20 : mode === "car" ? 10 : 7) * (boost ? 1.75 : 1);
+    const topSpeed = route.cruise?.()
+      ? flying
+        ? 72
+        : mode === "car"
+          ? 22
+          : 13
+      : flying
+        ? 20
+        : mode === "car"
+          ? 10
+          : 7;
+    const maximum = topSpeed * (boost ? 1.75 : 1);
     const demand = clamp(forward, -0.55, 1) * maximum;
     steering = approach(steering, dir, dt * 6);
     speed = approach(speed, demand, dt * (flying ? 26 : !forward ? 16 : mode === "car" ? 8 : 6));
@@ -121,8 +137,12 @@ export function travel(scene: T.Scene, p: Pose, route: Route, notice: (msg: stri
     if (!speed) return true;
     const d = dt * speed;
     if (flying) {
-      p.x = clamp(p.x + Math.sin(p.yaw) * d, bounds.minX, bounds.maxX);
-      p.z = clamp(p.z - Math.cos(p.yaw) * d, bounds.minZ, bounds.maxZ);
+      const x = clamp(p.x + Math.sin(p.yaw) * d, bounds.minX, bounds.maxX);
+      const z = clamp(p.z - Math.cos(p.yaw) * d, bounds.minZ, bounds.maxZ);
+      if (!route.airspace || route.airspace(x, z)) {
+        p.x = x;
+        p.z = z;
+      } else speed = 0;
     } else {
       // Use the same short substeps, walls, bridge ramps and underpasses as on foot.
       const x = p.x,

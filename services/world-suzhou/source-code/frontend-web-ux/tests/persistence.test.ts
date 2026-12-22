@@ -136,3 +136,31 @@ test("a scene fallback protects the previous record while an explicit map visit 
   expect(map.write()).toBe(true);
   expect(known.raw).toBe(JSON.stringify(canal));
 });
+
+test("six-district progress requires a verified landing, survives underpasses and returns to v1", () => {
+  const data = memory(JSON.stringify(canal));
+  const visit = resume("", () => data);
+  const out = { x: 1482, z: 82, yaw: 1.46, pitch: 0, under: true as const };
+  Object.assign(visit.pose, out);
+  expect(visit.write()).toBeFalse();
+  expect(visit.write(() => false)).toBeFalse();
+  expect(data.raw).toBe(JSON.stringify(canal));
+  expect(visit.write((at) => at.x === 1482)).toBeTrue();
+  expect(JSON.parse(data.raw!)).toEqual({ region: 1, ...out });
+  const again = resume("", () => data);
+  expect(again.pose).toEqual(out);
+  Object.assign(again.pose, tea);
+  expect(again.write()).toBeTrue();
+  expect(data.raw).toBe(JSON.stringify(tea));
+  for (const value of [
+    { ...out },
+    { ...out, region: 2 },
+    { ...out, region: 1, x: -70000 },
+    { ...out, region: 1, extra: 1 },
+  ]) {
+    const stored = memory(JSON.stringify(value));
+    const loaded = resume("", () => stored);
+    expect(loaded.warning).toBeTrue();
+    expect(loaded.pose).toEqual(canal);
+  }
+});

@@ -60,6 +60,9 @@ export function engineChunks(): GetManualChunk {
         weight += cost;
       }
     }
+    // Keep the large checked roof separate from the lazy Gate of the Orient entry.
+    if (id.endsWith("/data/survey/landmarks/wing.json")) return "suzhou-centre-wing";
+    if (id.endsWith("/data/survey/landmarks/plaza.json")) return "suzhou-centre";
     if (id.endsWith("/GLTFLoader.js") || id.endsWith("/BufferGeometryUtils.js"))
       return "geometry-reader";
     // Both playable districts need bridges and foliage. Keep those out of

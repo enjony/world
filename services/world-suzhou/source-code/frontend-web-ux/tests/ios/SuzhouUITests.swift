@@ -5,7 +5,11 @@ final class SuzhouUITests: XCTestCase {
     @MainActor func testSafari() throws {
         continueAfterFailure = false
         let app = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
-        app.open(URL(string: "http://127.0.0.1:5338/?place=canal&prefetch=0")!)
+        let root = URL(string: "http://127.0.0.1:5338/")!
+        func openWalk(_ query: String) {
+            app.open(URL(string: query, relativeTo: root)!.absoluteURL)
+        }
+        openWalk("?place=canal&prefetch=0")
         let web = app.webViews.firstMatch
         func shot(_ name: String) {
             let item = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
@@ -105,5 +109,34 @@ final class SuzhouUITests: XCTestCase {
         arrive("苏州博物馆")
         travel("平江路")
         shot("09 Return")
+        // Load the regional atlas directly from the live controls, across
+        // all six districts, then return to the original Pingjiang map.
+        let districts = [
+            ("苏州工业园区", "东方之门"),
+            ("相城区", "苏州北站"),
+            ("虎丘区", "苏州博物馆西馆"),
+            ("吴中区", "木渎严家花园"),
+            ("吴江区", "苏州湾文化中心"),
+            ("姑苏区", "虎丘塔")
+        ]
+        for (index, destination) in districts.enumerated() {
+            let (area, stop) = destination
+            button("苏州六区").tap()
+            if index == 0 { shot("10 Six districts") }
+            button(area).tap()
+            button(stop).tap()
+            arrive(stop)
+            shot("11 " + stop)
+        }
+        // The district itinerary includes the lake side. A second entry
+        // from the mall must render on Safari and lead to the same map pin.
+        openWalk("?place=orient&side=west&prefetch=0")
+        arrive("东方之门")
+        shot("11b 东方之门西侧")
+        button("游览图").tap()
+        button("平江路详图").tap()
+        button("平江路").tap()
+        arrive("平江路")
+        shot("12 Return via Pingjiang chart")
     }
 }

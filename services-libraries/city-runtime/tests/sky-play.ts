@@ -27,6 +27,7 @@ export function skyPlay(
   city: string,
   id: string,
   name: string,
+  stopCount?: number,
 ) {
   const key = "world-" + city + ":walk:v1";
   const saved = (page: Page) => page.evaluate((key) => localStorage.getItem(key), key);
@@ -98,7 +99,9 @@ export function skyPlay(
     await page.goto("/?prefetch=0");
     const canvas = page.locator("#city");
     await expect(canvas).toHaveAttribute("data-ready", "true", { timeout });
-    await expect(page.locator("#progress b")).toHaveText(/^1 \/ [78]$/);
+    await expect(page.locator("#progress b")).toHaveText(
+      stopCount ? "1 / " + stopCount : /^1 \/ [78]$/,
+    );
     expect(
       (await scripts(page)).filter((f) => /^(white|massing|sandbox|travel|sound|map)-/.test(f)),
     ).toEqual([]);

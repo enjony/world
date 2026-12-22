@@ -1,0 +1,62 @@
+[
+  {
+    "id": "gusu",
+    "relation": 4591876,
+    "name": "姑苏区",
+    "areaKm2": 82.017,
+    "roadsKm": 1068.5,
+    "mapped": 13309,
+    "estimated": 16430,
+    "waterKm2": 6.1
+  },
+  {
+    "id": "park",
+    "relation": 7363894,
+    "name": "苏州工业园区",
+    "areaKm2": 281.521,
+    "roadsKm": 3055.85,
+    "mapped": 11429,
+    "estimated": 13415,
+    "waterKm2": 72.86
+  },
+  {
+    "id": "xiangcheng",
+    "relation": 4591881,
+    "name": "相城区",
+    "areaKm2": 493.169,
+    "roadsKm": 2351.03,
+    "mapped": 585,
+    "estimated": 14466,
+    "waterKm2": 119.64
+  },
+  {
+    "id": "huqiu",
+    "relation": 7598901,
+    "name": "虎丘区",
+    "areaKm2": 333.0,
+    "roadsKm": 1636.79,
+    "mapped": 1234,
+    "estimated": 16548,
+    "waterKm2": 113.89
+  },
+  {
+    "id": "wuzhong",
+    "relation": 4591880,
+    "name": "吴中区",
+    "areaKm2": 2205.264,
+    "roadsKm": 4090.5,
+    "mapped": 8309,
+    "estimated": 38426,
+    "waterKm2": 1571.31
+  },
+  {
+    "id": "wujiang",
+    "relation": 4591879,
+    "name": "吴江区",
+    "areaKm2": 1222.994,
+    "roadsKm": 5410.46,
+    "mapped": 1659,
+    "estimated": 43364,
+    "waterKm2": 233.83
+  }
+]

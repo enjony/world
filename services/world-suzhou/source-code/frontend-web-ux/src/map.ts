@@ -1,3 +1,4 @@
+import { inTown } from "./region/stops";
 import { localName, places, type Place, type Point, type Pose } from "./geography";
 import { survey } from "./map-drawing";
 import {
@@ -38,12 +39,14 @@ export function drawMap(
   atlas: HTMLDialogElement,
   p: Pose,
   travel: (place: Place, signal: AbortSignal) => Promise<void>,
+  switchMap: () => void,
 ) {
   if (location.pathname.startsWith("/map")) document.title = "游览图 · 姑苏漫游";
   const current = currentStop(p);
   atlas.innerHTML = `
     <div class="chart-header">
-      <h2 tabindex="-1" autofocus><img src="/favicon.svg" alt="" width="32" height="32">姑苏游览图</h2>
+      <h2 tabindex="-1" autofocus><img src="/favicon.svg" alt="" width="32" height="32">平江路详图</h2>
+      <button class="open-regions" type="button">苏州六区</button>
       <div class="districts" role="group" aria-label="查看区域">
         ${areaIds.map((area) => `<button data-area="${area}">${areas[area]}</button>`).join("")}
       </div>
@@ -102,7 +105,11 @@ export function drawMap(
   const locate = buttons[0]!,
     larger = buttons[1]!,
     smaller = buttons[2]!;
-  let framing: District | "here" | "free" = current ? districtOf(p.x, p.z) : "here";
+  let framing: District | "here" | "free" = !inTown(p)
+    ? "street"
+    : current
+      ? districtOf(p.x, p.z)
+      : "here";
 
   function paint() {
     const { width, height, scale, x, z } = view;
@@ -211,10 +218,17 @@ export function drawMap(
     }
   }
   for (const { area, tab } of tabs) tab.onclick = () => frame(area);
-  locate.onclick = () => frame("here");
+  locate.onclick = () => {
+    if (inTown(p)) frame("here");
+    else get(".open-regions").click();
+  };
   larger.onclick = () => zoom(1.5);
   smaller.onclick = () => zoom(1 / 1.5);
   get(".close").onclick = close;
+  get(".open-regions").onclick = () => {
+    cleanup();
+    switchMap();
+  };
   atlas.oncancel = cancel;
   atlas.onclick = (event) => {
     if (event.target === atlas) close();
@@ -277,12 +291,13 @@ export function drawMap(
     frame(framing);
   });
   observer.observe(field);
-  atlas.addEventListener(
-    "close",
-    () => {
-      cancel();
-      observer.disconnect();
-    },
-    { once: true },
-  );
+  function cleanup() {
+    cancel();
+    observer.disconnect();
+    atlas.removeEventListener("close", closedAtlas);
+  }
+  function closedAtlas() {
+    if (!atlas.open || !atlas.contains(field)) cleanup();
+  }
+  atlas.addEventListener("close", closedAtlas);
 }

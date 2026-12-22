@@ -1,4 +1,5 @@
-import { worldBounds, findPlace, poseOf, places, type Pose } from "./geography";
+import { cityBounds, within, inTown, selectDestination as destination } from "./region/stops";
+import { worldBounds, poseOf, places, type Pose } from "./geography";
 
 export const saveKey = "world-suzhou:walk:v1";
 type Store = Pick<Storage, "getItem" | "setItem">;
@@ -25,8 +26,33 @@ export function valid(value: unknown): value is Pose {
   );
 }
 
-function destination(search: string) {
-  return findPlace(new URLSearchParams(search).get("place"));
+// A bare v1 pose retains the old limits. New saves outside Pingjiang have
+// an explicit marker so a corrupt or future record cannot become a new trip.
+function encode(pose: Pose) {
+  const { x, z, yaw, pitch } = pose;
+  return JSON.stringify(inTown(pose) ? { x, z, yaw, pitch } : { region: 1, ...pose });
+}
+function parse(input: unknown): Pose | undefined {
+  if (valid(input)) return input;
+  if (!input || typeof input !== "object" || Array.isArray(input)) return;
+  const { region, under, ...rest } = input as Record<string, unknown>;
+  if (
+    region !== 1 ||
+    (under !== undefined && under !== true) ||
+    Object.keys(rest).length !== 4 ||
+    !fields.every((k) => Number.isFinite(rest[k]))
+  )
+    return;
+  const pose = rest as Pose;
+  if (
+    inTown(pose) ||
+    !within(pose, cityBounds) ||
+    Math.abs(pose.pitch) > 1.36 ||
+    Math.abs(pose.yaw) > 2 * Math.PI
+  )
+    return;
+  if (under) pose.under = true;
+  return pose;
 }
 
 export function resume(search: string, store: () => Store = () => localStorage) {
@@ -41,20 +67,20 @@ export function resume(search: string, store: () => Store = () => localStorage) 
     // An explicit destination changes where this visit starts, but never
     // grants permission to replace an unreadable record.
     if (previous !== null) {
-      const saved: unknown = JSON.parse(previous);
-      if (!valid(saved)) conflict = true;
+      const saved = parse(JSON.parse(previous));
+      if (!saved) conflict = true;
       else if (!place) Object.assign(pose, saved);
     }
   } catch {
     conflict = true;
   }
-  let snapshot = JSON.stringify(pose);
+  let snapshot = encode(pose);
 
   // A district can reject a position only after its walkable surfaces load.
   // Protect the old save if the scene fell back to the default landing.
   // A destination chosen on /map is an intentional position change.
   function checkLanding(route = typeof location === "undefined" ? search : location.search) {
-    if (previous !== null && !place && !destination(route) && JSON.stringify(pose) !== snapshot)
+    if (previous !== null && !place && !destination(route) && encode(pose) !== snapshot)
       conflict = true;
   }
 
@@ -68,10 +94,13 @@ export function resume(search: string, store: () => Store = () => localStorage) 
         conflict = true;
     });
   }
-  function write() {
-    const next = JSON.stringify(pose);
+  function write(onRegionalGround?: (pose: Pose) => boolean) {
+    // Only the loaded district can establish a walkable regional position.
+    // An arbitrary mutation outside the legacy rectangle is never enough.
+    if (!inTown(pose) && !onRegionalGround?.(pose)) return false;
+    const next = encode(pose);
     if (next === snapshot) return true;
-    if (!storage || conflict || !valid(pose)) return false;
+    if (!storage || conflict || !parse(JSON.parse(next))) return false;
     try {
       // Compare the original string even before a storage event arrives.
       if (storage.getItem(saveKey) !== previous) {

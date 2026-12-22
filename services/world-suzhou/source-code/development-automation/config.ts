@@ -1,3 +1,4 @@
+import { regionAssets } from "./region-assets";
 import { engineChunks } from "./engine";
 import { cityAssets } from "./assets";
 import { resolve } from "node:path";
@@ -17,6 +18,7 @@ export const options: InlineConfig = {
   },
   plugins: [
     cityAssets(root),
+    regionAssets(root),
     {
       name: "suzhou-entry",
       transformIndexHtml: (html) => html.replaceAll("%ORIGIN%", site),

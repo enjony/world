@@ -585,3 +585,64 @@
     height: 44px;
   }
 }
+.chart-header .open-regions,
+.chart-header .to-town {
+  background: #e3ebe2;
+  font-weight: 600;
+  font-size: 14px;
+  border-radius: 8px;
+  padding: 0 14px;
+  color: var(--jade);
+}
+.chart-header .to-town svg {
+  width: 15px;
+}
+@media (max-width: 890px) {
+  .chart-header {
+    gap: 10px;
+  }
+  .chart-header h2 {
+    font-size: 18px;
+    gap: 6px;
+  }
+  .chart-header .open-regions {
+    padding-inline: 10px;
+  }
+  .districts button {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 705px) {
+  #atlas:not(.regional) .chart-header h2 {
+    display: none;
+  }
+  .chart-header {
+    gap: 4px;
+  }
+}
+@media (max-width: 400px) {
+  .districts button {
+    padding-inline: 6px;
+  }
+  .chart-header .open-regions,
+  .chart-header .to-town {
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 355px) {
+  .districts button {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+  .districts {
+    padding: 1px;
+  }
+  .chart-header .open-regions {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+  .chart-header {
+    padding-inline: 5px;
+  }
+}

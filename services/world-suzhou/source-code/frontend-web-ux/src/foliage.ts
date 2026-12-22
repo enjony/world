@@ -94,7 +94,11 @@ export function foliage(clock: { value: number }) {
         "#include <begin_vertex>",
         `
   #include <begin_vertex>
-  float gust=sin(.66*position.z+.39*position.x+clock*1.52);
+  vec3 anchor=position;
+  #ifdef USE_INSTANCING
+    anchor=(instanceMatrix*vec4(position,1.)).xyz;
+  #endif
+  float gust=sin(.66*anchor.z+.39*anchor.x+clock*1.52);
   transformed.xz+=sway*vec2(.05,.022)*(gust+.43*cos(position.x*1.35-clock*2.4));`,
       );
     shader.fragmentShader = shader.fragmentShader.replace(

@@ -1,15 +1,21 @@
 import * as T from "three";
 import { contact } from "./contact";
-import { grain, surfaces } from "./finishes";
+import { grain, skyLightGLSL, surfaces } from "./finishes";
 
 export const sunVector = new T.Vector3(-0.72, 1, 0.51).normalize();
 export function daylight(scene: T.Scene, renderer: T.WebGLRenderer, lightweight: boolean) {
   const noise = grain(),
-    ground = contact(),
-    material = surfaces(noise, ground);
+    ground = contact();
   const sun = new T.DirectionalLight(0xffe4b7, 2.86);
   const skyLight = new T.HemisphereLight(0xe5f2ff, 0xcda278, 1.72);
   const color = new T.Color(0xe2e6dc);
+  const skyUniforms = {
+    evening: { value: 0 },
+    sun: { value: sunVector },
+    paper: { value: noise },
+    mist: { value: color },
+  };
+  const material = surfaces(skyUniforms, ground);
   scene.background = color;
   scene.fog = new T.FogExp2(color, 0.0096);
   scene.add(sun, sun.target, skyLight);
@@ -18,31 +24,13 @@ export function daylight(scene: T.Scene, renderer: T.WebGLRenderer, lightweight:
     new T.ShaderMaterial({
       depthWrite: false,
       side: T.BackSide,
-      uniforms: {
-        evening: { value: 0 },
-        sun: { value: sunVector },
-        noise: { value: noise },
-        mist: { value: color },
-      },
+      uniforms: skyUniforms,
       vertexShader: `varying vec3 ray;
   void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
       fragmentShader: `varying vec3 ray;
-   uniform vec3 sun,mist;
-   uniform float evening;
-   uniform sampler2D noise;
+   ${skyLightGLSL}
    void main(){
-    vec3 r=normalize(ray);
-    float up=clamp(r.y,0.,1.);
-    float glow=max(dot(r,sun),0.);
-    vec2 q=r.xz/max(.04,r.y+.16)*.4;
-    vec4 clouds=texture2D(noise,q*.19);
-    float p=dot(clouds,vec4(.6,.27,.12,.05))+.12*texture2D(noise,q*.64).r;
-    vec3 day=mix(mist,vec3(.24,.53,.78),smoothstep(.0,.72,pow(up,.7)));
-    day=mix(day,vec3(1.06,1.,.9),smoothstep(.56,.82,p)*smoothstep(.0,.25,up)*.84);
-    vec3 dusk=mix(vec3(1.,.41,.18),vec3(.088,.105,.30),smoothstep(0.,.68,up));
-    dusk=mix(dusk,vec3(1.,.68,.44),smoothstep(.53,.81,p)*smoothstep(.04,.23,up)*.55);
-    day=mix(day,dusk,evening);
-    gl_FragColor=vec4(day+vec3(1.,.73,.4)*(.52*pow(glow,18.)+.7*pow(glow,390.)+3.*smoothstep(.99991,.99998,glow)),1.);
+    gl_FragColor=vec4(suzhouSky(normalize(ray)),1.);
     #include <colorspace_fragment>
    }`,
     }),
@@ -71,11 +59,15 @@ export function daylight(scene: T.Scene, renderer: T.WebGLRenderer, lightweight:
   sun.shadow.normalBias = 0.033;
   sun.shadow.radius = 2.16;
   const anchor = new T.Vector3(1e4, 1e4, 1e4);
-  function update(eye: T.Vector3, force = false) {
+  function update(eye: T.Vector3, force = false, groundY = 0) {
     sky.position.copy(eye);
     if (force || anchor.distanceToSquared(eye) > 16) {
       anchor.copy(eye);
-      sun.target.position.set(Math.round(eye.x / 2) * 2, 0, Math.round(eye.z / 2) * 2);
+      sun.target.position.set(
+        Math.round(eye.x / 2) * 2,
+        Math.round(groundY),
+        Math.round(eye.z / 2) * 2,
+      );
       sun.position.copy(sun.target.position).addScaledVector(sunVector, 77);
       renderer.shadowMap.needsUpdate = true;
     }

@@ -1,3 +1,4 @@
+import { surveyFiles } from "./region-assets";
 import { deepStrictEqual, ok, strictEqual } from "node:assert";
 import { readdir, readFile } from "node:fs/promises";
 import { relative, resolve } from "node:path";
@@ -135,6 +136,7 @@ export async function verifyBuild(directory = client, models?: ReadonlyMap<strin
     table[key] = split(key, data).map(({ filename, chunk }) => ["/" + filename, chunk.byteLength]);
   }
   const found: ModelTable[] = [];
+  const surveyRefs = new Set<string>();
   const keys = new Set(originals.keys());
   const scanner = new Bun.Transpiler({ loader: "js" });
   for (const path of pending) {
@@ -143,6 +145,10 @@ export async function verifyBuild(directory = client, models?: ReadonlyMap<strin
     const text = read(path).toString();
     if (path.endsWith(".js")) {
       found.push(...readModels(text, keys));
+      for (const [, reference] of text.matchAll(
+        /["'](\/assets\/sz-(?:blocks|overview|horizon)-[\w-]+\.bin)["']/g,
+      ))
+        surveyRefs.add(reference!);
       for (const { path: dep } of scanner.scanImports(text)) {
         ok(dep.startsWith("./") || dep.startsWith("/assets/"), "Unexpected client import " + dep);
         pending.add(dep.startsWith("./") ? "assets/" + dep.slice(2) : dep.slice(1));
@@ -164,6 +170,24 @@ export async function verifyBuild(directory = client, models?: ReadonlyMap<strin
       }),
     );
     ok(result.equals(originals.get(key)!), "Reconstruction mismatch " + key);
+  }
+  if (!models) {
+    for (const layer of ["blocks", "overview", "horizon"] as const) {
+      const { source, index } = surveyFiles(root, layer);
+      const raw = Buffer.concat(
+        index.map(([, [url, length]]) => {
+          ok(
+            surveyRefs.delete(url) && assets.delete(url.slice(1)),
+            "Unreferenced survey part " + url,
+          );
+          const bytes = read(url.slice(1));
+          strictEqual(length, bytes.length);
+          return bytes;
+        }),
+      );
+      ok(raw.equals(source), "Survey reconstruction mismatch " + layer);
+    }
+    strictEqual(surveyRefs.size, 0);
   }
   deepStrictEqual([...assets], [], "Unreferenced assets");
   return { files: contents.size, models: originals.size, compressed, largest };

@@ -164,3 +164,51 @@ p {
   padding: 10px 19px;
   font-size: 14px;
 }
+
+#areas {
+  background: #f7f2e4f2;
+  color: #123f36;
+  border: 1px solid #fffc;
+  font-size: 14px;
+  font-weight: 650;
+  border-radius: 30px;
+  padding: 0 14px;
+  gap: 7px;
+  box-shadow: 0 2px 10px #122c3033;
+  min-height: 46px;
+}
+#areas svg {
+  width: 19px;
+  height: 19px;
+}
+#identity #location {
+  max-width: min(38vw, 19em);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (pointer: coarse), (max-width: 820px) {
+  #areas {
+    font-size: 12px;
+    min-width: auto;
+    min-height: 41px;
+    gap: 4px;
+    padding-inline: 11px;
+  }
+}
+@media (max-width: 550px) {
+  #identity #location {
+    max-width: calc(100vw - 266px);
+  }
+  #areas {
+    position: fixed;
+    left: var(--gutter);
+    top: calc(var(--top) + var(--radar) + 31px);
+    min-height: 36px;
+  }
+}
+@media (max-width: 360px) {
+  #identity #location {
+    max-width: calc(100vw - 195px);
+  }
+}

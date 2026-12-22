@@ -27,6 +27,8 @@ export function minimap(places: Stop[], geo: Streets, key: string) {
     lanes = paths(geo.lanes ?? []);
   const water = paths(geo.water),
     islands = paths(geo.islands ?? []);
+  // A landmark may have several ground entrances with a single discovery id.
+  const total = new Set(places.map((place) => place.id)).size;
   const visited = new Set<string>();
   // Separate per-stop flags let two tabs discover different places without
   // competing for ownership of the saved walking pose.
@@ -37,7 +39,7 @@ export function minimap(places: Stop[], geo: Streets, key: string) {
     } catch {
       /* Private tabs can still track this visit. */
     }
-    count.textContent = visited.size + " / " + places.length;
+    count.textContent = visited.size + " / " + total;
   }
   restore();
   window.addEventListener("storage", restore);
@@ -58,7 +60,7 @@ export function minimap(places: Stop[], geo: Streets, key: string) {
       if (distance(place) < distance(target)) target = place;
       if (!ground || distance(place) > 13 || visited.has(place.id)) continue;
       visited.add(place.id);
-      count.textContent = visited.size + " / " + places.length;
+      count.textContent = visited.size + " / " + total;
       try {
         localStorage.setItem(key + place.id, "1");
       } catch {
@@ -73,8 +75,9 @@ export function minimap(places: Stop[], geo: Streets, key: string) {
     if (distance(target) < 6) {
       // Guide to the closest other stop once we reach the marker.
       target =
-        places.filter((stop) => stop !== target).sort((a, b) => distance(a) - distance(b))[0] ??
-        target;
+        places
+          .filter((stop) => stop.id !== target.id)
+          .sort((a, b) => distance(a) - distance(b))[0] ?? target;
     }
     info.textContent = target.name + " · " + Math.round(distance(target)) + " m";
     arrow.style.transform = "rotate(" + (Math.atan2(target.x - x, z - target.z) - angle) + "rad)";

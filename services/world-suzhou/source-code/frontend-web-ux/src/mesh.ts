@@ -26,11 +26,11 @@ export class Batch {
     const c = pigment(tint);
     this.colors.push(c.r, c.g, c.b);
   }
-  tri(a: Vec, b: Vec, c: Vec, tint: number) {
+  tri(a: Vec, b: Vec, c: Vec, tint: number, second = tint, third = tint) {
     const i = this.pos.length / 3;
     this.vertex(a, tint);
-    this.vertex(b, tint);
-    this.vertex(c, tint);
+    this.vertex(b, second);
+    this.vertex(c, third);
     this.indices.push(i, i + 1, i + 2);
   }
   quad(a: Vec, b: Vec, c: Vec, d: Vec, tint: number, bottom = tint) {

@@ -1,6 +1,7 @@
 import "@libraries/city-runtime/cockpit.css";
 import { findPlace, localName, nearest, poseOf, type Place } from "./geography";
-import { loadDistricts } from "./districts";
+import { arrive } from "./arrival";
+import { gateSide, inTown, stopAt } from "./region/stops";
 import { resume } from "./persistence";
 const session = resume(location.search);
 const ui = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -19,12 +20,22 @@ function notice(message: string) {
 const p = session.pose;
 let last: string | undefined;
 function locationLabel() {
-  const place = localName(p);
-  if (place.name === last) return;
-  last = place.name;
+  const place = game?.label() ?? stopAt(p) ?? localName(p);
+  const side = gateSide(p);
+  const key = place.district + place.name + (side ?? "");
+  if (key === last) return;
+  last = key;
+  const sky = new URL("/sky-view", location.origin);
+  if (side) {
+    sky.searchParams.set("place", "orient");
+    sky.searchParams.set("side", side);
+  }
+  if (new URLSearchParams(location.search).get("prefetch") === "0")
+    sky.searchParams.set("prefetch", "0");
+  ui<HTMLAnchorElement>("sky").href = sky.pathname + sky.search;
   ui("district").textContent = place.district;
   ui("location").textContent = place.name;
-  document.title = place.name + " · 姑苏漫游";
+  document.title = place.name + " · 苏州漫游";
 }
 function label() {
   last = undefined;
@@ -42,7 +53,7 @@ async function start() {
     // Start the selected districts, engine and GPU together. /map only
     // enters this code after the reader chooses a destination.
     const canvas = ui<HTMLCanvasElement>("city");
-    const landing = Promise.all([import("./scene"), loadDistricts(p)]);
+    const landing = Promise.all([import("./scene"), arrive(p)]);
     const gl = canvas.getContext("webgl2", {
       antialias: true,
       alpha: false,
@@ -97,44 +108,69 @@ async function travel(place: Place, signal: AbortSignal) {
     await game.visit(place, signal);
     if (signal.aborted) return;
     if (game.aerial()) fly();
-  } else Object.assign(p, poseOf(place));
+  } else {
+    delete p.under;
+    Object.assign(p, poseOf(place));
+  }
   const url = new URL(location.href);
   url.pathname = "/";
-  url.searchParams.set("place", place.id);
+  url.searchParams.delete("area");
+  url.searchParams.delete("at");
+  url.searchParams.delete("place");
+  url.searchParams.delete("side");
+  if (place.id === "pin") url.searchParams.set("at", p.x.toFixed(2) + "," + p.z.toFixed(2));
+  else url.searchParams.set("place", place.id);
   url.searchParams.delete("view");
   history.replaceState(null, "", url);
   atlas.close();
   label();
   if (!game) await start();
 }
+let request = 0;
 async function showMap() {
-  if (atlas.open || guide.open || paused.open || loading) return;
+  const area = new URLSearchParams(location.search).get("area");
+  const city = !inTown(p) || (mapRoute && !game && !!area);
+  await openMap(city, city ? (area ?? undefined) : undefined);
+}
+async function openMap(city: boolean, area?: string, swap = false) {
+  if ((!swap && atlas.open) || guide.open || paused.open || loading) return;
+  const ticket = ++request;
   game?.reset();
   try {
-    const { drawMap } = await import("./map");
-    if (atlas.open || guide.open || paused.open || loading) return;
-    drawMap(atlas, p, travel);
-    atlas.showModal();
+    const drawMap = city
+      ? (await import("./region/atlas")).drawCity
+      : (await import("./map")).drawMap;
+    if (ticket !== request || atlas.open !== swap || guide.open || paused.open || loading) return;
+    atlas.classList.toggle("regional", city);
+    drawMap(atlas, p, travel, () => void openMap(!city, undefined, true), area);
+    if (!atlas.open) atlas.showModal();
     ui("waiting").hidden = true;
   } catch (error) {
     if (!game) failure(error);
     else notice("游览图载入失败");
   }
 }
+// A dialog close event is queued. Escape and then M can open a new atlas
+// before an earlier event arrives. A swap already checks the live open flag.
 atlas.onclose = () => {
+  if (atlas.open) return;
   if (!game && !loading) {
     const url = new URL(location.href);
     url.pathname = "/";
+    url.searchParams.delete("area");
     history.replaceState(null, "", url);
     void start();
   }
 };
 ui("help").onclick = () => {
   game?.reset();
-  // The white model has landmark views, but no buttons for paths or districts.
-  const landmark = findPlace(localName(p).name) ?? nearest([p.x, p.z]);
+  // Keep the legacy garden paths associated with their nearest building.
+  const landmark = inTown(p) ? (findPlace(localName(p).name) ?? nearest([p.x, p.z])) : stopAt(p);
   const preview = new URL("/sky-view", location.origin);
-  preview.searchParams.set("place", landmark.id);
+  if (landmark) {
+    preview.searchParams.set("place", landmark.id);
+    if (landmark.id === "orient") preview.searchParams.set("side", gateSide(p) ?? "east");
+  } else preview.searchParams.set("at", p.x.toFixed(2) + "," + p.z.toFixed(2));
   if (new URLSearchParams(location.search).get("prefetch") === "0")
     preview.searchParams.set("prefetch", "0");
   ui<HTMLAnchorElement>("white").href = preview.pathname + preview.search;
@@ -144,11 +180,12 @@ ui("help").onclick = () => {
 };
 ui("aerial").onclick = fly;
 ui("map").onclick = showMap;
+ui("areas").onclick = () => void openMap(true, "all");
 ui("nearby").onclick = showMap;
 ui("pause").onclick = () => {
   if (!active()) return;
   game?.reset();
-  ui("pause-place").textContent = localName(p).name;
+  ui("pause-place").textContent = game?.label().name ?? localName(p).name;
   paused.showModal();
 };
 ui("open-atlas").onclick = () => {
@@ -159,7 +196,8 @@ if (new URLSearchParams(location.search).get("prefetch") === "0") {
   for (const id of ["sky", "overview"]) ui<HTMLAnchorElement>(id).href = "/sky-view?prefetch=0";
 }
 function save() {
-  if (game?.canSave() && !loading && !session.write()) notice("进度未保存，已有记录已保留");
+  if (game?.canSave() && !loading && !session.write(game.regionalGround))
+    notice("进度未保存，已有记录已保留");
 }
 addEventListener("pagehide", save);
 document.addEventListener("visibilitychange", () => {

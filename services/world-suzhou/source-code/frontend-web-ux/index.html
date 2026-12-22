@@ -6,17 +6,17 @@
     <meta name="theme-color" content="#f4f0e4" />
     <meta
       name="description"
-      content="沿苏州平江路走过众安桥，探访青石桥畔的茶馆、拙政园的小飞虹和东北街上的苏州博物馆前院。"
+      content="在苏州姑苏区、工业园区、相城区、虎丘区、吴中区和吴江区漫游，走进平江路，从金鸡湖远望东方之门，沿太湖探索水乡。"
     />
     <link rel="canonical" href="%ORIGIN%/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>姑苏漫游 · 平江路、拙政园与苏州博物馆</title>
+    <title>苏州漫游 · 从古城水巷到金鸡湖与太湖</title>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
     <canvas id="city" tabindex="0" aria-label="苏州街景，拖动环顾，方向键或摇杆行走"></canvas>
     <div id="waiting" role="status">
-      <img src="/favicon.svg" width="44" height="44" alt="苏" />姑苏漫游
+      <img src="/favicon.svg" width="44" height="44" alt="苏" />苏州漫游
     </div>
     <header>
       <div id="identity">
@@ -30,7 +30,7 @@
         </button>
         <div id="locality">
           <h1 id="location">平江路</h1>
-          <small id="district">姑苏漫游</small>
+          <small id="district">苏州漫游</small>
           <span id="progress">探索进度 <b></b></span>
         </div>
       </div>
@@ -68,6 +68,11 @@
       </div>
     </header>
     <div id="perspectives">
+      <button id="areas" type="button" title="打开苏州六区地图">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 5 9 3l6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16m6-14v16" /></svg
+        >苏州六区
+      </button>
       <a id="sky" href="/sky-view" title="城市鸟瞰与建筑白模"
         ><svg viewBox="0 0 24 24">
           <path d="m2 9 10-5 10 5-10 5ZM2 13l10 5 10-5M2 17l10 5 10-5" /></svg
@@ -113,15 +118,15 @@
     <dialog id="atlas" aria-label="苏州游览图"></dialog>
     <dialog id="guide" aria-labelledby="guide-title">
       <form method="dialog"><button class="close" aria-label="关闭说明">×</button></form>
-      <p class="eyebrow">姑苏漫游</p>
-      <h2 id="guide-title">沿河入巷</h2>
+      <p class="eyebrow">苏州漫游</p>
+      <h2 id="guide-title">漫游苏州</h2>
       <p>
         拖动画面看四周，用方向键或 WASD 行走，按住 Shift
         快走。手机用左下角摇杆行走，右手滑动看风景。
       </p>
       <p>
-        点左上角小地图直达景点，距离为直线距离。按 V 俯瞰附近，城市鸟瞰可切换白模和全景沙盘。按 C
-        让视角回正，按 N 切换时段。
+        点「苏州六区」切换区域、查找地标或在地图上自选位置。左上角的小地图也能打开平江路详图。距离为直线距离。按
+        V 俯瞰附近，城市鸟瞰可切换白模和全景沙盘。按 C 让视角回正，按 N 切换时段。
       </p>
       <p>
         B 骑摩托，点按 E 上车，F 腾云，再按一次返回步行。驾驶时用 A/D
