@@ -26,9 +26,10 @@ export function dockBehind(camera: Camera, high: boolean) {
 }
 
 export const monumentRange = 240;
+export const chenCenter = { x: -986.0569786, z: -230.6110563 };
 export function monumentSites() {
   return [
-    { name: "chen-jiageng", x: -986.0569786, z: -230.6110563, yaw: -0.437, retryAt: 0 },
+    { name: "chen-jiageng", ...chenCenter, yaw: -0.437, retryAt: 0 },
     { name: "luxun", x: -752, z: -71, yaw: -3.04, retryAt: 0 },
   ];
 }

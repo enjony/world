@@ -11,6 +11,79 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator("#hud")).toBeVisible();
 });
 
+test("a directory walk can be steered, replaced or cancelled without relocating the player", async ({
+  page,
+}) => {
+  test.setTimeout(65000);
+  const target = route(page);
+  const choosePoint = async (name: string) => {
+    await page.locator("#pause").click();
+    await page.locator("#birdOpen").click();
+    await page.locator("#birdSearch").fill(name);
+    await page.locator("#birdList button").first().click();
+    await expect(page.locator("#birdPoint")).toHaveText("步行导航");
+    await page.locator("#birdPoint").click();
+    await ready(page);
+    await expect(target).toHaveAttribute("aria-pressed", "false");
+  };
+  const before = await page.evaluate(() => window.game.snapshot());
+  await choosePoint("陈嘉庚铜像");
+  await expect(target).toHaveText(/陈嘉庚雕像.*步行.*跟随/);
+  expect(await page.evaluate(() => window.game.snapshot())).toEqual(before);
+  await page.keyboard.press("g");
+  await expect(target).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.down("d");
+  try {
+    await expect(target).toHaveAttribute("aria-pressed", "false");
+  } finally {
+    await page.keyboard.up("d");
+  }
+  await target.click();
+  await expect(target).toHaveAttribute("aria-pressed", "true");
+  await choosePoint("图书馆");
+  await expect(target).toHaveText(/图书馆.*步行/);
+  await page.locator("#pause").click();
+  await page.getByRole("button", { name: "取消导航" }).click();
+  await expect(target).toHaveAttribute("data-route", "");
+  await expect(target).not.toHaveAttribute("aria-pressed");
+  const after = await page.evaluate(() => window.game.snapshot());
+  expect(after.car).toEqual(before.car);
+  expect(
+    Math.hypot(after.player.x - before.player.x, after.player.z - before.player.z),
+  ).toBeLessThan(8);
+});
+
+test("standing at the statue, G opens the inscription and returns in place in the same light", async ({
+  page,
+}) => {
+  test.setTimeout(55000);
+  await page.keyboard.press("n");
+  await page.locator("#pause").click();
+  await page.locator("#birdOpen").click();
+  await page.locator("#birdSearch").fill("陈嘉庚雕像");
+  await page.locator("#birdList button").first().click();
+  await page.locator("#birdWalk").click();
+  const target = route(page);
+  await expect(target).toHaveAttribute("data-route", "inscription");
+  await expect(target).toHaveText(/陈嘉庚雕像.*读铭文/);
+  await expect(target).not.toHaveAttribute("aria-pressed");
+  await expect(page.locator("#bearing")).toBeHidden();
+  const before = await page.evaluate(() => window.game.snapshot());
+  await page.keyboard.press("g");
+  await expect(page.locator("#caption")).toHaveText("2 / 2 陈嘉庚铜像 · 铭文");
+  await expect(page.locator("#lightStudy")).toHaveValue("日落");
+  await page.keyboard.press("Escape");
+  await expect(target).toBeVisible();
+  expect(await page.evaluate(() => window.game.snapshot())).toEqual(before);
+  await page.keyboard.press("b");
+  await expect(target).toBeDisabled();
+  await page.keyboard.press("b");
+  await expect(target).toHaveAttribute("data-route", "inscription");
+  await page.goto("/");
+  await expect(target).toHaveAttribute("data-route", "inscription");
+  expect(await page.evaluate(() => window.game.snapshot().car)).toEqual(before.car);
+});
+
 test("keyboard, car and map preserve a walking destination and cancel cleanly", async ({
   page,
 }) => {
@@ -225,4 +298,55 @@ test("walk the gate, water, tunnel and stadium routes against the loaded distric
     return rows;
   });
   expect(results).toEqual([]);
+});
+
+test("directory walks join exterior approaches to the roads in both directions", async ({
+  page,
+}) => {
+  test.setTimeout(60000);
+  await page.locator("#pause").click();
+  await page.locator("#birdOpen").click();
+  await expect(page.locator("#bird")).toBeVisible();
+  const failures = await page.evaluate(async () => {
+    const home = "/src/pages/home/";
+    const { Game, distance }: typeof import("../src/pages/home/game") = await import(
+      home + "game.ts"
+    );
+    const { campusPlaces, walkStart }: typeof import("../src/pages/home/campus-index") =
+      await import(home + "campus-index.ts");
+    const { WalkingGuide }: typeof import("../src/pages/home/walking-route") = await import(
+      home + "walking-route.ts"
+    );
+    const rows: string[] = [];
+    for (const name of ["图书馆", "颂恩楼（嘉庚三）", "科学楼", "海滨东区25", "陈嘉庚雕像"]) {
+      const pin = walkStart(campusPlaces.find((p) => p.name === name)!);
+      for (const backwards of [false, true]) {
+        const g = new Game();
+        g.obstacles = window.game.obstacles;
+        g.footbridge = window.game.footbridge;
+        g.bridges = window.game.bridges;
+        const goal = backwards ? { ...g.player } : pin;
+        if (backwards && !g.walkTo(pin, pin.yaw)) throw Error("Invalid entrance " + name);
+        const car = { ...g.car };
+        const nav = new WalkingGuide(g, goal);
+        for (let n = 0; n < 600 && nav.state === "planning"; n++) nav.update();
+        if (name === "图书馆" && (nav.remaining ?? Infinity) > 200) rows.push("Library detour");
+        nav.toggleFollow();
+        for (let i = 0; i < 6000 && nav.following && distance(g.player, goal) >= 1.65; i++) {
+          nav.update();
+          if (nav.state === "planning") continue;
+          for (let t = 0; t < 5; t++) {
+            const input = nav.steer(0, 1, 1 / 60, false);
+            g.tick(1 / 60, input?.x ?? 0, input?.y ?? 1, true, false);
+          }
+          if (g.onBridge || g.boating || g.flying) break;
+        }
+        if (distance(g.player, goal) >= 1.65 || g.underground || distance(car, g.car) > 0)
+          rows.push(name + (backwards ? " to gate" : " from gate"));
+        nav.dispose();
+      }
+    }
+    return rows;
+  });
+  expect(failures).toEqual([]);
 });

@@ -12,6 +12,7 @@ export const centerOfMap = { x: -280, z: -135 };
 export const mapScale = 0.19;
 // Stand on the plaza side of the shuttle loop, just left of the inscription.
 export const chenWalk = { x: -989.46, z: -226.63, yaw: 0.527, pitch: -0.197 };
+export const songenWalk: [number, number, number, number] = [-711, -316, -1.14, -0.48];
 const pinRadius = 8;
 
 export function mapSelection(canvas: HTMLCanvasElement, e: MouseEvent, g: Game) {
@@ -75,7 +76,7 @@ const approaches: [number, number, number, number][] = [
   [-858, -622, 0.065, -0.065],
   [-1478, -125, -1.395, -0.555],
   [-268, 259, 2.5, 0.04],
-  [-711, -316, -1.14, -0.48],
+  songenWalk,
   [-734, 78, 3.18, 0.06],
   [-1178, -316.6, 2.026, -0.09],
   [-997, -213, 0.49, -0.165],
@@ -246,16 +247,24 @@ export function mapContext(g: Game, full: boolean, compact = false) {
 export function guide(
   g: Game,
   chosen: number,
-  waypoint?: Point & { name: string },
+  waypoint?: Point & { name: string; navigate: boolean },
   route?: import("./walking-route").WalkingGuide,
   loading = false,
 ) {
   const id = chosen >= 0 ? chosen : g.nearest(true);
   const next = waypoint ?? stops[id];
   const arrow = document.getElementById("bearing")!;
-  const state = chosen < 0 ? "" : loading ? "planning" : (route?.state ?? "direct");
-  arrow.toggleAttribute("hidden", !next || state === "planning");
-  if (next) {
+  const selected = chosen >= 0 || waypoint?.navigate;
+  const reading = !selected && canReadInscription(g);
+  const state = reading
+    ? "inscription"
+    : !selected
+      ? ""
+      : loading
+        ? "planning"
+        : (route?.state ?? "direct");
+  arrow.toggleAttribute("hidden", !next || state === "planning" || reading);
+  if (next && !reading) {
     const aim = route?.aim ?? next;
     const bearing = Math.atan2(aim.x - g.subject.x, g.subject.z - aim.z);
     arrow.style.transform = "rotate(" + (bearing - g.view) + "rad)";
@@ -263,8 +272,13 @@ export function guide(
   const label = document.getElementById("target") as HTMLButtonElement;
   if (label.dataset.route !== state) {
     label.dataset.route = state;
-    label.disabled = state !== "ready";
-    label.title = label.disabled ? "" : "切换跟随路线 (G)";
+    label.disabled = !reading && state !== "ready";
+    label.title = reading ? "读铭文 (G)" : label.disabled ? "" : "切换跟随路线 (G)";
+  }
+  if (reading) {
+    label.removeAttribute("aria-pressed");
+    document.getElementById("destination")!.textContent = "陈嘉庚雕像  ·  读铭文";
+    return;
   }
   const active = state === "ready" && route?.following;
   if (label.disabled) label.removeAttribute("aria-pressed");
@@ -282,4 +296,8 @@ export function guide(
           " m" +
           (state === "ready" ? (active ? "  ·  跟随中" : "  ·  跟随") : "")
         : "✓ 全部打卡完成";
+}
+
+export function canReadInscription(g: Game) {
+  return g.walkingOnGround && !g.underground && distance(g.player, chenWalk) < 3.4;
 }

@@ -42,7 +42,11 @@ Open the [whitebox](https://world-xmu.leikunx.com/sky-view) to inspect building 
 
 Find a building, scene or gate at the top left. Use the top right tools to copy a link to your current view, save a picture or open help. At bottom left, choose **旋转** or **平移** for a mouse drag or one finger. Use the wheel or pinch to zoom. The bottom right buttons zoom and return to the selected location or campus overview. Press **H** for shortcuts. Browsing the model leaves the walking game save intact.
 
-Open the [aerial view](https://world-xmu.leikunx.com/?place=思明鸟瞰) or choose **鸟瞰 · 查楼** in the Esc menu. Search for a college, building or landmark. Choose **在此步行** to start nearby or **指引方向** to keep your position. The [map and terrain notes](siming-map.md) describe the source catalog, placement uncertainty and contact tests for sloping sites.
+Open the [aerial view](https://world-xmu.leikunx.com/?place=思明鸟瞰) or choose **鸟瞰 · 查楼** in the Esc menu. Search for a college, building or landmark. Choose **在此步行** to start nearby or **步行导航** to walk there from your current position. In a vehicle or in flight, choose **指引方向** for a bearing. Walking guidance resumes when you return to ground on foot.
+
+Try [陈嘉庚雕像](https://world-xmu.leikunx.com/?place=思明鸟瞰&site=陈嘉庚雕像) from Danan Gate. Enable **跟随** and hold forward. The walker stops at the plaza. Tap **读铭文** or press **G** to read the stone. **看全像** shows the sculpture, and **返回游戏** takes you back to where you stood. You can also walk up to the statue on your own.
+
+The [map and terrain notes](siming-map.md) describe the source catalog, placement uncertainty and contact tests for sloping sites.
 
 ## Ride the bus
 

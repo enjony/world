@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { Scene } from "three";
+import { chenWalk } from "../src/pages/home/atlas";
 import { Game, distance, stops } from "../src/pages/home/game";
 import { tunnelZ } from "../src/pages/home/relief";
 import {
@@ -39,6 +40,20 @@ test("a direction to the lake clears the parked car without changing the walk or
   settle(guide);
   guide.dispose();
   expect(scene.children.length).toBe(0);
+});
+
+test("a directory pin ends at its own approach without adding a stamp or moving the player", () => {
+  const g = new Game();
+  const before = g.snapshot();
+  const nav = new WalkingGuide(g, chenWalk);
+  settle(nav);
+  expect(nav.remaining!).toBeGreaterThanOrEqual(distance(g.player, chenWalk) - 0.001);
+  expect(g.snapshot()).toEqual(before);
+  const near = { x: g.player.x + 3, z: g.player.z };
+  const local = new WalkingGuide(g, near);
+  settle(local);
+  expect(local.aim).toEqual(near);
+  expect(local.remaining).toBeCloseTo(3, 4);
 });
 
 test("following only steers deliberate forward input and lets the player and camera take over", () => {

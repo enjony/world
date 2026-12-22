@@ -31,6 +31,7 @@ import { streamCampus, needsDistrict } from "./stream-campus";
 import { actors } from "./actors";
 import { pedestrians } from "./pedestrians";
 import { controls } from "./hud";
+import { canReadInscription } from "./atlas";
 
 let canvas: HTMLCanvasElement;
 let status: HTMLElement;
@@ -420,6 +421,27 @@ async function start(
         throw error;
       }));
   }
+  input.readInscription = () => {
+    const visit = generation;
+    const here = () =>
+      !waiting &&
+      visit === generation &&
+      canReadInscription(game) &&
+      !trials?.active &&
+      !rider?.active &&
+      !document.querySelector("dialog[open]") &&
+      !document.getElementById("hud")!.hidden &&
+      document.getElementById("target")!.dataset.route === "inscription";
+    if (!here()) return;
+    input.releaseMouse();
+    input.clearInput();
+    document.getElementById("compact")!.hidden = true;
+    if (photograph) return photograph.readInscription();
+    prepareModules("guide", "auto");
+    waitFor(guides(), () => {
+      if (here()) photograph?.readInscription();
+    });
+  };
   if (initialGuide) await guides();
   // Unknown photo links fall through to the restored game.
   if (tourLink && record.state && document.getElementById("viewfinder")!.hidden)

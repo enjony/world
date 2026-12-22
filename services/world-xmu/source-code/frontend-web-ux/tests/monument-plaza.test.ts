@@ -1,13 +1,52 @@
 import { expect, test } from "bun:test";
 import { Scene } from "three";
-import { chenWalk } from "../src/pages/home/atlas";
+import { canReadInscription, chenWalk } from "../src/pages/home/atlas";
 import { Campus } from "../src/pages/home/campus";
-import { Game } from "../src/pages/home/game";
+import { angleDiff, Game } from "../src/pages/home/game";
 import { historic } from "../src/pages/home/historic";
 import { monumentSites } from "../src/pages/home/nearby";
 
 const center = monumentSites().find((p) => p.name === "chen-jiageng")!;
 const radius = (p: { x: number; z: number }) => Math.hypot(p.x - center.x, p.z - center.z);
+
+test("跟随路线抵达后只转向铜像，原地取景并保留车位", () => {
+  const g = new Game();
+  const car = { ...g.car };
+  expect(canReadInscription(g)).toBe(false);
+  const start = { x: chenWalk.x - 0.54, z: chenWalk.z + 0.25 };
+  expect(g.walkTo(start, -1.8)).toBe(true);
+  expect(canReadInscription(g)).toBe(true);
+  g.faceArrival(center, 0.167, chenWalk.pitch);
+  for (let i = 0; i < 190; i++) {
+    const before = g.view;
+    g.tick(1 / 60, 0, 0, false, false);
+    expect(Math.abs(angleDiff(before, g.view))).toBeLessThan(0.045);
+  }
+  expect(g.player.x).toBeCloseTo(start.x, 5);
+  expect(g.player.z).toBeCloseTo(start.z, 5);
+  expect(g.view).toBeCloseTo(Math.atan2(center.x - start.x, start.z - center.z) - 0.167, 5);
+  expect(g.player.yaw).toBe(g.view);
+  expect(g.pitch).toBe(chenWalk.pitch);
+  expect(g.car).toEqual(car);
+  g.toggleBike();
+  expect(canReadInscription(g)).toBe(false);
+});
+
+test("转身过程中手动转动镜头或开始走路立即接管视角", () => {
+  for (const moving of [true, false]) {
+    const g = new Game();
+    expect(g.walkTo(chenWalk, -1.8)).toBe(true);
+    g.faceArrival(center, 0.167, chenWalk.pitch);
+    g.tick(1 / 60, 0, 0, false, false);
+    const view = g.view;
+    expect(view).toBeGreaterThan(-1.8);
+    if (!moving) g.manualView = 1;
+    g.tick(1 / 60, moving ? 1 : 0, 0, false, false);
+    g.manualView = 0;
+    for (let i = 0; i < 150; i++) g.tick(1 / 60, 0, 0, false, false);
+    expect(g.view).toBe(view);
+  }
+});
 
 for (const high of [false, true]) {
   test("铜像花坛沿圆弧阻挡地面行走，保留步道和上空，high=" + high, () => {

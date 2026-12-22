@@ -66,5 +66,44 @@ export function walkingChecks(origin, playable, modelCount) {
     assert.ok(count(stops) <= 1);
     assert.equal(count(/\/api\/(save|submit_issue)/), 0);
   }
-  return [walkOnDemand];
+  async function readOnReturn(page, requests) {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "connection", { value: { saveData: true } });
+    });
+    await page.goto(new URL("/?place=思明鸟瞰&site=陈嘉庚雕像", origin).href);
+    await page.locator("#birdWalk").tap();
+    const read = page.locator('#target[data-route="inscription"]');
+    await expect(read).toBeVisible();
+    const save = () =>
+      page.evaluate(() => JSON.parse(localStorage.getItem("world-xmu:save:v1") ?? "null")?.state);
+    await expect.poll(async () => (await save())?.player.x).toBeCloseTo(-989.46, 2);
+    const before = await save();
+    requests.length = 0;
+    await page.goto(origin.href);
+    await playable(page);
+    await expect(read).toBeVisible();
+    const extras = () =>
+      requests.filter((url) => /\/(?:viewpoints|scene-guide|bird-view|walking-route)-/.test(url));
+    assert.deepEqual(extras(), []);
+    await read.tap();
+    await expect(page.locator("#caption")).toHaveText("2 / 2 陈嘉庚铜像 · 铭文");
+    await page.locator('#world[data-chen-jiageng="ready"]').waitFor();
+    await page.locator("#endView").tap();
+    await expect(read).toBeVisible();
+    const first = extras();
+    assert.ok(first.some((url) => url.includes("/viewpoints-")));
+    assert.ok(!first.some((url) => /\/(?:bird-view|walking-route)-/.test(url)));
+    await read.tap();
+    await page.locator("#endView").tap();
+    await expect(read).toBeVisible();
+    assert.deepEqual(extras(), first);
+    const after = await save();
+    assert.deepEqual(after.player, before.player);
+    assert.deepEqual(after.car, before.car);
+    assert.equal(
+      requests.some((url) => /\/api\/(?:save|submit_issue)/.test(url)),
+      false,
+    );
+  }
+  return [walkOnDemand, readOnReturn];
 }

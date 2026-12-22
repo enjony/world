@@ -13,7 +13,7 @@ import { fieldVisits } from "./field-trip";
 import { sportScenes } from "./sport-scenes";
 import { dockHeading, dockOrigin } from "./training-dock";
 import type { Point } from "./game";
-import { chenWalk } from "./atlas";
+import { chenWalk, songenWalk } from "./atlas";
 
 export type Place = Point & {
   key: string;
@@ -42,6 +42,15 @@ const haibinNames = new Map(haibinHomes.map((home) => [homeName(home[0]), home])
 // Keep the school's original pin in the survey file. For the playable
 // directory use the roof and uphill approach registered against the aerial.
 function playable(p: Place): Place {
+  // The survey walk point is inside the closed courtyard. Use the same
+  // lakeside forecourt as the numbered stop, retaining the original pin.
+  if (p.key === "b377588") {
+    const [x, z, yaw, pitch] = songenWalk;
+    return { ...p, walk: [x, z], pitch, look: [x + Math.sin(yaw), z - Math.cos(yaw)] };
+  }
+  // The Haibin East perimeter runs along the north side of this block.
+  // Approach its south façade from the residential lane inside the wall.
+  if (p.key === "b510670") return { ...p, walk: [642, 201], look: [642, 187], pitch: -0.24 };
   if (p.key === "s389684")
     return {
       ...p,

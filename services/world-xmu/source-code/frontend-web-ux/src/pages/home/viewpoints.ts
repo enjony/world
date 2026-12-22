@@ -297,12 +297,17 @@ export function viewpoints(
     place.value = reading ? statue : inscription;
     select(reading ? statueIndex : 1, lighting.selectedIndex);
   };
-  el("photos").onclick = () => {
+  function openView(angle: number, light?: number) {
     menu.close();
     bar.hidden = false;
     el("hud").hidden = true;
-    select(0);
-  };
+    select(angle, light);
+  }
+  el("photos").onclick = () => openView(0);
+  function readInscription() {
+    place.value = inscription;
+    openView(1, game.daylight);
+  }
   const search = new URLSearchParams(location.search);
   const key = "gate-" + search.get("gate");
   let requested = routes.has(key) ? key : (guide.requested(search) ?? viewpointName(search));
@@ -512,7 +517,7 @@ export function viewpoints(
     bounds.radius = radius;
     return frustum.intersectsSphere(bounds);
   }
-  return { update, capture: frame.capture, initial, focus, inFrame };
+  return { update, capture: frame.capture, initial, focus, inFrame, readInscription };
 }
 
 function compose(camera: T.PerspectiveCamera, sun: T.DirectionalLight, index: number) {

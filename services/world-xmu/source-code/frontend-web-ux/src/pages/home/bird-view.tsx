@@ -238,6 +238,7 @@ export function birdView(
     el("birdWalk").textContent = medical ? "在楼外步行" : "在此步行";
     if (p.key === eastKey) el("birdWalk").textContent = "在坡顶步行";
     el("birdPoint").hidden = medical;
+    el("birdPoint").textContent = game.walkingOnGround ? "步行导航" : "指引方向";
     star("birdStar", stars.has(p.key));
   }
   function find() {

@@ -82,8 +82,8 @@ class Roads {
       }
     return result;
   }
-  neighbors(p: Node) {
-    return p.near.concat(this.around(p, 10).filter((n) => n.way !== p.way));
+  neighbors(p: Node, reach: number) {
+    return p.near.concat(this.around(p, reach).filter((n) => n.way !== p.way));
   }
 }
 let roads: Roads | undefined;
@@ -97,9 +97,14 @@ export function walkingSurvey(g: Game) {
   plan.car = { ...g.car };
   return plan;
 }
+// Trace and clearance must agree on the subdivision of long segments.
+// Otherwise shifting a sample by a few centimetres while following the
+// very same path can clip the safety margin at a wall and trigger a replan.
+const divisions = (length: number) => (length > 80 ? 1 : Math.max(1, Math.ceil(length / 8)));
 export function walkClear(plan: Game, from: Point, to: Point, starting = false) {
   const length = distance(from, to);
-  const steps = Math.max(1, Math.ceil(length / 0.58));
+  const pieces = divisions(length);
+  const steps = pieces * Math.max(1, Math.ceil(length / pieces / 0.58));
   let height = terrainHeight(from.x, from.z);
   for (let i = 0; i <= steps; i++) {
     const t = i / steps,
@@ -115,6 +120,36 @@ export function walkClear(plan: Game, from: Point, to: Point, starting = false) 
   return true;
 }
 
+// Directory pins include courtyards a block away from the nearest mapped
+// road. Only extend the graph locally when the roads alone leave a gap or
+// force a long detour. Never share these samples between different walks.
+class Connections {
+  private points = new Map<number, Node>();
+  constructor(
+    private start: Point,
+    private target: Point,
+  ) {}
+  around(p: Point) {
+    const result: Node[] = [];
+    const gap = Math.min(distance(this.target, p), distance(this.start, p));
+    if (gap > 150) return result;
+    const step = gap < 30 ? 2 : 5;
+    const ix = Math.round(p.x / step),
+      iz = Math.round(p.z / step);
+    for (let i = ix - 1; i <= ix + 1; i++)
+      for (let j = iz - 1; j <= iz + 1; j++) {
+        const key = (i * 8192 + j) * step;
+        let n = this.points.get(key);
+        if (!n) {
+          n = { x: i * step, z: j * step, way: 0, near: [] };
+          this.points.set(key, n);
+        }
+        if (p !== n) result.push(n);
+      }
+    return result;
+  }
+}
+
 type Visit = { p: Node; length: number; score: number; prev?: Visit };
 function trace(start: Point, visit: Visit, last?: Point) {
   const line: Point[] = last ? [last] : [];
@@ -125,7 +160,7 @@ function trace(start: Point, visit: Visit, last?: Point) {
   for (const to of line.reverse()) {
     const from = result.at(-1) ?? start;
     const span = distance(from, to);
-    const pieces = span > 80 ? 1 : Math.ceil(span / 8);
+    const pieces = divisions(span);
     for (let i = 1; i < pieces; i++) {
       const t = i / pieces;
       result.push({ x: from.x + (to.x - from.x) * t, z: from.z + (to.z - from.z) * t });
@@ -137,24 +172,62 @@ function trace(start: Point, visit: Visit, last?: Point) {
 
 // Yield throughout the search so slow devices can keep rendering and
 // accepting input. Keep the graph immutable across independent searches.
-export function* walkingRoute(g: Game, id: number): Generator<void, Point[] | undefined> {
-  const stop = stops[id];
+export function* walkingRoute(g: Game, id: number | Point): Generator<void, Point[] | undefined> {
+  const stop = typeof id === "number" ? stops[id] : id;
   if (!stop) return;
+  const plan = walkingSurvey(g);
+  const start = { x: g.subject.x, z: g.subject.z };
+  // A directory pin represents a walkable entrance, not a stamp radius.
+  // A short clear approach should never send someone back to the road.
+  if (
+    typeof id !== "number" &&
+    !g.underground &&
+    distance(start, id) < 64 &&
+    walkClear(plan, start, id, true)
+  )
+    return [id];
   if (!roads) {
     const index = new Roads();
     yield* index.build();
     roads = index;
   }
-  const plan = walkingSurvey(g);
-  const start = { x: g.subject.x, z: g.subject.z };
-  const target = travelTarget(plan, stop, id);
-  const range = stampRadius(id) - 1.4;
+  const target = typeof id === "number" ? travelTarget(plan, stop, id) : id;
+  const underground = g.underground;
+  const path = yield* findPath(roads, plan, start, underground, target, id);
+  if (typeof id === "number") return path;
+  const length = (line: Point[]) =>
+    line.reduce((sum, p, i) => sum + distance(line[i - 1] ?? start, p), 0);
+  if (path && length(path) < distance(start, target) * 1.65 + 18) return path;
+  const assisted = yield* findPath(
+    roads,
+    plan,
+    start,
+    underground,
+    target,
+    id,
+    new Connections(start, target),
+  );
+  return assisted && (!path || length(assisted) < length(path)) ? assisted : path;
+}
+
+function* findPath(
+  roads: Roads,
+  plan: Game,
+  start: Point,
+  underground: boolean,
+  target: Point,
+  id: number | Point,
+  connections?: Connections,
+): Generator<void, Point[] | undefined> {
+  const range = typeof id === "number" ? stampRadius(id) - 1.4 : 0;
+  const gap = (p: Point) =>
+    typeof id === "number" ? plan.landmarkDistance(id, p) : distance(p, target);
   const best = new Map<Node, number>();
   const queue: Visit[] = [];
   const visit = (p: Node, length: number, prev?: Visit) => {
     if ((best.get(p) ?? Infinity) <= length) return;
     best.set(p, length);
-    const score = length + Math.max(0, plan.landmarkDistance(id, p) - range);
+    const score = length + Math.max(0, gap(p) - range);
     let lo = 0,
       hi = queue.length;
     while (lo < hi) {
@@ -164,7 +237,7 @@ export function* walkingRoute(g: Game, id: number): Generator<void, Point[] | un
     }
     queue.splice(lo, 0, { p, length, score, prev });
   };
-  if (g.underground) {
+  if (underground) {
     for (const p of [roads.west, roads.east]) visit(p, distance(start, p));
   } else {
     const nearby = roads.around(start, 80).sort((a, b) => distance(start, a) - distance(start, b));
@@ -174,6 +247,12 @@ export function* walkingRoute(g: Game, id: number): Generator<void, Point[] | un
       if (walkClear(plan, start, p, true)) visit(p, d * 1.12);
       yield;
     }
+    if (connections) {
+      for (const p of connections.around(start)) {
+        if (walkClear(plan, start, p, true)) visit(p, distance(start, p) * 1.18);
+        yield;
+      }
+    }
   }
   let shortest: Visit | undefined;
   let total = Infinity;
@@ -182,15 +261,18 @@ export function* walkingRoute(g: Game, id: number): Generator<void, Point[] | un
     const p = cur.p;
     if (best.get(p)! < cur.length) continue;
     if (cur.score >= total) break;
-    if (plan.landmarkDistance(id, p) < range) return trace(start, cur);
+    if (gap(p) < range) return trace(start, cur);
     const finish = distance(p, target);
     if (finish < 75 && cur.length + finish * 1.12 < total && walkClear(plan, p, target)) {
       shortest = cur;
       total = cur.length + finish * 1.12;
     }
     if (p.portal) visit(p.portal, cur.length + distance(p, p.portal), cur);
-    for (const n of roads.neighbors(p)) {
-      const length = cur.length + distance(p, n) * (p.way === n.way ? 1 : 1.08);
+    const next = roads.neighbors(p, !p.way ? 9 : typeof id === "number" ? 10 : 19);
+    if (connections) next.push(...connections.around(p));
+    for (const n of next) {
+      const weight = !p.way || !n.way ? 1.18 : p.way === n.way ? 1 : 1.08;
+      const length = cur.length + distance(p, n) * weight;
       if (length < (best.get(n) ?? Infinity) && walkClear(plan, p, n)) visit(n, length, cur);
     }
     yield;
@@ -213,7 +295,7 @@ export class WalkingGuide {
   private retry?: Point;
   constructor(
     private g: Game,
-    readonly id: number,
+    readonly id: number | Point,
   ) {
     this.from = { ...g.subject };
     this.plan = walkingSurvey(g);
@@ -257,17 +339,7 @@ export class WalkingGuide {
   steer(x: number, y: number, dt: number, steady: boolean) {
     const g = this.g;
     if (!this.following) return;
-    if (
-      g.manualView > 0 ||
-      g.driving ||
-      g.flying ||
-      g.biking ||
-      g.boating ||
-      g.onRoof ||
-      g.onBridge ||
-      y < 0 ||
-      Math.abs(x) > y * 0.2
-    ) {
+    if (g.manualView > 0 || !g.walkingOnGround || y < 0 || Math.abs(x) > y * 0.2) {
       this.following = false;
       return;
     }

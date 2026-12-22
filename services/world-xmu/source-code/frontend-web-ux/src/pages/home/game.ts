@@ -144,7 +144,10 @@ export class Game {
   pitch = 0.025;
   manualView = 0;
   relocations = 0;
-  private arrivalView: boolean | (Point & { yaw: number }) = false;
+  private arrivalView:
+    | boolean
+    | (Point & { yaw: number })
+    | { lookAt: Point; offset: number; pitch: number } = false;
   visited = new Set<number>();
   // Append static footprints or replace the array when swapping districts.
   obstacles: Obstacle[] = [];
@@ -175,6 +178,18 @@ export class Game {
   canTravel?: (p: Point) => boolean;
   get subject() {
     return this.driving ? this.car : this.player;
+  }
+  // The walk graph includes the tunnel but not elevated decks or rooftops.
+  get walkingOnGround() {
+    return (
+      this.passengerY === undefined &&
+      !this.flying &&
+      !this.driving &&
+      !this.boating &&
+      !this.biking &&
+      !this.onBridge &&
+      !this.onRoof
+    );
   }
   get underground() {
     return (
@@ -1288,10 +1303,35 @@ export class Game {
     this.pitch = saved.pitch;
   }
 
-  private resumeView(dt: number) {
+  // A guided walk ends where the player actually stopped. Once braking
+  // finishes, turn towards the exhibit without relocating the walker.
+  faceArrival(lookAt: Point, offset: number, pitch: number) {
+    if (this.walkingOnGround && !this.underground && this.manualView <= 0)
+      this.arrivalView = { lookAt, offset, pitch };
+  }
+  private resumeView(dt: number, moving: boolean) {
     if (!this.arrivalView) return;
     if (this.manualView > 0) this.arrivalView = false;
-    else if (Math.abs(this.speed) > 0.1) {
+    else if (this.arrivalView !== true && "lookAt" in this.arrivalView) {
+      if (moving || !this.walkingOnGround || this.underground) {
+        this.arrivalView = true;
+        return;
+      }
+      if (Math.abs(this.speed) > 0.1) return;
+      const { lookAt, offset, pitch } = this.arrivalView;
+      const yaw = Math.atan2(lookAt.x - this.player.x, this.player.z - lookAt.z) - offset;
+      const turn = (a: number) => {
+        const delta = angleDiff(yaw, a);
+        return Math.abs(delta) < 0.002
+          ? yaw
+          : a + clamp(delta * (1 - Math.exp(-dt * 6)), -dt * 2.65, dt * 2.65);
+      };
+      this.view = turn(this.view);
+      this.player.yaw = turn(this.player.yaw);
+      this.pitch = approach(this.pitch, pitch, dt * 0.42);
+      if (this.view === yaw && this.player.yaw === yaw && this.pitch === pitch)
+        this.arrivalView = { ...this.player };
+    } else if (Math.abs(this.speed) > 0.1) {
       // Keep a framed walk-in steady for the first step. Turning away or
       // leaving the spot releases it, even if the player comes straight back.
       const origin = this.arrivalView;
@@ -1343,7 +1383,7 @@ export class Game {
       }
       return stamp;
     }
-    this.resumeView(dt);
+    this.resumeView(dt, !!(lateral || forward));
     const actor = this.subject;
     let heading = actor.yaw;
     const previousYaw = heading;

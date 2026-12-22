@@ -9,6 +9,7 @@ import { orbitLimit } from "../../../../backend-service/save";
 import { west, east } from "./relief";
 import { Game, distance, stampRadius, stops, type Point } from "./game";
 import type { WalkingGuide } from "./walking-route";
+import { chenCenter } from "./nearby";
 import {
   chenWalk,
   mapContext,
@@ -92,16 +93,31 @@ export class Input {
     this.mapTime = -1;
   }
   private updateRoute() {
-    const { g, goal } = this;
-    if (goal < 0) return;
-    if (g.landmarkDistance(goal) < stampRadius(goal)) {
+    const { g, goal, waypoint } = this;
+    const destination = goal >= 0 ? goal : waypoint?.navigate ? waypoint : undefined;
+    if (destination === undefined) return;
+    if (goal >= 0 && g.landmarkDistance(goal) < stampRadius(goal)) {
       if (this.revisit) this.notify("已抵达 · " + stops[goal]!.name);
       this.selectGoal(-1);
       return;
     }
-    if (g.flying || g.driving || g.biking || g.boating || g.onRoof || g.onBridge) {
+    if (!g.walkingOnGround) {
       this.navigation?.dispose();
       this.walk = undefined;
+      return;
+    }
+    if (waypoint && !g.underground && distance(g.player, waypoint) < 1.65) {
+      // End an assisted approach at the entrance. A free walker keeps control.
+      if (this.navigation?.following) {
+        this.clearInput();
+        // Leave room for the player's shoulder without losing the last
+        // character off the right edge on tall phones.
+        if (distance(waypoint, chenWalk) < 0.1 && !this.steady.matches)
+          g.faceArrival(chenCenter, 0.167, chenWalk.pitch);
+      }
+      this.arrival = waypoint;
+      this.selectGoal(-1);
+      this.notify("已抵达 · " + waypoint.name);
       return;
     }
     if (!this.walk) {
@@ -109,7 +125,7 @@ export class Input {
       this.walk = request;
       void Promise.all([import("./walking-route"), this.district()])
         .then(([mod]) => {
-          if (request === this.walk) request.guide = new mod.WalkingGuide(g, goal);
+          if (request === this.walk) request.guide = new mod.WalkingGuide(g, destination);
         })
         .catch(() => {
           if (request !== this.walk) return;
@@ -119,7 +135,8 @@ export class Input {
     }
     this.walk.guide?.update();
   }
-  waypoint?: Point & { name: string };
+  private waypoint?: Point & { name: string; navigate: boolean };
+  readInscription?: () => void;
   // A named walk destination can be much closer than the nearest scored landmark.
   private arrival?: Point & { name: string };
   followPoint = (point: Point & { name: string }, walked: boolean) => {
@@ -128,7 +145,8 @@ export class Input {
       -1,
       walked && !point.name.startsWith("AED") ? point.name : undefined,
     );
-    this.waypoint = point;
+    this.waypoint = { ...point, navigate: !walked };
+    this.mapTime = -1;
   };
   noticeTimer = 0;
   lastMode = "";
@@ -517,10 +535,10 @@ export class Input {
     hint.textContent = this.g.driving
       ? "点击地图，连人带车传送到选中位置"
       : "点地名步行导航，点地图传送。红点是停车处";
-    if (this.goal >= 0) {
+    if (this.goal >= 0 || this.waypoint?.navigate) {
       const cancel = document.createElement("button");
       cancel.textContent = "取消导航";
-      hint.textContent = stops[this.goal]!.name;
+      hint.textContent = this.waypoint?.name ?? stops[this.goal]!.name;
       cancel.onclick = () => {
         this.selectGoal(-1);
         this.menu.close();
@@ -844,11 +862,13 @@ export class Input {
       if (e.pointerId === this.look?.pointerId) this.look = undefined;
     };
   }
+  private steady = matchMedia("(prefers-reduced-motion: reduce)");
   listen() {
-    const steady = matchMedia("(prefers-reduced-motion: reduce)");
     el("target").onclick = () => {
+      if (this.trials?.active || this.ride?.active) return;
+      if (el("target").dataset.route === "inscription") return this.readInscription?.();
       const walk = this.navigation;
-      if (!walk?.aim || this.trials?.active || this.ride?.active) return;
+      if (!walk?.aim) return;
       walk.toggleFollow();
       this.notify(
         walk.following
@@ -882,7 +902,7 @@ export class Input {
       const brake = !!pressed("Space", "boost");
       const guided = this.trials?.active
         ? undefined
-        : this.navigation?.steer(x, y, dt, steady.matches);
+        : this.navigation?.steer(x, y, dt, this.steady.matches);
       // Subdivide slow frames to prevent tunneling through walls on mobile GPUs.
       // Ignore subtraction residue. A zero-distance tick cancels running.
       while (dt > 1e-8) {

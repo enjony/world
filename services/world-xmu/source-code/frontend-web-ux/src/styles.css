@@ -232,7 +232,7 @@ svg {
   opacity: 1;
   -webkit-text-fill-color: currentColor;
 }
-#target[data-route="ready"] {
+#target:is([data-route="ready"], [data-route="inscription"]) {
   color: #87fff0;
   font-variant-numeric: tabular-nums;
   min-height: 36px;
@@ -338,7 +338,7 @@ body.mobile #target {
   padding: 5px 12px;
   font-size: 12px;
 }
-body.mobile #target[data-route="ready"] {
+body.mobile #target:is([data-route="ready"], [data-route="inscription"]) {
   min-height: 44px;
   max-width: calc(100vw - var(--left) - var(--right));
   white-space: normal;
@@ -346,7 +346,9 @@ body.mobile #target[data-route="ready"] {
 }
 /* On narrow screens the tappable route needs a separate row below both thumbs. */
 @media (max-width: 719px) {
-  body.mobile #hud:has(> #target[data-route="ready"]) :is(#stick, #actions) {
+  body.mobile
+    #hud:has(> #target:is([data-route="ready"], [data-route="inscription"]))
+    :is(#stick, #actions) {
     bottom: calc(var(--bottom) + 52px);
   }
 }
