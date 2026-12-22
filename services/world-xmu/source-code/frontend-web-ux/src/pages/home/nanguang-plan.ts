@@ -1,3 +1,5 @@
+export const groveName = "南光林间石阶";
+
 // OSM 154987224, ends of the east wall (-512.8,-72) and (-516.5,-89.4).
 // All entrance pieces share the same local frame and two terracotta treads.
 export const canteen = {

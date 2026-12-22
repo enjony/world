@@ -1,8 +1,9 @@
 import * as T from "three";
 import { Campus, post } from "./campus";
-import { canteen } from "./nanguang-plan";
+import recreation from "../../../../../data/osm/recreation.json" with { type: "json" };
+import { canteen, groveName } from "./nanguang-plan";
 import { GradedPaving } from "./graded-paving";
-import { map, distanceToSegment } from "./geography";
+import { map, distanceToSegment, type Outline } from "./geography";
 import { standFrame, standPoint } from "./shangxian";
 import { surfaceRoads } from "./paving";
 
@@ -153,6 +154,13 @@ export function nanguang(c: Campus) {
   c.lot = "";
   diningEntrance(c);
   hillside(c);
+  // A descriptive name for the wooded slope on either side of the steps.
+  c.game.areas.push({
+    name: groveName,
+    en: "Nanguang Grove",
+    outline: recreation.park.w301007741.outer[0] as Outline,
+    rebuilt: true,
+  });
   c.place(ox, oz, axis);
   c.lot = lot;
   c.base = base;

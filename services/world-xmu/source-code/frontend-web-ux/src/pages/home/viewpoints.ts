@@ -1,6 +1,7 @@
 import { branch } from "./zengcuoan-plan";
 import { fieldLevel } from "./heightmap";
 import type { Game, Point } from "./game";
+import { diningStops } from "./dining-tour";
 import { stationVisits, stationTour } from "./station-tour";
 import { exhibitByName } from "./museum-tour";
 import { fieldVisits } from "./field-trip";
@@ -283,8 +284,8 @@ export function viewpoints(
   let requested = routes.has(key) ? key : (guide.requested(search) ?? viewpointName(search));
   // Prefer the original photo library when a tour shares a place name.
   if (requested && !Object.hasOwn(library, requested)) {
-    const site = [...fieldVisits, ...stationVisits].find(
-      (p) => p.name === requested || p.aliases.includes(requested!),
+    const site = [...fieldVisits, ...stationVisits, ...diningStops].find(
+      (p) => p.name === requested || p.aliases.some((a) => a === requested),
     );
     const visit = site?.view ?? exhibitByName(requested);
     if (visit) {

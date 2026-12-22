@@ -1,4 +1,5 @@
 import records from "../../../../../data/survey/xmu-map/places.json" with { type: "json" };
+import { atDining, gardenVisit } from "./dining-tour";
 import { atStation } from "./station-tour";
 import { museumStops, museumVisit } from "./museum-tour";
 import { teachingAliases } from "./zengcuoan-plan";
@@ -29,7 +30,6 @@ export type Place = Point & {
 const localNames: Record<string, string[]> = {
   ...Object.fromEntries(sportScenes.map((p) => [p.site, p.aliases])),
   b390034: teachingAliases,
-  b382446: ["海外教育服务中心", "留学生服务中心"],
   b382452: ["南光五号楼", "国际学生公寓五号楼", "外国留学生宿舍五号楼", "留学生公寓五号楼"],
   b382454: ["南光四号楼", "国际学生公寓四号楼", "外国留学生宿舍四号楼", "留学生公寓四号楼"],
 };
@@ -67,7 +67,8 @@ function playable(p: Place): Place {
 }
 
 export const campusPlaces: Place[] = [
-  ...records.map(playable),
+  ...records.map(playable).map(atDining),
+  gardenVisit,
   ...fieldVisits,
   yanwuVisit,
   lawVisit,
