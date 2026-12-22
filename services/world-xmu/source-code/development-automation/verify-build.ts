@@ -150,6 +150,9 @@ for (const name of [
   "campus-white",
   "luxun",
   "chen-jiageng",
+  "library-letters",
+  "jiannan-letters",
+  "haiyun-gables",
   "campus-overview",
   "campus-site",
 ]) {
@@ -188,7 +191,14 @@ const osm = await Bun.file(resolve(client, "assets/osm-siming.json.gz")).bytes()
 assert(Buffer.from(Bun.gunzipSync(osm)).equals(Buffer.from(mapFile("osm-siming.json"))));
 
 // Verify the worst combination the nearby cache can retain at once.
-const nearbyBytes = ["watersports", "chen-jiageng", "luxun"]
+const nearbyBytes = [
+  "watersports",
+  "chen-jiageng",
+  "luxun",
+  "library-letters",
+  "jiannan-letters",
+  "haiyun-gables",
+]
   .map((name) => paths["/assets/" + name + ".bin"]!.bytes)
   .sort((a, b) => b - a)
   .slice(0, nearbyLimit)

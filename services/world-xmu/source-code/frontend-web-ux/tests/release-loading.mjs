@@ -2,6 +2,7 @@
 // cannot simulate. Use a disposable profile and an isolated local save store.
 import { transitChecks } from "./release-transit.mjs";
 import { arrivalChecks } from "./release-travel.mjs";
+import { landmarkChecks } from "./release-landmarks.mjs";
 import { monumentChecks } from "./release-monuments.mjs";
 import { campusPauseTests } from "./campus-pause.mjs";
 import { priorityChecks } from "./release-priority.mjs";
@@ -1157,6 +1158,7 @@ try {
     travelGear,
     shorePreparation,
     directAerial,
+    ...landmarkChecks(origin, playable, modelCount),
     ...monumentChecks(origin, playable, modelCount),
     pairedDock,
     retiredDock,

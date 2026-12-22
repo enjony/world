@@ -37,6 +37,9 @@ const modelNames = [
   "transit",
   "luxun",
   "chen-jiageng",
+  "library-letters",
+  "jiannan-letters",
+  "haiyun-gables",
 ];
 const osm = "assets/osm-siming.json";
 const localMap = "assets/siming-20261221.json";

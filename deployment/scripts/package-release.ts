@@ -41,6 +41,9 @@ const modelNames = [
   "transit",
   "luxun",
   "chen-jiageng",
+  "library-letters",
+  "jiannan-letters",
+  "haiyun-gables",
 ];
 const clientLimit = 99_999;
 const partBytes = 98_000;

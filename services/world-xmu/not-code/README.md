@@ -26,7 +26,9 @@ To see the dock from four angles, open **校园取景** and select [情人谷水
 
 ## Explore the guided scenes
 
-Open **院系导览** or **厦园风景** from the pause menu. Use the arrows to change views and choose **在此步行** to explore from a nearby street. The [college guide](siming-colleges.md) identifies 34 entries with 71 views, including shared buildings and teaching sites. The scenery guide has 34 entries with 92 views. The [photograph index](scenic-references.md) links 100 dated references to in-game viewpoints and explains which details informed each scene.
+Open **院系导览** or **厦园风景** from the pause menu. Use the arrows to change views and choose **在此步行** to explore from a nearby street. The [college guide](siming-colleges.md) identifies 34 entries with 71 views, including shared buildings and teaching sites. The scenery guide has 56 entries with 187 views. The [photograph index](scenic-references.md) links 100 dated references to in-game viewpoints and explains which details informed each scene.
+
+Visit [the library entrance](https://world-xmu.leikunx.com/?scene=library), [Jiannan Hall](https://world-xmu.leikunx.com/?scene=jiannan&angle=4) and [Haiyun residences](https://world-xmu.leikunx.com/?scene=haiyun-gables&angle=2) for [details adapted from the Blender film](film-landmarks.md).
 
 Start at [Baicheng Beach](https://world-xmu.leikunx.com/?scene=baicheng-beach) or the [kindergarten bend](https://world-xmu.leikunx.com/?scene=kindergarten&angle=4). Follow the [upper road past Haibin Dining Hall](haibin-route.md) to [Law](https://world-xmu.leikunx.com/?college=law) and [Arts](https://world-xmu.leikunx.com/?college=art). The [shoreline](baicheng-coast.md), [retaining wall](kindergarten.md) and [road profiles](terrain.md) explain the evidence and the limits of these estimates.
 

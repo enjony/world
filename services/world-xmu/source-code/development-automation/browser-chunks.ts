@@ -150,13 +150,13 @@ export function moduleGroup(id: string) {
   // need the stair profiles before the district meshes arrive. Only the
   // car parts belong here. Sports cameras read the full grid on first use.
   if (
-    /^(game|obstacle-grid|college-steps|nanguang-plan|hillside-steps|fengyu-plan|kindergarten-steps|reservoir-path|reservoir-loop|actors|hero|sport-(panels|plate|trim|wheels)|vehicle|details)\.ts$/.test(
+    /^(game|obstacle-grid|college-steps|nanguang-plan|hillside-steps|fengyu-plan|kindergarten-steps|library-steps|reservoir-path|reservoir-loop|actors|hero|sport-(panels|plate|trim|wheels)|vehicle|details)\.ts$/.test(
       file,
     )
   )
     return "actors";
   if (
-    /^(net-courts|haiyun-sports|districts|living|living-kit|luxun|academic|dining|furong-walks)\.ts$/.test(
+    /^(net-courts|haiyun-sports|districts|living|living-kit|luxun|academic|library-forecourt|dining|furong-walks)\.ts$/.test(
       file,
     )
   )

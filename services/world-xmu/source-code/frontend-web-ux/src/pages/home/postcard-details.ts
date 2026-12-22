@@ -5,6 +5,7 @@ import { shangxianDetails } from "./postcard-stands";
 import { centralCourts } from "./postcard-courts";
 import { songenTerrace } from "./postcard-terrace";
 import { furongLake } from "./postcard-lake";
+import { libraryForecourt } from "./library-forecourt";
 import { furongWalks } from "./furong-walks";
 import type { Campus } from "./campus";
 
@@ -23,6 +24,7 @@ export function buildPostcardDetails(c: Campus) {
   furongResidences(c);
   tunnelGarden(c);
   baichengDetails(c);
+  libraryForecourt(c);
   c.place();
   c.base = base;
   c.seed = seed;

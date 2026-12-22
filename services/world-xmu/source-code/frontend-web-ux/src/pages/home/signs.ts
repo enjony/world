@@ -68,6 +68,11 @@ export function prepareSign(mesh: T.Mesh, camera: T.Camera, height: number) {
   );
 }
 
+export function disposeSign(material: T.MeshBasicMaterial) {
+  if (material.map !== placeholder) material.map?.dispose();
+  material.dispose();
+}
+
 export function signMaterial(
   text: string,
   w: number,

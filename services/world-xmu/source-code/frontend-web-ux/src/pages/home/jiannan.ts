@@ -63,7 +63,7 @@ function dais(c: Campus) {
   c.box(0, 1.84, front + 0.09, w + 0.14, 0.11, 0.21, trim);
   c.box(0, 2.2, front + 0.06, 1.87, 0.61, 0.14, granite);
   c.box(0, 2.2, front + 0.14, 1.72, 0.49, 0.05, shadow);
-  c.sign("上 弦 场", 0, 2.2, front + 0.17, 1.7, 0.48, shadow, "#dec181");
+  c.sign("上 弦 场", 0, 2.2, front + 0.172, 1.7, 0.48, "transparent", "#dec181", 0, "Field");
   c.add(arch, 0, 1.01, front + 0.08, 0.69, 0.69, 0.19, granite);
   c.add(arch, 0, 1.01, front + 0.18, 0.61, 0.61, 0.07, trim);
   c.add(arch, 0, 1.01, front + 0.22, 0.47, 0.47, 0.04, limestone);
@@ -323,7 +323,14 @@ function gallery(c: Campus) {
     c.box(x, 23.27, 1.41, 0.69, 0.38, 1.14, frame);
     c.box(x, 23.47, 1.87, 0.32, 0.28, 1.4, "#b6925f");
   }
-  c.sign("建 南 大 会 堂", 0, 18.48, 1.74, 4, 0.86, "#908a70", "#ece0bd");
+  if (!c.scene.userData.recordLot) {
+    const rooftop = c.rooftop;
+    c.rooftop = false;
+    c.box(0, 18.48, 1.664, 4.076, 0.856, 0.169, "#797566");
+    c.box(0, 18.48, 1.751, 3.962, 0.747, 0.035, "#46493c");
+    c.rooftop = rooftop;
+  }
+  c.sign("建 南 大 会 堂", 0, 18.48, 1.777, 4, 0.86, "transparent", "#ece0bd", 0, "Hall");
 }
 
 export function southHall(c: Campus) {

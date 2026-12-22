@@ -58,6 +58,9 @@ export async function prepareModels(web: string) {
     "campus-overview",
     "luxun",
     "chen-jiageng",
+    "library-letters",
+    "jiannan-letters",
+    "haiyun-gables",
   ]) {
     // The bus kit lives beside the renderer, outside the public asset tree.
     const path =

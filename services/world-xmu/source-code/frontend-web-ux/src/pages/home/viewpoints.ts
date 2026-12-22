@@ -409,18 +409,24 @@ export function viewpoints(
       camera.near = Math.min(distance * 0.09, above > 120 ? 12 : above > 25 ? 0.72 : 0.12);
       // Widen the vertical angle on portrait screens without moving the
       // viewpoint behind trees or a neighbouring façade.
-      camera.fov =
-        (place.value.startsWith("college-") ||
-          place.value === "scene-kindergarten" ||
-          guideEntries.get(place.value)?.entry.fitPortrait) &&
-        camera.aspect < 1.08
-          ? Math.min(
-              98,
-              T.MathUtils.radToDeg(
-                2 * Math.atan((Math.tan(T.MathUtils.degToRad(fov / 2)) * 1.08) / camera.aspect),
-              ),
-            )
-          : fov;
+      const name = place.value;
+      let fit = 0;
+      if (
+        name.startsWith("college-") ||
+        name === "scene-kindergarten" ||
+        guideEntries.get(name)?.entry.fitPortrait
+      )
+        fit = 1.08;
+      if (name === "scene-haiyun-gables") fit = 1.35;
+      if (name === "scene-jiannan" && index >= 3) fit = 0.82;
+      camera.fov = fov;
+      if (camera.aspect < fit) {
+        const half = Math.tan(T.MathUtils.degToRad(fov / 2));
+        camera.fov = Math.min(
+          98,
+          T.MathUtils.radToDeg(2 * Math.atan((half * fit) / camera.aspect)),
+        );
+      }
       camera.updateProjectionMatrix();
       const extent = T.MathUtils.clamp(camera.position.distanceTo(target) * 0.93, 22, 750);
       sunlight(sun, extent);

@@ -1,7 +1,10 @@
-import type { Camera } from "three";
+import type { Camera, Scene } from "three";
+import { library } from "./library-steps";
+import { hall } from "./shangxian";
+import { terrainHeight } from "./relief";
 import { edgeDistance, furong, lakeLevel, reservoir, map } from "./geography";
 import { dockHeight, dockOrigin, nearBoatYard } from "./training-dock";
-import { dockFile, warmNearby } from "./model-transfer";
+import { dockFile, modelBytes, warmNearby } from "./model-transfer";
 import { canWarm, prepareModules } from "../../shared/warm";
 
 export const dockRange = 680;
@@ -52,6 +55,47 @@ export function nextModel(x: number, z: number, dock: Dock, sites: readonly Monu
   if (gap >= 0 && gap <= 100) return file;
 }
 
+// Load only the visible district's optional details. A failed download
+// leaves the canvas lettering or roof trim intact until the next approach.
+export function landmarkVisits(scene: Scene, canvas: HTMLCanvasElement) {
+  const pending = new Set([
+    { name: "library-letters", x: library.x, z: library.z, range: 82, radius: 12 },
+    { name: "jiannan-letters", x: hall.x, z: hall.z, range: 135, radius: 35 },
+    { name: "haiyun-gables", x: 944, z: -318, range: 235, radius: 150 },
+  ]);
+  const failed = new Set<string>();
+  return (
+    x: number,
+    z: number,
+    inFrame?: (x: number, y: number, z: number, radius: number) => boolean,
+  ) => {
+    if (!pending.size || document.hidden || navigator.onLine === false) return;
+    for (const site of pending) {
+      const { name, range, radius } = site;
+      const distance = Math.hypot(site.x - x, site.z - z);
+      if (distance > range) {
+        failed.delete(name);
+        continue;
+      }
+      if (failed.has(name)) continue;
+      if (inFrame && !inFrame(site.x, terrainHeight(site.x, site.z) + 14, site.z, radius)) continue;
+      const file = name + ".glb";
+      if (!inFrame && distance > range * 0.75) return file;
+      pending.delete(site);
+      canvas.setAttribute("data-" + name, "loading");
+      void Promise.all([import("./landmark-models"), modelBytes(file)])
+        .then(([{ installLandmark }, bytes]) => installLandmark(scene, name, bytes))
+        .then(() => canvas.setAttribute("data-" + name, "ready"))
+        .catch((error) => {
+          pending.add(site);
+          failed.add(name);
+          canvas.setAttribute("data-" + name, "error");
+          console.warn("Landmark detail unavailable", error);
+        });
+    }
+  };
+}
+
 export function nearby(sites: readonly Monument[]) {
   let nextCheck = 0,
     lastVisit = -1,
@@ -61,7 +105,15 @@ export function nearby(sites: readonly Monument[]) {
     if (warming) warmNearby();
     warming = false;
   }
-  function warm(now: number, x: number, z: number, dock: Dock, visit: number, walking: boolean) {
+  function warm(
+    now: number,
+    x: number,
+    z: number,
+    dock: Dock,
+    visit: number,
+    walking: boolean,
+    landmark?: string,
+  ) {
     // A teleport invalidates the previous approach immediately.
     if (visit === lastVisit && now < nextCheck) return;
     // A connection change can wake a parked transfer before the next frame.
@@ -78,9 +130,9 @@ export function nearby(sites: readonly Monument[]) {
       prepareModules("surf", "low");
       shorePrepared = true;
     }
-    const file = nextModel(x, z, dock, sites);
+    const file = landmark ?? nextModel(x, z, dock, sites);
     if (!file) return pause();
-    if (file !== dockFile) prepareModules("monuments", "low");
+    if (!landmark && file !== dockFile) prepareModules("monuments", "low");
     warming = true;
     warmNearby(file);
   }

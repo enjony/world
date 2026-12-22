@@ -22,14 +22,16 @@ export function decodeModel(
 ) {
   if (!Number.isSafeInteger(raw) || raw < 24 || raw > maxModelBytes || raw % 4)
     throw Error("模型文件清单不完整");
-  // Our single Zstandard frames have a four-byte content size, no
-  // dictionary and a one-byte window descriptor only in multi-block mode.
+  // Small single-segment GLBs use Zstandard's two-byte size with a
+  // bias of 256. The larger frames keep their four-byte size field.
   const frame = new DataView(buffer);
   const flags = frame.getUint8(4);
   if (
     frame.getUint32(0, true) !== 0xfd2fb528 ||
-    (flags !== 0xa0 && flags !== 0x80) ||
-    frame.getUint32(flags === 0xa0 ? 5 : 6, true) !== raw
+    (flags !== 0xa0 && flags !== 0x80 && flags !== 0x60) ||
+    (flags === 0x60
+      ? frame.getUint16(5, true) + 256
+      : frame.getUint32(flags === 0xa0 ? 5 : 6, true)) !== raw
   )
     throw Error("模型压缩数据异常");
   // fzstd returns a view with a small prefix for its decoder state.

@@ -11,6 +11,7 @@ import * as T from "three";
 import { Campus, post, round, roof } from "./campus";
 import { map, span, inside, edgeDistance, type Outline } from "./geography";
 import { segments, walls } from "./terrain";
+import { libraryId, libraryWalls } from "./library-steps";
 
 const white = "#e8e4d6",
   stone = "#d2c6b4",
@@ -248,7 +249,8 @@ export function buildings(c: Campus) {
     c.lot = "OSM " + id;
     // The Arts outline encloses open stairs and the courtyard below the bridge.
     // The separate teaching wings supply their own ground-level collisions.
-    if (id !== 1486350758 && map.buildingUses[id] !== "stadium") walls(c.game, p, height);
+    if (id !== 1486350758 && map.buildingUses[id] !== "stadium")
+      walls(c.game, id === libraryId ? libraryWalls(p) : p, height);
     const { x, z } = span(p);
     c.base = terrainHeight(x, z);
     if ([1486350758, 1486350759, 451482426, 156122784].includes(id) || livingBuilding(c, id)) {

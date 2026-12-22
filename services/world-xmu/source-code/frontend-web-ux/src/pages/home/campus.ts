@@ -171,6 +171,7 @@ export class Campus {
     bg: string,
     fg: string,
     angle = 0,
+    name = "",
   ) {
     const material = signMaterial(
       text,
@@ -184,6 +185,7 @@ export class Campus {
     const at = this.project(x, z);
     mesh.position.set(at.x, y + (this.base ?? terrainHeight(at.x, at.z)), at.z);
     mesh.rotation.y = angle + this.axis;
+    mesh.name = name;
     this.scene.add(mesh);
   }
   clearPlanting?: (x: number, z: number) => boolean;

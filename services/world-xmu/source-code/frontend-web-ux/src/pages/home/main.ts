@@ -5,6 +5,7 @@ import {
   needsDeck,
   monumentRange,
   monumentSites,
+  landmarkVisits,
   nearby,
 } from "./nearby";
 import { canWarm, onWarmChange, prepareModules } from "../../shared/warm";
@@ -484,6 +485,7 @@ async function start(
   };
   let retryForest = 0;
   const sites = monumentSites();
+  const visitLandmarks = landmarkVisits(scene, canvas);
   const { warm, pause } = nearby(sites);
   function monumentStatus(site: Monument, state: "loading" | "ready" | "error") {
     canvas.setAttribute("data-" + site.name, state);
@@ -583,6 +585,10 @@ async function start(
     const focus = photo && photograph ? photograph.focus() : camera.position;
     if (!focus) return;
     const walking = !game.driving && !game.boating && !game.biking && !game.flying;
+    const landmark =
+      canvas.dataset.buildings === "ready"
+        ? visitLandmarks(focus.x, focus.z, photo ? photograph?.inFrame : undefined)
+        : undefined;
     const dockDistance =
       !waterTraining && now >= retryDock
         ? Math.hypot(focus.x - dockOrigin.x, focus.z - dockOrigin.z)
@@ -608,6 +614,7 @@ async function start(
         !waterTraining && !retryDock && (behind ? "behind" : true),
         game.relocations,
         walking,
+        landmark,
       );
     }
     // Load the independent Blender collection when approaching Siyuan Valley.

@@ -3,6 +3,7 @@ import { egret } from "./outfits";
 import type { BridgeContact, BridgeDecks } from "./bridge-decks";
 import type { BaichengWalk } from "./baicheng-walk";
 import { nearbyObstacles } from "./obstacle-grid";
+import { library, libraryHeight } from "./library-steps";
 import { stairSurface } from "./hillside-steps";
 import { kindergartenSurface, onEntranceSteps } from "./kindergarten-steps";
 import { pathHeight, trailLevels } from "./reservoir-path";
@@ -44,6 +45,8 @@ const forkLevels = trailLevels(terrainHeight);
 export function groundLevel(x: number, z: number) {
   const deck = dockHeight(x, z);
   if (deck !== undefined) return lakeLevel + 0.018 + deck;
+  const stair = libraryHeight(x, z);
+  if (stair !== undefined) return stair;
   const ground = kindergartenSurface(x, z, terrainHeight(x, z));
   const dais = elevation(x, z, ground);
   if (dais > 0) return ground + dais;
@@ -256,6 +259,13 @@ export class Game {
       if (this.footbridge?.obstructs(x, z, r)) return true;
       if (this.driving && onEntranceSteps(x, z, r)) return true;
       if (mooringBlocked(x, z, r) || (this.driving && dockHeight(x, z) !== undefined)) return true;
+      if (
+        this.driving &&
+        Math.abs(x - library.x) < library.halfWidth + r &&
+        z > library.z &&
+        z < library.z + library.lower.first + r
+      )
+        return true;
       if (
         x < bounds.west + r ||
         x > bounds.east - r ||
