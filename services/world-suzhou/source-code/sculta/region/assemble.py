@@ -12,7 +12,7 @@ from pathlib import Path
 import sys
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 import numpy as np
 
 
@@ -110,6 +110,41 @@ def make_camera(layer, name, target, angle, tilt, width):
     return obj
 
 
+def photo_cameras(layer):
+    # Reuse the two independently fitted exterior views. The focal length
+    # is defined on the unscaled image width, regardless of sensor choice.
+    survey = Path(__file__).resolve().parents[3] / "data/survey"
+    plan = json.loads((survey / "orient.json").read_text())
+    views = json.loads((survey / "orient-views.json").read_text())
+    a = plan["azimuth"]
+    x, z = plan["origin"]
+
+    def enu(uvh):
+        u, v, h = uvh
+        return Vector((u * math.cos(a) - v * math.sin(a),
+                      -u * math.sin(a) - v * math.cos(a), h))
+
+    for i, view in enumerate(views, 20):
+        label = "湖上朝西" if view["side"] == "east" else "商场朝东"
+        name = f"{i} · 东方之门 · {label} · 2019 航拍视角"
+        cam = bpy.data.cameras.new(name)
+        cam.type = "PERSP"
+        cam.sensor_fit = "HORIZONTAL"
+        cam.sensor_width = 36
+        cam.lens = view["focalPx"] * cam.sensor_width / view["image"][0]
+        cam.clip_start, cam.clip_end = 0.7, 11000
+        obj = bpy.data.objects.new(name, cam)
+        layer.objects.link(obj)
+        obj.location = Vector((x, -z, 0)) + enu(view["camera"])
+        right, up, forward = [enu(view[k]) for k in ("right", "up", "forward")]
+        assert right.cross(up).dot(-forward) > 0.99999
+        obj.rotation_euler = Matrix((right, up, -forward)).transposed().to_euler()
+        obj["landmark_id"] = "orient"
+        obj["photo_side"] = view["side"]
+        obj["reference"] = view["source"]
+        obj["reference_size"] = view["image"]
+
+
 def rig(scene, layers, cameras):
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
@@ -177,6 +212,7 @@ def rig(scene, layers, cameras):
             layers["cameras"], f"{idx} · 东方之门 · {label}", (4258.5, 431.3, h), angle, tilt, width
         )
         cam["landmark_id"] = "orient"
+    photo_cameras(layers["cameras"])
     for screen in bpy.data.screens:
         for area in screen.areas:
             if area.type != "VIEW_3D":

@@ -4,15 +4,35 @@ import trim from "../../../../data/survey/landmarks/gate-trim.json" with { type:
 import { frame, tone, type Batch } from "../mesh";
 import { Display, Glass } from "../finishes";
 import { lerp, sample, type Vec } from "../geography";
-import { bank, canopy, canopyX, canopyT, gate, localPlan, onSite, terrace } from "./gate-plan";
+import {
+  bank,
+  canopy,
+  canopyX,
+  canopyT,
+  gate,
+  localPlan,
+  onSite,
+  terrace,
+  barrel,
+  bronzeAt,
+  setback,
+  widthAt,
+} from "./gate-plan";
 import { lights, planting, tubs } from "./gate-courts";
+import { shoreline } from "./gate-shore-details";
+import { podiumDetails } from "./gate-podium-details";
+import { gardenDetails } from "./gate-garden-details";
 import { terraces } from "./gate-terraces";
 import { lakeBays, passageShops, shopfronts } from "./gate-retail";
 import type { Position } from "./sculta-parts";
 export default trim;
 export function decorate(b: Batch) {
   const { at } = frame(b, gate.x, gate.z, gate.angle);
+  bronzeCurtain(b, at);
   glazingBars(b, at);
+  gardenDetails(b, at);
+  shoreline(b, at);
+  podiumDetails(b, at);
   shopfronts(b, at, localPlan.plaza);
   passageShops(b, at);
   sign(b, at, true);
@@ -22,6 +42,42 @@ export function decorate(b: Batch) {
   terraces(b, at);
   for (const ring of localPlan.podiums) lakeBays(b, at, ring);
   furniture(b, at);
+}
+
+// The arch seen from the plaza has warmer glazing between the projecting
+// horizontal fins. Keep the two returns and the underside in deep shade.
+function bronzeCurtain(b: Batch, at: Position) {
+  const heights = [
+    ...new Set(
+      [...localPlan.opening, ...localPlan.seam].map((q) => q[0]!).filter((h) => h <= barrel),
+    ),
+  ].sort((a, b) => a - b);
+  b.surface = Glass;
+  for (const face of [-1, 1])
+    for (const side of [-1, 1]) {
+      for (let j = 1; j < heights.length; j++) {
+        const low = heights[j - 1]!,
+          high = heights[j]!;
+        const n = Math.ceil(
+          Math.max(bronzeAt(high) - widthAt(high), bronzeAt(low) - widthAt(low)) / 1.85,
+        );
+        const point = (y: number, i: number) =>
+          at(side * lerp(widthAt(y), bronzeAt(y), i / n), y, setback + face * 20.987);
+        for (let i = 0; i < n; i++) {
+          const sky = high > 220 ? 0xcabab0 : 0xbbaea3;
+          const color = tone(sky, 0.87 + 0.19 * sample(i * 317 + j * 997));
+          b.quad(
+            point(low, i),
+            point(low, i + 1),
+            point(high, i + 1),
+            point(high, i),
+            color,
+            tone(color, 0.85),
+          );
+        }
+      }
+    }
+  b.surface = 0;
 }
 
 // The roof skin is the audited Sculta sheet. Use the same sections for the
@@ -40,13 +96,43 @@ function glazingBars(b: Batch, at: Position) {
         d = rows[i]![j]!,
         e = rows[i - 1]![j]!;
       const point = (s: number, t: number) => {
-        const [u, y, v] = mix(mix(a, c, s), mix(e, d, s), t);
-        return at(u, y + 0.23, v);
+        // Sculta's sheet splits each cell on the a–d diagonal.
+        const base = s > t ? mix(a, c, s - t) : mix(a, e, t - s);
+        const across = Math.min(s, t);
+        const u = base[0] + (d[0] - a[0]) * across;
+        const y = base[1] + (d[1] - a[1]) * across;
+        const v = base[2] + (d[2] - a[2]) * across;
+        return at(u, y + 0.245, v + (j >= 8 ? 0.12 : 0));
       };
       const pale = Math.abs(a[0]) > 36;
-      const seam = pale ? 0x98a5a2 : 0x859193;
+      const seam = pale ? (j > 6 ? 0x4f777a : 0x98a5a2) : 0x859193;
       b.quad(point(0, 0), point(0.023, 0), point(0.023, 1), point(0, 1), seam);
       b.quad(point(0, 0), point(1, 0), point(1, 0.018), point(0, 0.018), seam);
+      if (j > 5 && Math.abs(a[0]) < 179) {
+        for (let k = 1; k < 4; k++) {
+          const s = k / 4;
+          b.quad(point(s, 0), point(s + 0.011, 0), point(s + 0.011, 1), point(s, 1), seam);
+        }
+        for (const t of [0.33, 0.67])
+          b.quad(point(0, t), point(1, t), point(1, t + 0.019), point(0, t + 0.019), seam);
+      }
+      // The warm flecks on the glass are individual panels (sbp).
+      const u = Math.abs((a[0] + c[0]) / 2);
+      if (u > 74 && u < 166 && j <= 4) {
+        const period = Math.floor((u - 74) / 8);
+        const k = (4 - j) * 0.95 - period * 0.22;
+        const palette = [0xb05c43, 0xdf814c, 0xf7b15f, 0xe3cb99];
+        if (k > -0.8 && k < 2.2 && sample(i * 13 + j) > 0.19) {
+          const start = (i % 2) * 0.38 + 0.08;
+          b.quad(
+            point(start, 0.06),
+            point(start + 0.32, 0.06),
+            point(start + 0.32, 0.92),
+            point(start, 0.92),
+            palette[(i + j) % 4]!,
+          );
+        }
+      }
       if (pale || Math.abs(c[0]) > 36 || j >= 9) continue;
       for (let l = 0; l < 2; l++)
         for (let k = 0; k < 3; k++) {

@@ -27,7 +27,7 @@ export const solid = [
   ...plan.podiums,
   ...plan.plaza,
   ...plan.volumes
-    .filter((item) => item.kind === "tower" || item.kind === "base")
+    .filter((item) => item.kind === "tower" || item.kind === "base" || item.kind === "shore")
     .map((item) => item.outline!),
 ].map(worldRing);
 
@@ -52,8 +52,11 @@ export function profile(rows: number[][], height: number) {
 export const widthAt = (y: number) => profile(plan.opening, y);
 export const bronzeAt = (y: number) => profile(plan.seam, y);
 
-// Sections through the separate OSM canopy 540697972. Use the curved edge
-// on each side, including the two eastern cutaways over landscaped terraces.
+// The OSM roof 540697972 spans the upper entrance with a straight line.
+// Benoy's plan and the west aerial show a scoop above the street doors.
+// Keep the mapped ground intact. Taper the estimated 18 m upper setback
+// to zero before joining the two mapped garden cutaways.
+export const roofRecess = (u: number) => 18 * Math.max(0, 1 - (u / 67) ** 4) ** 2;
 export function canopyLimits(u: number): Point {
   const q = plan.roof,
     p: number[] = [];
@@ -64,7 +67,7 @@ export function canopyLimits(u: number): Point {
     p.push(a[1]! + ((u - a[0]!) / (b[0]! - a[0]!)) * (b[1]! - a[1]!));
   }
   if (p.length < 2) throw Error("Outside the Suzhou Centre roof at " + u);
-  return [Math.min(...p), Math.max(...p)];
+  return [Math.min(...p) + roofRecess(u), Math.max(...p)];
 }
 export const canopyX = [
   -186, -179, -165, -151, -139, -125, -113, -103, -94, -85, -81, -78, -76, -69, -60, -53, -46, -40,
@@ -74,12 +77,30 @@ export const canopyX = [
 export const canopyT = [0, 0.15, 0.3, 0.45, 0.55, 0.65, 0.75, 0.825, 0.89, 0.935, 0.97, 1];
 // The heights between Benoy's illustrated section and the end bays are
 // estimated from the built west elevation. t=1 is the western drip edge.
+// Keep the crest at its surveyed-section station and the entire western
+// slope in place when changing the edge over the east terrace.
+export function crestAt(u: number, a: number, b: number) {
+  const east = a - roofRecess(u);
+  return east + (b - east) * 0.55;
+}
 export function canopy(u: number, t: number): [number, number, number] {
   const [a, b] = canopyLimits(u);
   const s = Math.abs(u);
   const dip = (x: number, w: number) => Math.exp(-(((s - x) / w) ** 2));
+  // Fit the *lower* coloured edge in DJI 0347, allowing for the depth
+  // of the fascia. The north trough is higher than the southern trough.
+  const wing =
+    u < 0
+      ? -4.6 * dip(66, 21) + 3.7 * dip(119, 31)
+      : -6.4 * dip(66, 21) + 0.9 * dip(119, 31) - 2.8 * dip(172, 23);
   const lip =
-    42.25 + 4.5 * dip(43, 24) - 6.1 * dip(0, 24) - 21.0 * dip(111, 37) - 5.8 * dip(174, 31);
+    42.25 +
+    4.5 * dip(43, 24) -
+    6.1 * dip(0, 24) -
+    21.0 * dip(111, 37) -
+    5.8 * dip(174, 31) +
+    2.3 * dip(32, 17) +
+    wing;
   const r = s / 198;
   const crest = 51.23 - 8.5 * r ** 2 + 1.65 * Math.sin(u / 31) * r;
   const east = 45.7 - 7 * r * r - 7.3 * dip(0, 28);
@@ -90,7 +111,9 @@ export function canopy(u: number, t: number): [number, number, number] {
   // The two tips taper almost to points in plan. Let both eaves and
   // the ridge meet there rather than folding the glass back into itself.
   const taper = Math.min(1, (b - a) / 36);
-  return [u, 32 + (height - 32) * taper, a + (b - a) * t];
+  const ridge = crestAt(u, a, b);
+  const v = t < 0.55 ? a + ((ridge - a) * t) / 0.55 : ridge + ((b - ridge) * (t - 0.55)) / 0.45;
+  return [u, 32 + (height - 32) * taper, v];
 }
 // In the built west view the upper galleries are stacked well behind the
 // ground-floor doors. The two elevations share a lobby, not a through street.
@@ -99,6 +122,7 @@ export const linkLevel = (i: number) => terrace + 6.6 * i;
 export const linkEdge = (i: number, u: number) =>
   171.8 - 1.2 * i - 2.6 * Math.cos((Math.PI * u) / (2 * hallHalf));
 export const eastFace = (u: number) => 92.85 + (0.35 * u) / hallHalf;
+export const upperEast = (u: number) => eastFace(u) + roofRecess(u);
 // The open side galleries return around the western entrance. On the
 // street side the parapets bow forward under a continuous glass roof.
 // Derived from the two built entrances (east.md), in this same local frame.
@@ -115,26 +139,43 @@ export const decks = [-1, 1].flatMap((side) =>
         }
         const u = side * (26 + (deckEnd - 26) * t);
         const bow = 1.75 + 1.67 * Math.sin(2 * Math.PI * t - 0.45 + level * 0.29);
-        return [u, eastFace(u) - bow];
+        return [u, (level === 0 ? eastFace(u) : upperEast(u)) - bow];
       });
       const rear: Point[] = west
         ? [
             [side * 23.45, 198],
             [side * 23.45, 168],
           ]
-        : [
-            [side * deckEnd, 101],
-            [side * 26, 101],
-          ];
+        : edge.map(([u]): Point => [u, upperEast(u) + 8.3]).reverse();
       return { side, west, y, edge, outline: [...edge, ...rear] };
     }),
   ),
 );
-export const capAt = (v: number) => 45.9 + 5.05 * Math.sin((Math.PI * (v + 2.7)) / 45.2);
+// The tower linkage is at the fourth refuge level. The glass crown and
+// the two slender mast tips have separate heights (see not-code/east.md).
+export const archHeight = plan.opening.at(-1)![0]!,
+  shaftCourses = 54,
+  serviceBands = [2, 17, 32, 46];
+export const shaftLevel = (i: number) => base + ((barrel - base) * i) / shaftCourses;
 export const wingEdge = 78.8,
   base = 46,
-  barrel = 281.1,
+  barrel = 261.1,
+  roof = 281.1,
+  inlayTop = roof - 1.85,
   tip = 301.8;
 export const setback = -25.45;
-export const vaultDepth = (y: number) =>
-  22.8 * Math.sqrt(Math.max(0, 1 - (Math.max(0, y - barrel) / (tip - barrel)) ** 2));
+export const vaultDepth = (y: number, inset = false) => {
+  const rise = (inset ? inlayTop : roof) - barrel;
+  const half = inset ? 20.92 : 22.8;
+  return Math.max(0.55, half * Math.sqrt(Math.max(0, 1 - (Math.max(0, y - barrel) / rise) ** 2)));
+};
+
+// East of Xinggang Street. The lakefront shops follow the oblique quay,
+// independently of the tower grid. Keep the ground rings in the pinned
+// survey. Upper floors and skylights are estimates from DJI 0347/0386 and
+// SWA's daytime oblique. q points inland, p along the quay to the southeast.
+export function quay(q: number, p: number, south = false): Point {
+  const slope = south ? 0.595 : 0.539;
+  const f = 1 / Math.hypot(1, slope);
+  return [(q + p * slope) * f, (q * slope - p) * f];
+}

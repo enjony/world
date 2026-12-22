@@ -8,19 +8,26 @@ import type { Position } from "./sculta-parts";
 
 // Street-scale interpretation of the shopfronts in Benoy's western photograph.
 // Keep the extent of each bay on its surveyed edge. No interior is implied.
-function bays(b: Batch, at: Position, start: Point, end: Point, kind: "mall" | "door" | "lake") {
+function bays(
+  b: Batch,
+  at: Position,
+  start: Point,
+  end: Point,
+  kind: "mall" | "door" | "lake" | "quay",
+) {
   const [x, z] = start;
   const w = Math.hypot(end[0] - x, end[1] - z);
   const dx = (end[0] - x) / w,
     dz = (end[1] - z) / w;
   const p = (u: number, y: number, d: number) => at(x + dx * u - dz * d, y, z + dz * u + dx * d);
   const entrance = kind === "door",
-    lake = kind === "lake";
+    quay = kind === "quay",
+    lake = kind === "lake" || quay;
   const count = entrance ? 10 : Math.max(1, Math.round(w / (lake ? 5 : 6.25)));
   const step = w / count;
   const behindScreen =
     kind === "mall" && z >= 198 && end[1] >= 198 && Math.min(Math.abs(x), Math.abs(end[0])) < 75;
-  const metal = lake ? 0x9db5bd : 0x483f3d;
+  const metal = quay ? 0x5e4e43 : lake ? 0x9db5bd : 0x483f3d;
   const pane = (
     l: number,
     r: number,
@@ -40,7 +47,7 @@ function bays(b: Batch, at: Position, start: Point, end: Point, kind: "mall" | "
       mid = (left + right) / 2;
     const n = sample(Math.round(13 * x + z) + j * 37);
     const doorway = entrance ? j >= 2 && j <= 7 : lake ? j % 5 === 2 : j % 4 === 1;
-    const lit = !doorway && n > (lake ? 0.79 : 0.38);
+    const lit = !doorway && n > (quay ? 0.4 : lake ? 0.79 : 0.38);
     const c =
       entrance && doorway
         ? n > 0.82
@@ -99,6 +106,38 @@ function bays(b: Batch, at: Position, start: Point, end: Point, kind: "mall" | "
           Display,
         );
       }
+    }
+    if (quay) {
+      // Short projecting awnings in groups, broken at each doorway.
+      // A warm under-light on the transom is visible from the promenade.
+      const out = doorway ? 1.81 : 1.37;
+      const cloth = doorway ? 0xd0bd9d : n > 0.55 ? 0x804740 : 0x476765;
+      b.surface = 0;
+      b.quad(
+        p(left, 3.59, 0.17),
+        p(right, 3.59, 0.17),
+        p(right, 3.25, out),
+        p(left, 3.25, out),
+        cloth,
+      );
+      pane(left, right, 3.02, 3.25, out, cloth);
+      pane(left, right, 3.06, 3.1, out + 0.015, 0xe8ca94);
+      pane(left + 0.26, right - 0.26, 3.3, 3.356, 0.58, 0xffdb96, Display);
+      // Upper advertising panels have no brand artwork.
+      const base = doorway ? 0x294342 : 0x493b32;
+      pane(left + 0.04, right - 0.04, 3.65, 4.71, 0.34, base);
+      if (w > 5 && j % 2 === 0) {
+        // A small brass fan motif and two inlaid lines, without lettering.
+        b.surface = Display;
+        const c = n > 0.5 ? 0xb0ccc2 : 0xf1cf92;
+        for (let k = 0; k < 5; k++) {
+          const tip = (i: number) => p(mid + 0.53 * Math.cos(i), 3.91 + 0.54 * Math.sin(i), 0.372);
+          b.tri(p(mid, 3.91, 0.372), tip(0.14 + 0.575 * k), tip(0.63 + 0.575 * k), c);
+        }
+        pane(left + 0.31, mid - 0.71, 4.11, 4.16, 0.366, c, Display);
+        pane(mid + 0.71, right - 0.31, 4.11, 4.16, 0.366, c, Display);
+      }
+      b.surface = 0;
     }
     if (lake) continue;
     if (entrance) {
@@ -278,6 +317,10 @@ export function passageShops(b: Batch, at: Position) {
       }
     }
   }
+}
+
+export function quayBays(b: Batch, at: Position, a: Point, d: Point) {
+  bays(b, at, a, d, "quay");
 }
 
 export function lakeBays(b: Batch, at: Position, ring: number[][]) {

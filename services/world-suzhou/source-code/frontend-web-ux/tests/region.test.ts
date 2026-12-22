@@ -5,7 +5,7 @@ import { bank, places, poseOf, worldBounds, type Pose, type Point } from "../src
 import { grade, walkable } from "../src/walking";
 import { fixtures } from "../src/region/gate-courts";
 import { westEntry } from "../src/region/gate-axis";
-import { gate, onSite, solid } from "../src/region/gate-plan";
+import { gate, onSite, quay, solid } from "../src/region/gate-plan";
 import { gateAxis, gateSide, navigationStops, stopAt } from "../src/region/stops";
 import { insideCourt } from "../src/region/courts";
 import { advance } from "../src/region/navigation";
@@ -140,6 +140,42 @@ test("the east gate axis is open on foot to Xingguang Street, and the west plaza
   expect(a.sample(...onSite(0, 70)).name).toBe("星光街");
   expect(a.sample(...onSite(0, -110)).name).toBe("星港街");
   expect(a.sample(...onSite(0, -312)).wet).toBe(true);
+});
+
+test("both waterfront blocks are solid and leave the lakeside promenade and cross path open", () => {
+  const site = models.find((m) => m.id === "orient")!;
+  const area = around(gate.x, gate.z);
+  const pass = (a: Point, b: Point) => {
+    const [x, z] = onSite(...a),
+      [u, v] = onSite(...b);
+    const pose = { x, z, yaw: Math.atan2(u - x, z - v), pitch: 0 };
+    expect(area.walkable(x, z)).toBeTrue();
+    const length = Math.hypot(u - x, v - z);
+    advance(area, pose, 1, 0, length);
+    expect(Math.hypot(pose.x - u, pose.z - v)).toBeLessThan(0.02);
+    advance(area, pose, -1, 0, length);
+    expect(Math.hypot(pose.x - x, pose.z - z)).toBeLessThan(0.02);
+  };
+  const arrival = selectDestination("?place=orient&side=quay")!;
+  expect(gateSide(arrival)).toBe("quay");
+  expect(area.walkable(arrival.x, arrival.z)).toBeTrue();
+  expect(Math.hypot(arrival.x - 4723.2, arrival.z + 349.59)).toBeLessThan(0.02);
+  const walk = poseOf(arrival);
+  advance(area, walk, 1, 0, 97);
+  expect(Math.hypot(walk.x - arrival.x, walk.z - arrival.z)).toBeCloseTo(97, 2);
+  expect(stopAt(walk)?.id).toBe("orient");
+  pass(quay(-59, 206), quay(-59, 491));
+  pass(quay(-59, 382), quay(18, 382));
+  for (const [u, v] of [
+    [114.17, -264.5],
+    [198.28, -411.47],
+    [206.8, -182.4],
+  ] as Point[]) {
+    const a = area.sample(...onSite(u, v));
+    expect(a.landmark).toBe(site);
+    expect(a.building).toBeUndefined();
+    expect(a.clear).toBe(false);
+  }
 });
 
 test("cross the park boundary under the viaduct without jumping onto it, then return", () => {

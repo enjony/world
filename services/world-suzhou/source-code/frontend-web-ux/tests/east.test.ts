@@ -7,6 +7,7 @@ import { hallHalf, westEntry } from "../src/region/gate-axis";
 import {
   base,
   barrel,
+  shaftCourses,
   localPlan,
   widthAt,
   setback,
@@ -33,6 +34,9 @@ const centroids: Record<string, Point[]> = {
     [4221.1, -138.9],
     [4252, -171],
     [4151.4, -664.8],
+    [4545.6, -342.5],
+    [4677.0, -297.4],
+    [4477.1, -263.3],
   ],
   ifs: [
     [7863.8, -1018],
@@ -108,7 +112,7 @@ function inspect(site: Landmark, detail: boolean) {
         const east = ray([x, 1.6, z], axis)!;
         expect(Math.hypot(east.x - x, east.z - z)).toBeGreaterThan(166);
         expect(Math.hypot(east.x - x, east.z - z)).toBeLessThan(170);
-        for (const y of [56, 130, 235]) expect(ray([x, y, z], axis)).toBeUndefined();
+        for (const y of [56, 130, 225]) expect(ray([x, y, z], axis)).toBeUndefined();
         // At the same storey the east terraces face Xingguang Street.
         // Across the building, the returns project into the west courtyard.
         for (const sign of [-1, 1]) {
@@ -133,10 +137,69 @@ function inspect(site: Landmark, detail: boolean) {
             expect(w).toBeLessThan(5);
           }
         }
+        // Separate cuts through the open-air terraces of Suzhou Centre.
+        // The northern garden reaches farther east. Testing the rendered
+        // roof here also catches a canopy extending across the cutaways.
+        for (const [height, north, south] of [
+          [18.5, [-152, -32], [191, -18]],
+          [24.1, [-159, -15], [188, 11]],
+          [29.7, [-165, 1], [185, 37]],
+          [35.3, [-170, 15], [183, 59]],
+          [37.1, [-186, 61], [172, 94]],
+        ] as const) {
+          for (const [u, v] of [north, south]) {
+            const [px, pz] = at(u, v);
+            const top = ray([px, 70, pz], [0, -1, 0])!.y;
+            expect(top).toBeGreaterThanOrEqual(height);
+            expect(top).toBeLessThan(height + 0.25);
+          }
+        }
+        // The upper storey is recessed behind the west deck. Its
+        // underside stays open over the middle of the axial passage.
+        const fromAbove = (u: number, v: number) => {
+          const [x, z] = at(u, v);
+          return ray([x, 75, z], [0, -1, 0])?.y;
+        };
+        for (const sign of [-1, 1]) {
+          expect(fromAbove(sign * 46, 47)).toBeCloseTo(33.5, 1);
+          // Screen on the south wing only. The north deck is open here.
+          expect(fromAbove(sign * 61, 47)).toBeCloseTo(detail && sign > 0 ? 35.64 : 33.5, 1);
+          expect(fromAbove(sign * 56, 14)).toBeGreaterThan(50);
+          const [x, z] = at(sign * 69, 65);
+          const face = (height: number) => {
+            const p = ray([x, height, z], [-axis[0], 0, -axis[2]])!;
+            return Math.hypot(p.x - x, p.z - z);
+          };
+          const inset = face(37) - face(27);
+          expect(inset).toBeGreaterThan(14);
+          expect(inset).toBeLessThan(18);
+        }
+        // Surveyed quay buildings. Sample upper shops, the lower inner
+        // deck, planted roof and its lantern separately, in both LODs.
+        for (const [u, v, height] of [
+          [114.17, -264.5, 14.1],
+          [148.03, -274.65, 5.5],
+          [198.28, -411.47, 15.4],
+          [206.59, -390.24, 25.3],
+          [206.8, -182.4, 10.8],
+        ] as const) {
+          const top = fromAbove(u, v)!;
+          expect(Math.abs(top - height)).toBeLessThan(0.09);
+          expect(blocked(site, ...at(u, v))).toBeTrue();
+        }
+        expect(fromAbove(171.46, -250.66)).toBeGreaterThan(12.7);
+        expect(fromAbove(181.25, -336.26)).toBeUndefined();
+        expect(fromAbove(0, 12)).toBeUndefined();
+        expect(fromAbove(0, 32)).toBeGreaterThan(46);
+        expect(fromAbove(0, 42)).toBeLessThan(41.5);
         const [mx, mz] = at(0, 38);
         expect(ray([mx, 1.6, mz])?.y).toBeCloseTo(24, 1);
         const [hx, hz] = at(0, 72);
         expect(ray([hx, 1.6, hz])).toBeUndefined();
+        const upperLobby = ray([hx, 21.6, hz], axis)!;
+        const recess = Math.hypot(upperLobby.x - east.x, upperLobby.z - east.z);
+        expect(recess).toBeGreaterThan(16);
+        expect(recess).toBeLessThan(19);
         const [ax, az] = at(0, 135);
         expect(ray([ax, 70, az], [0, -1, 0])?.y).toBeGreaterThan(48);
         expect(blocked(site, ...at(0, 106))).toBeTrue();
@@ -160,7 +223,7 @@ function inspect(site: Landmark, detail: boolean) {
         if (detail) {
           // A folded spandrel at each floor projects 0.72 m from the jamb.
           // Between courses, both the front reveal and its return are clear.
-          const course = (barrel - base) / 58;
+          const course = (barrel - base) / shaftCourses;
           for (const j of [4, 24, 37])
             for (const sign of [-1, 1]) {
               const h = base + j * course;
@@ -179,9 +242,9 @@ function inspect(site: Landmark, detail: boolean) {
         expect(blocked(site, ...at(90, 35))).toBeFalse();
         for (const [y, half] of [
           [90, 32.4],
-          [150, 28],
-          [200, 19.3],
-          [230, 9.8],
+          [150, 27.1],
+          [200, 17.0],
+          [220, 10.6],
         ] as [number, number][]) {
           for (const sign of [-1, 1]) {
             const test = (dist: number) => {
@@ -195,8 +258,22 @@ function inspect(site: Landmark, detail: boolean) {
         expect(ray([x, 265, z], axis)).toBeDefined();
         for (let v = -65; v <= 65; v++) expect(blocked(site, ...at(0, v))).toBeFalse();
         const [cx, cz] = at(0, -24.2);
-        expect(ray([cx, 1.6, cz])?.y).toBeCloseTo(238.3, 1);
+        expect(ray([cx, 1.6, cz])?.y).toBeCloseTo(229.2, 1);
         expect(box.max.y).toBeCloseTo(301.8, 2);
+        for (const sign of [-1, 1]) {
+          // A bounding box alone allowed the full width of the glass to
+          // reach the tips. Check the actual exposed surfaces independently.
+          const down = (u: number) => {
+            const [x, z] = at(sign * u, setback);
+            return ray([x, 320, z], [0, -1, 0])?.y;
+          };
+          expect(down(73)).toBeCloseTo(281.1, 1);
+          expect(down(45)).toBeCloseTo(detail ? 284.61 : 281.1, 1);
+          expect(down(77.95)).toBeCloseTo(301.8, 1);
+          expect(down(0)).toBeCloseTo(279.25, 1);
+          const [xx, zz] = at(sign * 51, -75);
+          expect(ray([xx, 292, zz], axis)).toBeUndefined();
+        }
         break;
       }
       case "ifs": {

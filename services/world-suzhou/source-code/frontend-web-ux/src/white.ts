@@ -8,6 +8,7 @@ import {
   selectDestination,
   stops,
 } from "./region/stops";
+import { quayAngle } from "./region/gate-axis";
 import { cityModel } from "./region/aerial";
 
 const targets: Record<string, [number, number]> = {
@@ -67,6 +68,19 @@ skyView({
         label: "西面",
         walk: true,
         view: { ...across, angle: -a, tilt: 0.43, targetHeight: 165 },
+      },
+      {
+        id: "quay",
+        label: "湖滨",
+        walk: true,
+        view: {
+          x: x + 179,
+          z: z + 20,
+          angle: Math.PI - quayAngle - 0.17,
+          tilt: 0.54,
+          distance: 899,
+          targetHeight: 163,
+        },
       },
       {
         id: "south",

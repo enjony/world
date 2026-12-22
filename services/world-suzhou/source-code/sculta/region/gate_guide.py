@@ -6,14 +6,53 @@ construction document. It does not call an image provider.
 """
 
 from itertools import pairwise
-import json
 import math
 from pathlib import Path
 import sys
 
 from PIL import Image, ImageDraw
 
-SURVEY = Path(__file__).resolve().parents[3] / "data/survey/orient.json"
+# Preserve the exact guide sent to Seedream. Its original guessed
+# crown and opening are superseded by the measured model in orient.json.
+ORIGINAL = {
+    "opening": [
+        [46, 33.1],
+        [55, 33.1],
+        [70, 33.0],
+        [90, 32.4],
+        [105, 31.2],
+        [120, 30.3],
+        [135, 29.4],
+        [150, 28.0],
+        [165, 25.8],
+        [180, 23.3],
+        [190, 21.5],
+        [200, 19.3],
+        [210, 16.7],
+        [220, 13.5],
+        [227, 11.1],
+        [230, 9.8],
+        [234, 7.2],
+        [236, 4.9],
+        [237, 3.65],
+        [238, 1.7],
+        [238.3, 0],
+    ],
+    "seam": [
+        [46, 36],
+        [100, 36],
+        [150, 34.8],
+        [180, 33.1],
+        [205, 30.6],
+        [230, 27.0],
+        [250, 23.6],
+        [270, 18.7],
+        [281.1, 14.6],
+        [291, 10.6],
+        [297, 8.8],
+        [301.8, 8.1],
+    ],
+}
 
 
 def interpolate(curve, h):
@@ -262,6 +301,6 @@ def guide(config):
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         raise SystemExit("Usage: python3.13 gate_guide.py NEW_GUIDE.png")
-    image = guide(json.loads(SURVEY.read_text()))
+    image = guide(ORIGINAL)
     with Path(sys.argv[1]).open("xb") as dest:
         image.save(dest, format="PNG")

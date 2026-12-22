@@ -14,7 +14,7 @@ const catalogue: Site[] = [
   [
     4258.5,
     -431.3,
-    385,
+    498,
     () => import("./east-gate").then((m) => m.orient),
     () => import("./gate-trim"),
   ],

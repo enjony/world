@@ -1,12 +1,13 @@
 import plaza from "../../../../data/survey/landmarks/plaza.json" with { type: "json" };
-import wing from "../../../../data/survey/landmarks/wing.json" with { type: "json" };
+import { centreRoof } from "./gate-roof";
 import { Glass, TowerGlass } from "../finishes";
 import { atrium, screen } from "./gate-atrium";
 import { hallHalf } from "./gate-axis";
 import { clamp, lerp, type Vec } from "../geography";
 import { tone, type Batch } from "../mesh";
-import { canopy, canopyLimits, deckEnd, localPlan } from "./gate-plan";
+import { canopy, deckEnd, localPlan, upperEast } from "./gate-plan";
 import { addSolids, type Position } from "./sculta-parts";
+import { gardens, gardenTop } from "./gate-gardens";
 import { panel, silver } from "./east-kit";
 
 export function course(
@@ -70,21 +71,26 @@ function curtain(b: Batch, at: Position, detail: boolean) {
         d = samples[j + 1]!;
       const [, , v] = canopy(a, front ? 1 : 0),
         [, , w] = canopy(d, front ? 1 : 0);
-      const height = front ? 1.18 + 3.7 * clamp((Math.abs((a + d) / 2) - 58) / 30, 0, 1) : 1.59;
-      const c = front ? (Math.abs(a) > 74 ? 0x26adbc : 0xe0e2d4) : 0xa5b5b7;
+      // Sample each end on the same curve as its neighbour. Using one
+      // average depth per panel leaves a gap at every change of slope.
+      const depthAt = (u: number) =>
+        front ? 1.18 + 3.7 * clamp((Math.abs(u) - 58) / 30, 0, 1) : 1.59;
+      const leftDepth = depthAt(a),
+        rightDepth = depthAt(d);
+      const c = front ? (Math.abs(a) > 74 ? 0x6bc8ca : 0xe0e2d4) : 0xa5b5b7;
       b.quad(
         edge(j, 0.06),
         edge(j + 1, 0.06),
-        edge(j + 1, 0.06, height),
-        edge(j, 0.06, height),
+        edge(j + 1, 0.06, rightDepth),
+        edge(j, 0.06, leftDepth),
         c,
         tone(c, 0.7),
       );
       b.quad(
-        edge(j, 0.06, height),
-        edge(j + 1, 0.06, height),
-        edge(j + 1, -1.4, height),
-        edge(j, -1.4, height),
+        edge(j, 0.06, leftDepth),
+        edge(j + 1, 0.06, rightDepth),
+        edge(j + 1, -1.4, rightDepth),
+        edge(j, -1.4, leftDepth),
         0xb4bfb7,
       );
       const dist = Math.abs((a + d) * 0.5);
@@ -95,7 +101,7 @@ function curtain(b: Batch, at: Position, detail: boolean) {
       if (d <= width[0]! || a >= width[1]!) {
         const bottom = front ? 12.5 : 17.9;
         const q = (x: number, z: number, f: number, off: number) => {
-          const h = canopy(x, front ? 1 : 0)[1] - height;
+          const h = canopy(x, front ? 1 : 0)[1] - depthAt(x);
           const depth =
             (front ? (slats ? 0.04 : 0.42) : recessed ? 6.15 : -0.29) + off * (front ? 1 : -1);
           return at(x, lerp(bottom, h, f), z + depth);
@@ -116,9 +122,13 @@ function curtain(b: Batch, at: Position, detail: boolean) {
         }
       }
       if (detail) {
-        for (const h of [0.3, height * 0.48, height - 0.18])
-          b.beam(edge(j, 0.16, h), edge(j + 1, 0.16, h), 0.18, 0.23, silver);
-        b.beam(edge(j, 0.15), edge(j, 0.15, height), 0.11, 0.15, 0x496674);
+        for (const [h, k] of [
+          [0.3, 0.3],
+          [leftDepth * 0.48, rightDepth * 0.48],
+          [leftDepth - 0.18, rightDepth - 0.18],
+        ] as const)
+          b.beam(edge(j, 0.16, h), edge(j + 1, 0.16, k), 0.18, 0.23, silver);
+        b.beam(edge(j, 0.15), edge(j, 0.15, leftDepth), 0.11, 0.15, 0x496674);
       }
     }
   }
@@ -126,14 +136,13 @@ function curtain(b: Batch, at: Position, detail: boolean) {
   // Upper decks along both sides of the recessed foyer, and the branching
   // support trees beneath the free-form glass roof (Benoy section).
   for (const s of [-1, 1]) {
-    const rect = (a: number, b: number, c: number, d: number) => [
-      [s * a, c],
-      [s * b, c],
-      [s * b, d],
-      [s * a, d],
-    ];
     for (let k = 0; k < 3; k++) {
-      const q = rect(hallHalf, 70 - k * 3, 100 + 5 * k, 198 - k * 2.5);
+      const end = 70 - k * 3;
+      const q = Array.from({ length: 11 }, (_, i) => {
+        const u = s * lerp(hallHalf, end, i / 10);
+        return [u, upperEast(u) + 7.5 + 5 * k];
+      });
+      q.push([s * end, 198 - k * 2.5], [s * hallHalf, 198 - k * 2.5]);
       const y = 18.5 + k * 4.8;
       course(b, at, q, y, y + 4.8, 0, 0x587581, Glass);
       course(b, at, q, y + 4.2, y + 4.9, 0.25, 0xb7bcb0);
@@ -155,48 +164,39 @@ function curtain(b: Batch, at: Position, detail: boolean) {
       b.beam(foot, fork, 1.25, 1.25, 0xb1bcb9);
       for (const target of [0.21, 0.76]) b.beam(fork, pt(target), 0.88, 0.8, 0xb5c1bc);
     }
-    // Green roofs with inset stone parapets on the two outer retail arms.
-    for (let k = 0; k < 2; k++) {
-      const g = Array.from({ length: 28 }, (_, i) => {
-        const a = (i * Math.PI) / 14;
-        return [
-          s * (167 + Math.cos(a) * (36 - 4 * k) - 23 * Math.sin(a)),
-          69 + Math.sin(a) * (61 - 4 * k),
-        ];
-      });
-      const y = 18.5 + 4.6 * k;
-      course(b, at, g, y, y + 4.6, 0, 0x657f84, Glass);
-      course(b, at, g, y + 4.05, y + 4.8, 0.18, 0xd4c8b5);
+  }
+  for (const { levels } of gardens) {
+    for (const [index, { edge, y }] of levels.entries()) {
+      if (index) {
+        course(b, at, edge, y - 0.69, y + 0.035, 0.22, 0xe2d6c1);
+        if (detail)
+          course(b, at, edge, levels[index - 1]!.y + 0.03, y - 0.69, 0.06, 0x405f6a, Glass);
+      }
+      // Put the paving above the corresponding Sculta solid, including
+      // the lowest promenade. Keep the exposed terraces open to the sky.
       b.patch(
-        g.map(([u, v]) => {
-          const p = at(u!, 0, v!);
+        edge.map(([u, v]) => {
+          const p = at(u, 0, v);
           return [p[0], p[2]];
         }),
         [],
-        y + 4.6,
-        k ? 0x709453 : 0x97ab76,
+        y + 0.045,
+        y === gardenTop ? 0x296466 : 0xc8c6b8,
       );
     }
   }
 }
 
 export function centre(b: Batch, at: Position, detail: boolean) {
-  addSolids(b, at, plaza, (k) => k.startsWith("w") || k.startsWith("link"));
   addSolids(
     b,
     at,
-    wing,
-    () => true,
-    (_, u, _h, v) => {
-      const [a, d] = canopyLimits(clamp(u, -186, 196.1)),
-        t = (v - a) / (d - a);
-      if (t > 0.91) return Math.abs(u) > 72 ? 0x32a5b4 : 0xb4cfca;
-      if (Math.abs(u) < 34.7) return 0x566c72;
-      return t < 0.22 ? 0x73959c : Math.abs(u) > 123 ? 0x77abb4 : 0xd4cebc;
-    },
+    plaza,
+    (k) => k.startsWith("w") || k.startsWith("link") || k === "shoreArcade" || k === "shoreLantern",
   );
+  centreRoof(b, at);
   for (const part of localPlan.volumes) {
-    if (!part.outline) continue;
+    if (!part.outline || part.kind === "shore") continue;
     if (part.kind === "tower") {
       const { outline, levels, height } = part;
       for (let i = 1; i <= levels!; i++) {

@@ -2,7 +2,17 @@ import { Display, Glass } from "../finishes";
 import { lerp, sample, type Point } from "../geography";
 import { tone, type Batch } from "../mesh";
 import { hallHalf, westEntry } from "./gate-axis";
-import { bank, canopy, eastFace, linkEdge, linkLevel, portico, posts, terrace } from "./gate-plan";
+import {
+  bank,
+  canopy,
+  upperEast,
+  eastFace,
+  linkEdge,
+  linkLevel,
+  portico,
+  posts,
+  terrace,
+} from "./gate-plan";
 import type { Position } from "./sculta-parts";
 
 // The two ends of the lobby are seen together in photographs looking through
@@ -14,9 +24,7 @@ function galleries(b: Batch, at: Position, west: boolean, detail: boolean) {
   for (let level = 0; level < 3; level++) {
     const y = linkLevel(level);
     const point = (u: number, h: number, d: number) => {
-      const v = west
-        ? linkEdge(level, u) + 0.22 + d
-        : eastFace(u) - 0.45 - 2.45 * (u / half) ** 2 - d;
+      const v = west ? linkEdge(level, u) + 0.22 + d : upperEast(u) - 0.45 - d;
       return at(u, y + h, v);
     };
     for (let i = 0; i < count; i++) {
@@ -71,15 +79,22 @@ function galleries(b: Batch, at: Position, west: boolean, detail: boolean) {
   }
   b.surface = 0;
   if (!west) {
+    // Terrace between the ground-floor entrance and the recessed glass.
+    // Keep the parapet anchored to the edge of the ground footprint.
+    for (let j = -12; j < 12; j++) {
+      const rail = (i: number, y: number) =>
+        at((i * hallHalf) / 12, terrace + y, eastFace((i * hallHalf) / 12) - 0.17);
+      b.surface = Glass;
+      b.quad(rail(j, 0), rail(j + 1, 0), rail(j + 1, 1.12), rail(j, 1.12), 0x8a9e9e);
+      b.surface = 0;
+      b.beam(rail(j, 1.14), rail(j + 1, 1.14), 0.15, 0.11, 0xb9b9ae);
+      if (detail) b.beam(rail(j, 0), rail(j, 1.13), 0.08, 0.09, 0x53696b);
+    }
     // Thin curtain-wall grid between the eastern galleries and the roof.
     for (let j = -13; j < 13; j++) {
       const p = (i: number, top: boolean) => {
         const u = i * 2;
-        return at(
-          u,
-          top ? canopy(u, 0)[1] - 0.5 : 32.05,
-          eastFace(u) - 0.33 - 2.45 * (i / 13) ** 2,
-        );
+        return at(u, top ? canopy(u, 0)[1] - 0.5 : 32.05, upperEast(u) - 0.33);
       };
       b.surface = Glass;
       b.quad(p(j, false), p(j + 1, false), p(j + 1, true), p(j, true), 0x77898a, 0xba9b7f);

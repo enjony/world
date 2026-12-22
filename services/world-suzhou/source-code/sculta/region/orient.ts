@@ -6,17 +6,22 @@ import {
   terrace,
   linkEdge,
   linkLevel,
-  eastFace,
+  upperEast,
   decks,
   canopyX,
   canopyT,
   canopyLimits,
+  crestAt,
   canopy,
-  capAt,
   bronzeAt,
   base,
   barrel,
   tip,
+  roof,
+  inlayTop,
+  shaftLevel,
+  serviceBands,
+  vaultDepth,
   setback,
   wingEdge,
 } from "../../frontend-web-ux/src/region/gate-plan";
@@ -25,6 +30,20 @@ import { hallHalf, westEntry } from "../../frontend-web-ux/src/region/gate-axis"
 import { writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
+import {
+  podiumWings,
+  podiumDeck,
+  eave,
+  gallerySpan,
+  galleryEdge,
+  galleryBack,
+  podiumSpring,
+  vaultSteps,
+  vaultV,
+  vaultY,
+} from "../../frontend-web-ux/src/region/gate-podium";
+import { gardens } from "../../frontend-web-ux/src/region/gate-gardens";
+import { promenade, skylight, arcade } from "../../frontend-web-ux/src/region/gate-shore";
 import { source, xyz } from "./profiles";
 
 export function gateSource() {
@@ -43,23 +62,30 @@ export function gateSource() {
       setback + 22.8,
       0x8daabe,
     );
-    const podium = plan.podiums[side < 0 ? 0 : 1]!;
-    s.floor(name + "Podium", podium, 0, base, 0x485f6b);
-    // The soffit falls towards the west edge of each podium. The light grey
-    // vault covers the low western wing, not the space between both wings.
-    const vault = Array.from({ length: 15 }, (_, i) => {
-      const v = -2.7 + (45.2 * i) / 14;
-      return [-v, capAt(v)];
-    });
-    s.elevation(
-      name + "Vault",
-      [[2.7, 45.75], ...vault, [-42.5, 45.75]],
-      side < 0 ? -91 : 29.7,
-      side < 0 ? -30 : 77.45,
-      0x85989e,
-      true,
-    );
   }
+  function vault(name: string, stations: number[], passage = false) {
+    const rings: [number, number[][]][] = stations.map((u) => {
+      const v = galleryEdge(u);
+      // The wing starts at the rear face of the tower, the middle
+      // section starts above the bridge. Leave daylight over the court.
+      const first = passage ? (galleryBack(u) - podiumSpring) / (v - podiumSpring) : 0;
+      const n = passage ? 5 : vaultSteps;
+      const profile = Array.from({ length: n + 1 }, (_, j) => {
+        const t = first + ((1 - first) * j) / n;
+        return [-vaultY(t), vaultV(u, t)];
+      });
+      return [u, [[-eave + 0.1, vaultV(u, first)], ...profile, [-eave + 0.1, v]]];
+    });
+    s.loft(name + "Vault", rings, 0x928f88, true);
+  }
+  for (const [index, { ring, street, stations, rear }] of podiumWings.entries()) {
+    const name = index ? "south" : "north";
+    s.floor(name + "Podium", ring, 0, podiumDeck, 0x485f6b);
+    s.floor(name + "Foot", street, podiumDeck, base, 0x415764);
+    s.floor(name + "Setback", rear, podiumDeck, eave, 0x465e5e);
+    vault(name, stations);
+  }
+  vault("central", gallerySpan, true);
   const arch = [
     ...band,
     ...mirror(band.slice().reverse()),
@@ -67,23 +93,58 @@ export function gateSource() {
     ...opening.slice(0, -1).reverse(),
   ];
   s.elevation("reveal", arch, setback - 20.92, setback + 20.92, 0x455b6e);
-  const cap = (w: number, h: number) =>
-    Array.from({ length: 31 }, (_, i) => {
-      const a = (i * Math.PI) / 30;
-      return [-setback + w * Math.cos(a), barrel + h * Math.sin(a)];
-    });
-  const crownSeam = bronzeAt(barrel);
-  s.elevation("southCrown", cap(22.8, tip - barrel), crownSeam, wingEdge, 0x789ab8, true);
-  s.elevation("northCrown", cap(22.8, tip - barrel), -wingEdge, -crownSeam, 0x789ab8, true);
-  s.elevation("crownInlay", cap(20.92, tip - barrel - 1.85), -crownSeam, crownSeam, 0x556b80, true);
+  // Three connected lofts. The central metallic band narrows around the
+  // vault. Only the two corner masts reach the architectural tip height.
+  for (const side of [-1, 0, 1]) {
+    const inset = side === 0;
+    const top = inset ? inlayTop : roof;
+    const rings: [number, number[][]][] = [];
+    for (let j = 0; j <= 14; j++) {
+      const y = barrel + (top - barrel) * Math.sin((j * Math.PI) / 28);
+      const half = vaultDepth(y, inset);
+      const seam = bronzeAt(y);
+      const left = side < 0 ? -wingEdge : side > 0 ? seam : -seam - 0.05;
+      const right = side > 0 ? wingEdge : side < 0 ? -seam : seam + 0.05;
+      rings.push([
+        y,
+        [
+          [left, setback - half],
+          [right, setback - half],
+          [right, setback + half],
+          [left, setback + half],
+        ],
+      ]);
+    }
+    s.loft(
+      inset ? "crownInlay" : side > 0 ? "southCrown" : "northCrown",
+      rings,
+      inset ? 0x637284 : 0x789ab8,
+    );
+    if (inset) continue;
+    const label = side === 1 ? "south" : "north";
+    const mast = side * (wingEdge - 0.85);
+    s.loft(
+      label + "Spire",
+      [
+        [roof - 0.3, 0.52],
+        [roof + 3.2, 0.36],
+        [tip, 0.13],
+      ].map(([h, r]) => [
+        h!,
+        Array.from({ length: 8 }, (_, i) => [
+          mast + r! * Math.cos((i * Math.PI) / 4),
+          setback + r! * Math.sin((i * Math.PI) / 4),
+        ]),
+      ]),
+      0x425462,
+    );
+  }
   // Curved glazed galleria at the *western* end of the podium. Raised 24 m
   // above grade. Its depth is independently visible in an oblique or top view.
-  const front = Array.from({ length: 11 }, (_, i) => {
-    const u = (i - 5) * 6.2;
-    return [u, 42.8 - 2.2 * (u / 31) ** 2];
-  });
-  const back = front.map(([u, v]) => [u!, v! - 11]).reverse();
-  s.floor("passage", [...front, ...back], 24, 44.5, 0x577381);
+  const ends = [-30.6, ...gallerySpan, 30.6];
+  const front = ends.map((u) => [u, galleryEdge(u)]);
+  const back = ends.map((u) => [u, galleryBack(u)]).reverse();
+  s.floor("passage", [...front, ...back], 24, eave, 0x577381);
   return s.finish();
 }
 
@@ -117,7 +178,8 @@ export function gateDetails() {
     }
     // The narrow tower return has four solid service belts and a rounded
     // glass cap. A light inset panel sits above the side entrance.
-    for (const [i, h] of [54.1, 114.9, 175.5, 236.4].entries()) {
+    for (const [i, course] of serviceBands.entries()) {
+      const h = shaftLevel(course);
       const v = sign * wingEdge;
       s.elevation(
         leaf + "Return" + i,
@@ -169,10 +231,10 @@ export function gateDetails() {
   );
   // Window surrounds and projecting profile at the two level changes of the
   // recessed west gallery. Keep the ground, and the air above the link, open.
-  for (const [i, y] of [24.1, 31.4, 44.1].entries()) {
+  for (const [i, y] of [24.1, 31.4, eave - 0.4].entries()) {
     const lip = Array.from({ length: 11 }, (_, j) => {
       const u = (j - 5) * 6.1;
-      return [u, 43.37 - 2.2 * (u / 31) ** 2];
+      return [u, galleryEdge(u) + 0.57];
     });
     s.floor(
       "galleryRim" + i,
@@ -188,11 +250,11 @@ export function gateDetails() {
     const x = sign * wingEdge;
     const outer = Array.from({ length: 25 }, (_, i) => {
       const a = (i * Math.PI) / 24;
-      return [-setback + 22.78 * Math.cos(a), barrel + 20.69 * Math.sin(a)];
+      return [-setback + 22.78 * Math.cos(a), barrel + (roof - barrel - 0.01) * Math.sin(a)];
     });
     const inner = Array.from({ length: 25 }, (_, i) => {
       const a = ((24 - i) * Math.PI) / 24;
-      return [-setback + 22.36 * Math.cos(a), barrel + 20.26 * Math.sin(a)];
+      return [-setback + 22.36 * Math.cos(a), barrel + (roof - barrel - 0.44) * Math.sin(a)];
     });
     s.elevation(
       sign === 1 ? "southCove" : "northCove",
@@ -210,14 +272,25 @@ export function mallSource() {
   const s = source();
   for (const [i, wing] of plan.plaza.entries())
     s.floor("hall" + i, wing, 0, i === 2 ? terrace : 18.5, i === 2 ? 0x425764 : 0x526f76);
+  // Step both wings inwards from the roof of the three-storey base.
+  // Separate plates allow edits to one terrace without moving the next.
+  for (const { sign, levels } of gardens) {
+    const name = sign < 0 ? "northGarden" : "southGarden";
+    for (let i = 1; i < levels.length; i++) {
+      const { edge, y } = levels[i]!;
+      s.floor(name + i, edge, levels[i - 1]!.y, y, i === 4 ? 0x38747a : 0x476368);
+    }
+  }
   // Built photo pairs (see east.md). The doors are recessed between the
   // curved shopfronts. Upper halls step further back, behind a terrace.
   const a = hallHalf;
   s.floor(
     "atrium",
     [
-      [-a, eastFace(-a)],
-      [a, eastFace(a)],
+      ...Array.from({ length: 13 }, (_, j) => {
+        const u = (a * (j - 6)) / 6;
+        return [u, upperEast(u)];
+      }),
       [a, 164],
       [-a, 164],
     ],
@@ -245,9 +318,10 @@ export function mallSource() {
   for (const side of [-1, 1]) {
     const u = side * hallHalf;
     const [east, west] = canopyLimits(u);
+    const ridge = crestAt(u, east, west);
     const span = Array.from({ length: 13 }, (_, i) => {
       const v = 164 + (34 * i) / 12;
-      return [-v, canopy(u, (v - east) / (west - east))[1] - 0.26];
+      return [-v, canopy(u, 0.55 + (0.45 * (v - ridge)) / (west - ridge))[1] - 0.26];
     });
     s.elevation(
       side < 0 ? "northReturn" : "southReturn",
@@ -275,7 +349,7 @@ export function mallSource() {
     true,
   );
   for (const v of plan.volumes) {
-    if (!v.outline) continue;
+    if (!v.outline || v.kind === "shore") continue;
     const { kind, way, outline, height } = v;
     const top = height ?? (kind === "gallery" ? 14.4 : kind === "base" ? 20 : 8);
     s.floor(
@@ -286,6 +360,25 @@ export function mallSource() {
       kind === "tower" ? 0x4b7485 : 0x676e70,
     );
   }
+  // Two separate commercial buildings on the quay and the independent
+  // service hall. Higher levels leave the terraces and through path open.
+  for (const { key, ring, lo, top, color } of promenade)
+    s.floor("shore" + key, ring, lo, top, color);
+  s.sheet(
+    "shoreArcade",
+    arcade.map((row) => row.map((pt) => xyz(...pt))),
+    0.16,
+    0x619799,
+  );
+  s.floor("shoreOculus", skylight(9.35), 15.4, 15.76, 0x94a9ad);
+  s.loft(
+    "shoreLantern",
+    [
+      [15.76, skylight(3.29)],
+      [25.3, skylight(0.84)],
+    ],
+    0x71b6b3,
+  );
   for (const i of [0, 1, 2]) {
     const q = Array.from({ length: 9 }, (_, j) => {
       const u = ((j - 4) * a) / 4;

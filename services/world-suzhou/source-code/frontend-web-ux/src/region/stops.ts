@@ -1,6 +1,14 @@
-import { findPlace, local, places, worldBounds, type Place, type Pose } from "../geography";
+import {
+  findPlace,
+  local,
+  transform,
+  places,
+  worldBounds,
+  type Place,
+  type Pose,
+} from "../geography";
 import type { District } from "./survey";
-import { gateAxis, westEntry, hallHalf } from "./gate-axis";
+import { gateAxis, westEntry, hallHalf, quayAngle } from "./gate-axis";
 export { gateAxis };
 
 type RegionStop = Place & { district: District; width: number };
@@ -380,12 +388,22 @@ const westGate = {
   yaw: gateAxis.angle,
   pitch: 0.39,
 };
-export const navigationStops = [...allPlaces, westGate];
+const [quayX, quayZ] = transform(gateAxis.x, gateAxis.z, quayAngle, -60, -468);
+const quayGate = {
+  ...orient,
+  x: quayX,
+  z: quayZ,
+  yaw: quayAngle - Math.PI - Math.atan2(6, 97),
+  pitch: 0.225,
+};
+export const navigationStops = [...allPlaces, westGate, quayGate];
 
 // Keep the chosen side of the gate while crossing its plaza and entering
 // the recessed foyer. Only the central recess is accessible below the roof.
 export function gateSide(p: Pick<Pose, "x" | "z">) {
-  if (Math.abs(p.x - gateAxis.x) > 365 || Math.abs(p.z - gateAxis.z) > 186) return;
+  if (Math.abs(p.x - gateAxis.x) > 501 || Math.abs(p.z - gateAxis.z) > 186) return;
+  const [q, along] = local(p.x, p.z, gateAxis, quayAngle);
+  if (q >= -68 && q <= -44 && along >= -496 && along <= -258) return "quay";
   const [u, v] = local(p.x, p.z, gateAxis, gateAxis.angle);
   if (v >= westEntry && v < 326 && (v >= 207 ? u >= -76 && u <= 42 : Math.abs(u) <= hallHalf + 8))
     return "west";
@@ -394,7 +412,10 @@ export function gateSide(p: Pick<Pose, "x" | "z">) {
 export function selectDestination(search: string, aerial = false) {
   const params = new URLSearchParams(search);
   const place = lookup(params.get("place"));
-  if (!aerial && place?.id === "orient" && params.get("side") === "west") return westGate;
+  if (!aerial && place?.id === "orient") {
+    if (params.get("side") === "west") return westGate;
+    if (params.get("side") === "quay") return quayGate;
+  }
   if (place) return place;
   const selection = params.get("at");
   if (selection && /^-?\d{1,5}(?:\.\d{1,2})?,-?\d{1,5}(?:\.\d{1,2})?$/.test(selection)) {

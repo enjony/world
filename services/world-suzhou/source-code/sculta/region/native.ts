@@ -152,7 +152,7 @@ const stats = {
 if (
   cells !== 1200 ||
   mapped !== 36525 ||
-  skipped !== 36 ||
+  skipped !== 39 ||
   added + omitted !== 142649 ||
   anchors.length !== 13
 )

@@ -26,7 +26,8 @@ GATE, MALL, ROOF = 933819302, 480395603, 540697972
 BASES = (462717383, 462717386)
 TOWERS = (462717384, 462717385, 462717389, 462717390, 462717391, 462717392, 462717393)
 GALLERIES = (539348186, 539430121)
-VOLUMES = sorted([*BASES, *TOWERS, *GALLERIES, GATE, MALL])
+SHORE = (474338054, 474338055, 541639030)
+VOLUMES = sorted([*BASES, *TOWERS, *GALLERIES, *SHORE, GATE, MALL])
 
 
 def local(geometry):
@@ -98,6 +99,8 @@ def from_map(source, blocks):
                     levels=int(number(tags[key]["building:levels"])),
                     height=number(tags[key]["height"]),
                 )
+            elif key in SHORE:
+                v["kind"] = "shore"
             else:
                 v["kind"] = "gallery" if key in GALLERIES else "base"
         volumes.append(v)

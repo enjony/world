@@ -1,7 +1,7 @@
 import { Display, Glass } from "../finishes";
 import { lerp } from "../geography";
 import type { Batch } from "../mesh";
-import { canopy, decks, deckEnd, eastFace } from "./gate-plan";
+import { canopy, decks, deckEnd, upperEast } from "./gate-plan";
 import type { Position } from "./sculta-parts";
 
 // The Sculta balcony edges also drive their glass balustrades and the
@@ -73,10 +73,10 @@ export function terraces(b: Batch, at: Position) {
     const u = 26 * s;
     const turn = (v: number, y: number) => at(u, y, v);
     b.quad(
-      turn(eastFace(u) - 2.5, 17.9),
-      turn(100, 17.9),
-      turn(100, 41.0),
-      turn(eastFace(u) - 2.5, 41.0),
+      turn(upperEast(u) - 3.5, 17.9),
+      turn(upperEast(u) + 7, 17.9),
+      turn(upperEast(u) + 7, 41.0),
+      turn(upperEast(u) - 3.5, 41.0),
       0x456264,
     );
     const end = deckEnd * s;

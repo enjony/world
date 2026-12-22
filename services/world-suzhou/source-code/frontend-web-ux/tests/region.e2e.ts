@@ -277,6 +277,7 @@ for (const [width, height] of [
       expect(east.angle).toBeCloseTo(Math.PI - 1.378, 4);
       await expect(page.getByRole("button", { name: "定位至东方之门", exact: true })).toBeHidden();
       for (const [key, angle] of [
+        ["quay", Math.PI - 1.378 - Math.atan(0.539) - 0.17],
         ["south", Math.PI / 2 - 1.378],
         ["plan", 0],
         ["west", -1.378],
@@ -329,6 +330,19 @@ for (const [width, height] of [
       await page.locator("#sky").click();
       await expect(canvas).toHaveAttribute("data-ready", "true", { timeout });
       await expect(side).toHaveValue("west");
+      await side.selectOption("quay");
+      await expect(walk).toHaveAttribute("href", "/?place=orient&side=quay&prefetch=0");
+      await walk.click();
+      await ready(page);
+      const shore = selectDestination("?place=orient&side=quay")!;
+      const landed = await pose(page);
+      expect(landed.x).toBeCloseTo(shore.x, 2);
+      expect(landed.z).toBeCloseTo(shore.z, 2);
+      expect(landed.yaw).toBeCloseTo(shore.yaw, 3);
+      await expect(page.locator("#progress b")).toHaveText("1 / 37");
+      await page.locator("#sky").click();
+      await expect(canvas).toHaveAttribute("data-ready", "true", { timeout });
+      await expect(side).toHaveValue("quay");
       await side.selectOption("east");
       await walk.click();
       await ready(page);

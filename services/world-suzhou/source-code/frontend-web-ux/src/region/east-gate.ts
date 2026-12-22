@@ -7,16 +7,29 @@ import { type Vec } from "../geography";
 import { panel, silver } from "./east-kit";
 import { centre, course } from "./gate-centre";
 import {
+  eave,
+  galleryDepth,
+  galleryEdge,
+  podiumWings,
+  podiumDeck,
+  podiumSpring,
+  vaultY,
+} from "./gate-podium";
+import {
   barrel,
   base,
   bronzeAt,
-  capAt,
   exclude,
   gate,
   localPlan,
   setback,
   solid,
-  tip,
+  archHeight,
+  roof,
+  inlayTop,
+  shaftLevel,
+  shaftCourses,
+  serviceBands,
   vaultDepth,
   widthAt,
   wingEdge,
@@ -28,14 +41,14 @@ const brass = 0xc9c4bb;
 function shafts(b: Batch, at: Position, detail: boolean, fins?: Kit) {
   // The bands return onto the recessed spandrels and continue overhead on
   // the inside faces. They never bridge across the free space under the arch.
-  const n = 58;
+  const n = shaftCourses;
   for (const s of [-1, 1]) {
     const p = (u: number, y: number, v: number) => at(s * u, y, setback + v);
     for (let j = 0; j < n; j++) {
-      const y = base + ((barrel - base) * j) / n,
-        hi = base + ((barrel - base) * (j + 1)) / n;
-      const exposed = y < 238.3,
-        truss = [2, 17, 32, 47].includes(j);
+      const y = shaftLevel(j),
+        hi = shaftLevel(j + 1);
+      const exposed = y < archHeight,
+        truss = serviceBands.includes(j);
       if (!detail && !truss) continue;
       const gap = widthAt(y),
         tau = bronzeAt(y),
@@ -110,8 +123,8 @@ function shafts(b: Batch, at: Position, detail: boolean, fins?: Kit) {
       const jamb = { JambFin: fins.JambFin! },
         arch = { ArchFin: fins.ArchFin! };
       for (let j = 0; j < n; j++) {
-        const y = base + ((barrel - base) * j) / n;
-        if (y < 238.3) {
+        const y = shaftLevel(j);
+        if (y < archHeight) {
           const point = (u: number, h: number, v: number) => {
             const lip = widthAt(y + h) - 0.72,
               edge = bronzeAt(y + h);
@@ -133,9 +146,9 @@ function shafts(b: Batch, at: Position, detail: boolean, fins?: Kit) {
       }
       // At the vaulted crown the surface curls away from the vertical.
       for (let j = 0; j < 5; j++) {
-        const y = barrel + j * 3.92;
-        const depth = 20.92 * Math.sqrt(1 - ((y - barrel) / (tip - barrel - 1.85)) ** 2);
-        addSolids(b, (u, h, v) => p(u * bronzeAt(barrel), y + h, s * (depth + v - 20.92)), arch);
+        const y = barrel + ((inlayTop - barrel) * j) / 5;
+        const depth = vaultDepth(y, true);
+        addSolids(b, (u, h, v) => p(u * bronzeAt(y + h), y + h, s * (depth + v - 20.92)), arch);
       }
     }
     if (detail) {
@@ -157,22 +170,28 @@ function shafts(b: Batch, at: Position, detail: boolean, fins?: Kit) {
             [top, v] = localPlan.seam[i]!;
           b.beam(
             p(u!, lo!, face * (vaultDepth(lo!) + 0.09)),
-            p(v!, Math.min(top!, tip - 0.3), face * (vaultDepth(top!) + 0.09)),
+            p(v!, Math.min(top!, roof - 0.3), face * (vaultDepth(top!) + 0.09)),
             0.46,
             0.42,
             0x536a74,
           );
         }
       }
+      // Short maintenance rails stand proud of each curved roof in the
+      // SWA and sbp obliques. Keep a clear recess between the two leaves.
+      b.beam(p(19, roof + 3.25, 0), p(69, roof + 3.25, 0), 0.46, 0.52, 0x788b94);
+      b.beam(p(43, roof - 0.12, 0), p(43, roof + 3.2, 0), 2.25, 1.9, 0x586775);
+      b.beam(p(43, roof + 0.1, 0), p(33, roof + 3.2, 0), 0.22, 0.32, 0x728a94);
+      b.beam(p(43, roof + 0.1, 0), p(54, roof + 3.2, 0), 0.22, 0.32, 0x728a94);
       for (let j = 0; j <= 14; j++) {
         if (j === 7) continue;
         const a = (Math.PI * j) / 14,
-          h = barrel + (tip - barrel) * Math.sin(a),
+          h = barrel + (roof - barrel) * Math.sin(a),
           v = 22.8 * Math.cos(a);
-        b.beam(p(14.6, h + 0.08, v), p(wingEdge, h + 0.08, v), 0.21, 0.23, 0xb6c7cd);
+        b.beam(p(bronzeAt(h), h + 0.08, v), p(wingEdge, h + 0.08, v), 0.21, 0.23, 0xb6c7cd);
       }
       for (let k = 0; k < 6; k++) {
-        const h = barrel + ((tip - barrel) * k) / 6;
+        const h = barrel + ((roof - barrel) * k) / 6;
         b.beam(
           p(wingEdge + 0.07, h, -vaultDepth(h)),
           p(wingEdge + 0.07, h, vaultDepth(h)),
@@ -186,24 +205,34 @@ function shafts(b: Batch, at: Position, detail: boolean, fins?: Kit) {
 }
 
 function galleries(b: Batch, at: Position, detail: boolean) {
-  for (const [i, ring] of localPlan.podiums.entries()) {
+  for (const [i, { ring, street, rear }] of podiumWings.entries()) {
     const sign = i === 0 ? -1 : 1;
-    for (let j = 0; j < 7; j++) {
-      const y = j * 6.5;
+    for (let j = 0; j < 5; j++) {
+      const y = j * (podiumDeck / 5);
       if (detail)
-        course(b, at, ring, y + 0.4, y + 5.45, 0.12, j < 4 ? 0x355764 : 0x536f7a, TowerGlass);
-      if (detail || j === 3 || j === 6)
-        course(b, at, ring, y + 5.6, y + 6.53, 0.22, j === 6 ? 0xd0ccbc : 0x9eaaa9);
+        course(b, at, ring, y + 0.4, y + 5.69, 0.12, j < 3 ? 0x355764 : 0x536f7a, TowerGlass);
+      if (detail || j === 2 || j === 4)
+        course(b, at, ring, y + 5.7, y + 6.7, 0.22, j === 4 ? 0xd0ccbc : 0x9eaaa9);
     }
+    course(b, at, street, 45.32, 46.01, 0.14, silver);
     if (!detail) continue;
+    course(b, at, street, podiumDeck + 0.31, 45.32, 0.1, 0x536f7a, TowerGlass);
+    course(b, at, street, 39.32, 40.12, 0.18, 0x9eaaa9);
+    course(b, at, rear, podiumDeck + 0.1, eave - 0.19, 0.07, 0x496466, Glass);
     for (let j = 0; j < ring.length; j++) {
       const a = ring[j]!,
         d = ring[(j + 1) % ring.length]!;
-      const n = Math.round(Math.hypot(d[0]! - a[0]!, d[1]! - a[1]!) / 4.8);
+      const n = Math.round(Math.hypot(d[0] - a[0], d[1] - a[1]) / 4.8);
       for (let k = 0; k < n; k++) {
-        const u = a[0]! + ((d[0]! - a[0]!) * k) / n,
-          v = a[1]! + ((d[1]! - a[1]!) * k) / n;
-        b.beam(at(u, 0, v), at(u, 45.8, v), 0.42, 0.42, k % 3 === 0 ? 0xb3c2c3 : 0x819397);
+        const u = a[0] + ((d[0] - a[0]) * k) / n,
+          v = a[1] + ((d[1] - a[1]) * k) / n;
+        b.beam(
+          at(u, 0, v),
+          at(u, v < -3 ? 45.8 : podiumDeck, v),
+          0.42,
+          0.42,
+          k % 3 === 0 ? 0xb3c2c3 : 0x819397,
+        );
       }
     }
     // Entrance canopies only along the lake elevation. Follow the slight
@@ -223,37 +252,26 @@ function galleries(b: Batch, at: Position, detail: boolean) {
       for (const dx of [-4.7, 4.7])
         b.beam(q(dx, -4.7, 7.06), q(dx, 0.7, 9.45), 0.13, 0.16, 0xaabfca);
     }
-    for (let j = 0; j < 4; j++) {
-      const q = (i: number, h: number) => at(sign * (32 + 10.95 * i), h, 50.57);
-      b.quad(q(j, 6), q(j + 0.87, 6), q(j + 0.87, 22), q(j, 22), 0x95afbc, 0x7292a8);
-    }
-    for (let k = 0; k < 13; k++) {
-      const v = -2.7 + (45.2 * k) / 12;
-      b.beam(
-        at(sign * 30.1, capAt(v) + 0.07, v),
-        at(sign * (i === 0 ? 90.8 : 77.2), capAt(v) + 0.07, v),
-        0.14,
-        0.17,
-        silver,
-      );
-    }
   }
-  for (const shift of [0, -11]) {
+  for (const shift of [0, -galleryDepth]) {
     const q = (u: number, y: number, offset = 0): Vec =>
-      at(u, y, 42.8 - 2.2 * (u / 31) ** 2 + shift + (shift === 0 ? 0.18 + offset : -0.28 - offset));
+      at(u, y, galleryEdge(u) + shift + (shift === 0 ? 0.18 + offset : -0.28 - offset));
+    const topAt = (u: number) =>
+      shift === 0 ? eave : vaultY(1 + shift / (galleryEdge(u) - podiumSpring));
     for (let j = 0; j < 20; j++) {
-      const u = (j - 10) * 3.08,
-        v = u + 3.08;
-      b.beam(q(u, 44.38), q(v, 44.38), 0.61, 0.56, 0xbaafa0);
+      const u = (j - 10) * 3,
+        v = u + 3;
+      const roof = topAt(u);
+      b.beam(q(u, roof), q(v, topAt(v)), 0.61, 0.56, 0xbaafa0);
       if (!detail) continue;
       // Suzhou Center3.jpg. Two scales of glazing on the projecting
       // footbridge girders, narrow exterior fins, and a raised roof guard.
       b.surface = Glass;
       for (const [low, high] of [
         [24.65, 31.45],
-        [31.52, 44.32],
+        [31.52, roof - 0.15],
       ] as const) {
-        const light = Math.abs(u) < 17 ? 0xa5b4bc : 0x59717c;
+        const light = shift === 0 ? 0x668074 : Math.abs(u) < 17 ? 0xa5b4bc : 0x59717c;
         b.quad(
           q(u, low),
           q(v, low),
@@ -265,7 +283,7 @@ function galleries(b: Batch, at: Position, detail: boolean) {
       }
       b.surface = 0;
       b.beam(q(u, 24.35), q(v, 24.35), 0.51, 0.69, silver);
-      b.beam(q(u, 24.35, 0.16), q(u, 44.25, 0.16), 0.118, 0.14, 0x324550);
+      b.beam(q(u, 24.35, 0.16), q(u, roof - 0.11, 0.16), 0.118, 0.14, 0x324550);
       b.beam(
         q(u, j % 2 === 0 ? 25 : 31, 0.11),
         q(v, j % 2 === 0 ? 31 : 25, 0.11),
@@ -274,12 +292,15 @@ function galleries(b: Batch, at: Position, detail: boolean) {
         0xb8bdbc,
       );
       for (const h of [25.42, 30.2, 31.6, 33.28, 34.92, 36.56, 38.2, 39.84, 41.48, 43.12]) {
+        if (h + 0.19 > roof) continue;
         const top = h + 0.19;
         b.quad(q(u, h, 0.39), q(v, h, 0.39), q(v, top, 0.39), q(u, top, 0.39), 0x23303a);
         b.quad(q(u, top, 0.06), q(v, top, 0.06), q(v, top, 0.4), q(u, top, 0.4), 0x586468);
       }
-      b.beam(q(u, 44.5), q(u, 46.45, 0.65), 0.12, 0.12, 0x26373e);
-      b.beam(q(u, 46.45, 0.65), q(v, 46.45, 0.65), 0.21, 0.18, 0x37464a);
+      if (shift) {
+        b.beam(q(u, roof), q(u, roof + 1.45, 0.28), 0.12, 0.12, 0x26373e);
+        b.beam(q(u, roof + 1.45, 0.28), q(v, topAt(v) + 1.45, 0.28), 0.21, 0.18, 0x37464a);
+      }
     }
   }
 }
@@ -302,7 +323,7 @@ export const orient: Landmark = {
   name: "东方之门",
   x: gate.x,
   z: gate.z,
-  radius: 385,
+  radius: 498,
   solid: [...solid, ...fixtures],
   trees,
   courts: courtsPaths,

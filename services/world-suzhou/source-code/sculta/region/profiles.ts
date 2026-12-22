@@ -47,8 +47,23 @@ export function source() {
       c,
     );
   }
+  function loft(
+    id: string,
+    rings: [height: number, outline: number[][]][],
+    c: number,
+    transverse = false,
+  ) {
+    const sections = rings.map(([h, ring]) => {
+      const profile = ring.map(([u, v]) => [u!, -v!]);
+      return "(" + num(h) + "," + points(profile) + ")";
+    });
+    // For a roof varying along u, loft profiles of (-height, -v) along
+    // local Z. A quarter turn maps this to (u, -v, height).
+    const turn = transverse ? " | rot(0,90,0)" : "";
+    part(id, "loft([" + sections.join(",") + "],exact=true)" + turn, c);
+  }
   function sheet(id: string, rows: number[][][], depth: number, c: number) {
     part(id, "sheet([\n  " + rows.map(points).join(",\n  ") + "\n],t=" + depth + ")", c);
   }
-  return { floor, elevation, sheet, finish: () => lines.join("\n") + "\n" };
+  return { floor, elevation, loft, sheet, finish: () => lines.join("\n") + "\n" };
 }

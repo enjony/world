@@ -1,6 +1,6 @@
 import { frame, type Batch } from "../mesh";
 import type { Point } from "../geography";
-import { gate, localPlan, onSite, worldRing } from "./gate-plan";
+import { gate, localPlan, onSite, quay, worldRing } from "./gate-plan";
 import { hallHalf, westEntry } from "./gate-axis";
 
 // Each approach has its own pedestrian polygon. The western promenade is
@@ -102,6 +102,23 @@ for (const sign of [-1, 1]) {
   for (let j = 0; j < 6; j++) tubs.push([sign * 17.8, -26 + 14.6 * j]);
   lights.push([sign * 32.5, -89.7], [sign * 23, -60.6], [sign * 23, 53.8]);
 }
+// The tree line follows the lakeside shops and breaks for the transverse
+// path. Leave a continuous strip between the planted row and the water.
+// The northern park has paths radiating out to the water. These are the
+// gaps between them, in site coordinates. See the walking test in region.
+for (let j = 0; j <= 22; j++) {
+  if (j !== 14) planting.push(quay(-51, 229 + 11.5 * j));
+}
+const grove: [number, number[]][] = [
+  [-230, [-172, -194, -216, -260, -282, -304, -370, -392]],
+  [-215, [-172, -194, -216, -238, -260, -282, -304, -326, -348, -370, -392, -414]],
+  [-200, [-172, -194, -216, -238, -282, -304, -348, -370, -392, -414]],
+  [-185, [-172, -194, -216, -238, -282, -304, -326, -348, -370, -392, -414]],
+  [-170, [-172, -194, -216, -238, -260, -282, -304, -326, -348, -414]],
+  [-155, [-172, -194, -216, -260, -326, -348, -370, -414]],
+  [-140, [-172, -194, -282, -304, -326]],
+];
+for (const [u, row] of grove) for (const v of row) planting.push([u, v]);
 export const trees: Point[] = planting.map(([u, v]) => onSite(u, v));
 export const fixtures = [...planting, ...lights, ...tubs].map(([u, v], i) => {
   const r = i < planting.length ? 1.18 : i < planting.length + lights.length ? 0.43 : 0.83;
