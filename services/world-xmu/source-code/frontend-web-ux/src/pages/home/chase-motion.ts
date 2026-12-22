@@ -1,5 +1,13 @@
 import type { Game } from "./game";
 
+// Preserve a horizontal angle of about 32 degrees on tall phones when
+// the chase camera cannot back away from a wall or a passing coach.
+export function walkingFov(aspect: number, base: number) {
+  return aspect >= 0.44
+    ? base
+    : Math.max(base, Math.min(80, (360 / Math.PI) * Math.atan(0.285 / aspect)));
+}
+
 type Travel = Pick<
   Game,
   | "speed"
@@ -45,13 +53,14 @@ export class ChaseMotion {
   }
   // Retract immediately at a wall. After passing it, settle back to the
   // original framing instead of moving several metres in a single frame.
-  clearance(ideal: number, safe: number, dt: number, enabled: boolean) {
+  clearance(ideal: number, safe: number, dt: number, enabled: boolean, target = ideal) {
     if (!enabled) {
       this.limit = Infinity;
       return safe;
     }
-    const previous = this.limit;
-    this.limit = Math.min(safe, previous + dt * 13);
+    const previous = Math.min(this.limit, ideal);
+    const step = dt * 13;
+    this.limit = Math.min(safe, previous + step, Math.max(target, previous - step));
     if (this.limit >= ideal - 0.001) this.limit = Infinity;
     return Math.min(this.limit, safe);
   }

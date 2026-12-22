@@ -156,6 +156,15 @@ export class Game {
   kerbHeight?: (x: number, z: number) => number | undefined;
   coachBlocksCar?: (x: number, z: number, yaw: number) => boolean;
   busAt?: (x: number, z: number, r: number, height: number) => boolean;
+  passingBus?: (
+    x: number,
+    y: number,
+    z: number,
+    fx: number,
+    fz: number,
+    rise: number,
+    ideal: number,
+  ) => number;
   // During streaming the player may turn, climb and retreat even if the
   // next road is not loaded yet. No restriction after the district swap.
   canTravel?: (p: Point) => boolean;

@@ -233,8 +233,18 @@ export class Input {
     )
       this.arrival = undefined;
     const local = this.arrival?.name;
-    el("location").textContent =
+    const label = el("location");
+    const name =
       this.g.onBridge || this.g.approachingBridge ? this.g.bridgeName : (local ?? closest.name);
+    if (label.textContent !== name) {
+      // Keep the personal name together when the map and controls leave two lines.
+      if (name === "陈嘉庚雕像" || name === "陈嘉庚铜像") {
+        const person = document.createElement("span");
+        person.textContent = "陈嘉庚";
+        person.style.whiteSpace = "nowrap";
+        label.replaceChildren(person, name.slice(3));
+      } else label.textContent = name;
+    }
     const roadGrade = Math.round(
       100 * this.g.groundGrade(this.g.subject.yaw) * (this.g.speed < 0 ? -1 : 1),
     );

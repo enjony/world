@@ -97,6 +97,18 @@ test.describe("陈嘉庚雕像的地图入口", () => {
     await page.locator("#visitSite").tap();
     await expect(page.locator("#hud")).toBeVisible();
     expect(await page.evaluate(() => window.game.player.z)).toBeCloseTo(-226.63, 2);
+    const location = page.locator("#location");
+    await expect(location).toHaveText("陈嘉庚雕像");
+    // The narrow header may wrap before the landmark type, never inside his name.
+    expect(
+      await location.evaluate((el) => {
+        const text = document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode()!;
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, 3);
+        return range.getClientRects().length;
+      }),
+    ).toBe(1);
     const target = page.locator("#target");
     await expect(target).toBeVisible();
     const top = (await target.boundingBox())!.y;

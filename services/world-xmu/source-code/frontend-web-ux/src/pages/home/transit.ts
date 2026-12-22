@@ -8,6 +8,7 @@ import { transitNetwork, sample, type Kerb } from "./transit-path";
 import { type Outline } from "./geography";
 import { beside, furniture, platformBase } from "./transit-platform";
 import { printSigns, ledKey, panels } from "./transit-signs";
+import { coachGap, passingClearance } from "./transit-camera";
 
 function actors(game: Game): Body[] {
   const car = game.car;
@@ -143,20 +144,13 @@ export async function transit(scene: T.Scene, game: Game, high: boolean, backgro
   for (const p of stops.values()) game.obstacles.push(...furniture(p));
   if (game.crowd) game.crowd.buses = fleet.buses;
   game.coachBlocksCar = (x, z, yaw) => fleet.blocksCar(x, z, yaw);
+  game.passingBus = (x, y, z, fx, fz, rise, ideal) =>
+    passingClearance(fleet.buses, x, y, z, fx, fz, rise, ideal);
   game.busAt = (x, z, r, height) => {
     for (const bus of fleet.buses) {
       const p = bus.pose;
       if (bus.away || Math.abs(p.x - x) > 7 + r || Math.abs(p.z - z) > 7 + r) continue;
-      const low = terrainHeight(x, z) + height - p.y;
-      if (low > 3.36 * bus.scale + r || low < -0.45 - r) continue;
-      // The picture interpolates between traffic ticks. Keep the chase camera
-      // out of a passing vehicle including the previous nose/tail position.
-      const margin = height > 0 ? bus.speed * 0.1 + 0.16 : 0;
-      if (
-        Math.abs((x - p.x) * p.dx + (z - p.z) * p.dz) < p.half + r + margin &&
-        Math.abs((z - p.z) * p.dx - (x - p.x) * p.dz) < p.width + r + Math.min(margin, 0.34)
-      )
-        return true;
+      if (coachGap(bus, x, terrainHeight(x, z) + height, z, r, height > 0) < 0) return true;
     }
     return false;
   };

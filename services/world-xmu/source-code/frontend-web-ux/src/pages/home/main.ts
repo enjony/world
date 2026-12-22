@@ -21,7 +21,7 @@ import { contextOptions, detectTier, type Tier } from "../../shared/quality";
 import { terrainHeight, tunnelZ, tunnelFloor, lakeLevel } from "./relief";
 import { nearGate } from "./opening";
 import { audio } from "./sound";
-import { ChaseMotion } from "./chase-motion";
+import { ChaseMotion, walkingFov } from "./chase-motion";
 import { drifting } from "./details";
 import { atmosphere } from "./atmosphere";
 import { connectSaves, type localSave } from "./persistence";
@@ -85,8 +85,16 @@ function follow(
   const lerp = T.MathUtils.lerp;
   // Keep the foreground and skyline in frame when looking up a tall façade.
   const wide = game.flying ? 0 : T.MathUtils.smoothstep(-game.pitch, 0.22, 0.52);
+  const onFoot =
+    !game.firstPerson &&
+    !game.flying &&
+    !game.boating &&
+    !game.driving &&
+    !game.biking &&
+    !game.falling;
+  const baseFov = camera.aspect < 1 ? 66 : 61;
   const fov =
-    (camera.aspect < 1 ? 66 : 61) +
+    (onFoot ? walkingFov(camera.aspect, baseFov) : baseFov) +
     chase.motion.lens(game, dt, chase.reduced.matches) +
     20 * wide +
     (game.flying ? 0 : 6 * T.MathUtils.smoothstep(-game.pitch, 0.51, 0.56));
@@ -176,7 +184,12 @@ function follow(
       break;
     }
   }
-  dist = chase.motion.clearance(ideal, dist, dt, game.driving && !chase.reduced.matches);
+  const ease = !chase.reduced.matches;
+  const target =
+    onFoot && ease && !under && !game.onRoof
+      ? game.passingBus?.(x, focus, z, fx, fz, vertical, ideal)
+      : undefined;
+  dist = chase.motion.clearance(ideal, dist, dt, (game.driving || onFoot) && ease, target);
   const eyeY = Math.max(0.45, focus + dist * vertical);
   camera.position.set(x - fx * dist * horizontal, eyeY, z - fz * dist * horizontal);
   camera.lookAt(x + fx * horizontal, eyeY - (dist + 1) * vertical, z + fz * horizontal);
