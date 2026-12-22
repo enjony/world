@@ -57,6 +57,12 @@
 - 以游戏坐标计，将原阅览室向东移 200 米、向北移 167 米，门窗、家具、标牌、屋面、碰撞和室内机位同步移动，保留 Blender 原始记录。原游戏道路 `-203` 改从教学楼西北绕过，分馆入口步道接到 [OSM 127162237](https://www.openstreetmap.org/way/127162237)。
 - `zengcuoan-teaching.test.ts` 核对校图入口、实载 GLB 屋面、地表、绕行路段、两翼和廊顶降落。旧存档中被新增教学楼或海滨住宅挡住的地面角色与车会移到近处可通行的位置，保留原有装扮和探索记录。[小土坡统计](small-slopes.md)和通行测试使用更新后的道路。
 
+## 厦大花圃
+
+- 由[花圃入口](https://world-xmu.leikunx.com/?scene=nursery)向里走可见下方的苗床、山坡上的棚房和[独立标注的卫生间](https://world-xmu.leikunx.com/?place=思明鸟瞰&site=p390044)。原来这里能查到地点，但实际没有苗床和房屋，游戏围墙也穿过了东侧院落。
+- 2026 年 12 月 22 日 UTC 对照[校图花圃区域](https://map.xmu.edu.cn/#/detail/fireBound/390053)、[设施点 390044](https://map.xmu.edu.cn/#/poi/detail/poi/390044)、[校友总会关于水库与花圃的记录](https://alumni.xmu.edu.cn/info/1025/22461.htm)、[道路 127162425](https://www.openstreetmap.org/way/127162425)尽头和 World Imagery。影像可见两组排列的苗床、几片浅色屋面和小路，拍摄日期未确认。游戏用五组屋面、十二排苗床表示。把服务间安排在设施点最近的屋面下。棚顶弧度、分间、花色和步道细节为估计，不能据此判断现场开放情况。
+- [推算围墙](../data/survey/gates/perimeter.json)从坡侧绕过东侧棚房。保留湖面、码头、环湖步道和原路纵坡。低空植物和鸟瞰树冠共用场地范围。坡地支撑取自地形网格，弧形顶面也可以降落。
+
 ## 从坡地到墙脚
 
 1. [对齐脚本](../source-code/terrain/align.mjs)先按实际导出顺序应用地块位移和被替换部件的移除记录。重新生成时须使用当前模型配套的 Blender 实例清单，命令见[地形重建说明](terrain.md)。

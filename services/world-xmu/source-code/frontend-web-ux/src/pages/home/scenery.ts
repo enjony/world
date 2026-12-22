@@ -10,6 +10,8 @@ import { onRange } from "./golf-plan";
 import { athleticGrounds, onCourt } from "./athletic-grounds";
 import { street } from "./opening";
 import { kindergarten } from "./kindergarten";
+import { inMappedYard } from "./mapped-lots";
+import { plantNursery } from "./nursery";
 import { zengcuoanTeaching } from "./zengcuoan-teaching";
 import { nearTeaching } from "./zengcuoan-plan";
 import { haibinResidences } from "./haibin-residences";
@@ -215,6 +217,7 @@ export function* worldSections(scene: T.Scene, game: Game, high: boolean) {
       hallForecourt(x, z) ||
       nearHaibinHome(x, z) ||
       nearTeaching(x, z) ||
+      inMappedYard(x, z) ||
       onHaibinPath(x, z);
   yield* groundSections(scene, game, high);
   const asphalt =
@@ -304,6 +307,8 @@ export function* worldSections(scene: T.Scene, game: Game, high: boolean) {
     yield* haibinResidences(c);
     yield;
     zengcuoanTeaching(c);
+    yield;
+    plantNursery(c);
   }
   c.flush();
 }

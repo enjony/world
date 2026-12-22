@@ -86,8 +86,12 @@ export const perimeterLines: { name: string; points: [number, number][]; source:
       [219, -114],
       [212, -163],
       [199, -210],
-      [164, -264],
-      [166, -317],
+      // The nursery's hill-side sheds and the paths between them are
+      // east of the access drive. Keep the inferred return outside the roofs.
+      [204, -253],
+      [204, -296],
+      [211, -326],
+      [159, -359],
       [116, -348],
       [95, -395],
       [52, -417],

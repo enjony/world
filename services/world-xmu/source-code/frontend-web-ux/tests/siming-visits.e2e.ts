@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { campusPlaces, walkStart } from "../src/pages/home/campus-index";
 
 const sites = [
+  ["思源谷花圃", "b390053", "厦大花圃", "nursery", 4, "厦大花圃"],
   [
     "海韵学生公寓分馆",
     "b390034",
@@ -67,7 +68,7 @@ for (const phone of [false, true]) {
         await choose("#birdWalk");
         await expect(page.locator("#hud")).toBeVisible();
         await expect(page.locator("#world")).toHaveAttribute("data-travel", "walk");
-        if (id === "haibin-residences" || id === "zengcuoan-teaching") {
+        if (id !== "danan-kindergarten") {
           await expect(page.locator("#location")).toHaveText(pin);
           await choose("#reportIssue");
           await expect(page.locator("#issueScene")).toHaveText(pin);

@@ -1,0 +1,79 @@
+import type { Campus } from "./campus";
+import { type Outline, inside } from "./geography";
+import { GradedPaving } from "./graded-paving";
+import { terrainHeight } from "./relief";
+import type { GuidedScene } from "./scene-guide";
+
+// These are planting clearances, not cadastral boundaries. Clip both the
+// walk-level planting and distant aerial crowns to the same open yards.
+export const nurseryYard: Outline = [
+  [120, -301],
+  [129, -309],
+  [145, -319],
+  [179, -336],
+  [203, -324],
+  [195, -293],
+  [193, -255],
+  [187, -240],
+  [171, -247],
+  [161, -264],
+  [145, -269],
+  [121, -279],
+];
+export const mappedYards = [nurseryYard];
+const boxes = mappedYards.map((ring) => {
+  const x = ring.map((p) => p[0]),
+    z = ring.map((p) => p[1]);
+  return { ring, x0: Math.min(...x), x1: Math.max(...x), z0: Math.min(...z), z1: Math.max(...z) };
+});
+export function inMappedYard(x: number, z: number) {
+  return boxes.some(
+    (b) => x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1 && inside(b.ring, x, z),
+  );
+}
+
+export function siteView(
+  x: number,
+  z: number,
+  h: number,
+  u: number,
+  v: number,
+  y: number,
+  fov: number,
+  light = 0,
+): GuidedScene["views"][number] {
+  return [x, terrainHeight(x, z) + h, z, u, terrainHeight(u, v) + y, v, fov, light];
+}
+
+// The Blender reference keeps the surveyed scene. New lots use the same
+// instancing, roof map and collision frame, independently of its export order.
+export function buildLot(c: Campus, draw: (c: Campus) => void) {
+  const { ox, oz, axis, base, lot, finishKey, rooftop, seed } = c;
+  c.lot = c.finishKey = "";
+  c.rooftop = false;
+  c.place();
+  c.base = undefined;
+  draw(c);
+  Object.assign(c, { ox, oz, axis, base, lot, finishKey, rooftop, seed });
+}
+
+export function gradedWalk(c: Campus, points: Outline, width: number, color: string) {
+  const paths = new GradedPaving(c);
+  const { ox, oz, axis } = c;
+  for (let i = 1; i < points.length; i++) {
+    const [x, z] = points[i - 1]!,
+      [u, v] = points[i]!;
+    c.place((x + u) / 2, (z + v) / 2, Math.atan2(z - v, u - x));
+    paths.box(
+      0,
+      0.01 + 0.005 * (i % 2),
+      0,
+      Math.hypot(u - x, v - z) + width * 0.42,
+      0.041,
+      width,
+      color,
+    );
+  }
+  paths.finish();
+  c.place(ox, oz, axis);
+}
