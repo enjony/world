@@ -219,6 +219,7 @@
   line-height: 1.55;
 }
 .birdLinks {
+  flex-wrap: wrap;
   margin-top: 12px;
 }
 .birdLinks button,

@@ -1,3 +1,4 @@
+import { museumTour } from "./museum-tour";
 import { housingScene } from "./haiyun-housing";
 import { yanwuScene } from "./yanwu-plan";
 import { fieldTour } from "./field-trip";
@@ -20,7 +21,12 @@ import { postcardScenes } from "./postcard-scenes";
 import { terrainHeight } from "./relief";
 
 export type GuidedScene = Pick<CollegeScene, "id" | "name" | "area" | "note" | "views"> &
-  Partial<Pick<CollegeScene, "building">> & { aliases?: string[]; fitPortrait?: boolean };
+  Partial<Pick<CollegeScene, "building">> & {
+    aliases?: string[];
+    fitPortrait?: boolean;
+    // A multi-stop tour can pair a high photograph with its own entrance.
+    chapters?: readonly { name: string; building: string; note: string; walk: number }[];
+  };
 
 const groups = [
   { prefix: "college", label: "院系导览", list: collegeScenes },
@@ -42,6 +48,7 @@ const groups = [
       teachingScene,
       nurseryScene,
       mailScene,
+      museumTour,
       yifuScene,
       huaqiaoScene,
       climbingScene,
@@ -62,7 +69,7 @@ export const guideEntries = new Map(
 // A high viewpoint may be over a roof. Prefer the corresponding ground
 // camera and let Game.teleport validate its footprint before walking.
 export function walkFromScene(scene: GuidedScene, angle: number) {
-  const chosen = scene.views[angle] ?? scene.views[0]!;
+  const chosen = scene.views[scene.chapters?.[angle]?.walk ?? angle] ?? scene.views[0]!;
   const gap = ([x, y, z]: GuidedScene["views"][number]) => Math.abs(y - terrainHeight(x, z) - 1.7);
   const shot = gap(chosen) < 4 ? chosen : scene.views.reduce((a, b) => (gap(a) <= gap(b) ? a : b));
   const [x, , z, tx, ty, tz] = shot;
@@ -112,10 +119,11 @@ export function sceneGuide(
       const { entry, list, index } = current;
       panel.dataset.angle = String(angle);
       el("sceneIndex").textContent = [entry.area, index + 1 + " / " + list.length].join("　");
-      el("sceneName").textContent = entry.name;
-      el("sceneBuilding").textContent = entry.building ?? "";
-      el("sceneNote").textContent = entry.note;
-      return entry;
+      const content = entry.chapters?.[angle] ?? entry;
+      el("sceneName").textContent = content.name;
+      el("sceneBuilding").textContent = content.building ?? "";
+      el("sceneNote").textContent = content.note;
+      return content;
     },
   };
 }

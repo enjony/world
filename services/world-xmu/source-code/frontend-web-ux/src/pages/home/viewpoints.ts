@@ -1,6 +1,7 @@
 import { branch } from "./zengcuoan-plan";
 import { fieldLevel } from "./heightmap";
 import type { Game, Point } from "./game";
+import { exhibitByName } from "./museum-tour";
 import { fieldVisits } from "./field-trip";
 import { guideEntries, sceneGuide } from "./scene-guide";
 import { framing } from "./framing";
@@ -280,8 +281,9 @@ export function viewpoints(
   // Prefer the original photo library when a tour shares a place name.
   if (requested && !Object.hasOwn(library, requested)) {
     const site = fieldVisits.find((p) => p.name === requested || p.aliases.includes(requested!));
-    if (site) {
-      const url = new URLSearchParams(site.view);
+    const visit = site?.view ?? exhibitByName(requested);
+    if (visit) {
+      const url = new URLSearchParams(visit);
       requested = guide.requested(url) ?? requested;
       if (!search.has("angle")) search.set("angle", url.get("angle") ?? "1");
     }

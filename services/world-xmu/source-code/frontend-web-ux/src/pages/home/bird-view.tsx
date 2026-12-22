@@ -1,6 +1,7 @@
 /** @jsxImportSource ../../shared/dom */
 import { Vector3, type Scene, type DirectionalLight, type PerspectiveCamera } from "three";
 import { campusPlaces, publicMap, searchPlaces, walkStart, type Place } from "./campus-index";
+import { museumVisit } from "./museum-tour";
 import { mobileOverview } from "./mobile-overview";
 import { birdCamera } from "./bird-camera";
 import { distance, type Game, type Point } from "./game";
@@ -95,6 +96,9 @@ function Explorer() {
           <button id="birdWalk">在此步行</button>
           <button id="birdPoint">指引方向</button>
           <button id="birdScene">取景</button>
+          <button id="birdMuseum" hidden>
+            展馆
+          </button>
           <a id="birdSource" target="_blank" rel="noopener noreferrer">
             校图 ↗
           </a>
@@ -210,7 +214,10 @@ export function birdView(
     link.textContent = (p.origin?.label ?? "校图") + " ↗";
     link.hidden = !origin;
     if (origin) link.href = origin;
+    const exhibit = museumVisit(p.key);
     el("birdScene").hidden = !p.view;
+    el("birdScene").textContent = exhibit && exhibit === p.view ? "展馆取景" : "取景";
+    el("birdMuseum").hidden = !exhibit || exhibit === p.view;
     el("birdWalk").textContent = medical ? "在楼外步行" : "在此步行";
     el("birdPoint").hidden = medical;
     star("birdStar", stars.has(p.key));
@@ -293,9 +300,11 @@ export function birdView(
   }
   el("birdWalk").onclick = () => visit(true);
   el("birdPoint").onclick = () => visit(false);
-  el("birdScene").onclick = () => {
-    if (!selected?.view) return;
-    const query = new URLSearchParams(selected.view);
+  el("birdScene").onclick = () => showView(selected?.view);
+  el("birdMuseum").onclick = () => showView(selected && museumVisit(selected.key));
+  function showView(url?: string) {
+    if (!url) return;
+    const query = new URLSearchParams(url);
     const key =
       query.get("place") ??
       (query.has("scene")
@@ -309,7 +318,7 @@ export function birdView(
     place.value = key;
     el("photos").click();
     for (let i = 1; i < Number(query.get("angle")); i++) el("nextView").click();
-  };
+  }
   window.addEventListener(
     "keydown",
     (e) => {

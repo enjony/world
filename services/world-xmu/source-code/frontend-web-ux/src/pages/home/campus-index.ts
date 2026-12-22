@@ -1,4 +1,5 @@
 import records from "../../../../../data/survey/xmu-map/places.json" with { type: "json" };
+import { museumStops, museumVisit } from "./museum-tour";
 import { teachingAliases } from "./zengcuoan-plan";
 import { haibinNames, homeEntrance } from "./haibin-lots";
 import { housingScene, housingWalk } from "./haiyun-housing";
@@ -47,6 +48,16 @@ function playable(p: Place): Place {
       walk: homeEntrance(home),
       aliases: [...(p.aliases ?? []), ...aliases],
       view: "?scene=haibin-residences",
+    };
+  }
+  const museum = museumStops.find((m) => m.site === p.key);
+  if (museum) {
+    const [x, , z, u, , v] = museum.views[0];
+    return {
+      ...p,
+      aliases: [...new Set([...(p.aliases ?? []), ...museum.aliases])],
+      view: p.view ?? museumVisit(p.key),
+      ...(!p.view ? { walk: [x, z], look: [u, v] } : {}),
     };
   }
   return localNames[p.key] ? { ...p, aliases: [...(p.aliases ?? []), ...localNames[p.key]!] } : p;

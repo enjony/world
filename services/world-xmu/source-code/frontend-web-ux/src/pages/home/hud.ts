@@ -5,7 +5,7 @@ import { dockOrigin, dockHeading } from "./training-dock";
 import { gatePoint, gates } from "./gates";
 import { orbitLimit } from "../../../../backend-service/save";
 import { west, east } from "./relief";
-import { Game, stops, type Point } from "./game";
+import { Game, distance, stops, type Point } from "./game";
 import { mapContext, guide, mapSelection, previewTravel, travelTo } from "./atlas";
 import { outfits } from "./outfits";
 const el = (id: string) => document.getElementById(id)!;
@@ -58,8 +58,14 @@ class Input {
   mobile = navigator.maxTouchPoints > 0 || matchMedia("(pointer:coarse)").matches;
   goal = -1;
   waypoint?: Point & { name: string };
+  // A named walk destination can be much closer than the nearest scored landmark.
+  private arrival?: Point & { name: string };
   followPoint = (point: Point & { name: string }, walked: boolean) => {
-    this.finishTravel((walked ? "已抵达 · " : "指向 · ") + point.name);
+    this.finishTravel(
+      (walked ? "已抵达 · " : "指向 · ") + point.name,
+      -1,
+      walked && !point.name.startsWith("AED") ? point.name : undefined,
+    );
     this.waypoint = point;
   };
   noticeTimer = 0;
@@ -198,7 +204,17 @@ class Input {
         action.title = label + " (F)";
       }
     }
-    el("location").textContent = this.g.onFootbridge ? "白城天桥" : closest.name;
+    if (
+      this.arrival &&
+      (distance(this.arrival, this.g.subject) > 12 ||
+        flying ||
+        boating ||
+        this.g.underground ||
+        this.g.onFootbridge)
+    )
+      this.arrival = undefined;
+    const local = this.arrival?.name;
+    el("location").textContent = this.g.onFootbridge ? "白城天桥" : (local ?? closest.name);
     const roadGrade = Math.round(
       100 * this.g.groundGrade(this.g.subject.yaw) * (this.g.speed < 0 ? -1 : 1),
     );
@@ -220,7 +236,13 @@ class Input {
             : boating
               ? "水上摩托"
               : gradeLabel ||
-                (this.g.onFootbridge ? "天桥步行" : biking ? "摩托" : closest.en.toUpperCase())) +
+                (this.g.onFootbridge
+                  ? "天桥步行"
+                  : biking
+                    ? "摩托"
+                    : local && local !== closest.name
+                      ? "步行"
+                      : closest.en.toUpperCase())) +
       (this.g.height > 1 ? "  ·  ↑ " + Math.round(this.g.height) + " m" : "");
     el("count").textContent = this.g.visited.size + " / " + stops.length;
     guide(this.g, this.goal, this.waypoint);
@@ -252,8 +274,11 @@ class Input {
     }
     this.finishTravel(result);
   }
-  finishTravel(result: string, goal = -1) {
+  finishTravel(result: string, goal = -1, destination?: string) {
     this.clearInput();
+    this.arrival = destination
+      ? { x: this.g.subject.x, z: this.g.subject.z, name: destination }
+      : undefined;
     this.waypoint = undefined;
     this.goal = goal;
     this.mapTime = -1;
@@ -274,8 +299,9 @@ class Input {
         大南校门公交场站: [{ x: -774.268, z: -555.198 }, 2.35, -0.09],
       };
       const entry = guideEntries.get(name)?.entry;
+      const angle = Number(el("sceneGuide").dataset.angle);
       const point = entry
-        ? walkFromScene(entry, Number(el("sceneGuide").dataset.angle))
+        ? walkFromScene(entry, angle)
         : (start[name] ?? start[name.split(" · ")[0]!]);
       if (!point) return;
       if (this.g.driving) {
@@ -288,7 +314,9 @@ class Input {
         this.finishTravel(
           name === "艺术学院 · 穿楼通道"
             ? "沿通道直走，出楼右转去东区校门"
-            : (entry?.name ?? name) + " · 步行出发",
+            : (entry?.chapters?.[angle]?.name ?? entry?.name ?? name) + " · 步行出发",
+          -1,
+          entry?.chapters?.[angle]?.name,
         );
       } else {
         el("endView").click();
@@ -448,6 +476,7 @@ class Input {
     el("reset").onclick = () => {
       this.waypoint = undefined;
       this.g.reset();
+      this.arrival = undefined;
       this.menu.close();
       this.notify("已返回校门 · 保留打卡记录");
     };
