@@ -10,6 +10,8 @@ import { map, isYanwuCourt, type Outline } from "./geography";
 import { distance, Game, stops, type Point } from "./game";
 export const centerOfMap = { x: -280, z: -135 };
 export const mapScale = 0.19;
+// Face the plinth, with the player just left of the inscription.
+export const chenWalk = { x: -990.63, z: -224.14, yaw: 0.437 };
 const pinRadius = 8;
 
 export function mapSelection(canvas: HTMLCanvasElement, e: MouseEvent, g: Game) {

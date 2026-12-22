@@ -42,6 +42,72 @@ test("雕像直达、两处实拍机位、近景与返回游览", async ({ page 
   expect(errors).toEqual([]);
 });
 
+test.describe("陈嘉庚雕像的地图入口", () => {
+  test.use({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 777 } });
+  test("从鸟瞰到正面、读铭文并步行到广场，不改动原车位", async ({ page }) => {
+    test.setTimeout(50000);
+    await page.goto("/?place=思明鸟瞰&site=陈嘉庚雕像");
+    await expect(page.locator("#birdName")).toHaveText("陈嘉庚雕像", { timeout: 20000 });
+    const car = await page.evaluate(() => window.game.snapshot().car);
+    await page.locator("#birdScene").tap();
+    await expect(page.locator("#caption")).toContainText("6 / 16");
+    await expect(page.locator("#world")).toHaveAttribute("data-chen-jiageng", "ready");
+    await page.locator("#lightStudy").selectOption("夜景");
+    await page.getByRole("button", { name: "读铭文" }).tap();
+    await expect(page.locator("#caption")).toHaveText("2 / 2 陈嘉庚铜像 · 铭文");
+    await expect(page.locator("#lightStudy")).toHaveValue("夜景");
+    await page.getByRole("button", { name: "看全像" }).tap();
+    await expect(page.locator("#caption")).toHaveText("6 / 16 陈嘉庚铜像");
+    await expect(page.locator("#lightStudy")).toHaveValue("夜景");
+    await page.locator("#visitSite").tap();
+    await expect(page.locator("#hud")).toBeVisible();
+    const fromLens = await page.evaluate(() => window.game.snapshot());
+    expect(fromLens.car).toEqual(car);
+    expect(fromLens.player.z).toBeGreaterThan(-226);
+    expect(fromLens.player.yaw).toBeCloseTo(0.437, 2);
+    await page.locator("#pause").tap();
+    await page.locator("#birdOpen").tap();
+    await page.locator("#birdSearch").fill("陈嘉庚铜像");
+    await page.locator("#birdList button").first().tap();
+    await page.locator("#birdWalk").tap();
+    await expect(page.locator("#hud")).toBeVisible();
+    const fromMap = await page.evaluate(() => window.game.snapshot());
+    expect(fromMap.player.x).toBeCloseTo(fromLens.player.x, 2);
+    expect(fromMap.player.z).toBeCloseTo(fromLens.player.z, 2);
+    expect(fromMap.player.yaw).toBeCloseTo(fromLens.player.yaw, 2);
+    expect(fromMap.car).toEqual(car);
+  });
+  test("校图名称支持原机位和直接读铭文", async ({ page }) => {
+    test.setTimeout(45000);
+    await page.goto("/?place=陈嘉庚雕像&angle=9");
+    await expect(page.locator("#caption")).toHaveText("9 / 16 陈嘉庚铜像", { timeout: 15000 });
+    await page.getByRole("button", { name: "读铭文" }).tap();
+    await page.getByRole("button", { name: "看全像" }).tap();
+    await expect(page.locator("#caption")).toContainText("9 / 16");
+    await page.goto("/?place=陈嘉庚雕像%20·%20铭文&angle=2");
+    await expect(page.locator("#caption")).toHaveText("2 / 2 陈嘉庚铜像 · 铭文");
+    await page.setViewportSize({ width: 320, height: 480 });
+    const caption = page.locator("#caption");
+    await expect(caption).toHaveText("2 / 2", { useInnerText: true });
+    await expect(page.locator("#placeStudy")).toHaveValue("陈嘉庚铜像 · 铭文");
+    await page.locator("#visitSite").tap();
+    await expect(page.locator("#hud")).toBeVisible();
+    expect(await page.evaluate(() => window.game.player.z)).toBeCloseTo(-224.14, 2);
+    const target = page.locator("#target");
+    await expect(target).toBeVisible();
+    const top = (await target.boundingBox())!.y;
+    for (const control of ["#boost", "#stick"]) {
+      const box = (await page.locator(control).boundingBox())!;
+      expect(box.y + box.height).toBeLessThanOrEqual(top);
+    }
+    await page.locator("#pause").tap();
+    await page.locator("#photos").tap();
+    await page.locator("#placeStudy").selectOption("鲁迅广场");
+    await expect(page.locator("#plinth")).toBeHidden();
+    await expect(page.locator("#visitSite")).toBeHidden();
+  });
+});
+
 test("陈嘉庚铜像的座铭与姓名近景可以直达并返回游戏", async ({ page }) => {
   await page.goto("/?place=" + encodeURIComponent("陈嘉庚铜像 · 铭文"));
   const world = page.locator("#world");
@@ -87,6 +153,9 @@ test("沙盘就地查看铜像铭文，保留实景机位", async ({ page }, inf
   });
   await page.goto("/campus.html?mode=sandbox");
   await page.locator("#browse").click();
+  const search = page.getByRole("searchbox");
+  await search.fill("陈嘉庚雕像");
+  await expect(page.locator("#results")).toHaveText("共 1 处实景");
   await page.getByRole("button", { name: "陈嘉庚铜像", exact: true }).click();
   await page.locator("#next").click();
   const photo = page.locator("#photo");

@@ -231,6 +231,9 @@ function Viewfinder() {
           <option>夜景</option>
           <option>阴天</option>
         </select>
+        <button id="plinth" hidden>
+          读铭文
+        </button>
       </div>
       <button id="backView" aria-label="上一个视角">
         ‹

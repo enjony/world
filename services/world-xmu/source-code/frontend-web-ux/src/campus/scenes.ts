@@ -210,17 +210,19 @@ export function setupDirectory(choose: (item: CampusScene) => void) {
       choose(item);
     };
     section.append(button);
-    return { section, button, item };
+    const keywords = [item.name, item.area, item.category];
+    if (item.name === "陈嘉庚铜像") keywords.push("陈嘉庚雕像");
+    return { section, button, item, keywords };
   });
   function filter() {
     const query = search.value.trim();
     let count = 0;
     for (const section of sections.values()) section.hidden = true;
-    for (const { section, button, item } of rows) {
+    for (const { section, button, item, keywords } of rows) {
       button.hidden =
         (!!area.value && area.value !== item.area) ||
         (!!category.value && category.value !== item.category) ||
-        ![item.name, item.area, item.category].some((value) => value.includes(query));
+        !keywords.some((value) => value.includes(query));
       if (!button.hidden) {
         section.hidden = false;
         count++;

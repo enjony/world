@@ -13,6 +13,7 @@ import { fieldVisits } from "./field-trip";
 import { sportScenes } from "./sport-scenes";
 import { dockHeading, dockOrigin } from "./training-dock";
 import type { Point } from "./game";
+import { chenWalk } from "./atlas";
 
 export type Place = Point & {
   key: string;
@@ -40,6 +41,13 @@ const haibinNames = new Map(haibinHomes.map((home) => [homeName(home[0]), home])
 // Keep the school's original pin in the survey file. For the playable
 // directory use the roof and uphill approach registered against the aerial.
 function playable(p: Place): Place {
+  if (p.key === "s389684")
+    return {
+      ...p,
+      walk: [chenWalk.x, chenWalk.z],
+      look: [chenWalk.x + Math.sin(chenWalk.yaw), chenWalk.z - Math.cos(chenWalk.yaw)],
+      view: "?place=陈嘉庚铜像&angle=6",
+    };
   if (p.kind === "交通") return atStation(p);
   if (p.key === eastKey)
     return {

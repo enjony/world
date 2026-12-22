@@ -9,6 +9,7 @@ import { orbitLimit } from "../../../../backend-service/save";
 import { west, east } from "./relief";
 import { Game, distance, stops, type Point } from "./game";
 import {
+  chenWalk,
   mapContext,
   guide,
   mapSelection,
@@ -322,6 +323,7 @@ export class Input {
     el("visitSite").onclick = () => {
       const name = (el("placeStudy") as HTMLSelectElement).value;
       const start: Record<string, [Point, number, number]> = {
+        陈嘉庚铜像: [chenWalk, chenWalk.yaw, 0.025],
         "艺术学院 · 穿楼通道": [artsWalk[0]!, -artsCourt.yaw, 0.05],
         艺术学院: [{ x: 488, z: 466 }, -0.04, -0.31],
         厦门软件园一期: [{ x: 979, z: 477 }, 1.66, -0.15],

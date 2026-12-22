@@ -70,6 +70,8 @@ export function directView(search: string | URLSearchParams = location.search) {
 export const dockView = "情人谷水上训练基地";
 export function viewpointName(search: URLSearchParams) {
   const name = search.get("place");
+  // The campus directory uses 雕像 and the paired photographs use 铜像.
+  if (name?.startsWith("陈嘉庚雕像")) return name.replace("陈嘉庚雕像", "陈嘉庚铜像");
   switch (name) {
     case "水上运动中心":
     case "思源谷水上运动中心":

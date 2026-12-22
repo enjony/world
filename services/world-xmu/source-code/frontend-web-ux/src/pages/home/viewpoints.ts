@@ -169,6 +169,9 @@ export function viewpoints(
   const menu = el("menu") as HTMLDialogElement;
   const place = el("placeStudy") as HTMLSelectElement;
   const lighting = el("lightStudy") as HTMLSelectElement;
+  const plinth = el("plinth");
+  const statue = "陈嘉庚铜像";
+  let statueIndex = 5;
   // Supplemental inspection cameras are independent of the paired photo atlas.
   const library: Record<string, readonly Readonly<Shot>[]> = {
     ...(registry as unknown as Record<string, Shot[]>),
@@ -254,8 +257,14 @@ export function viewpoints(
   const select = (n: number, light?: number) => {
     frame.reset();
     el("visitDock").hidden = !place.value.endsWith("水上训练基地");
+    const reading = place.value === inscription;
+    bar.toggleAttribute("data-statue", place.value === statue);
+    plinth.hidden = !reading && place.value !== statue;
+    plinth.textContent = reading ? "看全像" : "读铭文";
     const site = el("visitSite");
     site.hidden = ![
+      statue,
+      inscription,
       "艺术学院 · 穿楼通道",
       "艺术学院",
       "厦门软件园一期 · 园区漫游",
@@ -269,17 +278,24 @@ export function viewpoints(
     visitGate.dataset.gate = gate?.id ?? "";
     const group = library[place.value];
     index = group ? (n + group.length) % group.length : (n + lenses.length) % lenses.length;
+    if (place.value === statue) statueIndex = index;
     if (place.value === "scene-" + stationTour.id) requestStations();
     const scene = guide.display(index);
     if (scene) site.hidden = false;
     if (group) {
       changeLight(light ?? group[index]![7]);
-      el("caption").textContent =
-        index + 1 + " / " + group.length + "   " + (gate?.name ?? scene?.name ?? place.value);
+      const label = document.createElement("span");
+      label.textContent = "   " + (gate?.name ?? scene?.name ?? place.value);
+      el("caption").replaceChildren(index + 1 + " / " + group.length, label);
       return;
     }
     changeLight(0);
     el("caption").textContent = index + 1 + " / " + lenses.length + "   " + lenses[index]![0];
+  };
+  plinth.onclick = () => {
+    const reading = place.value === inscription;
+    place.value = reading ? statue : inscription;
+    select(reading ? statueIndex : 1, lighting.selectedIndex);
   };
   el("photos").onclick = () => {
     menu.close();
@@ -404,6 +420,13 @@ export function viewpoints(
       const [x, y, z, tx, ty, tz, fov] = shot;
       const target = new T.Vector3(tx, ty, tz);
       camera.position.set(x, y, z);
+      if (place.value === statue && index === 0 && camera.aspect < 1.3) {
+        // The first landscape reference puts the statue to the left of the arch.
+        // Reframe on the same tripod when the narrow crop would exclude it.
+        const shift = 1 - T.MathUtils.smoothstep(camera.aspect, 0.75, 1.3);
+        target.x = T.MathUtils.lerp(tx, -986.057, shift);
+        target.z = T.MathUtils.lerp(tz, -230.611, shift);
+      }
       if (place.value === dockView && index !== 1) {
         // Pull back along the same bearing on narrow screens. Fit the deck,
         // the skyline, the boats and the east-bank shelter in their own views.
@@ -437,12 +460,27 @@ export function viewpoints(
           T.MathUtils.radToDeg(2 * Math.atan((half * fit) / camera.aspect)),
         );
       }
-      // On short screens frame the lettering between the two toolbars.
-      // Keep the optical axis perpendicular to the granite when shifting up.
-      if (name === inscription && innerHeight < 560) {
+      // The front photograph has the lowest line of gold near the lower edge.
+      // Portrait controls sit below it. The landscape controls sit to its right.
+      if (name === statue && index === 5 && camera.aspect < 1.5) {
         const top = el("photoTools").getBoundingClientRect().bottom;
         const bottom = el("lenses").getBoundingClientRect().top;
         const room = Math.max(0.25, (bottom - top) / innerHeight);
+        const span = Math.max(2 * distance * Math.tan(T.MathUtils.degToRad(fov / 2)), 6.35 / room);
+        camera.fov = T.MathUtils.radToDeg(2 * Math.atan(span / (2 * distance)));
+        camera.translateY(((top + bottom - innerHeight) * span) / (2 * innerHeight) - 0.5);
+      }
+      // On short screens frame the lettering between the two toolbars.
+      // Keep the optical axis perpendicular to the granite when shifting up.
+      if (name === inscription && innerHeight < 560) {
+        const tools = el("photoTools").getBoundingClientRect();
+        const bottom = el("lenses").getBoundingClientRect().top - 5;
+        // In landscape the compact zoom controls can sit beside the lettering.
+        // Leave room for the full line at its projected width.
+        const halfWidth = tools.left - innerWidth / 2 - 6;
+        const beside = bottom - halfWidth / (index === 0 ? 0.45 : 1.15);
+        const top = T.MathUtils.clamp(beside, tools.top + 5, tools.bottom + 5);
+        const room = Math.max(0.14, (bottom - top) / innerHeight);
         const half = Math.tan(T.MathUtils.degToRad(camera.fov / 2));
         const span = Math.max(half * 6, (index === 0 ? 1.42 : 0.49) / room);
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan(span / 6));

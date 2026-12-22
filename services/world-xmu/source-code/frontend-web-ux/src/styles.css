@@ -536,10 +536,6 @@ p {
   #stick {
     width: 105px;
     height: 105px;
-    bottom: var(--bottom);
-  }
-  body.mobile #actions {
-    bottom: var(--bottom);
   }
   #boost,
   #gas {
@@ -574,6 +570,13 @@ p {
   }
   p {
     font-size: 12px;
+  }
+}
+/* Only a wide screen has room for the bearing between both thumbs. */
+@media (max-height: 500px) and (min-width: 520px) {
+  #stick,
+  body.mobile #actions {
+    bottom: var(--bottom);
   }
 }
 #status {
@@ -928,6 +931,82 @@ body:has(#viewfinder:not([hidden])) #world {
 }
 #lenses select:focus-visible {
   outline: 2px solid var(--gold);
+}
+#lenses #plinth {
+  width: auto;
+  min-height: 36px;
+  height: auto;
+  font: inherit;
+  font-weight: 650;
+  color: #102b3c;
+  background: #86ead5;
+  border-radius: 20px;
+  padding: 0 12px;
+  flex-shrink: 0;
+}
+#lenses #plinth:focus-visible {
+  outline: 2px solid var(--gold);
+}
+/* The lens selector already names the statue. Keep the full index on a narrow phone. */
+@media (max-width: 389px) {
+  #viewfinder:has(#plinth:not([hidden])) #caption span {
+    display: none;
+  }
+}
+/* Keep the statue and its pedestal visible past both rows of photo controls. */
+@media (min-aspect-ratio: 3/2) {
+  #viewfinder[data-statue] {
+    margin-right: var(--right);
+    max-width: max(190px, calc(50vw - 14vh - var(--right)));
+    border-radius: 20px;
+  }
+  #viewfinder[data-statue] #lenses {
+    width: 100%;
+  }
+  #viewfinder[data-statue] #lightStudy {
+    flex-shrink: 0;
+  }
+}
+@media (min-aspect-ratio: 3/2) and (max-width: 1100px) {
+  #viewfinder[data-statue] {
+    display: grid;
+    width: 320px;
+    justify-content: center;
+    grid-template-columns: 36px 1fr 1fr 36px;
+    gap: 2px;
+    padding: 6px;
+  }
+  #viewfinder[data-statue] #caption {
+    grid-column: span 2;
+    text-align: center;
+    padding: 0;
+    font-size: 12px;
+  }
+  #viewfinder[data-statue] #visitSite,
+  #viewfinder[data-statue] #endView {
+    grid-column: span 2;
+    padding: 0;
+    margin: 0;
+  }
+  #viewfinder[data-statue] #backView,
+  #viewfinder[data-statue] #nextView {
+    width: 36px;
+    height: 36px;
+  }
+  #viewfinder[data-statue] #lenses {
+    gap: 4px;
+    font-size: 12px;
+  }
+  #viewfinder[data-statue] #lenses select,
+  #viewfinder[data-statue] #plinth {
+    padding-inline: 6px;
+  }
+  #viewfinder:has(#plinth:not([hidden])) #photoTools span {
+    display: none;
+  }
+  #viewfinder:has(#plinth:not([hidden])) #photoZoom {
+    width: min(84px, 10vw);
+  }
 }
 @media (max-width: 570px) {
   #viewfinder {
