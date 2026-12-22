@@ -3,6 +3,20 @@ import { campusPlaces, walkStart } from "../src/pages/home/campus-index";
 
 // Trace the approaches with the rendered furniture, trees and graded building collisions loaded.
 const approaches: Record<string, [number, number][][]> = {
+  mail: [
+    [[-1146.1, -345.52]],
+    [
+      [-1145, -333],
+      [-1146.9, -310.5],
+    ],
+    [
+      [-1150, -341.3],
+      [-1155.52, -344],
+      [-1156.78, -349.75],
+      [-1158.61, -358.66],
+      [-1157.55, -359.93],
+    ],
+  ],
   "yanwu-basket": [
     [
       [-1108.01, -103.2],
@@ -33,6 +47,7 @@ const approaches: Record<string, [number, number][][]> = {
   ],
 };
 const sites = [
+  ["群贤门信箱", "b391447", "厦大信箱", "mail", 3, "厦大信箱"],
   ["演武运动场篮球场", "yanwu-basket", "演武篮球场", "yanwu-basket", 3, "演武篮球场"],
   ["逸夫楼大堂", "b382466", "逸夫楼", "yifu", 4, "逸夫楼"],
   ["海韵北区教工住宅", "haiyun-housing", "海韵北区住宅", "haiyun-housing", 5, "海韵北区住宅"],

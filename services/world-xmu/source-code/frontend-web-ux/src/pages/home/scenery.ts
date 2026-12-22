@@ -14,6 +14,7 @@ import { bottlingPlant } from "./jiannan-water";
 import { climbingWall } from "./climbing";
 import { huaqiaoHome } from "./huaqiao";
 import { yifuHall } from "./yifu";
+import { campusMail } from "./campus-mail";
 import { inMappedYard } from "./mapped-lots";
 import { plantNursery } from "./nursery";
 import { zengcuoanTeaching } from "./zengcuoan-teaching";
@@ -313,6 +314,8 @@ export function* worldSections(scene: T.Scene, game: Game, high: boolean) {
     zengcuoanTeaching(c);
     yield;
     plantNursery(c);
+    yield;
+    campusMail(c);
     yield;
     yifuHall(c);
     yield;

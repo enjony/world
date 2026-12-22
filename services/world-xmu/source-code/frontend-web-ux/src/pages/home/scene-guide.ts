@@ -7,6 +7,7 @@ import { factoryScene } from "./jiannan-water";
 import { climbingScene } from "./climbing";
 import { huaqiaoScene } from "./huaqiao";
 import { yifuScene } from "./yifu";
+import { mailScene } from "./campus-mail";
 import { nurseryScene } from "./nursery";
 import { teachingScene } from "./zengcuoan-teaching";
 import { haibinScene } from "./haibin-residences";
@@ -40,6 +41,7 @@ const groups = [
       haibinScene,
       teachingScene,
       nurseryScene,
+      mailScene,
       yifuScene,
       huaqiaoScene,
       climbingScene,
