@@ -17,6 +17,7 @@ board=world-issues.leikunx.com
 verification=a535fc15ff8fc233661c047ea66cac62.txt
 proof=/var/www/world-xmu/$verification
 current=$root/services/$name
+prior=$root/services/$name-previous
 releases=$root/releases/$name
 target=$releases/$revision
 previous=$releases/$expected
@@ -44,6 +45,13 @@ if not os.path.samestat(os.fstat(fd), os.stat(sys.argv[2])):
 fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
 PY
 [[ -L $current && $(readlink "$current") == "$previous" ]]
+saved_prior=
+if [[ -L $prior ]]; then
+  saved_prior=$(readlink "$prior")
+  [[ ${saved_prior%/*} == "$releases" && ${saved_prior##*/} =~ ^[0-9a-f]{40}$ ]]
+else
+  [[ ! -e $prior ]]
+fi
 [[ -d $previous && ! -L $previous && -d $target && ! -L $target ]]
 [[ -d $controls && ! -L $controls && -f $controls/SHA256SUMS ]]
 [[ $(realpath "$etc/nginx/sites-enabled/$host") == "$site" ]]
@@ -65,7 +73,7 @@ systemctl is-active --quiet nginx
 work=$(mktemp -d "$root/services/.activate-XXXXXXXX")
 changed=0
 point_to() {
-  ln -s "$1" "$work/link" && mv -Tf "$work/link" "$current"
+  ln -sfn "$1" "$work/link" && mv -Tf "$work/link" "${2:-$current}"
 }
 
 fetch() {
@@ -157,6 +165,11 @@ cleanup() {
     cp -p "$work/site.before" "$site" || failed=1
     cp -p "$work/unit.before" "$unit" || failed=1
     cp -p "$work/hook.before" "$hook" || failed=1
+    if [[ -n $saved_prior ]]; then
+      point_to "$saved_prior" "$prior" || failed=1
+    else
+      rm -f -- "$prior" || failed=1
+    fi
     if [[ $(readlink "$current") != "$previous" ]]; then
       point_to "$previous" || failed=1
       systemctl daemon-reload || failed=1
@@ -190,6 +203,13 @@ install -m 0644 "$controls/$host" "$site"
 install -m 0644 "$controls/$name.service" "$unit"
 install -m 0755 "$controls/reload-certificate.sh" "$hook"
 nginx -t
+# An open game can request its first feedback bundle after promotion.
+# Never keep serving a deliberately rolled-back version.
+if (( $# == 3 )); then
+  point_to "$previous" "$prior"
+else
+  rm -f -- "$prior"
+fi
 point_to "$target"
 systemctl daemon-reload
 systemctl restart "$name"

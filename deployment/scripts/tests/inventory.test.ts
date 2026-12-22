@@ -97,6 +97,45 @@ test("one static issue board exposes the public list and details, without game s
   expect(source).toContain('"POST:/api/issues" $binary_remote_addr;');
 });
 
+test("an open game and board can finish loading a previous hashed script or style", async () => {
+  const [service] = buildPlan("world-xmu");
+  const source = await Bun.file(
+    join(root, "nginx-routing/nginx/sites-available", service!.hostname),
+  ).text();
+  const secure = source.split(/server \{\s+listen 443 ssl http2;/).slice(1);
+  expect(secure).toHaveLength(2);
+  for (const server of secure) {
+    const prior = "root /srv/world/services/world-xmu-previous/dist/client;";
+    expect(server.split(prior)).toHaveLength(3);
+    for (const [ext, mime] of [
+      ["js", "application/javascript"],
+      ["css", "text/css"],
+    ] as const) {
+      const name = "@prior_" + ext;
+      const rule = server.split("try_files $uri$xmu_suffix $uri " + name + ";");
+      expect(rule).toHaveLength(2);
+      const from = rule[0]!.split('location ~ "').at(-1)!.split('"')[0]!;
+      const matches = new RegExp(from);
+      expect(matches.test("/assets/feedback-Bp_sng6t." + ext)).toBe(true);
+      for (const file of [
+        "/assets/feedback." + ext,
+        "/assets/nested/feedback-Bp_sng6t." + ext,
+        "/assets/feedback-Bp_sng6t." + ext + ".br",
+        "/assets/feedback-Bp_sng6t.glb",
+        "/assets/feedback-Bp_sng6t." + (ext === "js" ? "css" : "js"),
+        "/api/issues",
+        "/",
+      ])
+        expect(matches.test(file)).toBe(false);
+      const block = server.split("location " + name + " {")[1]!.split("\n    }")[0]!;
+      expect(block).toContain(prior);
+      expect(block).toContain("default_type " + mime + ";");
+      expect(block).toContain("try_files $uri$xmu_suffix $uri =404;");
+      expect(block).not.toContain("proxy_pass");
+    }
+  }
+});
+
 test("pages and icons negotiate sidecars and only content-addressed model URLs are immutable", async () => {
   const [service] = buildPlan("world-xmu");
   const config = await Bun.file(

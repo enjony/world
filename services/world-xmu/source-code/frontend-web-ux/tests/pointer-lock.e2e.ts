@@ -134,3 +134,41 @@ test("without Pointer Lock the game still advertises and accepts drag", async ({
   await page.locator("#pause").click();
   await expect(page.locator("#menu")).toBeVisible();
 });
+
+test("a late map unlock does not swallow a new click and feedback still releases the mouse", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const request = HTMLCanvasElement.prototype.requestPointerLock;
+    let calls = 0;
+    HTMLCanvasElement.prototype.requestPointerLock = function (...args) {
+      // Pointer lock state changes before the browser delivers its notification.
+      // Replay the old exit after the second click but before the new grant.
+      if (++calls === 2) document.dispatchEvent(new Event("pointerlockchange"));
+      return request.apply(this, args);
+    };
+  });
+  await play(page);
+  await lock(page);
+  await page.keyboard.press("m");
+  await expect(page.locator("#compact")).toBeVisible();
+  await expect.poll(() => lockTarget(page)).toBeNull();
+  await page.keyboard.press("m");
+  await lock(page);
+  const start = await camera(page);
+  await page.mouse.move(728, 370);
+  expect((await camera(page)).view).toBeGreaterThan(start.view);
+  await page.locator("#reportIssue").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#issueMessage")).toBeVisible();
+  await expect.poll(() => lockTarget(page)).toBeNull();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#feedback")).toBeHidden();
+  await page.mouse.move(620, 340);
+  await page.mouse.down();
+  // The same late exit can also land between a new press and its release.
+  await page.evaluate(() => document.dispatchEvent(new Event("pointerlockchange")));
+  await page.mouse.up();
+  await expect.poll(() => lockTarget(page)).toBe("world");
+  await expect(page.locator("#help")).toContainText("释放鼠标");
+});

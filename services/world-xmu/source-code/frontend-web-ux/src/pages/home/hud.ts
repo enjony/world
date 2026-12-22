@@ -88,8 +88,7 @@ class Input {
   knob = this.stick.firstElementChild as HTMLElement;
   pointer = -1;
   look?: PointerEvent;
-  // Includes a request awaiting browser permission. A pause can cancel it.
-  mouseLook = false;
+  private mouseLook?: "requesting" | "active";
   readonly canLock =
     this.world.dataset.quality !== "mobile" &&
     typeof this.world.requestPointerLock === "function" &&
@@ -104,7 +103,7 @@ class Input {
     return this.canLock ? "<kbd>单击画面</kbd> 锁定鼠标" : "<kbd>拖动</kbd> 环顾";
   }
   releaseMouse() {
-    this.mouseLook = false;
+    this.mouseLook = undefined;
     if (this.locked) document.exitPointerLock();
   }
   notify(text: string) {
@@ -665,16 +664,19 @@ class Input {
       this.g.manualView = 1.8;
     };
     const denied = () => {
-      if (!this.mouseLook) return;
-      this.mouseLook = false;
+      if (this.mouseLook !== "requesting") return;
+      this.mouseLook = undefined;
       this.notify("鼠标未锁定，可拖动画面环顾");
     };
     document.onpointerlockerror = denied;
     document.onpointerlockchange = () => {
-      this.look = undefined;
-      if (!this.locked) this.mouseLook = false;
-      // The player may have opened a menu while permission was pending.
-      else if (!this.mouseLook) this.releaseMouse();
+      // An exit from the map may be delivered during the next press or
+      // permission request. Only an established lock ends on that notification.
+      if (this.locked) {
+        this.look = undefined;
+        if (this.mouseLook) this.mouseLook = "active";
+        else this.releaseMouse(); // A menu or Esc cancelled a pending grant.
+      } else if (this.mouseLook === "active") this.mouseLook = undefined;
       const hint = document.getElementById("lookHint");
       if (hint) hint.innerHTML = this.lookHint;
     };
@@ -701,9 +703,10 @@ class Input {
     this.world.onpointerup = async (e) => {
       if (e.pointerId !== this.look?.pointerId || !click || this.mouseLook) return;
       if (!el("compact").hidden || !el("viewfinder").hidden) return;
-      this.mouseLook = true;
+      this.mouseLook = "requesting";
       try {
         await this.world.requestPointerLock();
+        if (this.mouseLook && this.locked) this.mouseLook = "active";
       } catch {
         denied();
       }

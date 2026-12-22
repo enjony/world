@@ -397,6 +397,7 @@ class Host(unittest.TestCase):
         rx.CONFIG = {key: base / "etc" / str(path).split("/etc/")[-1]
                      for key, path in rx.CONFIG.items()}
         self.current = rx.ROOT / "services/world-xmu"
+        self.prior = rx.ROOT / "services/world-xmu-previous"
         self.releases = rx.ROOT / "releases/world-xmu"
         self.current.parent.mkdir(parents=True)
         old = self.releases / OLD
@@ -459,6 +460,7 @@ class Host(unittest.TestCase):
         self.receive()
         self.assertFalse(lag.exists())
         self.assertEqual(self.current.resolve(), self.releases / NEW)
+        self.assertEqual(self.prior.readlink(), self.releases / OLD)
         self.assertEqual((self.base / "running").read_text(), NEW)
         for path in rx.CONFIG.values():
             self.assertEqual(path.read_text(), "new")
@@ -469,8 +471,10 @@ class Host(unittest.TestCase):
         subprocess.run(["/bin/bash", script, OLD, NEW], check=True)
         self.assertFalse(lag.exists())
         self.restored()
+        self.assertFalse(self.prior.is_symlink())
         self.receive()
         self.assertEqual(self.current.resolve(), self.releases / NEW)
+        self.assertEqual(self.prior.readlink(), self.releases / OLD)
 
     def test_rollback_to_installed_static_release_without_packed_models(self):
         # Existing controls and checksums must remain valid across the change in asset layout.
@@ -507,14 +511,22 @@ class Host(unittest.TestCase):
         self.assertFalse((self.releases / NEW).exists())
 
     def test_failed_switches_restore_service_link_and_all_configs(self):
+        older = self.releases / ("c" * 40)
+        older.mkdir()
         for point in ("nginx", "restart", "reload", "version", "static", "board", "issues", "redirect", "http-proof", "https-proof"):
             with self.subTest(point=point):
+                if point == "reload":
+                    self.prior.symlink_to(older)
                 failure = self.base / "failure"
                 failure.write_text(point)
                 with self.assertRaises(subprocess.CalledProcessError):
                     self.receive()
                 self.assertFalse(failure.exists())
                 self.restored()
+                if point in ("nginx", "restart"):
+                    self.assertFalse(self.prior.is_symlink())
+                else:
+                    self.assertEqual(self.prior.readlink(), older)
         (self.releases / NEW / "version.json").write_text("{}")
         with self.assertRaisesRegex(ValueError, "Existing release differs"):
             self.receive()

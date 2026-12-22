@@ -6,6 +6,8 @@ Nginx serves the static game, campus viewer and [public feedback board](https://
 
 The board uses a separate TLS virtual host in the same site file, with its own certificate and no access to player saves. It serves `issues.html` at `/` and proxies read-only list and detail requests to the same API process. The game accepts submissions at `POST /api/issues`. Keep both certificates available before activating a release containing the board. Both use the same ACME webroot and renewal hook.
 
+The game loads the feedback form on demand. During promotion, `/srv/world/services/world-xmu-previous` points to the outgoing release. When an open tab asks for a missing, content-hashed JavaScript or CSS file, Nginx checks that one release for the same filename. Keep both linked releases installed. HTML, models and API requests always use the active version. A failed promotion restores both links. An explicit rollback clears the extra link so a withdrawn version stops serving files.
+
 ## Build on the workstation
 
 Use a clean checkout of the reviewed commit, Bun 1.4.2 and Python 3. Run these commands from the repository root. Pushing source and activating a release are separate actions. Never run builds or dependency installation on the Azure host.
@@ -33,6 +35,8 @@ curl -fsS https://world-xmu.leikunx.com/api/version
 ```
 
 Check that the public revision matches. Verify [the issue list](https://world-issues.leikunx.com/api/issues?limit=1) and the game feedback dialog. Use a local database for test submissions. Visit [the game](https://world-xmu.leikunx.com/), [campus sandbox](https://world-xmu.leikunx.com/campus?mode=sandbox) and [training base](https://world-xmu.leikunx.com/?place=情人谷水上训练基地&angle=3). Check save and reload with an isolated profile. Open [Analytics](https://analytics.leikunx.com/?timeRange=7d) and confirm `world-xmu` appears. Allow time for Azure ingestion.
+
+To check an upgrade, leave a game tab open without using feedback. After activation, open feedback in that tab and a fresh tab. Both should show the in-game editor without a reload. Tabs that span more than one deployment may need a refresh.
 
 ## Recover
 

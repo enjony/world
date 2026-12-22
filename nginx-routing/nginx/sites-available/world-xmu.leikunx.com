@@ -165,12 +165,26 @@ server {
     location ~ ^/(favicon\.ico|favicon-192\.png|apple-touch-icon\.png|robots\.txt|sitemap\.xml)$ {
         try_files $uri =404;
     }
-    location ~ ^/assets/[\w.-]+\.js$ {
+    # An already open page can request a lazy chunk after a release.
+    # Only hashed scripts and styles may fall back by their exact names.
+    location ~ "^/assets/[A-Za-z0-9_-]+-[A-Za-z0-9_-]{8}\.js$" {
+        types { }
+        default_type application/javascript;
+        try_files $uri$xmu_suffix $uri @prior_js;
+    }
+    location ~ "^/assets/[A-Za-z0-9_-]+-[A-Za-z0-9_-]{8}\.css$" {
+        types { }
+        default_type text/css;
+        try_files $uri$xmu_suffix $uri @prior_css;
+    }
+    location @prior_js {
+        root /srv/world/services/world-xmu-previous/dist/client;
         types { }
         default_type application/javascript;
         try_files $uri$xmu_suffix $uri =404;
     }
-    location ~ ^/assets/[\w.-]+\.css$ {
+    location @prior_css {
+        root /srv/world/services/world-xmu-previous/dist/client;
         types { }
         default_type text/css;
         try_files $uri$xmu_suffix $uri =404;
@@ -251,12 +265,26 @@ server {
     location ~ ^/(favicon\.ico|favicon-192\.png|apple-touch-icon\.png)$ {
         try_files $uri =404;
     }
-    location ~ ^/assets/[\w-]+\.js$ {
+    # An already open page can request a lazy chunk after a release.
+    # Only hashed scripts and styles may fall back by their exact names.
+    location ~ "^/assets/[A-Za-z0-9_-]+-[A-Za-z0-9_-]{8}\.js$" {
+        types { }
+        default_type application/javascript;
+        try_files $uri$xmu_suffix $uri @prior_js;
+    }
+    location ~ "^/assets/[A-Za-z0-9_-]+-[A-Za-z0-9_-]{8}\.css$" {
+        types { }
+        default_type text/css;
+        try_files $uri$xmu_suffix $uri @prior_css;
+    }
+    location @prior_js {
+        root /srv/world/services/world-xmu-previous/dist/client;
         types { }
         default_type application/javascript;
         try_files $uri$xmu_suffix $uri =404;
     }
-    location ~ ^/assets/[\w-]+\.css$ {
+    location @prior_css {
+        root /srv/world/services/world-xmu-previous/dist/client;
         types { }
         default_type text/css;
         try_files $uri$xmu_suffix $uri =404;
