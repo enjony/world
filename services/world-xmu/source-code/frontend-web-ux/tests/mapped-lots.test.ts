@@ -1,6 +1,7 @@
 import { factoryScene, factoryRoofs, bottlingPlant } from "../src/pages/home/jiannan-water";
 import { climbingScene, wallRoofs, climbingWall } from "../src/pages/home/climbing";
 import { huaqiaoScene, huaqiaoRoofs, huaqiaoHome } from "../src/pages/home/huaqiao";
+import { yifuScene, yifuRoofs, yifuHall } from "../src/pages/home/yifu";
 import { expect, test } from "bun:test";
 import { InstancedMesh, MeshBasicMaterial, Scene } from "three";
 import { isSaveData } from "../../backend-service/save";
@@ -118,6 +119,7 @@ function checkSite(
 checkSite("b390058", factoryScene, bottlingPlant, factoryRoofs);
 checkSite("climbing", climbingScene, climbingWall, wallRoofs);
 checkSite("b393354", huaqiaoScene, huaqiaoHome, huaqiaoRoofs);
+checkSite("b382466", yifuScene, yifuHall, yifuRoofs);
 checkSite("b390053", nurseryScene, plantNursery, nurseryRoofs);
 test("the climbing mat is level with a clear sloped approach inside the perimeter", () => {
   const [x, z, yaw] = wallRoofs[0];

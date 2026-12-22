@@ -13,6 +13,8 @@ export type Place = Point & {
   name: string;
   kind: string;
   walk: number[];
+  // Face an entrance when the official pin is over another part of the complex.
+  look?: number[];
   aliases?: string[];
   origin?: { label: string; url: string };
   view?: string;
@@ -89,8 +91,9 @@ export const campusPlaces: Place[] = [
 
 export function walkStart(p: Place) {
   const x = p.walk[0]!,
-    z = p.walk[1]!;
-  return { x, z, yaw: Math.atan2(p.x - x, z - p.z) };
+    z = p.walk[1]!,
+    [u, v] = p.look ?? [p.x, p.z];
+  return { x, z, yaw: Math.atan2(u! - x, z - v!) };
 }
 
 export function publicMap(p: Place) {

@@ -27,6 +27,22 @@ export function gardenRoof(
   const x1 = east + (end ? 1.06 : 0.26);
   const half = depth / 2 + 1.11;
   const rise = half * 0.225;
+  const pitch = tiledGable(c, x0, x1, z, half, rise, level, end);
+  gardenPanels(c, x1 - x0, z, half, rise, level, pitch, end);
+}
+
+// Straight terracotta ridges also appear on the north and courtyard
+// wings at Yifu. Only the Baicheng nursery has the roof panel schedule.
+export function tiledGable(
+  c: Campus,
+  x0: number,
+  x1: number,
+  z: number,
+  half: number,
+  rise: number,
+  level: number,
+  end = true,
+) {
   const length = x1 - x0;
   const x = (x0 + x1) / 2;
   const pitch = Math.atan(rise / half);
@@ -89,6 +105,18 @@ export function gardenRoof(
     }
   }
   c.box(x, top + 0.12, z, length + 0.46, 0.21, 0.32, "#555159");
+  return pitch;
+}
+function gardenPanels(
+  c: Campus,
+  length: number,
+  z: number,
+  half: number,
+  rise: number,
+  level: number,
+  pitch: number,
+  end: boolean,
+) {
   // Skylight rows and panels distinguish the two long roofs from above.
   if (!end || length < 30) return;
   for (const s of [-1, 1]) {

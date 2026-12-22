@@ -1,7 +1,33 @@
 import { expect, test } from "@playwright/test";
 import { campusPlaces, walkStart } from "../src/pages/home/campus-index";
 
+// Follow the reading-room approach and each side of the Yifu courtyard
+// with the rendered furniture, trees and graded building collisions loaded.
+const approaches: Record<string, [number, number][][]> = {
+  "zengcuoan-teaching": [
+    [
+      [1102, -270],
+      [1084, -266],
+      [1084, -273],
+    ],
+  ],
+  yifu: [
+    [[-635.76, -409.74]],
+    [
+      [-616.92, -418.25],
+      [-626.06, -422.29],
+      [-625.06, -424.56],
+    ],
+    [
+      [-614.45, -404.04],
+      [-605.81, -401.32],
+      [-592.82, -401.04],
+      [-586.41, -401.93],
+    ],
+  ],
+};
 const sites = [
+  ["逸夫楼大堂", "b382466", "逸夫楼", "yifu", 4, "逸夫楼"],
   ["海韵北区教工住宅", "haiyun-housing", "海韵北区住宅", "haiyun-housing", 5, "海韵北区住宅"],
   ["厦大华侨之家", "b393354", "华侨之家", "huaqiao", 3, "华侨之家"],
   ["思源谷攀岩场", "climbing", "攀岩基地", "climbing", 3, "攀岩基地"],
@@ -86,17 +112,11 @@ for (const phone of [false, true]) {
           await expect(page.locator("#issueScene")).toHaveText(pin);
           await choose("#issueClose");
         }
-        if (id === "zengcuoan-teaching") {
-          // Follow the whole path into the reading room with the real
-          // furniture, mature trees and graded building collisions loaded.
-          const blocked = await page.evaluate(() => {
+        for (const path of approaches[id] ?? []) {
+          const blocked = await page.evaluate((points) => {
             const g = window.game;
             let { x, z } = g.player;
-            for (const [a, b] of [
-              [1102, -270],
-              [1084, -266],
-              [1084, -273],
-            ] as const) {
+            for (const [a, b] of points) {
               const n = Math.ceil(Math.hypot(a - x, b - z) * 2);
               for (let i = 0; i <= n; i++) {
                 const u = x + ((a - x) * i) / n,
@@ -107,12 +127,13 @@ for (const phone of [false, true]) {
               z = b;
             }
             return null;
-          });
+          }, path);
           expect(blocked).toBeNull();
         }
         const pos = await page.evaluate(() => window.game.player);
         expect(pos.x).toBeCloseTo(x, 1);
         expect(pos.z).toBeCloseTo(z, 1);
+        if (place.look) expect(pos.yaw).toBeCloseTo(walkStart(place).yaw, 3);
         await page.goto("/");
         await expect(page.locator("#hud")).toBeVisible({ timeout: 30000 });
         expect(await page.evaluate(() => window.game.player)).toEqual(pos);
