@@ -269,14 +269,25 @@ export function guide(
     const bearing = Math.atan2(aim.x - g.subject.x, g.subject.z - aim.z);
     arrow.style.transform = "rotate(" + (bearing - g.view) + "rad)";
   }
-  const label = document.getElementById("target") as HTMLButtonElement;
+  let label = document.getElementById("target") as HTMLButtonElement;
   if (label.dataset.route !== state) {
+    // Safari can retain the follow switch's accessibility role after
+    // aria-pressed is removed. Reading is a new action, not a toggle.
+    if (reading) {
+      const previous = label;
+      const focused = previous === document.activeElement;
+      label = document.createElement("button");
+      label.id = previous.id;
+      label.onclick = previous.onclick;
+      label.append(...previous.childNodes);
+      previous.replaceWith(label);
+      if (focused) label.focus({ preventScroll: true });
+    }
     label.dataset.route = state;
     label.disabled = !reading && state !== "ready";
     label.title = reading ? "读铭文 (G)" : label.disabled ? "" : "切换跟随路线 (G)";
   }
   if (reading) {
-    label.removeAttribute("aria-pressed");
     document.getElementById("destination")!.textContent = "陈嘉庚雕像  ·  读铭文";
     return;
   }

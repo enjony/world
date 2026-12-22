@@ -1226,8 +1226,9 @@ body.mobile #actions.travel button:not([hidden]) {
 body.mobile #actions.travel #flight svg {
   display: none;
 }
+/* Walking out of boarding range removes Enter. Keep sprint under the right thumb. */
 body.mobile #actions.travel #boost {
-  grid-column: span 1;
+  grid-column: 2;
   background: #f3c066ea;
   color: #152c3f;
 }

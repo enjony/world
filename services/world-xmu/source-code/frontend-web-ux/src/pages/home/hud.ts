@@ -1,3 +1,4 @@
+import { touchActions } from "./touch-actions";
 import { afterPlayable } from "./daylight";
 import { inside } from "./geography";
 import { canWarm, prepareModules, prepareTravel } from "../../shared/warm";
@@ -154,6 +155,14 @@ export class Input {
   stick = el("stick");
   knob = this.stick.firstElementChild as HTMLElement;
   pointer = -1;
+  private origin?: DOMRect;
+  private clearTaps = touchActions(el("hud"));
+  private holds = new Map<string, number>();
+  private release(id: string) {
+    this.holds.delete(id);
+    this.keys.delete(id);
+    el(id).classList.remove("held");
+  }
   look?: PointerEvent;
   private mouseLook?: "requesting" | "active";
   readonly canLock =
@@ -211,6 +220,13 @@ export class Input {
                 ? "water"
                 : "ground";
       this.lastMode = state;
+      // Sprint and brake share a button. A held sprint must never turn
+      // into braking when a different finger boards the car (or vice versa).
+      const previousCar = this.world.dataset.travel === "car";
+      if (mode !== previousCar) {
+        this.release("boost");
+        this.release("gas");
+      }
       this.world.dataset.travel = mode
         ? "car"
         : falling
@@ -365,6 +381,7 @@ export class Input {
   interact = () => {
     const msg = this.g.interact();
     if (msg) this.notify(msg);
+    else if (el("notice").textContent === "请先刹车停稳") el("notice").hidden = true;
     this.refresh(performance.now() / 1000);
   };
   clearInput = () => {
@@ -373,7 +390,9 @@ export class Input {
     this.h = this.v = 0;
     this.keys.clear();
     this.knob.style.transform = "";
-    document.querySelectorAll(".held").forEach((node) => node.classList.remove("held"));
+    this.origin = undefined;
+    this.clearTaps();
+    for (const id of this.holds.keys()) this.release(id);
   };
   jump(point: Point, id = -1) {
     const full = this.menu.open;
@@ -570,7 +589,7 @@ export class Input {
       }),
     );
     el("instructions").textContent = this.mobile
-      ? "左摇杆移动，滑动环顾。点腾云启动喷气背包，骑摩托时展开飞翼。按住上升或下降，松开悬停。按住左摇杆时也可点降落。开伞后用摇杆调整落点，松手自动降落，落地前可点复飞。近水自动上艇，水面也可腾云。靠近红车可上车，停稳后下车。"
+      ? "左手推住摇杆，右手滑动环顾，点摩托或靠近红车点上车。上车后推杆给油，松开摇杆、按住刹车，停稳再下车。点腾云起飞，骑摩托时展开飞翼。空中可切换飞翼、背包和视角。按住上升或下降，松开悬停。点降落后用摇杆调整落点，松手自动降落，落地前可点复飞。近水自动上艇，水面也可腾云。"
       : (this.canLock
           ? "单击画面锁定鼠标，移动鼠标环顾。按 Esc 释放，再按一次暂停。"
           : "Esc 暂停。") +
@@ -584,7 +603,9 @@ export class Input {
   };
   moveStick = (e: PointerEvent) => {
     if (this.pointer !== e.pointerId) return;
-    const b = this.stick.getBoundingClientRect(),
+    // The navigation row can move the controls while the thumb stays
+    // down. Keep the same physical origin for the life of the gesture.
+    const b = (this.origin ??= this.stick.getBoundingClientRect()),
       r = b.width * 0.36;
     let dx = (e.clientX - b.left - b.width / 2) / r;
     const dy = (e.clientY - b.top - b.height / 2) / r;
@@ -675,10 +696,7 @@ export class Input {
       // Keep the stick's pointer capture and held direction keys across
       // liftoff, deployment and go-around. Only powered controls retire.
       if (this.g.falling) {
-        for (const id of ["boost", "rise", "sink"]) {
-          this.keys.delete(id);
-          el(id).classList.remove("held");
-        }
+        for (const id of ["boost", "rise", "sink"]) this.release(id);
       }
       this.notify(this.mobile && this.g.falling ? notice + " · 摇杆调整落点" : notice);
       this.mapTime = -1;
@@ -688,24 +706,7 @@ export class Input {
       if (this.g.flying || this.g.biking || this.g.boating)
         this.g.firstPerson = !this.g.firstPerson;
     };
-    // A second finger gets pointer events but often no click. Use the same
-    // release gesture for both fingers. A compatibility click (including
-    // Safari's MouseEvent) must not immediately put the pilot back in flight.
-    const action = el("flight");
-    let touch = false;
-    action.onpointerdown = (e) => {
-      touch = e.pointerType === "touch";
-    };
-    action.onpointerup = (e) => {
-      if (
-        e.pointerType === "touch" &&
-        action.contains(document.elementFromPoint(e.clientX, e.clientY))
-      )
-        flight();
-    };
-    action.onclick = (e) => {
-      if (!touch || !e.detail) flight();
-    };
+    el("flight").onclick = flight;
     el("perspective").onclick = perspective;
     window.onkeydown = (e) => {
       if (!el("viewfinder").hidden || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -774,6 +775,8 @@ export class Input {
     };
   }
   bindStick() {
+    if (this.mobile)
+      matchMedia("(orientation: portrait)").addEventListener("change", this.clearInput);
     this.stick.onpointerdown = (e) => {
       if (this.pointer !== -1) return;
       this.pointer = e.pointerId;
@@ -781,24 +784,32 @@ export class Input {
       this.moveStick(e);
     };
     this.stick.onpointermove = this.moveStick;
-    this.stick.onlostpointercapture = (e) => {
-      if (e.pointerId === this.pointer) {
-        this.pointer = -1;
-        this.h = this.v = 0;
-        this.knob.style.transform = "";
-      }
-    };
+    this.stick.onpointerup =
+      this.stick.onpointercancel =
+      this.stick.onlostpointercapture =
+        (e) => {
+          if (e.pointerId === this.pointer) {
+            this.pointer = -1;
+            this.origin = undefined;
+            this.h = this.v = 0;
+            this.knob.style.transform = "";
+          }
+        };
     for (const id of ["boost", "gas", "rise", "sink"]) {
       const btn = el(id);
       btn.onpointerdown = (e) => {
+        if (this.holds.has(id)) return;
         btn.setPointerCapture(e.pointerId);
+        this.holds.set(id, e.pointerId);
         this.keys.add(id);
         btn.classList.add("held");
       };
-      btn.onlostpointercapture = () => {
-        this.keys.delete(id);
-        btn.classList.remove("held");
-      };
+      btn.onpointerup =
+        btn.onpointercancel =
+        btn.onlostpointercapture =
+          (e) => {
+            if (this.holds.get(id) === e.pointerId) this.release(id);
+          };
     }
   }
   bindLook() {
