@@ -360,6 +360,34 @@ async function start(
     }
   }
   document.getElementById("trialOpen")!.onclick = () => void openTrials();
+  const journal = document.querySelector<HTMLDialogElement>("#album")!;
+  let album: import("./album").Album | undefined;
+  async function openAlbum() {
+    if (
+      waiting ||
+      rider?.active ||
+      trials?.active ||
+      !document.getElementById("viewfinder")!.hidden ||
+      document.querySelector("dialog[open]:not(#menu)")
+    )
+      return;
+    input.releaseMouse();
+    input.clearInput();
+    menu.close();
+    document.getElementById("compact")!.hidden = true;
+    journal.showModal();
+    try {
+      const { Album } = await import("./album");
+      if (!journal.open) return;
+      album ??= new Album(journal, camera, scene, sun, canvas, campus.ready, sound.cue);
+      album.open();
+    } catch (error) {
+      console.warn(error);
+      journal.close();
+      input.notify("相册暂时无法打开，请检查网络后重试");
+    }
+  }
+  document.getElementById("albumOpen")!.onclick = () => void openAlbum();
   let buses: import("./transit").Transit | undefined;
   let loading: Promise<void> | undefined;
   let retryBuses = 0;
@@ -602,7 +630,8 @@ async function start(
     const dt = Math.max(0, now - last);
     last = now;
     const t = now / 1000;
-    const photo = photograph?.update() ?? false;
+    const filming = album?.shooting;
+    const photo = filming || (photograph?.update() ?? false);
     // Closing a tour (or opening an unknown link) can reveal a saved
     // walker on the pontoon. A tour jump may have moved them elsewhere.
     if (!photo && returningFromTour) {
@@ -618,7 +647,9 @@ async function start(
     sound(game, !playing);
     if (!playing && !photo) return;
     adapt(t, dt);
-    elapsed += Math.min(dt / 1000, 0.12);
+    const delta = Math.min(dt / 1000, 0.12) * (filming ? album!.rate : 1);
+    elapsed += delta;
+    if (filming) album!.compose(elapsed, delta);
     updateActors(game, elapsed, photo);
     petals(elapsed, game);
     if (!photo) {
@@ -657,8 +688,7 @@ async function start(
     }
     // Station collisions belong to the district. Keep explicit bus map
     // visits available even when the connection cannot spare background work.
-    if (buses)
-      buses.update(camera, rider?.active ? 0 : Math.min(dt / 1000, 0.12), rider?.hiddenBus);
+    if (buses) buses.update(camera, rider?.active || filming ? 0 : delta, rider?.hiddenBus);
     else if (
       playable &&
       !loading &&
@@ -673,7 +703,8 @@ async function start(
     // Desktop already updates window and canopy geometry together.
     if (canvas.dataset.quality !== "high") campus.updateDetail(camera, canvas.height, photo);
     draw(() => sky(elapsed, camera, renderer));
-    if (photo) photograph?.capture();
+    if (filming) album!.capture();
+    else if (photo) photograph?.capture();
     if (first) {
       first = false;
       requestAnimationFrame(() => {
@@ -686,6 +717,7 @@ async function start(
         const requested = params.get("challenge");
         if (!tourLink && !document.querySelector("dialog[open]")) {
           if (requested) void openTrials(requested);
+          else if (params.get("story") === "graduation") void openAlbum();
           else if (params.get("ride") === "coast") tickets("huliBack", "2");
           else if (params.get("ride") === "campus") tickets("village", "思明校区环线");
         }
@@ -696,6 +728,7 @@ async function start(
     // An aerial camera can be hundreds of metres from its focus. A broad
     // overview has no local destination to prepare.
     if (photo) pause();
+    if (filming) return;
     const focus = photo && photograph ? photograph.focus() : camera.position;
     if (!focus) return;
     const walking =

@@ -1,0 +1,280 @@
+/* Centring the viewfinder on both axes keeps its edges in registration
+   with the negative, even after a live orientation change. */
+body:has(#album[open][data-page="shooting"]) #hud {
+  visibility: hidden;
+}
+#album[data-page="shooting"] {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  max-width: none;
+  border-radius: 0;
+  background: transparent;
+  overflow: hidden;
+  color: white;
+  touch-action: none;
+  box-shadow: none;
+}
+#album[data-page="shooting"]::backdrop {
+  background: transparent;
+}
+#album[data-page="shooting"] button {
+  color: white;
+  background: #18393cdd;
+  border: 1px solid #effff84a;
+  min-height: 42px;
+  min-width: 58px;
+  font-size: 14px;
+  font-weight: 600;
+}
+#album[data-page="shooting"] button:where(:hover) {
+  background: #275854;
+}
+.rollPan {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  outline: 0;
+}
+.rollPan:active {
+  cursor: grabbing;
+}
+.rollFilm {
+  --aim: #fef9df;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(92vw, 1164px, max(30dvh, calc(150dvh - 510px)));
+  aspect-ratio: 3/2;
+  box-shadow: 0 0 0 200vmax #04171bea;
+  color: #fffef0;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+.rollFilm[data-ready] {
+  --aim: #a0f4c7;
+}
+.rollMark {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      to right,
+      transparent 33.2%,
+      #fff3 33.2% 33.4%,
+      transparent 33.4% 66.6%,
+      #fff3 66.6% 66.8%,
+      transparent 66.8%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 33.2%,
+      #fff3 33.2% 33.4%,
+      transparent 33.4% 66.6%,
+      #fff3 66.6% 66.8%,
+      transparent 66.8%
+    );
+  outline: 1px solid #fdfbf67a;
+}
+.rollMark i {
+  position: absolute;
+  width: clamp(16px, 3.5vmin, 26px);
+  aspect-ratio: 1;
+  border: 3px solid var(--aim);
+  border-right: 0;
+  border-bottom: 0;
+  filter: drop-shadow(0 1px 2px #10394460);
+}
+.rollMark i:nth-child(2) {
+  right: 0;
+  transform: rotate(90deg);
+}
+.rollMark i:nth-child(3) {
+  right: 0;
+  bottom: 0;
+  transform: rotate(180deg);
+}
+.rollMark i:nth-child(4) {
+  bottom: 0;
+  transform: rotate(270deg);
+}
+.rollHint,
+.rollMeter {
+  position: absolute;
+  left: 50%;
+  width: max-content;
+  max-width: min(92vw, 625px);
+  transform: translateX(-50%);
+  text-align: center;
+  text-shadow: 0 1px 4px #0008;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.rollHint {
+  bottom: calc(100% + 14px);
+  font-size: 15px;
+}
+.rollMeter {
+  top: calc(100% + 10px);
+  color: var(--aim);
+  font-size: 14px;
+  font-weight: 600;
+}
+.rollCameraHead,
+.rollZoom,
+.rollBottom {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rollCameraHead {
+  top: max(15px, env(safe-area-inset-top));
+  left: var(--left);
+  right: var(--right);
+  justify-content: space-between;
+}
+.rollCameraHead strong {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+}
+#album[data-page="shooting"] [data-light] {
+  color: #ffdb86;
+  min-width: 74px;
+}
+.rollZoom,
+.rollBottom {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.rollZoom {
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 80px);
+}
+.rollZoom label {
+  font-weight: 600;
+  width: 48px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+#rollScale {
+  accent-color: #fdcd78;
+  cursor: pointer;
+  margin: 0;
+  width: clamp(128px, 32vw, 215px);
+  height: 40px;
+  touch-action: none;
+}
+.rollBottom {
+  bottom: max(12px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: 1fr 75px 1fr;
+  gap: clamp(10px, 3.5vw, 28px);
+  width: min(410px, 94vw);
+  justify-items: center;
+}
+#album[data-page="shooting"] [data-act] {
+  color: #102d30;
+  background: #9de6c6;
+  border-color: transparent;
+}
+#album[data-page="shooting"] [data-slow][aria-pressed="true"] {
+  color: #193937;
+  background: #ffdea1;
+}
+#album[data-page="shooting"] [data-snap] {
+  width: 72px;
+  height: 72px;
+  padding: 4px;
+  border: 3px solid white;
+  background: #15252888;
+  border-radius: 50%;
+}
+#album [data-snap] span {
+  display: block;
+  border-radius: 50%;
+  background: #fffbf0;
+  height: 100%;
+}
+#album [data-snap]:active span {
+  background: #e9b75f;
+}
+@media (max-height: 650px), (max-width: 420px) {
+  .rollFilm {
+    width: min(92vw, max(30dvh, calc(150dvh - 465px)));
+  }
+  .rollHint,
+  .rollMeter {
+    font-size: 13px;
+  }
+  #album[data-page="shooting"] button {
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+  #album[data-page="shooting"] [data-snap] {
+    height: 62px;
+    width: 62px;
+  }
+  .rollZoom {
+    bottom: calc(max(9px, env(safe-area-inset-bottom)) + 65px);
+  }
+  .rollBottom {
+    bottom: max(9px, env(safe-area-inset-bottom));
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .rollFilm {
+    width: min(
+      calc(100vw - 250px - env(safe-area-inset-left) - env(safe-area-inset-right)),
+      calc(150dvh - 200px)
+    );
+  }
+  .rollCameraHead,
+  .rollBottom {
+    top: max(8px, env(safe-area-inset-top));
+    bottom: max(8px, env(safe-area-inset-bottom));
+    width: 105px;
+    flex-direction: column;
+    justify-content: space-evenly;
+  }
+  .rollCameraHead {
+    right: auto;
+    left: max(2px, env(safe-area-inset-left));
+  }
+  .rollCameraHead strong {
+    font-size: 15px;
+    letter-spacing: 0.04em;
+  }
+  .rollBottom {
+    display: flex;
+    left: auto;
+    right: max(2px, env(safe-area-inset-right));
+    gap: 8px;
+    transform: none;
+  }
+  .rollZoom {
+    bottom: max(0px, calc(env(safe-area-inset-bottom) - 10px));
+    gap: 6px;
+  }
+  .rollZoom label {
+    font-size: 12px;
+  }
+  #rollScale {
+    width: min(155px, 21vw);
+  }
+  .rollHint,
+  .rollMeter {
+    max-width: calc(100vw - 224px - env(safe-area-inset-left) - env(safe-area-inset-right));
+    font-size: 12px;
+  }
+  .rollHint {
+    bottom: calc(100% + 13px);
+  }
+  .rollMeter {
+    top: calc(100% + 5px);
+  }
+}

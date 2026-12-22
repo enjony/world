@@ -62,6 +62,9 @@ function Menu() {
         <button id="hour" title="调整光照 (N)">
           时段
         </button>
+        <button id="albumOpen" aria-haspopup="dialog" title="最后三张 · 毕业留影 (P)">
+          毕业留影
+        </button>
         <a href="/campus?mode=sandbox" target="_blank" rel="noopener">
           校园沙盘 ↗
         </a>
@@ -115,6 +118,12 @@ export function Home() {
       <dialog id="trialPanel" aria-label="厦园挑战">
         <form method="dialog" className="buttons">
           <span role="status">正在打开挑战…</span>
+          <button>取消</button>
+        </form>
+      </dialog>
+      <dialog id="album" aria-label="最后三张 · 毕业留影">
+        <form method="dialog" className="buttons">
+          <span role="status">正在打开相册…</span>
           <button>取消</button>
         </form>
       </dialog>

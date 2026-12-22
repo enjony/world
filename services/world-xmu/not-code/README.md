@@ -2,6 +2,14 @@
 
 Explore the Siming campus and nearby Xiamen waterfront on foot or by car. The 20 stops include Danan, Qunxian and Baicheng gates, Furong Lake, Song’en Tower, Jiannan Hall, Shangxian Field, Yanwu Field, Qunxian Complex, Sanjia Village, Nanputuo Temple, Baicheng Beach, the Shimao towers, Siyuan Valley, the College of Arts, the School of Law, Furong Tunnel, the student apartments, Haiyun Campus and the Water Sports Center. The scene is an original interpretation of the site with approximate elevations, building heights, façades, vegetation, traffic and interiors. It is unsuitable for real-world navigation.
 
+## Photograph a graduation
+
+Press **P** or choose **毕业留影** from the pause menu to open [最后三张](https://world-xmu.leikunx.com/?story=graduation). A fictional graduate, 阿禾, has three exposures left. Pick a place, drag to frame the shot and use the slider to zoom. Watch the swans on Furong Lake, fly a kite at Baicheng Beach or call out at Danan Gate. Try the same scene twice to catch a different moment.
+
+Use **E** to interact, the arrow keys to reframe, **R** to reset the lens and **Space** to take a photo. Choose **留这张** to keep the print. Once you have all three, the last print determines how the letter ends. Keeping a retake replaces that location’s photo and moves it to the end. Download a photo or the whole letter to keep a copy.
+
+These are pictures of the game. The album uses no device camera or uploads. It stores up to three JPEGs in this browser, separate from the walking tour. If storage is unavailable, download your photos before closing the tab. Return to the game to resume at the same spot.
+
 ## Try a campus challenge
 
 Press **R** or open **厦园挑战** in the pause menu. Pick [上弦百米](https://world-xmu.leikunx.com/?challenge=track), [大南泊车](https://world-xmu.leikunx.com/?challenge=drive), [芙蓉穿梭](https://world-xmu.leikunx.com/?challenge=tunnel) or [演武追风](https://world-xmu.leikunx.com/?challenge=flight). The clock starts with the first movement. Cross the gates in order, aim for the white marks and leave room for people. In the driving event, stop inside the gold parking box. The arrow points back to a missed gate.

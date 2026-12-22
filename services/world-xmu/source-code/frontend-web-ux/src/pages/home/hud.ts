@@ -654,6 +654,7 @@ export class Input {
       }
       if (this.trials?.active && ["KeyM", "KeyE", "KeyB", "KeyF", "KeyN", "KeyT"].includes(e.code))
         return;
+      if (e.code === "KeyP" && !this.trials?.active) return el("albumOpen").click();
       if (e.code === "KeyB") return bike();
       if (e.code === "KeyT") return outfit();
       if (e.code === "KeyN") return sky();

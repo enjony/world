@@ -9,7 +9,7 @@ const white = 0xffffff,
   ebony = 0x15131b,
   skin = 0xffc99e;
 
-class Form {
+export class Form {
   private xyz: number[] = [];
   private indices: number[] = [];
   private rgb: number[] = [];
@@ -75,7 +75,7 @@ class Form {
   }
 }
 
-function portrait(style: number) {
+export function portrait(style: number, animated = false) {
   const head = new Form();
   const bob = style === 1,
     cap = style === 2,
@@ -111,14 +111,16 @@ function portrait(style: number) {
     ],
     7,
   );
-  head.oval(0xa45349, 0, 0.042, -0.103, 0.024, 0.004, 0.004, 0, 9);
+  if (!animated) head.oval(0xa45349, 0, 0.042, -0.103, 0.024, 0.004, 0.004, 0, 9);
   for (const s of [-1, 1]) {
     head.oval(0xf5b08b, s * 0.091, 0.083, 0.001, 0.016, 0.029, 0.017);
     head.oval(0xca795f, s * 0.104, 0.084, -0.003, 0.004, 0.014, 0.008);
-    head.oval(0xfff5e2, 0.036 * s, 0.094, -0.094, 0.017, 0.009, 0.005);
-    head.oval(ebony, 0.034 * s, 0.094, -0.099, 0.0074, 0.0091, 0.004);
-    head.oval(white, 0.034 * s - 0.002, 0.097, -0.103, 0.002, 0.002, 0.001, 0, 5);
-    head.oval(0x402b29, 0.036 * s, 0.114, -0.094, 0.022, 0.005, 0.006, 0.007 * s);
+    if (!animated) {
+      head.oval(0xfff5e2, 0.036 * s, 0.094, -0.094, 0.017, 0.009, 0.005);
+      head.oval(ebony, 0.034 * s, 0.094, -0.099, 0.0074, 0.0091, 0.004);
+      head.oval(white, 0.034 * s - 0.002, 0.097, -0.103, 0.002, 0.002, 0.001, 0, 5);
+      head.oval(0x402b29, 0.036 * s, 0.114, -0.094, 0.022, 0.005, 0.006, 0.007 * s);
+    }
     if (tied || bob) head.oval(0xf6c674, 0.099 * s, 0.06, -0.005, 0.004, 0.008, 0.004);
   }
   // The fringe and crown overlap the rear hairline. Keep ears exposed
@@ -442,7 +444,7 @@ function outerwear() {
   return { hood: hood.shape(), cuff: cuff.shape(), shin: shin.shape() };
 }
 
-function limbs() {
+export function limbs() {
   const sleeve = new Form(),
     arm = new Form(),
     thigh = new Form(),
@@ -549,7 +551,7 @@ export function pedestrianShapes() {
   return {
     tee: shirt(),
     packs: [luggage(false), luggage(true)],
-    heads: [0, 1, 2, 3].map(portrait),
+    heads: [0, 1, 2, 3].map((style) => portrait(style)),
     ...limbs(),
     ...outerwear(),
   };

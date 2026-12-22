@@ -1,0 +1,467 @@
+#album[data-page] {
+  --ink: #153f40;
+  --tint: #32665c;
+  --paper: #faf5e7;
+  --russet: #9a4328;
+  width: min(730px, 94vw);
+  max-width: none;
+  max-height: 94dvh;
+  padding: 0;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 15px;
+  font-size: 15px;
+  line-height: 1.5;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  box-shadow: 0 16px 70px #11272850;
+}
+#album::backdrop {
+  background: #081b21b8;
+}
+#album button {
+  font-weight: 600;
+  padding: 8px 14px;
+  min-height: 40px;
+  border-radius: 999px;
+  background: #1d564914;
+  color: inherit;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+#album button:hover {
+  background: #1f6f5824;
+}
+#album button.rollPrimary {
+  color: #fffdf2;
+  background: #14554f;
+}
+#album button.rollPrimary:hover {
+  background: #227568;
+}
+#album button:focus-visible,
+#album input:focus-visible {
+  outline: 3px solid #d28929;
+  outline-offset: 3px;
+}
+#album .rollBand {
+  display: block;
+  height: 7px;
+  background: repeating-linear-gradient(
+    115deg,
+    #ba5137 0 17px,
+    transparent 17px 23px,
+    #29716c 23px 40px,
+    transparent 40px 46px
+  );
+}
+.rollPage {
+  padding: clamp(15px, 3vw, 28px);
+}
+.rollHead,
+.rollFoot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.rollHead > :last-child,
+.rollFoot > :last-child {
+  margin-left: auto;
+}
+#album .rollHead button[data-leave] {
+  font-size: 26px;
+  line-height: 1;
+  height: 40px;
+  width: 40px;
+  padding: 0;
+  flex: none;
+}
+#album h2,
+#album p {
+  margin: 0;
+  color: inherit;
+}
+#album p {
+  font-size: inherit;
+}
+#album .vignette {
+  stroke: none;
+}
+#album h2 {
+  font-size: clamp(22px, 3.6vw, 30px);
+  font-weight: 750;
+  line-height: 1.25;
+  letter-spacing: 0.055em;
+}
+#album small {
+  display: block;
+  color: var(--russet);
+  font-weight: 600;
+  font-size: 13px;
+}
+#album .rollStamp {
+  display: block;
+  height: auto;
+  width: 51px;
+  color: #a64831;
+  transform: rotate(-10deg);
+}
+.rollNote {
+  padding: 16px 0 18px;
+}
+.rollNote b {
+  color: var(--tint);
+  font-weight: 650;
+}
+#album .rollNote p,
+#album .rollEnd {
+  font-family: "Kaiti SC", KaiTi, STKaiti, "Songti SC", serif;
+  font-size: 19px;
+  margin-top: 5px;
+  line-height: 1.65;
+}
+.rollRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+#album .rollRow button {
+  min-width: 0;
+  background: #fffefa;
+  border: 1px solid #e7e1d0;
+  padding: 8px;
+  border-radius: 5px;
+  text-align: left;
+  box-shadow: 0 4px 9px #203a3210;
+  display: grid;
+  grid-template-columns: 1fr 27px;
+  align-items: center;
+  row-gap: 7px;
+}
+#album .rollRow button:hover {
+  border-color: #578779;
+  box-shadow: 0 5px 12px #163e3926;
+}
+.rollPicture {
+  display: block;
+  position: relative;
+  grid-column: 1 / -1;
+  aspect-ratio: 3/2;
+  overflow: hidden;
+}
+.rollPicture > :is(img, svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rollPicture b {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  text-align: center;
+  color: #fff7d7;
+  background: #133d3ee5;
+  font:
+    600 14px/25px ui-monospace,
+    monospace;
+  width: 25px;
+  border-radius: 50%;
+}
+.rollCaption {
+  display: grid;
+  padding: 3px 2px;
+  gap: 1px;
+  font-size: 16px;
+}
+.rollCaption span,
+.rollFoot > span {
+  font-size: 13px;
+  font-weight: 500;
+  color: #4c655e;
+}
+.rollArrow {
+  justify-self: center;
+  font-size: 25px;
+  color: var(--tint);
+}
+.rollFoot {
+  margin-top: 22px;
+  padding-top: 15px;
+  border-top: 1px dashed #c6bda6;
+}
+.rollFoot b {
+  font:
+    700 16px/1.45 ui-monospace,
+    monospace;
+  color: var(--russet);
+  white-space: nowrap;
+}
+.rollProof {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 22px;
+  align-items: center;
+  margin-top: 20px;
+}
+.rollPaper {
+  background: white;
+  padding: 10px;
+  border-radius: 3px;
+  box-shadow: 0 5px 14px #172e2421;
+}
+.rollPaper img,
+.rollLetter img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3/2;
+  object-fit: contain;
+}
+#album .rollQuote h2 {
+  margin-block: 7px 12px;
+}
+.rollQuote b {
+  display: block;
+  text-align: right;
+  margin-top: 7px;
+}
+.rollLetter > div {
+  display: grid;
+  align-items: center;
+  gap: min(4vw, 20px);
+  margin-top: 14px;
+  grid-template-columns: min(30%, 170px) 1fr;
+}
+.rollLetter img {
+  border: 4px solid white;
+  box-shadow: 0 3px 8px #1a403418;
+}
+#album .rollLetter p {
+  margin-top: 4px;
+}
+#album .rollEnd {
+  margin-top: 17px;
+  color: var(--tint);
+}
+#album[data-page="loading"] {
+  max-width: min(430px, 92vw);
+}
+@media (max-width: 605px) {
+  #album[data-page] {
+    font-size: 14px;
+  }
+  .rollPage {
+    padding: 14px;
+  }
+  .rollRow {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  #album .rollRow button {
+    grid-template-columns: 35% 1fr 18px;
+    gap: 12px;
+    padding: 6px;
+  }
+  .rollPicture {
+    grid-column: 1;
+  }
+  .rollPicture b {
+    width: 21px;
+    font-size: 12px;
+    line-height: 21px;
+  }
+  .rollHead,
+  .rollFoot {
+    gap: 9px;
+  }
+  .rollFoot {
+    margin-top: 13px;
+    padding-top: 12px;
+  }
+  #album button {
+    padding: 6px 11px;
+  }
+  .rollProof {
+    grid-template-columns: 1fr;
+    margin-top: 14px;
+    gap: 14px;
+  }
+  .rollNote {
+    padding: 12px 0;
+  }
+  #album .rollQuote h2 {
+    margin-block: 4px 6px;
+  }
+  #album .rollNote p,
+  #album .rollEnd {
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  #album .rollStamp {
+    width: 42px;
+  }
+  .rollFoot > span {
+    font-size: 12px;
+  }
+}
+@media (max-width: 364px) {
+  #album button {
+    padding-inline: 8px;
+  }
+  .rollHead,
+  .rollFoot {
+    gap: 6px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .rollPage {
+    padding: 12px 16px;
+  }
+  .rollRow {
+    gap: 10px;
+  }
+  #album .rollRow button {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 4px;
+  }
+  .rollPicture {
+    height: min(24dvh, 105px);
+    width: 100%;
+    aspect-ratio: auto;
+  }
+  .rollCaption {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .rollArrow {
+    display: none;
+  }
+  .rollNote {
+    padding: 6px 0 10px;
+  }
+  .rollNote b,
+  #album .rollHead small {
+    display: none;
+  }
+  #album .rollStamp {
+    width: 36px;
+  }
+  #album .rollNote p {
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  #album h2 {
+    font-size: 21px;
+  }
+  .rollFoot {
+    margin-top: 10px;
+    padding-top: 8px;
+  }
+  .rollProof {
+    grid-template-columns: 1.25fr 1fr;
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .rollPaper {
+    padding: 6px;
+  }
+  .rollPaper img {
+    max-height: 48dvh;
+  }
+  .rollPaper {
+    justify-self: center;
+    width: min(100%, 72dvh + 12px);
+  }
+  #album[data-page="letter"] .rollPage {
+    padding-block: 7px;
+  }
+  .rollLetter {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .rollLetter > div {
+    margin-top: 6px;
+    display: block;
+    font-size: 13px;
+  }
+  .rollLetter img {
+    width: auto;
+    height: clamp(52px, 22dvh, 90px);
+    max-width: 100%;
+    margin: 0 auto 6px;
+  }
+  #album .rollLetter small {
+    font-size: 12px;
+  }
+  #album .rollEnd {
+    font-size: 15px;
+    margin-top: 7px;
+  }
+  #album[data-page="letter"] .rollFoot {
+    margin-top: 5px;
+    padding-top: 5px;
+  }
+}
+@media (min-width: 480px) and (max-width: 605px) and (max-height: 500px) {
+  .rollRow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* Leave the full touch targets in view under Safari's expanded toolbar. */
+@media (max-height: 332px) and (orientation: landscape) {
+  .rollPage,
+  #album[data-page="letter"] .rollPage {
+    padding-block: 5px;
+  }
+  .rollFoot {
+    margin-top: 5px;
+    padding-top: 4px;
+  }
+  .rollProof {
+    margin-top: 4px;
+    grid-template-columns: min(68dvh, 45%) 1fr;
+    gap: min(4vw, 32px);
+  }
+  #album .rollQuote h2 {
+    margin-block: 2px 4px;
+  }
+  .rollQuote b {
+    margin-top: 2px;
+  }
+  .rollQuote {
+    font-size: 14px;
+  }
+  .rollLetter img {
+    height: 19dvh;
+    margin-bottom: 3px;
+  }
+  .rollLetter > div {
+    margin-top: 3px;
+    line-height: 1.35;
+  }
+}
+@media (max-width: 605px) and (max-height: 600px) and (orientation: portrait) {
+  .rollPage {
+    padding-block: 9px;
+  }
+  .rollProof {
+    margin-top: 8px;
+    gap: 8px;
+  }
+  .rollPaper {
+    justify-self: center;
+    padding: 6px;
+    width: min(100%, 49dvh);
+  }
+  .rollFoot {
+    margin-top: 7px;
+    padding-top: 7px;
+  }
+}

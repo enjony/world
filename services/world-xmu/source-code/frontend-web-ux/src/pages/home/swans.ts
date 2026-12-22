@@ -225,6 +225,7 @@ export function lakeBirds(scene: T.Scene) {
     });
   const pair = [0, 1].map((i) => {
     const body = new T.Mesh(geometry, feathers);
+    body.name = "Furong swan " + i;
     body.castShadow = true;
     const waves = new T.Mesh(ripple, glint);
     waves.userData.ground = true;
