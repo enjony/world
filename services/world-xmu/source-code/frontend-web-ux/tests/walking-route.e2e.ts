@@ -200,6 +200,8 @@ test.describe("phone", () => {
     await expect(notice).toContainText("向前推摇杆");
     const following = await notice.innerText();
     for (const [width, height] of [
+      [320, 265],
+      [360, 280],
       [320, 330],
       [320, 480],
       [320, 568],
@@ -233,6 +235,7 @@ test.describe("phone", () => {
               "#attribution",
               "#mapButton",
               "#place",
+              "#tour",
               ".tools",
               "#stick",
               "#actions",
@@ -251,6 +254,22 @@ test.describe("phone", () => {
       );
       expect.soft(collisions, width + "×" + height).toEqual([]);
     }
+  });
+  test("a two-line place name keeps the map credit and progress button usable", async ({
+    page,
+  }) => {
+    await page.locator("#pause").tap();
+    await page.getByRole("button", { name: "传送到厦大学生公寓" }).tap();
+    await expect(page.locator("#location")).toHaveText("厦大学生公寓");
+    await page.setViewportSize({ width: 320, height: 265 });
+    const credit = (await page.locator("#attribution").boundingBox())!;
+    const map = (await page.locator("#mapButton").boundingBox())!;
+    const progress = page.locator("#tour");
+    const button = (await progress.boundingBox())!;
+    expect(map.y + map.height).toBeLessThanOrEqual(credit.y);
+    expect(credit.x + credit.width).toBeLessThanOrEqual(button.x);
+    await progress.tap();
+    await expect(page.locator("#menu")).toBeVisible();
   });
   test("the follow control stays clear of the joystick and travel buttons", async ({ page }) => {
     test.setTimeout(60000);
