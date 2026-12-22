@@ -1,11 +1,15 @@
 // Keep this entry dependency free of Three and scene data. Model transfers
 // can start while the browser downloads and evaluates the game bundle.
-import { heroTransfer, unpackHero } from "./hero-transfer";
+import { heroTransfer, egretTransfer, unpackHero } from "./hero-transfer";
+import { egret } from "./outfits";
 import { districtTransfer, simingTransfer } from "./siming-transfer";
 
 export const campusFile = import.meta.env.PROD ? simingTransfer : "siming.glb";
 export const dockFile = "watersports.glb";
-export const heroFile = import.meta.env.PROD ? heroTransfer : "hero.glb";
+export function heroFile(armor: boolean) {
+  if (armor) return import.meta.env.PROD ? egretTransfer : "egret.glb";
+  return import.meta.env.PROD ? heroTransfer : "hero.glb";
+}
 const pending = new Map<string, Promise<ArrayBuffer>>();
 
 // Keep the existing four camera key and the five paired photograph views
@@ -35,6 +39,7 @@ async function request(file: string): Promise<ArrayBuffer> {
         signal: AbortSignal.timeout(45000),
       });
       if (response.status === 404 && file === heroTransfer) return request("hero.glb");
+      if (response.status === 404 && file === egretTransfer) return request("egret.glb");
       if (response.status === 404 && (file === simingTransfer || file === districtTransfer)) {
         // Older static releases may only have the original GLB.
         throw new MissingTransfer();
@@ -48,7 +53,7 @@ async function request(file: string): Promise<ArrayBuffer> {
         header.getUint32(8, true) !== bytes.byteLength
       )
         throw new Error(file + " incomplete model");
-      return file === heroTransfer ? unpackHero(bytes) : bytes;
+      return file === heroTransfer || file === egretTransfer ? unpackHero(bytes) : bytes;
     } catch (error) {
       if (error instanceof MissingTransfer || attempt >= 1) throw error;
       if (!navigator.onLine)
@@ -80,10 +85,10 @@ export function directView(search = new URLSearchParams(location.search)) {
 export function warmDistrict() {
   if (import.meta.env.PROD) transfer(districtTransfer);
 }
-export function warmModels() {
+export function warmModels(outfit: number = egret) {
   if (dockRequested()) transfer(dockFile);
   transfer(campusFile);
-  transfer(heroFile);
+  transfer(heroFile(outfit === egret));
   if (directView()) warmDistrict();
 }
 

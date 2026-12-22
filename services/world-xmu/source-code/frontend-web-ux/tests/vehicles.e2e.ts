@@ -58,6 +58,9 @@ test("出生点冲刺、摩托加速与仪表、展开飞翼、换装和时段�
   await k.down("Space");
   await page.waitForFunction(() => window.game.height > 62);
   await k.up("Space");
+  await expect(world).toHaveAttribute("data-outfit", "白鹭机甲");
+  await k.press("t");
+  await expect(world).toHaveAttribute("data-outfit", "海盐橙");
   await k.press("t");
   await expect(page.locator("#notice")).toContainText("极光蓝");
   await k.press("n");

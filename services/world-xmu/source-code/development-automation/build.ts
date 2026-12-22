@@ -1,5 +1,6 @@
 import {
   heroTransfer,
+  egretTransfer,
   packHero,
   unpackHero,
 } from "../frontend-web-ux/src/pages/home/hero-transfer";
@@ -65,11 +66,16 @@ await Bun.write(
 );
 
 const assets = resolve(client, "assets");
-const hero = await Bun.file(resolve(assets, "hero.glb")).arrayBuffer();
-const packed = packHero(hero.slice(0));
-if (!Buffer.from(hero).equals(Buffer.from(unpackHero(packed.slice(0)))))
-  throw Error("Character model changed during packing");
-await Bun.write(resolve(assets, heroTransfer), packed);
+for (const [source, destination] of [
+  ["hero.glb", heroTransfer],
+  ["egret.glb", egretTransfer],
+] as const) {
+  const hero = await Bun.file(resolve(assets, source)).arrayBuffer();
+  const packed = packHero(hero.slice(0));
+  if (!Buffer.from(hero).equals(Buffer.from(unpackHero(packed.slice(0)))))
+    throw Error(source + " changed during packing");
+  await Bun.write(resolve(assets, destination), packed);
+}
 const { gate, district } = await splitCampus(resolve(assets, "siming.glb"));
 await Bun.write(resolve(assets, simingTransfer), gate);
 await Bun.write(resolve(assets, districtTransfer), district);

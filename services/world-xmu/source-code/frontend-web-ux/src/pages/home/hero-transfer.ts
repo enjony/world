@@ -1,6 +1,8 @@
 // Internal transfer only. packHero and unpackHero preserve every byte of the
 // GLB, including signed zero, hard edges, bone weights, and animation samples.
 export const heroTransfer = "hero-v2.bin";
+// v2 and v3 are distinct character meshes using the same lossless codec.
+export const egretTransfer = "hero-v3.bin";
 
 type Geometry = (p: Uint32Array, n: Uint32Array) => void;
 

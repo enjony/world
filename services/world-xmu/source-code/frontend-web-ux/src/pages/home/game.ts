@@ -1,3 +1,4 @@
+import { egret } from "./outfits";
 import type { BaichengWalk } from "./baicheng-walk";
 import { nearbyObstacles } from "./obstacle-grid";
 import { stairSurface } from "./hillside-steps";
@@ -53,7 +54,7 @@ export class Game {
   driving = false;
   biking = false;
   boosted = false;
-  outfit = 0;
+  outfit: number = egret;
   daylight = 0;
   toggleBike() {
     if (this.driving) return "请先下车";
@@ -770,7 +771,7 @@ export class Game {
     const target = Math.min(flightCeiling, this.launchTarget);
     return {
       version: 1,
-      ...(this.outfit ? { outfit: this.outfit } : {}),
+      ...(this.outfit !== egret ? { outfit: this.outfit } : {}),
       ...(this.daylight ? { daylight: this.daylight } : {}),
       ...(this.biking ? { biking: true } : {}),
       ...(this.falling && this.resumeWing ? { resumeWing: true } : {}),
@@ -832,7 +833,7 @@ export class Game {
         this.roofY = roof;
         this.view = saved.view;
         this.pitch = saved.pitch;
-        this.outfit = saved.outfit ?? 0;
+        this.outfit = saved.outfit ?? egret;
         this.daylight = saved.daylight ?? 0;
         return;
       }
@@ -899,7 +900,7 @@ export class Game {
     // Older saves kept the motorcycle equipped throughout the descent.
     this.biking = !!saved.biking && saved.fallSpeed === undefined;
     this.firstPerson = !!saved.firstPerson;
-    this.outfit = saved.outfit ?? 0;
+    this.outfit = saved.outfit ?? egret;
     this.daylight = saved.daylight ?? 0;
     this.onOverpass =
       onFootbridge || (!!saved.onOverpass && inPassage(saved.player.x, saved.player.z));

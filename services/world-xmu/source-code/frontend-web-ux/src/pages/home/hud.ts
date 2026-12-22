@@ -7,6 +7,7 @@ import { orbitLimit } from "../../../../backend-service/save";
 import { west, east } from "./relief";
 import { Game, stops, type Point } from "./game";
 import { mapContext, guide, mapSelection, previewTravel, travelTo } from "./atlas";
+import { outfits } from "./outfits";
 const el = (id: string) => document.getElementById(id)!;
 function drawMap(g: Game, full: boolean, compact = false) {
   const { ctx, x, z, circle, canvas, radius: r } = mapContext(g, full, compact);
@@ -419,7 +420,7 @@ class Input {
     this.knob.style.transform = "translate(" + this.h * r + "px," + -this.v * r + "px)";
   };
   refreshOptions() {
-    el("appearance").textContent = "换装 · " + ["海盐橙", "极光蓝", "落日红"][this.g.outfit];
+    el("appearance").textContent = "换装 · " + outfits[this.g.outfit];
     el("hour").textContent = "时段 · " + ["晴天", "日落", "夜景", "阴天"][this.g.daylight];
   }
   bindKeys() {
@@ -429,7 +430,7 @@ class Input {
     };
     el("bike").onclick = bike;
     const outfit = () => {
-      this.g.outfit = (this.g.outfit + 1) % 3;
+      this.g.outfit = (this.g.outfit + 1) % outfits.length;
       this.menu.close();
       this.refreshOptions();
       this.notify(el("appearance").textContent!);

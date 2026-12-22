@@ -1,3 +1,4 @@
+import { egret, outfits } from "./outfits";
 import { heroFile, modelBytes } from "./model-transfer";
 import { slopeAlong } from "./relief";
 import { cockpit } from "./cockpit";
@@ -176,8 +177,38 @@ function armView(mesh: T.SkinnedMesh) {
     geometry.setIndex(seated ? arms : index);
   };
 }
-export async function protagonist(scene: T.Scene) {
-  const asset = await new GLTFLoader().parseAsync(await modelBytes(heroFile), "/assets/");
+async function loadSuit(armor: boolean) {
+  return new GLTFLoader().parseAsync(await modelBytes(heroFile(armor)), "/assets/");
+}
+
+// Both Blender exports share the same bind pose and joint order. Keep the
+// original mixer, hand grips, jets and canopy alive during a wardrobe change.
+function addSuit(scene: T.Group, armor: boolean, skeleton?: T.Skeleton) {
+  const suit = scene.getObjectByName(armor ? "Egret" : "Hero")!;
+  const arms: ReturnType<typeof armView>[] = [];
+  const cloth = new Map<T.MeshStandardMaterial, T.Color>();
+  suit.traverse((o) => {
+    if (!(o instanceof T.SkinnedMesh)) return;
+    skeleton ??= o.skeleton;
+    if (o.skeleton !== skeleton) o.bind(skeleton, o.bindMatrix);
+    o.castShadow = o.receiveShadow = true;
+    o.frustumCulled = false;
+    arms.push(armView(o));
+    const mat = o.material as T.MeshStandardMaterial;
+    if (!armor) cloth.set(mat, mat.color.clone());
+  });
+  return { suit, skeleton: skeleton!, arms, cloth };
+}
+
+export async function protagonist(scene: T.Scene, outfit: number = egret) {
+  const preferred = outfit === egret;
+  let armor = preferred;
+  const asset = await loadSuit(preferred).catch((error) => {
+    if (!preferred) throw error;
+    // Stay playable if a cache still serves an older release.
+    armor = false;
+    return loadSuit(false);
+  });
   const root = new T.Group();
   scene.add(root);
   const hero = asset.scene;
@@ -186,23 +217,35 @@ export async function protagonist(scene: T.Scene) {
   const bike = on(root),
     boat = on(root),
     shadow = on(root);
-  const instruments = cockpit(bike),
-    armViews: ReturnType<typeof armView>[] = [];
+  const instruments = cockpit(bike);
   const rig = harness(hero, root);
   const effects = flightKit(root, rig.straps);
   const ride = moto(bike),
     skim = surf(boat);
   contact(shadow, 1.23, 0.92);
-  const cloth = new Map<T.MeshStandardMaterial, T.Color>();
-  hero.traverse((o) => {
-    if (o instanceof T.SkinnedMesh) {
-      o.castShadow = o.receiveShadow = true;
-      o.frustumCulled = false;
-      const mat = o.material as T.MeshStandardMaterial;
-      armViews.push(armView(o));
-      cloth.set(mat, mat.color.clone());
-    }
-  });
+  let active = addSuit(hero, armor);
+  const suits = new Map([[armor, active]]);
+  let loading = false,
+    retryAfter = armor === preferred ? 0 : performance.now() + 15000;
+  // Only download the other mesh on demand. Never replace an active rig
+  // from a late request if the user cycled back while it was loading.
+  function requestSuit(next: boolean) {
+    if (loading || performance.now() < retryAfter) return;
+    loading = true;
+    void loadSuit(next)
+      .then(({ scene }) => {
+        const part = addSuit(scene, next, active.skeleton);
+        part.suit.visible = false;
+        active.suit.parent!.add(part.suit);
+        suits.set(next, part);
+      })
+      .catch(() => {
+        retryAfter = performance.now() + 15000;
+      })
+      .finally(() => {
+        loading = false;
+      });
+  }
   const plumes = ["Jet_L", "Jet_R"].map((name) => jet(hero.getObjectByName(name)!));
   const mixer = new T.AnimationMixer(hero);
   const clips = new Map(asset.animations.map((c) => [c.name, mixer.clipAction(c)]));
@@ -250,20 +293,31 @@ export async function protagonist(scene: T.Scene) {
     if (pose === "Run") action.time = (g.stride / (Math.PI * 2)) % 1;
     rig.reset();
     mixer.update(dt);
+    let changed = false;
     if (g.outfit !== old) {
-      old = g.outfit;
-      for (const [m, original] of cloth) {
-        const tone = sets[old]?.[m.name];
-        if (tone) m.color.setHex(tone);
-        else m.color.copy(original);
+      const next = g.outfit === egret;
+      const part = suits.get(next);
+      if (!part) requestSuit(next);
+      else {
+        changed = true;
+        active.suit.visible = false;
+        active = part;
+        active.suit.visible = true;
+        old = g.outfit;
+        for (const [m, original] of active.cloth) {
+          const tone = sets[old]?.[m.name];
+          if (tone) m.color.setHex(tone);
+          else m.color.copy(original);
+        }
+        world.dataset.outfit = outfits[old]!;
       }
     }
     const waves = Math.sin(2 * t);
     const seatedView =
       g.firstPerson && (wings || g.boating) && Math.cos(g.player.yaw - g.view) > 0.22;
     hero.visible = !g.firstPerson || seatedView;
-    if (seatedView !== cockpitVisible) {
-      for (const update of armViews) update(seatedView);
+    if (changed || seatedView !== cockpitVisible) {
+      for (const update of active.arms) update(seatedView);
       cockpitVisible = seatedView;
     }
     instruments(g);

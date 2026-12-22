@@ -50,6 +50,14 @@ Open [the preview](http://127.0.0.1:5298/). Vite serves the static client and pr
 - Open **坡度图** to explore [short slopes in five areas](small-slopes.md). Select a road to see its length, grade and elevation profile. Choose 到坡脚 to face uphill. On a footpath, the car stays parked. Walking and riding speeds, braking and camera pitch respond to the terrain.
 - Two buttons under the map take you to the foot of either hill route. See [route research and elevation estimates](slopes.md).
 
+## White Egret armor
+
+Press T, or open the pause menu and tap 换装, to cycle through 白鹭机甲, 海盐橙, 极光蓝 and 落日红. White Egret is the default. Saves that never recorded an outfit use it too. Explicit choices 0, 1 and 2 still select the three original looks. Choosing 海盐橙 now writes 0. The default continues to use an absent field, so v1 readers can open every new save.
+
+The [preview](../models/egret.png), [editable suit](../models/egret.blend) and [game model](../source-code/frontend-web-ux/public/assets/egret.glb) share the original pilot's rig. The visor, swept ear fins, shoulder shells, mechanical joints, retractable jets and gloves are modeled parts. Both meshes use the same bone order. At startup the browser requests only the selected mesh. The two packed models use the release inventory’s separate character paths `hero-v3.bin` for the armor and `hero-v2.bin` for the casual suit. The first switch between armor and casual wear loads the other mesh and keeps the active pose, grip points and wing sockets.
+
+To rebuild from [hero.blend](../models/hero.blend), run `blender -b -P source-code/blender/egret.py` with Blender 4.5 LTS from this service directory. Back up edits to the generated armor files first. Check the joint transforms, seven animation clips, geometry and compressed bytes with `bun test source-code/frontend-web-ux/tests/egret.test.ts`. Run `bun run test:e2e wardrobe.e2e.ts` for loading, switching and local saves.
+
 ## Rendering and first load
 
 The game and campus viewer use the [Xiamen University crest](https://www.xmu.edu.cn/sdgl/xxbs.htm) from the university’s vector artwork for the browser tab and mobile home screen. The campus simulation is an independent project.

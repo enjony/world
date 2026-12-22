@@ -224,7 +224,7 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
     },
     record,
   );
-  const playerModel = protagonist(scene);
+  const playerModel = protagonist(scene, record.state?.outfit);
   const sky = atmosphere(scene, tier);
   const sun = lighting(scene);
   if (tier === "mobile") sun.shadow.mapSize.set(768, 768);
