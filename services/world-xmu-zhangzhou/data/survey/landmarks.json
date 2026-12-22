@@ -1,0 +1,158 @@
+[
+  {
+    "id": "library",
+    "name": "图书馆",
+    "map": 377598,
+    "anchor": "library",
+    "wings": ["library", "library-west", "library-n", "library-s"],
+    "photos": [1, 3, 4, 5, 7, 19, 27, 28],
+    "reason": "镜池和荷塘之间的天际线，红瓦屋顶逐层退进，中央深窗带贯穿白墙。",
+    "limits": "主轴、湖面两向可见，内院开窗推定。"
+  },
+  {
+    "id": "main-1",
+    "name": "主楼群 1 号楼",
+    "map": 385024,
+    "anchor": "main-1-gate",
+    "wings": ["main-1-a", "main-1-b", "main-1-gate", "main-1-stair"],
+    "photos": [1, 5, 19, 27, 40],
+    "reason": "南端四层双翼围出长院，白山花与红瓦从树冠间露出。",
+    "limits": "群楼实拍支持类型与层次，廊道照片不能确定每扇窗。"
+  },
+  {
+    "id": "main-4",
+    "name": "主楼群 4 号楼",
+    "map": 385030,
+    "anchor": "main-4-gate",
+    "wings": ["main-4-a", "main-4-b", "main-4-gate", "main-4-stair"],
+    "photos": [1, 19, 27, 28, 40],
+    "reason": "主轴北侧五层院楼，入口退后，连廊衔接体量更高的图书馆。",
+    "limits": "以总图认楼，侧院和楼梯塔细部按同组建筑推定。"
+  },
+  {
+    "id": "public",
+    "name": "公共教学楼 1 号楼",
+    "map": 385021,
+    "anchor": "public-1",
+    "wings": ["public-1", "public-2", "public-link-1"],
+    "photos": [7, 10, 19, 28],
+    "reason": "湖岸长短两翼向水面展开，折角连廊使红屋顶在倒影中连续转折。",
+    "limits": "远景只支持群体形态，开间和入口推定。"
+  },
+  {
+    "id": "music",
+    "name": "水上音乐广场 · 水上咖啡厅",
+    "map": null,
+    "anchor": "music",
+    "wings": ["music"],
+    "photos": [8, 9, 18, 38, 44, 45],
+    "reason": "跨在湖边舞台和咖啡厅上方的红色拱壳，湖面一侧能看到竖向格栅。",
+    "limits": "只计拱壳下的建筑，不计广场。图层未列独立地块编号，用本地 music 定位。"
+  },
+  {
+    "id": "technology",
+    "name": "理工大楼",
+    "map": 385039,
+    "anchor": "technology-glass-2",
+    "wings": [
+      "technology-1",
+      "technology-2",
+      "technology-3",
+      "technology-glass-1",
+      "technology-glass-2"
+    ],
+    "photos": [10, 24, 28],
+    "reason": "湖边斜切玻璃楼梯塔、白色楼板与红砖端墙在转角交汇。",
+    "limits": "正面与转角有实拍，内院和背面推定。"
+  },
+  {
+    "id": "humanities",
+    "name": "人文大楼",
+    "map": 385035,
+    "anchor": "humanities-2",
+    "wings": ["humanities-1", "humanities-2", "humanities-3", "humanities-link-1"],
+    "photos": [10, 25, 37],
+    "reason": "三条并置楼翼向湖岸敞开，入口的玻璃竖塔从水平檐线间升起。",
+    "limits": "水面方向有实拍，侧墙和背部连接处推定。"
+  },
+  {
+    "id": "economics",
+    "name": "经管大楼",
+    "map": 385037,
+    "anchor": "economics-1",
+    "wings": ["economics-1", "economics-2", "economics-link-1", "economics-south-1"],
+    "photos": [10, 30],
+    "reason": "一对不对称山墙，青绿色玻璃嵌入白色三角框架，前方有弧面玻璃厅。",
+    "limits": "朝湖立面有实拍，两翼内侧玻璃分格推定。"
+  },
+  {
+    "id": "biochem",
+    "name": "生化大楼主楼",
+    "map": 385041,
+    "anchor": "biochem-tower-1",
+    "wings": ["biochem-tower-1"],
+    "photos": [8, 26],
+    "reason": "扇形实验楼群西侧的高楼，深色通高窗带贯穿挑出的浅色塔冠。",
+    "limits": "编号指楼群，只取主塔。塔侧和背部设备推定。"
+  },
+  {
+    "id": "activity",
+    "name": "学生活动中心",
+    "map": 385052,
+    "anchor": "activity-3",
+    "wings": ["activity-1", "activity-2", "activity-3"],
+    "photos": [34, 39],
+    "reason": "圆形玻璃门厅上方架设斜向空腹桁架，两端叉形塔柱勾出开放前场。",
+    "limits": "入口有实拍，后排办公翼按图面和构造规律补全。"
+  },
+  {
+    "id": "gym",
+    "name": "风雨球馆",
+    "map": 385085,
+    "anchor": "gym-1",
+    "wings": ["gym-1"],
+    "photos": [20, 22, 32, 35],
+    "reason": "起伏的大挑檐、通高圆柱与层层百叶构成田径场边的连续阴影。",
+    "limits": "外廊和楼梯有实拍，波形屋面的曲率及另一端推定。"
+  },
+  {
+    "id": "north-dining",
+    "name": "北区食堂",
+    "map": 385089,
+    "anchor": "north-dining-1",
+    "wings": ["north-dining-1", "north-dining-rear-1", "north-dining-rear-2"],
+    "photos": [33, 35],
+    "reason": "红砖门头与高出檐口的白色格架对比鲜明，屋顶沿弧形大厅收尖。",
+    "limits": "照片 33 题为学生食堂，按形制及北区总图配对，后勤翼推定。"
+  },
+  {
+    "id": "lingyun",
+    "name": "凌云园区 · 宿舍塔楼",
+    "map": 385059,
+    "anchor": "lingyun-1",
+    "wings": ["lingyun-1"],
+    "photos": [11, 31, 32, 49, 50],
+    "reason": "北部天际线上的高层宿舍，通透白色屋架与砖红色竖向墙带最醒目。",
+    "limits": "选择塔群西南侧代表楼，局部编号不代表校方宿舍号，照片支持同型外观。"
+  },
+  {
+    "id": "fengting",
+    "name": "丰庭园区 · 临湖宿舍",
+    "map": 385049,
+    "anchor": "fengting-6",
+    "wings": ["fengting-6"],
+    "photos": [11, 39],
+    "reason": "临近桥头和湖岸的低层宿舍，连续红砖阳台与浅色竖框形成水平节奏。",
+    "limits": "按地图选靠近水面的代表楼，照片只支持园区风格，非楼号认定。"
+  },
+  {
+    "id": "ruogu",
+    "name": "若谷园区 · 花园侧宿舍",
+    "map": 385054,
+    "anchor": "ruogu-2",
+    "wings": ["ruogu-2"],
+    "photos": [17, 43],
+    "reason": "花园后浅粉墙面、重复阳台与起伏山墙相接，可从绿坡观察短边和长立面。",
+    "limits": "按地图选园区内一栋，同型外观可见，山墙背面和入口推定。"
+  }
+]
