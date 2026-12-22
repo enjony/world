@@ -190,6 +190,43 @@ for (const viewport of [
 ]) {
   test.describe("two hands " + viewport.width, () => {
     test.use({ isMobile: true, hasTouch: true, viewport });
+    test("whole-point touches keep a straight course and stop at neutral after braking", async ({
+      page,
+    }) => {
+      const { send, point, tap, center, travel, idle } = await hands(page);
+      const rest = { id: center.id, x: Math.floor(center.x), y: Math.floor(center.y) };
+      const forward = { ...rest, y: rest.y - 36 };
+      await send("touchStart", rest);
+      await send("touchMove", forward);
+      await tap("enter", forward);
+      await travel("car");
+      await page.waitForFunction(() => window.game.speed > 3);
+      const straight = await page.evaluate(() => window.game.steer);
+      // Small deliberate corrections must still register on both sides.
+      await send("touchMove", { ...forward, x: rest.x + 2 });
+      await page.waitForFunction(() => window.game.steer > 0.02);
+      await send("touchMove", { ...forward, x: rest.x - 2 });
+      await page.waitForFunction(() => window.game.steer < -0.02);
+      const brake = await point("boost");
+      await send("touchStart", forward, brake);
+      await send("touchMove", rest, brake);
+      await page.waitForFunction(() => window.game.speed === 0);
+      const parked = await page.evaluate(() => ({ ...window.game.car }));
+      await send("touchEnd", brake);
+      await expect(page.locator("#boost")).not.toHaveClass(/held/);
+      // Keep the first finger down across multiple physics updates.
+      await page.evaluate(async () => {
+        for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+      });
+      const released = await page.evaluate(() => ({
+        v: window.game.speed,
+        car: { ...window.game.car },
+      }));
+      await send("touchEnd");
+      await idle();
+      expect({ straight, ...released }).toEqual({ straight: 0, v: 0, car: parked });
+    });
+
     test("sprint, pan and rotate without leaving a held input behind", async ({ page }) => {
       const { send, point, up, idle, travel } = await hands(page);
       const boost = await point("boost");

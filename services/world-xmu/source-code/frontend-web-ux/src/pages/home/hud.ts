@@ -616,10 +616,12 @@ export class Input {
     const b = this.origin;
     if (!b || this.pointer !== e.pointerId) return;
     const r = b.width * 0.36;
-    let dx = (e.clientX - b.left - b.width / 2) / r;
-    const dy = (e.clientY - b.top - b.height / 2) / r;
-    // Safari rounds the centre of a 111px stick to a whole point. Even
-    // half a point of drift can carry a runner out of a 100m lane.
+    // Safari reports whole points even when a stick's centre is fractional.
+    // Subpixel error on either axis can keep steering or applying throttle.
+    const axis = (delta: number) => (Math.abs(delta) < 1 ? 0 : delta / r);
+    let dx = axis(e.clientX - b.left - b.width / 2);
+    const dy = axis(e.clientY - b.top - b.height / 2);
+    // Keep the slightly wider straight-ahead assist for running trials.
     if (
       this.trials?.active &&
       !this.g.driving &&
