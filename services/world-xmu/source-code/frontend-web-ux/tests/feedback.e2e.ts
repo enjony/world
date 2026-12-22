@@ -1,5 +1,10 @@
 import { test, expect } from "@playwright/test";
 
+// These tests post real reports. Only use the local Playwright server.
+test.beforeEach(({ baseURL }) => {
+  expect(["127.0.0.1", "localhost", "[::1]"]).toContain(new URL(baseURL!).hostname);
+});
+
 for (const touch of [false, true]) {
   test.describe(touch ? "touch" : "desktop", () => {
     test.use({
@@ -75,6 +80,27 @@ for (const touch of [false, true]) {
       await expect(page.locator("#issueMessage")).toBeVisible();
       expect(context.pages()).toHaveLength(1);
       await expect(page.locator("#issueScene")).toHaveText("大南校门");
+      if (touch) {
+        for (const [width, height] of [
+          [874, 286],
+          [568, 320],
+          [700, 360],
+          [844, 390],
+          [390, 844],
+        ] as const) {
+          await page.setViewportSize({ width, height });
+          expect(
+            await dialog.evaluate((box) => {
+              const button = document.getElementById("issueSubmit")!.getBoundingClientRect();
+              return (
+                box.scrollHeight === box.clientHeight &&
+                button.bottom < box.getBoundingClientRect().bottom
+              );
+            }),
+            width + " × " + height,
+          ).toBe(true);
+        }
+      }
       const area = page.locator("#issueMessage");
       await click("#issueSubmit");
       await expect(page.locator("#issueError")).toBeVisible();
@@ -168,4 +194,104 @@ test("a lost acknowledgement keeps the draft and a retry returns the original nu
   expect(receipts).toHaveLength(2);
   expect(receipts[1]).toBe(receipts[0]);
   expect(codes).toEqual([201, 200]);
+});
+
+test.describe("landscape keyboard", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 874, height: 286 } });
+
+  test("a short visual viewport keeps the draft, warning and submit button above the keyboard", async ({
+    page,
+  }) => {
+    await page.goto("/?feedback=1");
+    const field = page.locator("#issueMessage");
+    const fold = page.locator("#issueFold");
+    const send = page.locator("#issueSubmit");
+    const keyboard = (top: number, height: number) =>
+      page.evaluate(
+        ([top, height]) => {
+          const view = window.visualViewport!;
+          Object.defineProperties(view, {
+            offsetTop: { configurable: true, value: top },
+            height: { configurable: true, value: height },
+          });
+          view.dispatchEvent(new Event("resize"));
+        },
+        [top, height],
+      );
+    const checkVisible = (notice: string) =>
+      page.evaluate((notice) => {
+        const view = window.visualViewport!;
+        const ids = ["issueMessage", "issueSubmit", "issueFold", "issueCount", notice];
+        return ids.filter((id) => {
+          const node = document.getElementById(id)!;
+          const b = node.getBoundingClientRect();
+          return (
+            b.top < view.offsetTop ||
+            b.bottom > view.offsetTop + view.height ||
+            !node.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2))
+          );
+        });
+      }, notice);
+
+    await page.locator("#issueTypes label:nth-child(2) span").tap();
+    await page.locator("#issueAttach").tap();
+    await field.tap();
+    await keyboard(0, 96);
+    await expect(fold).toBeVisible();
+    expect(await checkVisible("issueHelp")).toEqual([]);
+    await send.tap();
+    await expect(page.locator("#issueError")).toContainText("至少填写两个字");
+    expect(await checkVisible("issueError")).toEqual([]);
+    const message = "横屏操作时最后一级台阶有点高。";
+    await field.fill(message);
+    // With its tab strip expanded Safari can temporarily report only 23px.
+    await keyboard(142, 23);
+    expect(
+      await page.locator("#feedback").evaluate((box) => {
+        // The suggestion bar starts 32px below the top of the visible page.
+        const r = box.getBoundingClientRect();
+        return (
+          r.height <= 32 &&
+          box.scrollHeight === box.clientHeight &&
+          ["issueMessage", "issueFold", "issueSubmit", "issueHelp"].every((id) => {
+            const node = document.getElementById(id)!;
+            const b = node.getBoundingClientRect();
+            return (
+              b.top >= r.top &&
+              b.bottom <= r.bottom &&
+              node.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2))
+            );
+          })
+        );
+      }),
+    ).toBe(true);
+    await keyboard(46, 96);
+    expect(await checkVisible("issueHelp")).toEqual([]);
+    await fold.tap();
+    await keyboard(0, 286);
+    await expect(fold).toBeHidden();
+    await expect(field).toHaveValue(message);
+    await expect(page.locator("#issueAttach")).not.toBeChecked();
+    await field.tap();
+    await keyboard(0, 96);
+    const submitted = page.waitForResponse(
+      (r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/api/issues",
+    );
+    await send.tap();
+    const response = await submitted;
+    expect(response.status()).toBe(201);
+    expect((await response.json()).issue).toMatchObject({
+      category: "controls",
+      message,
+      scene: "",
+    });
+    await keyboard(0, 286);
+    await page.locator("#issueReturn").tap();
+    await expect(page.locator("#reportIssue")).toBeFocused();
+    await page.locator("#reportIssue").tap();
+    await expect(field).toHaveValue("");
+    await expect(fold).toBeHidden();
+    await expect(page.locator("#issueAttach")).toBeChecked();
+    expect(await page.pageErrors()).toEqual([]);
+  });
 });

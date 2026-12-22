@@ -63,12 +63,21 @@ function formBody() {
             <b id="issueScene" />
           </span>
         </label>
-        <p id="issueHelp">反馈将公开显示，请勿填写姓名、学号或联系方式。</p>
+        <p id="issueHelp">
+          反馈将公开
+          <span>
+            ，请勿填写<span>姓名、学号等</span>个人信息
+          </span>
+          。
+        </p>
         <p id="issueError" role="alert" hidden />
         <div className="feedbackActions">
           <a target="_blank" rel="noopener noreferrer" href={board}>
             查看全部反馈 <span aria-hidden="true">↗</span>
           </a>
+          <button type="button" id="issueFold">
+            收起键盘
+          </button>
           <button type="submit" id="issueSubmit">
             提交反馈
           </button>
@@ -124,6 +133,39 @@ export function bindFeedback(dialog: HTMLDialogElement) {
     error.hidden = false;
     error.scrollIntoView({ block: "nearest" });
   };
+  // Landscape iOS Safari can leave less than 100 CSS pixels above the keyboard.
+  // The layout viewport and dvh still include most of the covered screen.
+  const viewport = window.visualViewport;
+  const fitEditor = () => {
+    const compact =
+      viewport &&
+      dialog.open &&
+      !form.hidden &&
+      viewport.scale <= 1.01 &&
+      viewport.height < 260 &&
+      viewport.width >= 450 &&
+      (document.activeElement === field || dialog.hasAttribute("data-typing")) &&
+      (innerHeight - viewport.height > 70 || innerHeight < 260);
+    if (!compact) {
+      dialog.removeAttribute("data-typing");
+    } else {
+      dialog.dataset.typing = viewport.height < 86 ? "line" : "editor";
+      dialog.style.setProperty("--editor-top", viewport.offsetTop + "px");
+      dialog.style.setProperty("--editor-height", Math.floor(viewport.height) + "px");
+      dialog.scrollTop = 0;
+    }
+  };
+  const stopEditing = () => {
+    dialog.scrollTop = 0;
+    dialog.removeAttribute("data-typing");
+    dialog.style.removeProperty("--editor-top");
+    dialog.style.removeProperty("--editor-height");
+  };
+  field.onfocus = fitEditor;
+  find("issueFold").onclick = () => {
+    field.blur();
+    stopEditing();
+  };
   form.oninput = update;
   find("issueClose").onclick = find("issueReturn").onclick = () => dialog.close();
   // Changing the report changes the submission key. Keep it for an identical
@@ -136,6 +178,12 @@ export function bindFeedback(dialog: HTMLDialogElement) {
     attach.parentElement!.hidden = !label.textContent;
   };
   dialog.onclose = () => {
+    viewport?.removeEventListener("resize", fitEditor);
+    viewport?.removeEventListener("scroll", fitEditor);
+    stopEditing();
+    // A touch or direct link can open the dialog without first focusing its trigger.
+    if (!dialog.open && document.activeElement === document.body)
+      document.getElementById("reportIssue")?.focus({ preventScroll: true });
     if (!done.hidden) {
       done.hidden = true;
       form.hidden = false;
@@ -193,6 +241,7 @@ export function bindFeedback(dialog: HTMLDialogElement) {
       link.href = board + "?issue=" + json.issue.id;
       link.textContent = "查看反馈 #" + json.issue.id + " ↗";
       form.hidden = true;
+      stopEditing();
       done.hidden = false;
       if (dialog.open) {
         dialog.scrollTop = 0;
@@ -207,6 +256,8 @@ export function bindFeedback(dialog: HTMLDialogElement) {
     }
   };
   return () => {
+    viewport?.addEventListener("resize", fitEditor);
+    viewport?.addEventListener("scroll", fitEditor);
     if (!field.value && !submit.disabled) scene();
     if (!done.hidden) find("issueThanks").focus();
     dialog.scrollTop = 0;

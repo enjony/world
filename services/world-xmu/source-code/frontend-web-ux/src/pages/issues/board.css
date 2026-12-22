@@ -461,6 +461,15 @@ dialog {
   box-shadow: 0 15px 75px #12273331;
   overscroll-behavior: contain;
 }
+/* Keep the controls in view even when a long report fills a short screen. */
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+dialog .toolbar,
+dialog .actions {
+  flex: none;
+}
 dialog::backdrop {
   background: #0d26385e;
   backdrop-filter: blur(3px);
@@ -472,6 +481,8 @@ dialog .toolbar {
   height: 74px;
 }
 #single {
+  min-height: 0;
+  overscroll-behavior: contain;
   padding: 20px var(--space);
   max-height: 54dvh;
   overflow: auto;
@@ -496,6 +507,17 @@ dialog .toolbar {
   color: #fff;
   padding: 0 17px;
   border-radius: 11px;
+}
+@media (max-height: 500px) {
+  dialog .toolbar {
+    height: 54px;
+  }
+  #single {
+    padding-block: 12px;
+  }
+  .actions {
+    padding-block: 10px;
+  }
 }
 @media (max-width: 740px) {
   :root {
