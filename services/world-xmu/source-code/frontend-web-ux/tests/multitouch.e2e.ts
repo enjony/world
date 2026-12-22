@@ -37,6 +37,30 @@ test.afterEach(async ({ page }) => {
   expect(await page.pageErrors()).toEqual([]);
 });
 
+test.describe("compact phone", () => {
+  test.use({ isMobile: true, hasTouch: true, viewport: { width: 320, height: 330 } });
+  test("a tap on Pause does not pass through to the newly opened Close button", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    for (const [width, height] of [
+      [320, 330],
+      [390, 360],
+      [320, 330],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.locator("#pause").tap();
+      await expect(page.locator("#resume")).toBeVisible();
+      await page.locator("#resume").tap();
+      await expect(page.locator("#menu")).toBeHidden();
+    }
+    await page.locator("#bike").tap();
+    await expect(page.locator("#world")).toHaveAttribute("data-travel", "bike");
+    await page.locator("#bike").tap();
+    await expect(page.locator("#world")).toHaveAttribute("data-travel", "walk");
+  });
+});
+
 for (const viewport of [
   { width: 390, height: 844 },
   { width: 844, height: 390 },

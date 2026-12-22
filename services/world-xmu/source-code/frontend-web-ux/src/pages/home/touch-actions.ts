@@ -3,12 +3,10 @@
 // Leave native mouse, keyboard and assistive clicks on the same buttons.
 export function touchActions(hud: HTMLElement) {
   let taps = new WeakMap<HTMLButtonElement, number>();
-  let touch = false;
   const button = (e: Event) =>
     e.target instanceof Element ? e.target.closest<HTMLButtonElement>("button:not(.touch)") : null;
   hud.addEventListener("pointerdown", (e) => {
-    touch = e.pointerType === "touch";
-    if (!touch) return;
+    if (e.pointerType !== "touch") return;
     const action = button(e);
     if (!action || action.disabled || taps.has(action)) return;
     action.setPointerCapture(e.pointerId);
@@ -25,16 +23,13 @@ export function touchActions(hud: HTMLElement) {
   hud.addEventListener("pointercancel", finish);
   hud.addEventListener("lostpointercapture", finish);
   hud.addEventListener(
-    "click",
+    "touchend",
     (e) => {
-      // Safari can send a compatibility MouseEvent with no pointerType.
-      // Keyboard, assistive activation and click() have a detail of zero.
-      if (touch && e.detail && button(e)) {
-        e.stopImmediatePropagation();
-        e.preventDefault();
-      }
+      // Cancel the browser's follow-up click at its source. A tap on
+      // Pause can otherwise hit Close in the newly opened dialog.
+      if (button(e) && e.cancelable) e.preventDefault();
     },
-    true,
+    { passive: false },
   );
   return () => {
     taps = new WeakMap();
