@@ -545,7 +545,7 @@ async function start(
   };
   let retryForest = 0;
   const sites = monumentSites();
-  const visitLandmarks = landmarkVisits(scene, canvas);
+  const visitLandmarks = landmarkVisits(scene, canvas, camera);
   const { warm, pause } = nearby(sites);
   function monumentStatus(site: Monument, state: "loading" | "ready" | "error") {
     canvas.setAttribute("data-" + site.name, state);

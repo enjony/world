@@ -1,3 +1,4 @@
+import { arcadeBays, furongHouses } from "./furong-plan";
 import * as T from "three";
 import { Campus, roof, post } from "./campus";
 import { hipRoof, granite, brick, sill, pane, arcade, windowBay } from "./living-kit";
@@ -120,14 +121,6 @@ function libraryReturns(c: Campus) {
 
 const garland = new T.SphereGeometry(1, 10, 8);
 const oculus = new T.CylinderGeometry(1, 1, 1, 32).rotateX(Math.PI / 2);
-export const furongHouses = [
-  // First and third halls present their arcades to opposite sides of the lake.
-  [-570.5, -90.6, Math.PI + 0.19, 117.6, 12.6],
-  [-467.6, -251.4, -1.391, 127.4, 13.6],
-  [-529.9, -389.1, -0.372, 101.2, 14.1],
-  [-413.1, -136.7, -1.22, 100.2, 15.5],
-] as const;
-
 export function furongHalls(c: Campus, number: number) {
   const [x, z, a, w, d] = furongHouses[number - 1]!;
   c.place(x, z, a);
@@ -135,9 +128,7 @@ export function furongHalls(c: Campus, number: number) {
   const face = fourth ? "#b9ac91" : brick;
   const cap = fourth ? "#b35c3e" : "#4b6657";
   const front = d / 2;
-  const section = (w - 33) / 2,
-    count = Math.round(section / 3.83);
-  const bay = section / count;
+  const { count, bay } = arcadeBays(w);
   c.box(0, 5.97, -1.27, w, 11.94, d - 2.54, face);
   hipRoof(c, 0, 12.04, 0, w + 1.3, d + 0.54, 2.51, cap);
   for (const s of [-1, 1]) {

@@ -1,3 +1,4 @@
+import { landmarkFiles } from "./landmark-files";
 import { unpackSite } from "../frontend-web-ux/src/campus/site-transfer";
 import {
   partBytes,
@@ -78,7 +79,7 @@ for (const prefix of ["App", "three"])
 assert.equal(new Set(preloads).size, preloads.length, "Duplicate module preloads");
 assert(
   !preloads.some((file) =>
-    /^(district-shaders|ground|terrain\d+|slope-map|viewpoints|scenery|gardens|colleges|east|haibin-residences|kindergarten|danan-kindergarten|jiannan-seating|desktop|scene-guide|bird-view|aerial-forest|images|model-worker|monuments|moto|surf|flight-kit|transit)-/.test(
+    /^(district-shaders|ground|terrain\d+|slope-map|viewpoints|scenery|gardens|colleges|east|haibin-residences|kindergarten|danan-kindergarten|jiannan-seating|desktop|scene-guide|bird-view|aerial-forest|images|model-worker|monuments|landmark-models|furong-plan|siming-details|moto|surf|flight-kit|transit)-/.test(
       file,
     ),
   ),
@@ -150,9 +151,7 @@ for (const name of [
   "campus-white",
   "luxun",
   "chen-jiageng",
-  "library-letters",
-  "jiannan-letters",
-  "haiyun-gables",
+  ...landmarkFiles,
   "campus-overview",
   "campus-site",
 ]) {
@@ -191,14 +190,7 @@ const osm = await Bun.file(resolve(client, "assets/osm-siming.json.gz")).bytes()
 assert(Buffer.from(Bun.gunzipSync(osm)).equals(Buffer.from(mapFile("osm-siming.json"))));
 
 // Verify the worst combination the nearby cache can retain at once.
-const nearbyBytes = [
-  "watersports",
-  "chen-jiageng",
-  "luxun",
-  "library-letters",
-  "jiannan-letters",
-  "haiyun-gables",
-]
+const nearbyBytes = ["watersports", "chen-jiageng", "luxun", ...landmarkFiles]
   .map((name) => paths["/assets/" + name + ".bin"]!.bytes)
   .sort((a, b) => b - a)
   .slice(0, nearbyLimit)

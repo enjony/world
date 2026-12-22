@@ -42,6 +42,8 @@ Open **院系导览** or **厦园风景** from the pause menu. Use the arrows to
 
 Visit [the library entrance](https://world-xmu.leikunx.com/?scene=library), [Jiannan Hall](https://world-xmu.leikunx.com/?scene=jiannan&angle=4) and [Haiyun residences](https://world-xmu.leikunx.com/?scene=haiyun-gables&angle=2) for [details adapted from the Blender film](film-landmarks.md).
 
+In **校园取景**, compare the eaves of 建南大会堂, the ridge and round windows of 群贤楼群, the 芙蓉 arcades and the recessed windows of 颂恩楼. The [Siming façade notes](siming-details.md) identify the source parts and explain how they fit the playable buildings.
+
 Start at [Baicheng Beach](https://world-xmu.leikunx.com/?scene=baicheng-beach) or the [kindergarten bend](https://world-xmu.leikunx.com/?scene=kindergarten&angle=4). Follow the [upper road past Haibin Dining Hall](haibin-route.md) to [Law](https://world-xmu.leikunx.com/?college=law) and [Arts](https://world-xmu.leikunx.com/?college=art). The [shoreline](baicheng-coast.md), [retaining wall](kindergarten.md) and [road profiles](terrain.md) explain the evidence and the limits of these estimates.
 
 ## Run locally

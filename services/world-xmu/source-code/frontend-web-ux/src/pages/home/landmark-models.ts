@@ -57,8 +57,11 @@ export async function installLandmark(scene: T.Scene, name: string, bytes: Array
   if (name === "library-letters") installLetters(scene, model, ["Library", "English"], 0x794427);
   else if (name === "jiannan-letters") installLetters(scene, model, ["Hall", "Field"], 0xf3c878);
   else {
-    const ends = residenceGables(model);
-    scene.userData.lightAddedMeshes?.(ends);
-    scene.add(ends);
+    const detail =
+      name === "haiyun-gables"
+        ? residenceGables(model)
+        : (await import("./siming-details")).simingDetails(model, name);
+    scene.userData.lightAddedMeshes?.(detail);
+    scene.add(detail);
   }
 }

@@ -1,10 +1,49 @@
 import { test, expect, spyOn } from "bun:test";
+import { PerspectiveCamera, Scene } from "three";
 import { Game } from "../src/pages/home/game";
-import { monumentSites, nearby, nextModel } from "../src/pages/home/nearby";
+import { landmarkVisits, monumentSites, nearby, nextModel } from "../src/pages/home/nearby";
+import { furongHouses } from "../src/pages/home/furong-plan";
 import * as transfer from "../src/pages/home/model-transfer";
 import { warmBrowser } from "./warm-browser";
 import { dockOrigin } from "../src/pages/home/training-dock";
 import { spawn } from "../src/pages/home/geography";
+
+test("a metered aerial focus skips the arcade until a street visit and adjacent halls reuse it", async () => {
+  const bytes = await Bun.file(
+    new URL("../public/assets/furong-arcade.glb", import.meta.url),
+  ).arrayBuffer();
+  const browser = warmBrowser();
+  const load = spyOn(transfer, "modelBytes").mockResolvedValue(bytes);
+  try {
+    browser.saveData(true);
+    const camera = new PerspectiveCamera();
+    const scene = new Scene();
+    const installed = Promise.withResolvers<void>();
+    const canvas = {
+      setAttribute(_key: string, value: string) {
+        if (value === "ready") installed.resolve();
+        if (value === "error") installed.reject(new Error("Arcade installation failed"));
+      },
+    } as HTMLCanvasElement;
+    const visit = landmarkVisits(scene, canvas, camera);
+    const [x, z] = furongHouses[1];
+    camera.position.set(x, 330, z);
+    visit(x, z, () => true);
+    expect(load).not.toHaveBeenCalled();
+    camera.position.set(x + 30, 13, z);
+    visit(camera.position.x, camera.position.z);
+    await installed.promise;
+    for (const [sx, sz] of furongHouses.slice(0, 3)) {
+      camera.position.set(sx + 30, 14, sz);
+      visit(camera.position.x, camera.position.z);
+    }
+    expect(load.mock.calls).toEqual([["furong-arcade.glb"]]);
+    expect(scene.getObjectByName("furong-arcade")?.children.length).toBe(3);
+  } finally {
+    load.mockRestore();
+    browser.restore();
+  }
+});
 
 test("only approaching a nearby, still absent object starts speculation", () => {
   const sites = monumentSites();

@@ -82,6 +82,11 @@ function suitRequests(requests, ...suits) {
 }
 
 async function atGate(page, requests) {
+  // These scenarios intercept the automatic district download. A 3G
+  // connection skips it by design, as checked separately in parkedDataSaver.
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "connection", { value: { effectiveType: "4g" } });
+  });
   await page.goto(origin.href, { waitUntil: "commit" });
   await playable(page);
   const world = page.locator("#world");

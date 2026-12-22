@@ -1,3 +1,4 @@
+import { landmarkFiles } from "./landmark-files";
 import { packHero } from "./hero";
 import { unpackHero } from "../frontend-web-ux/src/pages/home/hero-transfer";
 import { resolve } from "node:path";
@@ -58,9 +59,7 @@ export async function prepareModels(web: string) {
     "campus-overview",
     "luxun",
     "chen-jiageng",
-    "library-letters",
-    "jiannan-letters",
-    "haiyun-gables",
+    ...landmarkFiles,
   ]) {
     // The bus kit lives beside the renderer, outside the public asset tree.
     const path =

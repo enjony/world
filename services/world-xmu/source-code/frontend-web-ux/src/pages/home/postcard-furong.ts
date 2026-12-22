@@ -1,5 +1,5 @@
 import * as T from "three";
-import { furongHouses } from "./academic";
+import { furongHouses } from "./furong-plan";
 import { type Campus, disk, post, round } from "./campus";
 import { windowBay } from "./living-kit";
 import { canopy } from "./plants";

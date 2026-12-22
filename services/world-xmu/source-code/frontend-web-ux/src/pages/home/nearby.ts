@@ -1,4 +1,6 @@
-import type { Camera, Scene } from "three";
+import { furongHouses } from "./furong-plan";
+import type { Camera, PerspectiveCamera, Scene } from "three";
+import { detailInRange } from "./siming-range";
 import { library } from "./library-steps";
 import { hall } from "./shangxian";
 import { terrainHeight } from "./relief";
@@ -57,12 +59,22 @@ export function nextModel(x: number, z: number, dock: Dock, sites: readonly Monu
 
 // Load only the visible district's optional details. A failed download
 // leaves the canvas lettering or roof trim intact until the next approach.
-export function landmarkVisits(scene: Scene, canvas: HTMLCanvasElement) {
+export function landmarkVisits(scene: Scene, canvas: HTMLCanvasElement, camera: PerspectiveCamera) {
   const pending = new Set([
-    { name: "library-letters", x: library.x, z: library.z, range: 82, radius: 12 },
-    { name: "jiannan-letters", x: hall.x, z: hall.z, range: 135, radius: 35 },
-    { name: "haiyun-gables", x: 944, z: -318, range: 235, radius: 150 },
-  ]);
+    { name: "library-letters", centers: [[library.x, library.z]], range: 82, radius: 12 },
+    { name: "jiannan-letters", centers: [[hall.x, hall.z]], range: 135, radius: 35 },
+    { name: "haiyun-gables", centers: [[944, -318]], range: 235, radius: 150 },
+    { name: "jiannan-eaves", centers: [[hall.x, hall.z]], range: 144, radius: 30, height: 25 },
+    { name: "qunxian-carvings", centers: [[-977, -250]], range: 110, radius: 15 },
+    { name: "songen-bays", centers: [[-757, -337]], range: 164, radius: 38, height: 43 },
+    // One file for three distinct approaches to the historic arcades.
+    {
+      name: "furong-arcade",
+      centers: furongHouses.slice(0, 3).map(([x, z]) => [x, z] as const),
+      range: 112,
+      radius: 64,
+    },
+  ] as const);
   const failed = new Set<string>();
   return (
     x: number,
@@ -70,17 +82,31 @@ export function landmarkVisits(scene: Scene, canvas: HTMLCanvasElement) {
     inFrame?: (x: number, y: number, z: number, radius: number) => boolean,
   ) => {
     if (!pending.size || document.hidden || navigator.onLine === false) return;
+    let approach: string | undefined;
+    let nearest = Infinity;
     for (const site of pending) {
       const { name, range, radius } = site;
-      const distance = Math.hypot(site.x - x, site.z - z);
-      if (distance > range) {
-        failed.delete(name);
+      let distance = Infinity;
+      let visible = false;
+      for (const [sx, sz] of site.centers) {
+        const d = Math.hypot(sx - x, sz - z);
+        if (d > range || !detailInRange(camera, name, sx, sz)) continue;
+        distance = Math.min(distance, d);
+        if (!inFrame || inFrame(sx, terrainHeight(sx, sz) + (site.height ?? 14), sz, radius))
+          visible = true;
+      }
+      if (distance > range) failed.delete(name);
+      if (!visible || failed.has(name)) continue;
+      const file = name + ".glb";
+      // An approach must never hide an explicit visit in an overlapping band.
+      if (!inFrame && distance > range * 0.75) {
+        const untilVisit = distance - range * 0.75;
+        if (untilVisit < nearest) {
+          nearest = untilVisit;
+          approach = file;
+        }
         continue;
       }
-      if (failed.has(name)) continue;
-      if (inFrame && !inFrame(site.x, terrainHeight(site.x, site.z) + 14, site.z, radius)) continue;
-      const file = name + ".glb";
-      if (!inFrame && distance > range * 0.75) return file;
       pending.delete(site);
       canvas.setAttribute("data-" + name, "loading");
       void Promise.all([import("./landmark-models"), modelBytes(file)])
@@ -93,6 +119,7 @@ export function landmarkVisits(scene: Scene, canvas: HTMLCanvasElement) {
           console.warn("Landmark detail unavailable", error);
         });
     }
+    return approach;
   };
 }
 
