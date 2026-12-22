@@ -79,6 +79,61 @@ for (const [width, height, action, vehicle] of [
   });
 }
 
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 480, height: 255 },
+  { width: 844, height: 390 },
+]) {
+  test.describe("driving challenge " + viewport.width, () => {
+    test.use({ isMobile: true, hasTouch: true, viewport });
+    test("steer, accelerate and brake at the same positions as free driving", async ({ page }) => {
+      const { send, point, travel, center, idle } = await hands(page);
+      await page.locator("#enter").tap();
+      await travel("car");
+      const brake = await point("boost");
+      const gas = await point("gas");
+      const view = await point("perspective");
+      await page.locator("#pause").tap();
+      await page.locator("#trialOpen").tap();
+      await page.locator("[data-course=drive]").tap();
+      await page.locator("#trialStart").tap();
+      await expect(page.locator("#trialAdvice")).toBeVisible();
+      await expect(page.locator("#enter")).toBeHidden();
+      expect(await point("boost")).toEqual(brake);
+      expect(await point("gas")).toEqual(gas);
+      expect(await point("perspective")).toEqual(view);
+      expect(await point("stick", 1)).toEqual(center);
+      const covered = await page.locator("#trialAdvice").evaluate((el) => {
+        const a = el.getBoundingClientRect();
+        return [...document.querySelectorAll("#actions button, #stick")]
+          .filter((node) => {
+            const b = node.getBoundingClientRect();
+            return b.width && a.x < b.right && b.x < a.right && a.y < b.bottom && b.y < a.bottom;
+          })
+          .map((node) => node.id);
+      });
+      expect(covered).toEqual([]);
+      // Use the very same screen coordinates recorded before the mode switch.
+      const turn = { ...center, x: center.x + 10 };
+      await send("touchStart", center);
+      await send("touchMove", turn);
+      await send("touchStart", turn, gas);
+      await page.waitForFunction(() => window.game.speed > 3 && window.game.steer > 0);
+      await send("touchEnd", gas);
+      await send("touchStart", turn, brake);
+      await expect(page.locator("#boost")).toHaveClass(/held/);
+      await page.waitForFunction(() => window.game.speed === 0);
+      await send("touchEnd");
+      await idle();
+      await page.locator("#pause").tap();
+      await page.locator("#trialExit").tap();
+      await expect(page.locator("#enter")).toBeVisible();
+      expect(await point("gas")).toEqual(gas);
+      expect(await point("boost")).toEqual(brake);
+    });
+  });
+}
+
 test.describe("evening at the gate", () => {
   test.use({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } });
   test("switch from a lit motorcycle into flight while steering with the same thumb", async ({

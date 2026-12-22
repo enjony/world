@@ -223,6 +223,10 @@ body[data-trial]
 body[data-trial] #actions {
   gap: 10px;
 }
+/* Hiding Exit must not move the brake into its place or swap the pedals. */
+body.mobile[data-trial="drive"] #boost {
+  grid-column: 1;
+}
 body[data-trial] #vehicle {
   padding: 3px 9px;
   background: #091f30a1;
@@ -309,6 +313,21 @@ body[data-trial] #vehicle {
 }
 #trialAdvice {
   bottom: var(--bottom);
+}
+/* Short screens share the bottom row with the stick and the action pad. */
+@media (max-height: 500px) and (min-width: 400px) {
+  body.mobile #trialAdvice {
+    left: calc(var(--left) + 113px);
+    right: calc(var(--right) + 160px);
+    width: max-content;
+    max-width: calc(100vw - var(--left) - var(--right) - 273px);
+    margin-inline: auto;
+    transform: none;
+    white-space: normal;
+    text-align: center;
+    text-wrap: balance;
+    padding-inline: 6px;
+  }
 }
 #trialHud .warning {
   background: #ffda7c;
