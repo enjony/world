@@ -1,6 +1,6 @@
 # Siming architectural details
 
-Run `bun run dev` from `services/world-xmu` and open one of the photo stops. **校园取景** lets you change the angle and lighting. Select **在此步行** to check the same building on foot.
+Run `bun run dev` from `services/world-xmu` and open one of the photo stops. **校园取景** lets you change the angle and lighting. For street level, open a [guided stop](#walk-to-the-buildings) and select **在此步行**.
 
 | Photo stop                                                            | Look for                                                                                          | Source in the R2 study                            |
 | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
@@ -8,6 +8,14 @@ Run `bun run dev` from `services/world-xmu` and open one of the photo stops. **�
 | [群贤楼群 · 1](http://127.0.0.1:5298/?place=群贤楼群&angle=1)         | A continuous swept ridge over the roof posts, ten corbels and two dark carved round windows.      | B013                                              |
 | [芙蓉宿舍楼群 · 2](http://127.0.0.1:5298/?place=芙蓉宿舍楼群&angle=2) | Brick pier bands, glazed casements and turned green balusters on the first three halls.           | B016, adapted to the three existing bay schedules |
 | [颂恩楼 · 3](http://127.0.0.1:5298/?place=颂恩楼&angle=3)             | Eight recessed windows per face, continuous upper glazing and round screens at the crown.         | B001                                              |
+
+## Walk to the buildings
+
+Each guided stop starts at a walkable camera. Select **在此步行** to leave the viewfinder, then use the movement controls to approach the building.
+
+- [Jiannan Auditorium](http://127.0.0.1:5298/?scene=jiannan&angle=1) and [Qunxian Hall](http://127.0.0.1:5298/?scene=qunxian&angle=1)
+- [Furong I](http://127.0.0.1:5298/?scene=furong-one&angle=1), [Furong II](http://127.0.0.1:5298/?scene=furong-two&angle=1) and [Furong III](http://127.0.0.1:5298/?scene=furong-three&angle=1)
+- [Song’en Tower](http://127.0.0.1:5298/?scene=songen&angle=1)
 
 ## Which details fit
 
