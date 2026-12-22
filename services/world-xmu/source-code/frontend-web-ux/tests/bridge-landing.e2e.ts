@@ -47,6 +47,17 @@ for (const { name, viewport, x, z, yaw, y, ground } of [
     ground: false,
   },
   {
+    // 45 cm to the outside of the first sharp turn, facing along
+    // the next span. A square-ended slab left this point unsupported.
+    name: "南普陀步桥",
+    viewport: { width: 1024, height: 600 },
+    x: -822.20233,
+    z: -619.95377,
+    yaw: Math.atan2(2.6, 0.9),
+    y: 10.27188,
+    ground: false,
+  },
+  {
     name: "演武大桥",
     viewport: { width: 390, height: 844 },
     x: -870.5,

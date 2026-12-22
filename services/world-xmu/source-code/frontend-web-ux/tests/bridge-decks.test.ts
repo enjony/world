@@ -301,3 +301,51 @@ test("a neighbouring roof's broad clearance cell does not cover an exposed deck"
   expect(g.overBridge).toBe(false);
   expect(g.toggleFlight()).toContain("屋顶");
 });
+
+// A player who stays to one side should be able to round each bend without
+// stepping into a crack, backing up or having to find the exact centre.
+function alongside(id: number, offset: number) {
+  const path = road(id).map(pt);
+  const headings = path.slice(1).map((p, i) => {
+    const a = path[i]!;
+    return Math.atan2(p.z - a.z, p.x - a.x);
+  });
+  return path.map((p, i) => {
+    const a = headings[Math.max(0, i - 1)]!;
+    const b = headings[Math.min(i, headings.length - 1)]!;
+    const along = offset * Math.tan((a - b) / 2);
+    return {
+      x: p.x + along * Math.cos(a) - offset * Math.sin(a),
+      z: p.z + along * Math.sin(a) + offset * Math.cos(a),
+    };
+  });
+}
+
+test("pedestrians can follow either rail through the garden switchbacks and hillside bends", () => {
+  for (const id of [1520559230, 1520559233, 1240889848]) {
+    for (const offset of [-0.45, 0.45]) walk(alongside(id, offset), true);
+  }
+});
+
+test("both sides of a bend have a solid visible floor at the exact landing level", () => {
+  const ray = new T.Raycaster(undefined, new T.Vector3(0, -1, 0), 0, 0.65);
+  for (const id of [1520559230, 1520559233, 1240889848, 488970153]) {
+    for (const offset of [-0.56, 0.56]) {
+      const route = alongside(id, offset);
+      for (let i = 1; i + 1 < route.length; i++) {
+        const corner = route[i]!;
+        for (const to of [route[i - 1]!, route[i + 1]!]) {
+          // Cast just inside each face to avoid rounding at a Float32 edge.
+          const t = 0.035 / distance(corner, to);
+          const x = corner.x + (to.x - corner.x) * t;
+          const z = corner.z + (to.z - corner.z) * t;
+          const floor = decks.sample(x, z, undefined, id)!;
+          expect(floor).toBeDefined();
+          ray.ray.origin.set(x, floor.y + 0.3, z);
+          const hit = ray.intersectObjects(scene.children, false)[0];
+          expect(hit?.point.y).toBeCloseTo(floor.y, 3);
+        }
+      }
+    }
+  }
+});

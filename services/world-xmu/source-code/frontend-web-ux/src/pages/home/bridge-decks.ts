@@ -59,11 +59,11 @@ export class BridgeDecks {
     entry = false,
     left = 0.52,
     right = 0.52,
+    w = (width(a, b) + width(c, d)) / 2,
   ) {
     const dx = c[0] + d[0] - a[0] - b[0],
       dz = c[2] + d[2] - a[2] - b[2];
     const len = Math.hypot(dx, dz);
-    const w = (width(a, b) + width(c, d)) / 2;
     if (len < 0.001 || w < 0.001) return;
     const span = {
       id,
