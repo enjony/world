@@ -185,8 +185,9 @@ class Transfer(unittest.TestCase):
     def test_private_journal_distinguishes_receipts_failures_and_ambiguous_replies(self):
         release, receipt = "RELEASE_OK " + NEW, "RECEIPT_OK " + self.d.sha
         for operation, reply, ok in [
-            ("status", "Enable succeeded", False), ("status", "STAGE_ABSENT", True),
-            ("status", "MISSING 0\nSTATUS_OK", True), ("activate", release, False),
+            ("status", "Enable succeeded", False), ("status", "CURRENT none\nSTAGE_ABSENT", True),
+            ("status", "CURRENT none\nMISSING 0\nSTATUS_OK", True),
+            ("status", "MISSING 0\nSTATUS_OK", False), ("activate", release, False),
             ("activate", "prefix" + release + "\n" + receipt, False),
             ("activate", release + "\nRECEIPT_OK " + "0" * 64, False),
             ("activate", subprocess.CalledProcessError(1, "az"), False),
@@ -229,6 +230,24 @@ class Transfer(unittest.TestCase):
                 self.journal.unlink()
         upload.assert_not_called()
         self.assertEqual(target.read_text(), "unchanged")
+
+    def test_default_dispatches_one_verified_part_per_azure_request(self):
+        argv = ["sender", "stage", NEW, "none", SIMING, str(self.archive), str(self.journal)]
+        env = dict(AZURE_SUBSCRIPTION_ID="test-sub", AZURE_RESOURCE_GROUP="VM-WORLD-LEIKUNX_GROUP")
+        sent = []
+
+        def azure(path):
+            body, marker = self.d.batch(len(sent), 1)
+            self.assertTrue(path.read_text() == body, "Expected one part per Azure request")
+            sent.append(marker)
+            return marker
+
+        with patch.dict(os.environ, env), patch.object(sys, "argv", argv), patch.dict(tx.COMMON, azure=azure), \
+                patch.object(tx, "local", return_value="test-sub"), patch.object(tx, "cpu"), \
+                patch.object(tx, "check_pins"), patch.object(tx, "health"), redirect_stdout(io.StringIO()):
+            tx.main()
+        self.assertEqual(len(sent), 3)
+        self.assertEqual(self.states(), ["in_flight", "confirmed"] * 3)
 
     def test_cli_bounds_cpu_health_and_version_drift(self):
         body, marker = tx.Delivery(self.archive, NEW, OLD, SIMING).batch(1, 1)

@@ -235,7 +235,11 @@ def dispatch(delivery, journal, operation, body, markers):
             print(reply, flush=True)
             lines = reply.splitlines()
             if operation == "status":
-                require("STAGE_ABSENT" in lines or "STATUS_OK" in lines, "Unconfirmed private stage status")
+                # Run Command returns a bounded tail. A missing header can mean
+                # that earlier MISSING rows were dropped from a long response.
+                require(any(line.startswith("CURRENT ") for line in lines) and
+                        ("STAGE_ABSENT" in lines or "STATUS_OK" in lines),
+                        "Incomplete private stage status. Check the link and stage before continuing")
             else:
                 require(markers and all(m in lines for m in markers),
                         "Unconfirmed operation. Inspect status and receipt before retrying")
@@ -254,7 +258,10 @@ def main():
     parser.add_argument("siming", help="Pinned live world-xmu commit ID, for the cohost health check")
     parser.add_argument("archive", type=Path)
     parser.add_argument("journal", type=Path, help="Private operation log outside Git")
-    parser.add_argument("--batch-parts", type=int, choices=range(1, 9), default=4)
+    # The World VM acknowledges one 128 KiB part per request. Larger
+    # scripts can return a successful Azure status with no guest output.
+    parser.add_argument("--batch-parts", type=int, choices=range(1, 9), default=1,
+                        help="Parts per request. Use the default of one on the World VM.")
     parser.add_argument("--start", type=int, default=0, help="First part after verified interruption")
     parser.add_argument("--stop", type=int, help="Stop before this part, default is the end")
     args = parser.parse_args()

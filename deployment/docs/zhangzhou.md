@@ -113,7 +113,7 @@ test "$(world_main)" = "$REVISION"
 
 ## Stage and activate
 
-The [sender](../scripts/send-zhangzhou.py) accepts archives up to 128 MiB. It sends serial batches of 128 KiB parts and checks each digest. The default batch is four parts. Use `--batch-parts` from 1 to 8 for staging. A transient systemd service uses a 10% CPU quota, nice 19 and idle I/O priority. The sender samples guest CPU before each part and promotion. The running games keep their normal limits.
+The [sender](../scripts/send-zhangzhou.py) accepts archives up to 128 MiB. It sends serial batches of 128 KiB parts and checks each digest. Keep the default of one part per request on the World VM. Larger batches can return an empty guest response even when Azure reports success. If that happens, check the stage and resume only the missing parts. A transient systemd service uses a 10% CPU quota, nice 19 and idle I/O priority. The sender samples guest CPU before each part and promotion. The running games keep their normal limits.
 
 ```sh
 deliver_zhangzhou() {
@@ -133,7 +133,7 @@ deliver_zhangzhou status
 check_world_cpu
 ```
 
-Require `STATUS_OK` with no `MISSING` entries and unchanged pins. The [receiver](../scripts/receive-zhangzhou.py) verifies the joined archive and installs under `/srv/world/releases/world-xmu-zhangzhou/$REVISION`. It holds `/run/lock/world-xmu-deploy` through activation. The [activation script](../scripts/activate-zhangzhou.sh) verifies installed checksums, switches `/srv/world/services/world-xmu-zhangzhou`, starts the API and checks loopback health before reloading Nginx.
+Require the expected `CURRENT` line, `STATUS_OK` with no `MISSING` entries and unchanged pins. If Azure truncates the status output, inspect the private stage before proceeding. The [receiver](../scripts/receive-zhangzhou.py) verifies the joined archive and installs under `/srv/world/releases/world-xmu-zhangzhou/$REVISION`. It holds `/run/lock/world-xmu-deploy` through activation. The [activation script](../scripts/activate-zhangzhou.sh) verifies installed checksums, switches `/srv/world/services/world-xmu-zhangzhou`, starts the API and checks loopback health before reloading Nginx.
 
 ```sh
 deliver_zhangzhou activate
