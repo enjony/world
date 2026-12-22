@@ -1,0 +1,5 @@
+# XMU 377509 / activity / 385052 / metres, Z up
+units("m")
+activity_1_body = box(38.029594,15.7,14.9,z0=0) | move(0,0,0) | rot(0,0,-65.119633) | move(596.6,472.85,0) | mat("lime",color=(.945,.932,.895),roughness=.84)
+activity_2_body = box(42.746345,15.7,14.9,z0=0) | move(0,0,0) | rot(0,0,-24.16663) | move(613.6,478.85,0) | mat("lime",color=(.945,.932,.895),roughness=.84)
+activity_3_body = box(50.323951,15.7,14.9,z0=0) | move(0,0,0) | rot(0,0,-117.838081) | move(614.35,441.85,0) | mat("lime",color=(.945,.932,.895),roughness=.84)

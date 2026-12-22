@@ -15,6 +15,7 @@
     "test:e2e": "playwright test --config source-code/development-automation/playwright.config.ts",
     "test:ios": "bun source-code/frontend-web-ux/tests/ios/run.ts",
     "survey:panels": "node source-code/sculta/panels.mjs",
+    "models:white": "bun source-code/sculta/whiteboxes.ts",
     "models": "bun source-code/sculta/compile.ts",
     "test:mcp": "bun source-code/sculta/tests/mcp.ts",
     "test:views": "node source-code/frontend-web-ux/tests/views.mjs",
