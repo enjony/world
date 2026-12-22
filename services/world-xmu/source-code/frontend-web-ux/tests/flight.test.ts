@@ -1,5 +1,6 @@
 import { terrainHeight } from "../src/pages/home/relief";
 import { test, expect } from "bun:test";
+import { bounds } from "../../backend-service/landmarks";
 import { Game, distance } from "../src/pages/home/game";
 import { flightCeiling, isSaveData, orbitLimit } from "../../backend-service/save";
 import { tunnelZ } from "../src/pages/home/relief";
@@ -394,4 +395,125 @@ test("vertical flight never drifts into a facade or creeps along the ceiling", (
   expect(g.height).toBe(flightCeiling);
   advance(g, 1, 0, 1);
   expect(g.player).toEqual(atLimit);
+});
+
+function approachRoof() {
+  const g = new Game();
+  g.toggleBike();
+  g.toggleFlight();
+  advance(g, 2);
+  const { x, z } = g.player;
+  const y = g.height;
+  g.view = g.player.yaw = 0;
+  // A low roof across the line of travel, 6.7 m above the level flight path
+  // including the pilot's 1.4 m clearance.
+  g.roofHeight = (u, v) => (Math.abs(u - x) < 6 && v <= z - 20 ? y + 5.3 : 0);
+  return { g, x, y, z };
+}
+
+for (const hz of [30, 60, 120]) {
+  test("a held stick carries wings and jet across a reachable roof at " + hz + " Hz", () => {
+    for (const swap of [false, true]) {
+      const { g, x, y, z } = approachRoof();
+      for (let i = 0; i < 1.5 * hz; i++) {
+        if (swap && i === Math.floor(0.91 * hz)) g.toggleBike();
+        const previous = g.height;
+        g.tick(1 / hz, 0, 0.72, false, false);
+        expect(g.height - previous).toBeLessThanOrEqual(24 / hz + 1e-6);
+        expect(g.player.x).toBeCloseTo(x);
+        expect(z - g.player.z).toBeCloseTo(((i + 1) * 26 * 0.72) / hz, 4);
+        if (g.player.z <= z - 20) expect(g.height).toBeGreaterThanOrEqual(y + 6.7 - 1e-6);
+      }
+      expect(g.height).toBeCloseTo(y + 6.7);
+      expect(g.biking).toBe(!swap);
+      const hover = g.snapshot();
+      expect(isSaveData(hover)).toBe(true);
+      advance(g, 0.4);
+      expect(g.snapshot()).toEqual(hover);
+    }
+  });
+}
+
+test("a turn, hover or manual descent immediately cancels a roof approach", () => {
+  const { g, z, y } = approachRoof();
+  for (let i = 0; i < 39; i++) g.tick(1 / 60, 0, 1, false, false);
+  expect(g.height).toBeGreaterThan(y);
+  expect(g.player.z).toBeGreaterThan(z - 20);
+  const at = g.snapshot();
+  advance(g, 0.5);
+  expect(g.snapshot()).toEqual(at);
+  const restored = new Game();
+  restored.roofHeight = g.roofHeight;
+  restored.restore(at);
+  advance(restored, 0.5);
+  expect(restored.snapshot()).toEqual(at);
+  g.tick(1 / 60, 0, 1, false, false, -1);
+  expect(g.height).toBeCloseTo(at.flightY! - 17 / 60, 5);
+  const height = g.height;
+  for (let i = 0; i < 25; i++) g.tick(1 / 60, 1, 0, false, false);
+  expect(g.height).toBeCloseTo(height, 5);
+});
+
+test("the pilot only anticipates roofs on the live course within the campus", () => {
+  // A facade too high to clear in time still stops forward movement.
+  const { g, y, z } = approachRoof();
+  g.roofHeight = (_, v) => (v <= z - 8 ? y + 40 : 0);
+  for (let i = 0; i < 17; i++) g.tick(1 / 60, 0, 1, false, false);
+  expect(g.height).toBe(y);
+  for (let i = 0; i < 10; i++) g.tick(1 / 60, 0, 1, false, false);
+  expect(g.player.z).toBeGreaterThan(z - 8);
+  expect(g.height).toBeGreaterThan(y);
+  expect(g.speed).toBe(0);
+
+  // No probing roofs beyond the world while pressing against its edge.
+  const edge = new Game();
+  edge.toggleFlight();
+  advance(edge, 5, 0, 1);
+  edge.view = 0;
+  edge.player.z = bounds.north + 0.1;
+  edge.roofHeight = (_, v) => {
+    expect(v).toBeGreaterThanOrEqual(bounds.north);
+    return 0;
+  };
+  const height = edge.height;
+  advance(edge, 0.2, 1);
+  expect(edge.player.z).toBe(bounds.north);
+  expect(edge.height).toBe(height);
+  expect(edge.speed).toBe(0);
+});
+
+test("a pending district load cannot steer or raise the pilot toward an unloaded roof", () => {
+  const { g, y, z } = approachRoof();
+  const gate = z - 15;
+  g.canTravel = (p) => p.z >= gate;
+  const roof = g.roofHeight!;
+  g.roofHeight = (u, v) => {
+    expect(v).toBeGreaterThanOrEqual(gate);
+    return roof(u, v);
+  };
+  advance(g, 1, 1);
+  expect(g.height).toBe(y);
+  expect(g.player.z).toBeGreaterThanOrEqual(gate);
+  // The boost helper covers 86 m/s. Refuse the first step outside the gate.
+  expect(g.player.z).toBeLessThan(gate + 86 / 60);
+  expect(g.speed).toBe(0);
+  g.roofHeight = roof;
+  g.canTravel = undefined;
+  advance(g, 1, 1);
+  expect(g.player.z).toBeLessThan(z - 20);
+  expect(g.height).toBeCloseTo(y + 6.7);
+});
+
+test("boosted sideways flight follows the stick while the rider is still turning", () => {
+  const { g, x, y, z } = approachRoof();
+  g.view = -Math.PI / 2;
+  g.firstPerson = true;
+  for (let i = 0; i < 18; i++) {
+    const prev = g.height;
+    g.tick(1 / 60, 1, 0, true, false);
+    expect(g.height - prev).toBeLessThanOrEqual(1.001);
+    expect(g.player.x).toBeCloseTo(x, 4);
+    expect(z - g.player.z).toBeCloseTo(((i + 1) * 86) / 60, 4);
+  }
+  expect(g.height).toBeCloseTo(y + 6.7);
 });

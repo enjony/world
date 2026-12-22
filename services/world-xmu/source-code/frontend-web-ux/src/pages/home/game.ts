@@ -920,6 +920,31 @@ export class Game {
     );
   }
 
+  // Look up to half a second along the actual stick direction. Check at
+  // most six points, spaced no farther apart than the 2 m roof grid.
+  // Allow one sample interval to finish the climb before the leading edge.
+  private climbAhead(heading: number, speed: number, dt: number, rate: number) {
+    const reach = Math.min(speed * 0.5, 12);
+    const count = Math.ceil(reach / 2);
+    const stride = reach / count;
+    const dx = Math.sin(heading) * stride;
+    const dz = -Math.cos(heading) * stride;
+    const { x, z } = this.player;
+    const y = this.height;
+    const highest = Math.min(flightCeiling, y + (rate * reach) / speed);
+    let climb = 0;
+    for (let i = 1; i <= count; i++) {
+      const u = x + dx * i;
+      const v = z + dz * i;
+      if (u < bounds.west || u > bounds.east || v < bounds.north || v > bounds.south) break;
+      const floor = this.airFloor(u, v);
+      if (floor <= y || floor > highest) continue;
+      const seconds = Math.max(dt, ((i - 1) * stride) / speed);
+      climb = Math.max(climb, (floor - y) / seconds);
+    }
+    return y + dt * Math.min(rate, climb);
+  }
+
   private fly(dt: number, lateral: number, forward: number, fast: boolean, lift: number) {
     const p = this.player;
     if (this.launchSpeed !== undefined) {
@@ -935,7 +960,7 @@ export class Game {
     if (strength) p.yaw += angleDiff(heading, p.yaw) * (1 - Math.exp(-dt * 9));
     const y = this.height;
     if (lift) this.launchTarget = 0;
-    const ascent = lift
+    let ascent = lift
       ? y + lift * dt * (fast ? 60 : 17)
       : this.launchTarget > y
         ? approach(
@@ -944,10 +969,15 @@ export class Game {
             dt * (this.biking ? 18 : Math.min(22, Math.sqrt(88 * (this.launchTarget - y)))),
           )
         : y;
-    if (ascent >= this.launchTarget) this.launchTarget = 0;
     let x = p.x,
       z = p.z;
-    const step = strength * (fast ? 86 : 26) * dt;
+    const speed = strength * (fast ? 86 : 26);
+    const step = speed * dt;
+    // Recompute every step so steering, hovering or explicit vertical
+    // controls immediately take over. Keep the wall check for taller roofs.
+    if (step && !lift && !this.canTravel && y < flightCeiling)
+      ascent = Math.max(ascent, this.climbAhead(heading, speed, dt, fast ? 60 : 24));
+    if (ascent >= this.launchTarget) this.launchTarget = 0;
     if (step) {
       x = clamp(p.x + Math.sin(heading) * step, bounds.west, bounds.east);
       z = clamp(p.z - Math.cos(heading) * step, bounds.north, bounds.south);
