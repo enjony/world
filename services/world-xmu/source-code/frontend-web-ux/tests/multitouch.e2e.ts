@@ -267,11 +267,25 @@ test.describe("leaving a landmark", () => {
   test("the reading action can disappear without moving a held stick", async ({ page }) => {
     const { send, point, tap, center, travel, idle } = await hands(page, "plaza");
     const forward = { ...center, y: center.y - 30 };
+    const away = { ...center, y: center.y + 30 };
     await send("touchStart", forward);
+    // A bike facing the inscription would put the front axle in the flowerbed.
     await tap("bike", forward);
+    await travel("walk");
+    await expect(page.locator("#notice")).toContainText("转向");
+    expect(Math.abs((await point("stick div")).y - forward.y)).toBeLessThan(1);
+    const start = await page.evaluate(() => ({ ...window.game.player }));
+    await send("touchMove", away);
+    await page.waitForFunction(
+      ({ x, z }) => Math.hypot(window.game.player.x - x, window.game.player.z - z) > 0.45,
+      start,
+    );
+    await expect(page.locator("#target")).toHaveAttribute("data-route", "inscription");
+    await tap("bike", away);
     await travel("bike");
     await expect(page.locator("#target")).toHaveAttribute("data-route", "");
-    expect(Math.abs((await point("stick div")).y - forward.y)).toBeLessThan(1);
+    expect(Math.abs((await point("stick div")).y - away.y)).toBeLessThan(1);
+    await page.waitForFunction(() => window.game.speed > 5);
     await send("touchCancel");
     await idle();
     expect((await point("stick")).y).toBeGreaterThan(center.y);
@@ -348,6 +362,37 @@ for (const viewport of [
 ]) {
   test.describe("two hands " + viewport.width, () => {
     test.use({ isMobile: true, hasTouch: true, viewport });
+    test("a late tap beside the car keeps the walking thumb active for a safe retry", async ({
+      page,
+    }) => {
+      const { send, tap, center, travel, idle } = await hands(page);
+      const into = { ...center, x: center.x + 34, y: center.y - 34 };
+      const away = { ...center, x: center.x - 34, y: center.y + 34 };
+      await send("touchStart", center);
+      await send("touchMove", into);
+      await page.waitForFunction(() => {
+        const g = window.game,
+          { x, z, yaw } = g.player;
+        return g.touchesCar(x + 0.78 * Math.sin(yaw), z - 0.78 * Math.cos(yaw));
+      });
+      await tap("bike", into);
+      await travel("walk");
+      await expect(page.locator("#notice")).toContainText("转向");
+      await expect(page.locator("#enter")).toBeVisible();
+      await send("touchMove", away);
+      await page.waitForFunction(() => {
+        const g = window.game,
+          { x, z, yaw } = g.player;
+        return g.speed > 3 && !g.touchesCar(x + 0.78 * Math.sin(yaw), z - 0.78 * Math.cos(yaw));
+      });
+      await tap("bike", away);
+      await travel("bike");
+      await page.waitForFunction(() => window.game.speed > 6);
+      await send("touchEnd");
+      await idle();
+      await page.waitForFunction(() => window.game.speed === 0);
+    });
+
     test("a held boost stops at the parked car and restarts on steering away", async ({ page }) => {
       const { send, point, center, travel, idle } = await hands(page);
       await page.locator("#bike").tap();

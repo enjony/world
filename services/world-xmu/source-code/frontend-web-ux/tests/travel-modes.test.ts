@@ -115,13 +115,92 @@ test("a bike glancing almost head on reports its motion along the wall", () => {
   }
 });
 
+test("a moving mount catches the parked bumper at the same point across frame rates", () => {
+  const stops: { x: number; z: number }[] = [];
+  for (const hz of [60, 90, 100, 120]) {
+    const g = new Game();
+    const right = Math.sin(Math.PI / 10),
+      forward = Math.cos(Math.PI / 10);
+    const tick = (dir: number) => g.tick(1 / hz, dir * right, dir * forward, g.biking, false);
+    for (let i = 0; i < 0.16 * hz; i++) tick(1);
+    expect(g.speed).toBeGreaterThan(4);
+    g.toggleBike();
+    for (let i = 0; i < hz; i++) tick(1);
+    const stop = { ...g.player };
+    stops.push(stop);
+    expect(g.speed).toBe(0);
+    expect(g.boosted).toBe(false);
+    expect(distance(stop, stops[0]!)).toBeLessThan(0.001);
+    const gap = (g.car.x - stop.x) * Math.sin(g.car.yaw) - (g.car.z - stop.z) * Math.cos(g.car.yaw);
+    expect(gap - 0.78 * forward).toBeCloseTo(2.55, 3);
+    for (let i = 0; i < hz / 2; i++) tick(-1);
+    expect(distance(stop, g.player)).toBeGreaterThan(3);
+    expect(g.boosted).toBe(true);
+  }
+});
+
+test("a shallow approach slides along either side of a parked car without cutting the corner", () => {
+  for (const hz of [60, 100, 120])
+    for (const side of [-1, 1]) {
+      const g = new Game();
+      const start = { ...g.player };
+      if (side === -1) {
+        const c = Math.cos(g.car.yaw),
+          s = Math.sin(g.car.yaw);
+        const dx = g.car.x - start.x,
+          dz = g.car.z - start.z;
+        const lateral = dx * c + dz * s;
+        g.car.x -= 2 * lateral * c;
+        g.car.z -= 2 * lateral * s;
+      }
+      const offset = (side * Math.PI) / 12;
+      const tick = () => g.tick(1 / hz, Math.sin(offset), Math.cos(offset), g.biking, false);
+      for (let i = 0; i < 0.16 * hz; i++) tick();
+      g.toggleBike();
+      const dx = 0.78 * Math.sin(g.view + offset),
+        dz = -0.78 * Math.cos(g.view + offset);
+      let clipped = false;
+      for (let i = 0; i < hz; i++) {
+        const old = { ...g.player };
+        tick();
+        for (let j = 1; j <= 12; j++) {
+          const x = old.x + (g.player.x - old.x) * (j / 12);
+          const z = old.z + (g.player.z - old.z) * (j / 12);
+          if (g.touchesCar(x + dx, z + dz)) clipped = true;
+        }
+      }
+      expect(clipped).toBe(false);
+      expect(g.speed).toBeGreaterThan(20);
+      expect(distance(start, g.player)).toBeGreaterThan(14);
+    }
+});
+
+test("a blocked mount leaves the walker in control and accepts a turn away", () => {
+  const g = new Game();
+  const right = Math.sin(Math.PI / 4);
+  for (let i = 0; i < 60; i++) g.tick(1 / 60, right, right, false, false);
+  const stop = g.snapshot();
+  expect(g.canEnter).toBe(true);
+  expect(g.toggleBike()).toContain("转向");
+  expect(g.biking).toBe(false);
+  expect(g.canEnter).toBe(true);
+  expect(g.snapshot()).toEqual(stop);
+  for (let i = 0; i < 15; i++) g.tick(1 / 60, -right, -right, false, false);
+  const speed = g.speed;
+  expect(speed).toBeGreaterThan(3);
+  g.toggleBike();
+  expect(g.biking).toBe(true);
+  expect(g.speed).toBe(speed);
+});
+
 test("a rider next to a wall can load a close save and steer away without dismounting", () => {
   const g = new Game();
   g.view = g.player.yaw = 0;
   const start = { ...g.player };
-  g.obstacles.push({ x: start.x, z: start.z - 1.4, w: 10, d: 2, height: 5 });
   g.toggleBike();
   const save = g.snapshot();
+  // Recreate a pre-clearance save in which only the front wheel overlaps.
+  g.obstacles.push({ x: start.x, z: start.z - 1.4, w: 10, d: 2, height: 5 });
   g.restore(save);
   expect(g.snapshot()).toEqual(save);
   advance(g, 0.5, 1, true);

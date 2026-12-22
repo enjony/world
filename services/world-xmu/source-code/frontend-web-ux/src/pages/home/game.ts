@@ -48,6 +48,10 @@ const approach = (a: number, b: number, delta: number) => a + clamp(b - a, -delt
 const footSpeed = (sprint: boolean) => (sprint ? 10 : 4.35);
 // Keep the wall test and the slide on the same line, even at very small timesteps.
 const tunnelClearance = 3.54;
+const carHalfWidth = 1.35;
+const carHalfLength = 2.55;
+const carRadius = Math.hypot(carHalfWidth, carHalfLength);
+const frontAxle = 0.78;
 const forkLevels = trailLevels(terrainHeight);
 export function groundLevel(x: number, z: number) {
   const deck = dockHeight(x, z);
@@ -78,6 +82,11 @@ export class Game {
     if (this.falling) return "请先重新腾云";
     if (this.onRoof) return "屋顶只能步行或腾云";
     if (this.onBridge) return this.bridgeName + "请步行通过";
+    if (!this.biking && !this.flying) {
+      const { x, z, yaw } = this.player;
+      if (this.blocked(x + frontAxle * Math.sin(yaw), z - frontAxle * Math.cos(yaw), yaw))
+        return "前轮放不下，转向再骑";
+    }
     this.biking = !this.biking;
     this.inflation = 0;
     // Movement is camera-relative in all four modes. Turning the camera to
@@ -349,7 +358,10 @@ export class Game {
       dz = z - this.car.z,
       c = Math.cos(this.car.yaw),
       s = Math.sin(this.car.yaw);
-    return Math.abs(dx * c + dz * s) < 1.35 + margin && Math.abs(dx * s - dz * c) < 2.55 + margin;
+    return (
+      Math.abs(dx * c + dz * s) < carHalfWidth + margin &&
+      Math.abs(dx * s - dz * c) < carHalfLength + margin
+    );
   }
   private blocked(x: number, z: number, yaw: number, relocating = false) {
     // The two tunnels cross in plan. Only entering a Furong portal changes levels.
@@ -1508,6 +1520,27 @@ export class Game {
     if (dockHeight(x, z) !== undefined) return 0;
     return slopeAlong(x, z, heading);
   }
+  // Clip the front wheel's path in the parked car's frame. An endpoint
+  // test alone can skip a corner, especially on longer mobile frames.
+  private parkedContact(u: number, v: number, step: number) {
+    const dx = this.player.x + frontAxle * u - this.car.x;
+    const dz = this.player.z + frontAxle * v - this.car.z;
+    if (this.underground || Math.max(Math.abs(dx), Math.abs(dz)) > carRadius + step) return;
+    const c = Math.cos(this.car.yaw),
+      s = Math.sin(this.car.yaw);
+    const interval = (start: number, rate: number, half: number): [number, number] => {
+      if (!rate) return Math.abs(start) < half ? [-Infinity, Infinity] : [Infinity, -Infinity];
+      const a = (-half - start) / rate,
+        b = (half - start) / rate;
+      return a < b ? [a, b] : [b, a];
+    };
+    const [side, leaveSide] = interval(dx * c + dz * s, u * c + v * s, carHalfWidth);
+    const [end, leaveEnd] = interval(dx * s - dz * c, u * s - v * c, carHalfLength);
+    const hit = Math.max(side, end);
+    // A turn or an old save may already overlap. Allow steering out.
+    if (hit < 0 || hit >= Math.min(step, leaveSide, leaveEnd)) return;
+    return { hit, side: side > end, c, s };
+  }
   private moveBike(heading: number, step: number, requested: number) {
     const p = this.player;
     const u = Math.sin(heading),
@@ -1515,10 +1548,11 @@ export class Game {
     // The front axle sits 78 cm ahead of the pivot. Probe in the direction
     // of travel so a rider can turn out of a tight spot, even from an old save.
     const blocked = (x: number, z: number) =>
-      this.blocked(x, z, p.yaw) || this.blocked(x + 0.78 * u, z + 0.78 * v, p.yaw);
+      this.blocked(x, z, p.yaw) || this.blocked(x + frontAxle * u, z + frontAxle * v, p.yaw);
+    const car = this.parkedContact(u, v, step);
     const x = p.x + u * step,
       z = p.z + v * step;
-    if (!blocked(x, z)) {
+    if (!car && !blocked(x, z)) {
       p.x = x;
       p.z = z;
       return;
@@ -1538,15 +1572,20 @@ export class Game {
       this.speed = speed;
       return true;
     };
-    const below = this.underground;
-    const angle = below ? -tunnelYaw : mooringBlocked(x, z, 0.34) ? platformHeading : 0;
-    const c = Math.cos(angle),
-      s = Math.sin(angle);
-    if (slide(c, s) || (!below && slide(s, -c))) return;
+    if (car) {
+      // Glide along the doors, but stop at either bumper.
+      if (car.side && slide(car.s, -car.c)) return;
+    } else {
+      const below = this.underground;
+      const angle = below ? -tunnelYaw : mooringBlocked(x, z, 0.34) ? platformHeading : 0;
+      const c = Math.cos(angle),
+        s = Math.sin(angle);
+      if (slide(c, s) || (!below && slide(s, -c))) return;
+    }
     // Close the last fraction of a fast step. Otherwise the next frame
     // sees an open gap, accelerates again and flashes the exhaust.
     let lo = 0,
-      hi = step;
+      hi = car?.hit ?? step;
     while (hi - lo > 0.0001) {
       const d = (lo + hi) / 2;
       if (blocked(p.x + d * u, p.z + d * v)) hi = d;
