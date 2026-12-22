@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self' file: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+    />
+    <link rel="icon" href="data:," />
+    <title>漳州校区 · 逐格复核</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        --ink: #183e38;
+        --muted: #54716b;
+        margin: 0;
+        color: var(--ink);
+        background: #f3f2ed;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        max-width: 1280px;
+        margin: auto;
+        padding: clamp(16px, 3vw, 44px);
+      }
+      h1,
+      h2,
+      p,
+      figure {
+        margin: 0;
+      }
+      h1 {
+        font:
+          600 clamp(24px, 3.2vw, 38px) / 1.32 Georgia,
+          "Songti SC",
+          serif;
+        letter-spacing: 0.02em;
+      }
+      h2 {
+        font-size: 17px;
+      }
+      strong,
+      output {
+        font-weight: 650;
+      }
+      a {
+        color: inherit;
+      }
+      small,
+      .note,
+      figcaption,
+      footer,
+      label {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .tag {
+        letter-spacing: 0.12em;
+        color: #a44e35;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 7px;
+      }
+      header,
+      .line,
+      .overview,
+      .facts,
+      .pair,
+      .buttons,
+      .steps,
+      .legend {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        justify-content: space-between;
+      }
+      .line,
+      header {
+        flex-wrap: wrap;
+      }
+      .overview {
+        align-items: stretch;
+        gap: 18px;
+        margin: 23px 0 12px;
+      }
+      section {
+        background: #fffefa;
+        border-radius: 18px;
+        padding: clamp(14px, 1.8vw, 25px);
+        border: 1px solid #e4e3db;
+        min-width: 0;
+      }
+      #map {
+        flex: 1;
+      }
+      #review {
+        flex: 1.17;
+      }
+      button,
+      select {
+        appearance: auto;
+        color: inherit;
+        font: inherit;
+        font-size: 13px;
+        border-radius: 8px;
+        cursor: pointer;
+        border: 1px solid #cdcec6;
+        background: #fffefa;
+        padding: 7px 11px;
+      }
+      button:hover {
+        border-color: #297b69;
+      }
+      button[aria-pressed="true"] {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: #fff;
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #d79831;
+        outline-offset: 2px;
+      }
+      select {
+        width: 100%;
+        min-width: 0;
+        margin: 6px 0;
+      }
+      .steps {
+        gap: 4px;
+      }
+      .facts {
+        gap: 12px;
+        justify-content: start;
+        flex-wrap: wrap;
+        margin: 16px 0 9px;
+      }
+      .facts span {
+        flex: 1;
+        white-space: nowrap;
+      }
+      .facts strong {
+        display: block;
+        font-size: clamp(17px, 2vw, 24px);
+        line-height: 1.35;
+      }
+      #grid {
+        display: grid;
+        gap: 2px;
+        grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+        padding: 10px 0;
+      }
+      #grid button {
+        display: block;
+        aspect-ratio: 1;
+        border: 0;
+        padding: 0;
+        border-radius: 2px;
+        min-width: 0;
+        width: 100%;
+        background: var(--tone);
+      }
+      #grid .low {
+        background: #b85b42;
+      }
+      #grid button.dim {
+        opacity: 0.19;
+      }
+      #grid button:hover,
+      #grid [aria-current="true"] {
+        outline: 2px solid #162a26;
+        outline-offset: 1px;
+        z-index: 1;
+      }
+      #grid [aria-current="true"] {
+        box-shadow: inset 0 0 0 2px white;
+      }
+      .legend {
+        gap: 5px;
+        justify-content: start;
+        font-size: 12px;
+        color: var(--muted);
+        margin: 4px 0 18px;
+      }
+      .legend i {
+        display: block;
+        width: 50px;
+        background: linear-gradient(to right, #d5dbc0, #116351);
+        height: 11px;
+        border-radius: 2px;
+      }
+      .legend i:first-child {
+        background: #b85b42;
+        width: 11px;
+      }
+      .legend span:first-of-type {
+        margin-right: 10px;
+      }
+      #wingInfo {
+        overflow-wrap: anywhere;
+        min-height: 40px;
+      }
+      .pair {
+        margin: 19px auto 12px;
+        gap: 12px;
+        justify-content: center;
+      }
+      .pair figure {
+        width: calc(50% - 6px);
+        max-width: 288px;
+      }
+      figcaption {
+        text-align: center;
+        margin-top: 6px;
+      }
+      .tile {
+        width: 100%;
+        aspect-ratio: 1;
+        overflow: hidden;
+        position: relative;
+        background: #f1eee4;
+        border-radius: 7px;
+      }
+      img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        user-select: none;
+      }
+      .pair.split {
+        position: relative;
+        max-width: 410px;
+      }
+      .split figure {
+        width: 100%;
+        max-width: none;
+      }
+      .split figure:nth-child(2) {
+        position: absolute;
+        inset: 0;
+        clip-path: inset(0 0 0 var(--wipe, 50%));
+      }
+      .split figcaption {
+        visibility: hidden;
+      }
+      .split::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 25px;
+        left: var(--wipe, 50%);
+        border-left: 2px solid white;
+        box-shadow: 0 0 2px #222;
+      }
+      #slider {
+        width: 100%;
+        accent-color: #17675e;
+        margin: 0;
+      }
+      #mode {
+        align-self: center;
+      }
+      #detail {
+        border-top: 1px solid #e9e5dc;
+        padding-top: 12px;
+      }
+      #where {
+        font-size: 16px;
+      }
+      #members {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin: 11px 0;
+      }
+      #members button {
+        display: block;
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        padding: 4px 7px;
+      }
+      footer {
+        max-width: 94ch;
+        line-height: 1.75;
+      }
+      footer a {
+        display: inline-block;
+        font-weight: 600;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 850px) {
+        .overview {
+          flex-direction: column;
+          gap: 12px;
+          margin-top: 14px;
+        }
+        #grid {
+          max-width: 500px;
+          margin: auto;
+        }
+        #wingInfo {
+          min-height: 0;
+        }
+        .facts {
+          margin-top: 11px;
+        }
+        .facts small {
+          font-size: 12px;
+        }
+        .buttons {
+          gap: 3px;
+        }
+        .buttons button {
+          padding: 6px 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <p class="tag">厦门大学 · 漳州校区 · Z19</p>
+          <h1>校园沙盘逐格复核</h1>
+        </div>
+        <div class="line">
+          <small>颜色阈值</small>
+          <div class="steps" id="thresholds"></div>
+        </div>
+      </header>
+      <div class="overview">
+        <section id="map">
+          <div class="line">
+            <h2>全校覆盖</h2>
+            <small>每格 256 × 256 像素</small>
+          </div>
+          <div class="facts">
+            <span><small>完整网格达标</small><strong id="pass"></strong></span>
+            <span><small>可见楼翼达标</small><strong id="wingPass"></strong></span>
+            <span><small>全图平均</small><strong id="avg"></strong></span>
+          </div>
+          <div id="grid" role="group" aria-label="选择网格"></div>
+          <div class="legend">
+            <i></i><span>低于阈值</span>达标<i></i>100% <span> · 白底为样本外</span>
+          </div>
+          <label for="wing">按楼翼筛选 · 按颜色得分从低到高排列</label>
+          <select id="wing"></select>
+          <p class="note" id="wingInfo"></p>
+        </section>
+        <section id="review">
+          <div class="line">
+            <h2 id="where" aria-live="polite"></h2>
+            <div class="buttons">
+              <button id="prev" aria-label="上一格">←</button><small id="rank"></small
+              ><button id="next" aria-label="下一格">→</button>
+            </div>
+          </div>
+          <div class="facts">
+            <span><small>颜色相似度</small><strong id="score"></strong></span
+            ><span><small>亮度 SSIM</small><strong id="ssim"></strong></span
+            ><span><small>边缘 F1</small><strong id="edge"></strong></span>
+          </div>
+          <div class="pair" id="pair">
+            <figure>
+              <div class="tile"><img id="official" alt="校方最高级地图" /></div>
+              <figcaption>校方地图</figcaption>
+            </figure>
+            <figure>
+              <div class="tile"><img id="render" alt="三维沙盘渲染" /></div>
+              <figcaption>三维沙盘</figcaption>
+            </figure>
+          </div>
+          <p id="missing" role="alert" hidden>
+            无法打开图像。请保留原始缓存目录与复核目录的相对位置。
+          </p>
+          <label id="scrub" hidden
+            >左侧为校方地图，右侧为三维沙盘。拖动分界线。<input
+              id="slider"
+              type="range"
+              min="0"
+              max="100"
+              value="50"
+          /></label>
+          <div class="line">
+            <small id="filename"></small><button id="mode" aria-pressed="false">叠加对照</button>
+          </div>
+          <p class="note" id="detail"></p>
+          <div id="members"></div>
+          <p class="note">
+            按颜色得分从低到高浏览。使用左右方向键切换，点选上图方格跳转，点楼翼名称查看相关格。
+          </p>
+        </section>
+      </div>
+      <footer>
+        颜色相似度为 1 减去整格 RGB 平均绝对误差与 255
+        的比值。切换阈值只改变本地显示。楼翼以可见像素单独统计。两个地图级别出自同一幅插画，颜色相似度不能代表街景的照片真实度。校方地图版权归原作者，原图仅供本地比对。<a
+          href="./scores.json"
+          >逐项数据</a
+        >
+      </footer>
+    </main>
+    <script id="measurements" type="application/octet-stream">
+      __SURVEY_JSON__
+    </script>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const { cells, wings, batches, threshold, reference } = JSON.parse(
+        $("measurements").textContent,
+      );
+      const pct = (n) => (n * 100).toFixed(3) + "%";
+      const indicator = (n) => (n === null ? "—" : n.toFixed(3));
+      const minimum = (k) => Math.min(...cells.map((c) => c[k]));
+      const left = minimum(0),
+        topRow = minimum(1);
+      $("grid").style.setProperty("--cols", Math.max(...cells.map((c) => c[0])) - left + 1);
+      let active = 0,
+        limit = threshold,
+        wing = -1;
+      function button(title, fn) {
+        const el = document.createElement("button");
+        el.textContent = title;
+        el.addEventListener("click", fn);
+        return el;
+      }
+      const tiles = cells.map(([x, y, file, , value], i) => {
+        const el = button("", () => {
+          if (wing >= 0 && !wings[wing][4].includes(i)) filter(-1);
+          select(i);
+        });
+        const title = "(" + x + ", " + y + ") " + pct(value);
+        el.title = title;
+        el.setAttribute("aria-label", title);
+        el.style.gridArea = y - topRow + 1 + " / " + (x - left + 1);
+        $("grid").append(el);
+        return el;
+      });
+      $("avg").textContent = pct(cells.reduce((s, c) => s + c[4], 0) / cells.length);
+      function count(entries, total) {
+        return entries.filter((v) => v >= limit).length + " / " + total;
+      }
+      function recolor() {
+        $("pass").textContent = count(
+          cells.map((c) => c[4]),
+          cells.length,
+        );
+        $("wingPass").textContent = count(
+          wings.map((w) => w[2]),
+          wings.length,
+        );
+        tiles.forEach((el, i) => {
+          const value = cells[i][4];
+          el.classList.toggle("low", value < limit);
+          const t = Math.max(0, (value - limit) / Math.max(0.001, 1 - limit));
+          el.style.setProperty(
+            "--tone",
+            "hsl(" + (81 + 81 * t) + " " + (22 + 45 * t) + "% " + (80 - 57 * t) + "%)",
+          );
+        });
+        for (const b of $("thresholds").children)
+          b.setAttribute("aria-pressed", String(+b.value === limit));
+      }
+      for (const value of new Set([threshold, 0.9, 0.95, 0.99])) {
+        const el = button(Number((100 * value).toFixed(4)) + "%", () => {
+          limit = value;
+          recolor();
+        });
+        el.value = value;
+        $("thresholds").append(el);
+      }
+      const all = cells.map((_, i) => i);
+      let scope = all;
+      $("wing").add(new Option("所有网格", -1));
+      wings.forEach(([name, id, score], i) =>
+        $("wing").add(new Option(name + " · " + id + " · " + pct(score), i)),
+      );
+      $("wing").onchange = () => filter(+$("wing").value);
+      function filter(id) {
+        wing = id;
+        $("wing").value = id;
+        const item = wings[id];
+        scope = item ? [...item[4]].sort((a, b) => a - b) : all;
+        tiles.forEach((el, i) => el.classList.toggle("dim", !scope.includes(i)));
+        $("wingInfo").textContent = item
+          ? item[0] +
+            " · " +
+            item[1] +
+            " · " +
+            pct(item[2]) +
+            "，共 " +
+            item[3].toLocaleString("zh-CN") +
+            " 个可见像素，涉及 " +
+            scope.length +
+            " 格。"
+          : "颜色得分最低的楼翼为 " +
+            wings[0][0] +
+            " " +
+            wings[0][1] +
+            "，得分 " +
+            pct(wings[0][2]) +
+            "。";
+        select(scope[0]);
+      }
+      function select(i) {
+        tiles[active].removeAttribute("aria-current");
+        active = i;
+        tiles[i].setAttribute("aria-current", "true");
+        const [x, y, file, index, score, ssim, f1, pixels, building] = cells[i];
+        $("rank").textContent = scope.indexOf(i) + 1 + " / " + scope.length;
+        $("where").textContent = "网格 (" + x + ", " + y + ")";
+        $("score").textContent = pct(score);
+        $("ssim").textContent = indicator(ssim);
+        $("edge").textContent = indicator(f1);
+        $("filename").textContent = file;
+        $("missing").hidden = true;
+        const [a, b, w, h] = batches[index];
+        const render = $("render");
+        render.style.width = w * 100 + "%";
+        render.style.left = (a - x) * 100 + "%";
+        render.style.top = (b - y) * 100 + "%";
+        const src = "frames/" + a + "-" + b + ".png";
+        if (render.getAttribute("src") !== src) render.src = src;
+        $("official").src = reference + "/" + encodeURIComponent(file);
+        $("detail").textContent = pixels
+          ? "楼翼可见像素 " +
+            pixels.toLocaleString("zh-CN") +
+            "，本格建筑区域的颜色相似度为 " +
+            pct(building) +
+            "。"
+          : "本格无已标记的可见楼翼。";
+        $("members").replaceChildren();
+        wings.forEach(([name, id, , , members], j) => {
+          if (members.includes(i)) $("members").append(button(name + " · " + id, () => filter(j)));
+        });
+      }
+      for (const id of ["official", "render"]) $(id).onerror = () => ($("missing").hidden = false);
+      function step(delta) {
+        select(scope[(scope.indexOf(active) + delta + scope.length) % scope.length]);
+      }
+      $("prev").onclick = () => step(-1);
+      $("next").onclick = () => step(1);
+      document.addEventListener("keydown", (e) => {
+        if (e.target.matches("select,input")) return;
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          step(e.key === "ArrowRight" ? 1 : -1);
+        }
+      });
+      $("mode").onclick = () => {
+        const split = $("pair").classList.toggle("split");
+        $("scrub").hidden = !split;
+        $("mode").setAttribute("aria-pressed", String(split));
+        $("mode").textContent = split ? "并排对照" : "叠加对照";
+      };
+      $("slider").oninput = () => {
+        $("pair").style.setProperty("--wipe", $("slider").value + "%");
+      };
+      recolor();
+      filter(-1);
+    </script>
+  </body>
+</html>

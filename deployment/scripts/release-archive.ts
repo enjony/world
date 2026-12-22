@@ -97,6 +97,7 @@ export async function writeArchive(
   output: string,
   revision: string,
   previousRoot?: string,
+  service: "world-xmu" | "world-xmu-zhangzhou" = "world-xmu",
 ) {
   if (!/^[0-9a-f]{40}$/.test(revision)) throw new Error("Invalid release ID");
   const previous = previousRoot && realpathSync(previousRoot);
@@ -105,7 +106,9 @@ export async function writeArchive(
     if (!lstatSync(assets).isDirectory() || realpathSync(assets) !== assets)
       throw new Error("Invalid previous release root");
   }
-  const name = "world-xmu-" + revision + ".tar.gz";
+  if (service !== "world-xmu" && service !== "world-xmu-zhangzhou")
+    throw new Error("Invalid release service");
+  const name = service + "-" + revision + ".tar.gz";
   mkdirSync(output, { recursive: true });
   const temp = mkdtempSync(join(output, ".package-"));
   const tmp = join(temp, name);

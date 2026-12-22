@@ -29,6 +29,17 @@ bun run dev
 
 Open [the game](http://127.0.0.1:5298/) or [the campus viewer](http://127.0.0.1:5298/campus.html?mode=sandbox) in a WebGL 2 browser. Vite forwards API requests to Bun on port 3022. Click the scene to look around with the mouse. Press **Esc** to release it, then **Esc** again to open the map. Use **WASD** to move, **E** for the electric sports car and **F** to fly or land. Use **B** to switch between the jetpack and the winged motorcycle in flight. The canopy opens automatically during landing.
 
+### Xiamen University Zhangzhou
+
+[Walk through the gate](https://world-xmu-zhangzhou.leikunx.com/), [explore the atlas](https://world-xmu-zhangzhou.leikunx.com/campus) or [follow the six-bridge trail](https://world-xmu-zhangzhou.leikunx.com/?tour=bridges) on the [Zhangzhou campus](services/world-xmu-zhangzhou/not-code/README.md). The game defaults to 30 fps while moving. To switch to 60 fps, press **H** and choose the higher frame rate in settings. Both modes stop rendering when the view settles.
+
+```sh
+bun install --cwd services/world-xmu-zhangzhou --frozen-lockfile
+bun run --cwd services/world-xmu-zhangzhou dev
+```
+
+Open the [first-person walk](http://127.0.0.1:5300/), the [lotus pond](http://127.0.0.1:5300/?place=lotus) or the [3D map](http://127.0.0.1:5300/campus). The [routing inventory](nginx-routing/production.json) routes `world-xmu-zhangzhou.leikunx.com`, with static files served by Nginx and API requests forwarded to port 3024.
+
 ## Build and verify
 
 | Command from the repository root | Action |
@@ -51,6 +62,7 @@ Both development and preview start their own API process. Production Nginx serve
 | Path | Purpose |
 | --- | --- |
 | [services/world-xmu](services/world-xmu/) | Bun package and lockfile, frontend, backend, development scripts, models and survey inputs |
+| [services/world-xmu-zhangzhou](services/world-xmu-zhangzhou/not-code/README.md) | Independent Zhangzhou campus walk, atlas, models and tests |
 | [services-libraries](services-libraries/) | Local `@libraries/*` packages shared across services |
 | [deployment/scripts](deployment/scripts/) | Build selection, service health, release tooling and their tests |
 | [deployment/docs](deployment/docs/azure-vm-dependencies.md) | Host requirements and initial setup |

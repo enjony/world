@@ -1,0 +1,151 @@
+[
+  {
+    "source": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+    "name": "kloofendal_48d_partly_cloudy_puresky",
+    "authors": [
+      "Greg Zaal",
+      "Jarod Guest"
+    ],
+    "license": "CC0 1.0",
+    "files": [
+      {
+        "file": "kloofendal_48d_partly_cloudy_puresky-hdri-2k.hdr",
+        "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloofendal_48d_partly_cloudy_puresky_2k.hdr",
+        "sha256": "5244534e9cf5b606f2ff513aa00ddb161b0a4826ffd88a0d3bd03ac29247d198"
+      },
+      {
+        "file": "kloofendal_48d_partly_cloudy_puresky-hdri-8k.hdr",
+        "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/8k/kloofendal_48d_partly_cloudy_puresky_8k.hdr",
+        "sha256": "30ff6bb1eec58c11b52254e89b5dc39aaf756dd332c9a14a4976d68f23feaa71"
+      }
+    ]
+  },
+  {
+    "source": "https://polyhaven.com/a/granite_tile_03",
+    "name": "granite_tile_03",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "license": "CC0 1.0",
+    "files": [
+      {
+        "file": "granite_tile_03-Diffuse-1k.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/granite_tile_03/granite_tile_03_diff_1k.jpg",
+        "sha256": "bdb28bea17413f1a05b0498b43e9f61f253bb72d753d3bf6b555cbf5f3c9b1b4"
+      }
+    ]
+  },
+  {
+    "source": "https://polyhaven.com/a/concrete_pavement",
+    "name": "concrete_pavement",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "license": "CC0 1.0",
+    "files": [
+      {
+        "file": "concrete_pavement-Diffuse-1k.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_pavement/concrete_pavement_diff_1k.jpg",
+        "sha256": "70d3ff969a7421c7ae057b5d16386d11f5e59c6740db643352e1039413f419c4"
+      }
+    ]
+  },
+  {
+    "source": "https://polyhaven.com/a/roof_tiles",
+    "name": "roof_tiles",
+    "authors": [
+      "Stephan Seeliger"
+    ],
+    "license": "CC0 1.0",
+    "files": [
+      {
+        "file": "roof_tiles-Diffuse-1k.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_tiles/roof_tiles_diff_1k.jpg",
+        "sha256": "1b30c1f0a9d3f761afb1354d95b36990fc670fac5f811889af8cb2ab682c8e66"
+      }
+    ]
+  },
+  {
+    "source": "https://polyhaven.com/a/asphalt_04",
+    "name": "asphalt_04",
+    "authors": [
+      "Jenelle van Heerden",
+      "Sergej Majboroda"
+    ],
+    "license": "CC0 1.0",
+    "files": [
+      {
+        "file": "asphalt_04-Diffuse-1k.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_04/asphalt_04_diff_1k.jpg",
+        "sha256": "837a78bb1e94864c221f847c85480484e953a9ee958772481dd2c501e18def2e"
+      }
+    ]
+  },
+  {
+    "source": "https://polyhaven.com/a/japanese_camphor_bark",
+    "name": "japanese_camphor_bark",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "license": "CC0 1.0",
+    "files": [
+      {
+        "file": "japanese_camphor_bark-Diffuse-1k.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/japanese_camphor_bark/japanese_camphor_bark_diff_1k.jpg",
+        "sha256": "100c1c052c9b0305c4d95bcb845a2bdc44cd261946aac16146319e2f5fcb4fbc"
+      }
+    ]
+  },
+  {
+    "source": "https://polyhaven.com/a/leafy_grass",
+    "name": "leafy_grass",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "license": "CC0 1.0",
+    "files": [
+      {
+        "file": "leafy_grass-Diffuse-1k.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_diff_1k.jpg",
+        "sha256": "cfa40bc9d9417d1852db8753a8d5917f110c40101179f63543c382e39bc05e4a"
+      }
+    ]
+  },
+  {
+    "source": "https://polyhaven.com/a/island_tree_01",
+    "name": "island_tree_01",
+    "authors": [
+      "Rob Tuytel",
+      "Rico Cilliers"
+    ],
+    "license": "CC0 1.0",
+    "files": [
+      {
+        "file": "island_tree_01-leaves_diff-1k.png",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/island_tree_01/island_tree_01_leaves_diff_1k.png",
+        "sha256": "63d3563a22a62151f338ceb4e992de7c31b62e8e3582e2762d5071f02d286349"
+      },
+      {
+        "file": "island_tree_01-leaves_alpha-1k.png",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/island_tree_01/island_tree_01_leaves_alpha_1k.png",
+        "sha256": "f4341f147988dbe6b58d9ca841a8f0e4bcff25bc40d05f9877da82006d489c39"
+      }
+    ]
+  },
+  {
+    "source": "https://polyhaven.com/a/grasslands_sunset",
+    "name": "grasslands_sunset",
+    "authors": [
+      "Dimitrios Savva",
+      "Jarod Guest"
+    ],
+    "license": "CC0 1.0",
+    "files": [
+      {
+        "file": "grasslands_sunset-hdri-4k.hdr",
+        "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/grasslands_sunset_4k.hdr",
+        "sha256": "0b16562b0c97ef8bd3a8224e108aa5268bcf4c7841e8e4711a2d2ab06ee9f1b0"
+      }
+    ]
+  }
+]

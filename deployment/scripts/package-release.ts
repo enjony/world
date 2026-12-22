@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { brotliDecompressSync, gunzipSync, zstdDecompressSync } from "node:zlib";
 import { unpackGeometry } from "../../services/world-xmu/source-code/frontend-web-ux/src/shared/geometry-transfer";
-import { root } from "./inventory";
+import { buildPlan, root } from "./inventory";
 import { requireLocalBuild } from "./local-build";
 import { writeArchive, type Contents } from "./release-archive";
 
@@ -276,14 +276,11 @@ function addClient(contents: Contents, service: string) {
   }
 }
 
-// The CLI always installs and builds from a fresh checkout. This boundary also
-// lets the offline tests exercise the actual byte checks with tiny fixtures.
-export function releaseContents(directory: string, commitId: string, epoch: number) {
+export { read as readReleaseFile, staticNames };
+
+export function releaseVersion(commitId: string, epoch: number) {
   assert(revisionPattern.test(commitId), "Expected the full commit ID");
   assert(Number.isSafeInteger(epoch) && epoch >= 0, "Invalid commit date");
-  const base = realpathSync(directory);
-  const service = join(base, "services/world-xmu");
-  const contents: Contents = new Map();
   const metadata = {
     version: commitId.slice(0, 12),
     commitId,
@@ -291,7 +288,17 @@ export function releaseContents(directory: string, commitId: string, epoch: numb
     buildTime: new Date(epoch * 1000).toISOString().replace(".000Z", "Z"),
     timestampSource: "git-commit",
   };
-  contents.set("release/version.json", () => Buffer.from(JSON.stringify(metadata) + "\n"));
+  return Buffer.from(JSON.stringify(metadata) + "\n");
+}
+
+// The CLI always installs and builds from a fresh checkout. This boundary also
+// lets the offline tests exercise the actual byte checks with tiny fixtures.
+export function releaseContents(directory: string, commitId: string, epoch: number) {
+  const version = releaseVersion(commitId, epoch);
+  const base = realpathSync(directory);
+  const service = join(base, "services/world-xmu");
+  const contents: Contents = new Map();
+  contents.set("release/version.json", () => version);
   const pkg = read(service, "package.json");
   assert(JSON.parse(pkg.toString()).name === "world-xmu", "Invalid package");
   contents.set("release/package.json", () => pkg);
@@ -326,7 +333,15 @@ export function checkRevision(directory: string, revision: string) {
   assert(!git(directory, "status", "--porcelain", "--untracked-files=all"), "Dirty checkout");
 }
 
-async function packageRelease(revision: string, output: string, previous?: string) {
+export async function packageRelease(
+  revision: string,
+  output: string,
+  previous?: string,
+  target: { name: "world-xmu" | "world-xmu-zhangzhou"; collect: typeof releaseContents } = {
+    name: "world-xmu",
+    collect: releaseContents,
+  },
+) {
   requireLocalBuild(realpathSync(root));
   assert(Bun.version === "1.4.2", "Expected Bun 1.4.2");
   checkRevision(root, revision);
@@ -358,14 +373,25 @@ async function packageRelease(revision: string, output: string, previous?: strin
       TZ: "UTC",
       SOURCE_DATE_EPOCH: String(epoch),
       WORLD_XMU_DATA_DIRECTORY: join(scratch, "game-data"),
+      WORLD_XMU_ZHANGZHOU_DATA_DIRECTORY: join(scratch, "zhangzhou-data"),
     };
     const bun = (cwd: string, ...args: string[]) =>
       execFileSync(process.execPath, args, { cwd, env, stdio: "inherit" });
-    bun(join(checkout, "services/world-xmu"), "install", "--frozen-lockfile", "--ignore-scripts");
+    // The root verification gate builds every registered service. Install each
+    // service from its own frozen lockfile, but package just the requested one.
+    for (const { name } of buildPlan()) {
+      assert(/^[a-z0-9-]+$/.test(name), "Invalid service directory");
+      const directory = join(checkout, "services", name);
+      assert(
+        realpathSync(directory) === join(realpathSync(checkout), "services", name),
+        "Linked service",
+      );
+      bun(directory, "install", "--frozen-lockfile", "--ignore-scripts");
+    }
     bun(checkout, "run", "build:dev");
     checkRevision(checkout, revision);
-    const contents = releaseContents(checkout, revision, epoch);
-    return await writeArchive(contents, epoch, output, revision, previous);
+    const contents = target.collect(checkout, revision, epoch);
+    return await writeArchive(contents, epoch, output, revision, previous, target.name);
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }

@@ -1,0 +1,402 @@
+[
+  {
+    "id": 1,
+    "name": "主楼群",
+    "url": "https://zzxq.xmu.edu.cn/images/24/09/18/1ghfmburxl/1.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg.htm",
+    "width": 3000,
+    "height": 1162
+  },
+  {
+    "id": 2,
+    "name": "主校门",
+    "url": "https://zzxq.xmu.edu.cn/images/24/09/18/1ghfmburxl/2.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg.htm",
+    "width": 4208,
+    "height": 2722
+  },
+  {
+    "id": 3,
+    "name": "陈嘉庚铜像",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20130903/20130903024547_76148.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg.htm",
+    "width": 980,
+    "height": 651
+  },
+  {
+    "id": 4,
+    "name": "图书馆",
+    "url": "https://zzxq.xmu.edu.cn/images/24/09/18/1ghfmburxl/3.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg.htm",
+    "width": 5472,
+    "height": 3848
+  },
+  {
+    "id": 5,
+    "name": "主楼一瞥",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20130903/20130903024952_83951.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg.htm",
+    "width": 600,
+    "height": 696
+  },
+  {
+    "id": 6,
+    "name": "图书馆内部",
+    "url": "https://zzxq.xmu.edu.cn/images/24/09/18/1ghfmburxl/4.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg.htm",
+    "width": 7008,
+    "height": 4672
+  },
+  {
+    "id": 7,
+    "name": "栖霞凌波",
+    "url": "https://zzxq.xmu.edu.cn/images/24/09/18/1ghfmburxl/5.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg.htm",
+    "width": 3000,
+    "height": 1687
+  },
+  {
+    "id": 8,
+    "name": "水上音乐广场",
+    "url": "https://zzxq.xmu.edu.cn/images/24/09/18/1ghfmburxl/6.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg.htm",
+    "width": 5443,
+    "height": 3365
+  },
+  {
+    "id": 9,
+    "name": "水上音乐广场",
+    "url": "https://zzxq.xmu.edu.cn/images/24/09/18/1ghfmburxl/7.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg.htm",
+    "width": 1923,
+    "height": 1079
+  },
+  {
+    "id": 10,
+    "name": "教学楼群",
+    "url": "https://zzxq.xmu.edu.cn/images/24/09/18/1ghfmburxl/8.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/5.htm",
+    "width": 5872,
+    "height": 3915
+  },
+  {
+    "id": 11,
+    "name": "学生生活区",
+    "url": "https://zzxq.xmu.edu.cn/images/24/09/18/1ghfmburxl/9.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/5.htm",
+    "width": 5552,
+    "height": 2368
+  },
+  {
+    "id": 12,
+    "name": "学生生活区",
+    "url": "https://zzxq.xmu.edu.cn/images/24/09/18/1ghfmburxl/10.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/5.htm",
+    "width": 5274,
+    "height": 2902
+  },
+  {
+    "id": 13,
+    "name": "网球场",
+    "url": "https://zzxq.xmu.edu.cn/images/24/09/18/1ghfmburxl/11.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/5.htm",
+    "width": 3124,
+    "height": 1755
+  },
+  {
+    "id": 14,
+    "name": "黄花风铃木",
+    "url": "https://zzxq.xmu.edu.cn/images/24/09/18/1ghfmburxl/12.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/5.htm",
+    "width": 3584,
+    "height": 1682
+  },
+  {
+    "id": 15,
+    "name": "足球场",
+    "url": "https://zzxq.xmu.edu.cn/images/24/09/18/1ghfmburxl/13.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/5.htm",
+    "width": 5464,
+    "height": 3640
+  },
+  {
+    "id": 16,
+    "name": "游泳馆",
+    "url": "https://zzxq.xmu.edu.cn/images/24/09/18/1ghfmburxl/14.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/5.htm",
+    "width": 4500,
+    "height": 3501
+  },
+  {
+    "id": 17,
+    "name": "学生生活区",
+    "url": "https://zzxq.xmu.edu.cn/images/24/09/18/1ghfmburxl/15.JPG",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/5.htm",
+    "width": 3855,
+    "height": 2165
+  },
+  {
+    "id": 18,
+    "name": "校区俯瞰",
+    "url": "https://zzxq.xmu.edu.cn/images/24/09/18/1ghfmburxl/16.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/5.htm",
+    "width": 3000,
+    "height": 1688
+  },
+  {
+    "id": 19,
+    "name": "主楼接片",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20130903/20130903023723_48029.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/4.htm",
+    "width": 980,
+    "height": 324
+  },
+  {
+    "id": 20,
+    "name": "北区田径场",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20130903/20130903024410_55211.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/4.htm",
+    "width": 980,
+    "height": 625
+  },
+  {
+    "id": 21,
+    "name": "高尔夫球练习场",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20130903/20130903025201_58488.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/4.htm",
+    "width": 980,
+    "height": 651
+  },
+  {
+    "id": 22,
+    "name": "风雨球馆",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20130903/20130903025355_36224.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/4.htm",
+    "width": 980,
+    "height": 651
+  },
+  {
+    "id": 23,
+    "name": "主校门",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20130903/20130903032416_97843.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/4.htm",
+    "width": 980,
+    "height": 654
+  },
+  {
+    "id": 24,
+    "name": "理工大楼",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20130903/20130903032757_85325.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/4.htm",
+    "width": 980,
+    "height": 644
+  },
+  {
+    "id": 25,
+    "name": "人文大楼",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20140912/20140912095927_86397.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/4.htm",
+    "width": 1000,
+    "height": 669
+  },
+  {
+    "id": 26,
+    "name": "生化楼群",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20140912/20140912100437_10600.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/4.htm",
+    "width": 1000,
+    "height": 667
+  },
+  {
+    "id": 27,
+    "name": "漳州校区主楼全景",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20130903/20130903033149_82108.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/4.htm",
+    "width": 980,
+    "height": 348
+  },
+  {
+    "id": 28,
+    "name": "远眺漳州校区",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20140912/20140912100715_47169.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/3.htm",
+    "width": 1000,
+    "height": 664
+  },
+  {
+    "id": 29,
+    "name": "皓月当空",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20140912/20140912101042_94662.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/3.htm",
+    "width": 1000,
+    "height": 667
+  },
+  {
+    "id": 30,
+    "name": "经管大楼",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20140912/20140912104456_15635.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/3.htm",
+    "width": 1000,
+    "height": 664
+  },
+  {
+    "id": 31,
+    "name": "凌云宿舍",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20150305/20150305153012_52301.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/3.htm",
+    "width": 570,
+    "height": 858
+  },
+  {
+    "id": 32,
+    "name": "翠湖春晓",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20150305/20150305153104_17714.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/3.htm",
+    "width": 800,
+    "height": 535
+  },
+  {
+    "id": 33,
+    "name": "学生食堂",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20150305/20150305153141_56030.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/3.htm",
+    "width": 533,
+    "height": 800
+  },
+  {
+    "id": 34,
+    "name": "学生活动中心",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20150305/20150305153258_21268.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/3.htm",
+    "width": 800,
+    "height": 533
+  },
+  {
+    "id": 35,
+    "name": "北区生活区",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20150305/20150305161449_95268.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/3.htm",
+    "width": 800,
+    "height": 533
+  },
+  {
+    "id": 36,
+    "name": "图书馆",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20150305/20150305161640_79178.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/3.htm",
+    "width": 800,
+    "height": 562
+  },
+  {
+    "id": 37,
+    "name": "白玉桥",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20150310/20150310151808_74645.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/2.htm",
+    "width": 650,
+    "height": 435
+  },
+  {
+    "id": 38,
+    "name": "水上音乐广场",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20150310/20150310151848_47306.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/2.htm",
+    "width": 650,
+    "height": 433
+  },
+  {
+    "id": 39,
+    "name": "远眺丰庭园区",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20150310/20150310151913_86327.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/2.htm",
+    "width": 650,
+    "height": 432
+  },
+  {
+    "id": 40,
+    "name": "教学楼连廊",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20150310/20150310151951_57352.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/2.htm",
+    "width": 650,
+    "height": 432
+  },
+  {
+    "id": 41,
+    "name": "青石路",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20150310/20150310152024_65656.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/2.htm",
+    "width": 433,
+    "height": 650
+  },
+  {
+    "id": 42,
+    "name": "图书馆咖啡厅",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20150310/20150310152047_71682.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/2.htm",
+    "width": 650,
+    "height": 432
+  },
+  {
+    "id": 43,
+    "name": "若谷园",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20150310/20150310152111_95285.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/2.htm",
+    "width": 650,
+    "height": 432
+  },
+  {
+    "id": 44,
+    "name": "水上咖啡厅内景",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20150310/20150310152131_60197.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/2.htm",
+    "width": 650,
+    "height": 433
+  },
+  {
+    "id": 45,
+    "name": "水上咖啡厅外景",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20150310/20150310152158_47401.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/2.htm",
+    "width": 650,
+    "height": 433
+  },
+  {
+    "id": 46,
+    "name": "小木桥夜景",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20150310/20150310152508_48235.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/1.htm",
+    "width": 650,
+    "height": 442
+  },
+  {
+    "id": 47,
+    "name": "栖霞湖畔黑天鹅",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20150310/20150310154709_45531.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/1.htm",
+    "width": 650,
+    "height": 432
+  },
+  {
+    "id": 48,
+    "name": "翠湖悠然俏鸳鸯",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20150310/20150310154807_41157.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/1.htm",
+    "width": 650,
+    "height": 433
+  },
+  {
+    "id": 49,
+    "name": "女生节凌云灯舞",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20150317/20150317110608_59918.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/1.htm",
+    "width": 650,
+    "height": 476
+  },
+  {
+    "id": 50,
+    "name": "女生节凌云灯舞",
+    "url": "https://zzxq.xmu.edu.cn/Uploads/image/20150317/20150317110747_83483.jpg",
+    "page": "https://zzxq.xmu.edu.cn/xqgk/xyfg/1.htm",
+    "width": 650,
+    "height": 431
+  }
+]

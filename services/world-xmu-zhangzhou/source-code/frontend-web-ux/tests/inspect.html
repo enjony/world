@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:," />
+  <title>校区机位检查</title>
+  <style>
+    html,
+    body {
+      margin: 0;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+  </style>
+  <canvas></canvas>
+  <script type="module">
+    import { wings } from "../src/survey.ts";
+    import { createWorld, startView } from "../src/world.ts";
+    const canvas = document.querySelector("canvas");
+    const params = new URL(location.href).searchParams;
+    const world = await createWorld(
+      canvas,
+      params.has("small"),
+      Number(params.get("seed") ?? 517),
+      params.has("raw") ? false : undefined,
+    );
+    if (!params.has("calibrate")) {
+      if (!params.has("walk")) await world.prepareMap();
+      if (params.has("evening")) await world.prepareEvening();
+      if (!params.has("grid"))
+        await Promise.all([
+          world.prepareWalk(),
+          world.preparePond(),
+          world.prepareSports(),
+          world.prepareGallery(),
+        ]);
+    }
+    window.tourWorld = world;
+    window.wingIds = wings.map(({ id, name, kind }) => ({ id, name, kind }));
+    window.inspect = ({
+      frame = startView,
+      dusk = 0,
+      layer = "scene",
+      t = 0,
+      capture = false,
+      dpr = 1,
+    }) => {
+      world.resize(innerWidth, innerHeight, dpr);
+      world.draw(frame, t, dusk, layer);
+      return {
+        image: capture ? canvas.toDataURL("image/png") : undefined,
+        stats: { ...world.info.render },
+        memory: { ...world.info.memory },
+        parts: world.total,
+        panels: world.panels,
+      };
+    };
+    if (!params.has("grid") && !params.has("calibrate")) window.inspect({});
+  </script>
+</html>

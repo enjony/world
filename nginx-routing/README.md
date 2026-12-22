@@ -1,5 +1,11 @@
 # World releases
 
+## Zhangzhou
+
+Follow the [Zhangzhou release and recovery guide](../deployment/docs/zhangzhou.md) for `world-xmu-zhangzhou.leikunx.com`, including first-time DNS and TLS setup, private Azure transfer and rollback.
+
+## Siming and the issue board
+
 [Inventory](production.json) · [Site](nginx/sites-available/world-xmu.leikunx.com) · [Unit](systemd/world-xmu.service) · [Host setup](../deployment/docs/azure-vm-dependencies.md)
 
 Nginx serves the static game, campus viewer and [public feedback board](https://world-issues.leikunx.com/), selects precompressed Brotli or gzip files and proxies only `/api/` to Bun at `127.0.0.1:3022`. The three `/_telemetry/` routes go directly to Analytics. The HTTP listener redirects to HTTPS except for ACME and the domain verification file. Keep both verification routes and the file in `/var/www/world-xmu` across upgrades.

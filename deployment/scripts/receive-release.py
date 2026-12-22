@@ -164,7 +164,7 @@ def manifest(digests):
     return "".join(f"{digests[name]}  {name}\n" for name in sorted(digests)).encode("ascii")
 
 
-def restore_assets(stage, old, digests, total, checks):
+def restore_assets(stage, old, digests, total, checks, accepts=allowed):
     # The list may select only regular files under the expected release's
     # assets directory. Verify each copy and give it a fresh inode.
     require(old is not None, "Delta needs the current release")
@@ -178,7 +178,7 @@ def restore_assets(stage, old, digests, total, checks):
     for directory in (old, old / "dist", old / "dist/client", old / "dist/client/assets"):
         trusted(directory, directory=True)
     for name in names:
-        require(name.startswith(CLIENT + "assets/") and allowed(name)
+        require(name.startswith(CLIENT + "assets/") and accepts(name)
                 and name not in digests and len(name) <= 100, "Invalid reused asset: " + name)
         previous = old / name[len("release/"):]
         trusted(previous.parent, directory=True)
@@ -198,7 +198,7 @@ def restore_assets(stage, old, digests, total, checks):
             digests[name] = digest
 
 
-def unpack(archive, stage, revision, old=None):
+def unpack(archive, stage, revision, old=None, *, accepts=allowed, check=validate):
     # Only the packager's short-name POSIX regular files are valid. Read each
     # header before its body, so even a PAX or sparse header cannot allocate
     # unbounded metadata. No archive path is passed to extract()/extractall().
@@ -217,7 +217,7 @@ def unpack(archive, stage, revision, old=None):
                     and header[156:157] == b"0", "Expected a regular ustar member")
             member = tarfile.TarInfo.frombuf(header, "ascii", "strict")
             name = member.name
-            require(allowed(name) and name not in digests and len(digests) < 1024,
+            require(accepts(name) and name not in digests and len(digests) < 1024,
                     "Unexpected or duplicate entry: " + name)
             require(header[:100] == name.encode("ascii").ljust(100, b"\0")
                     and not any(header[157:257]) and not any(header[345:500])
@@ -237,13 +237,13 @@ def unpack(archive, stage, revision, old=None):
     require(digests.pop(MANIFEST, None), "Missing SHA256SUMS")
     checks = (stage / MANIFEST).read_bytes()
     if REUSE in digests:
-        restore_assets(stage, old, digests, total, checks)
+        restore_assets(stage, old, digests, total, checks, accepts)
     require(checks == manifest(digests), "Invalid SHA256SUMS")
     if digests.pop(REUSE, None):
         # Installed checksums describe a standalone release, independent of
         # whether a full or incremental archive supplied it.
         (stage / MANIFEST).write_bytes(manifest(digests))
-    validate(stage, digests, revision, epoch)
+    check(stage, digests, revision, epoch)
     return digests
 
 
@@ -286,7 +286,7 @@ def preserve_legacy(old, controls, stage):
     saved.rename(controls)
 
 
-def publish(stage, releases, controls, revision, checksum, digests):
+def publish(stage, releases, controls, revision, checksum, digests, *, script=SCRIPT):
     # Retrying a failed activation may reuse an immutable, identical release.
     # Never overwrite a different payload with the same commit ID.
     target = releases / revision
@@ -314,7 +314,7 @@ def publish(stage, releases, controls, revision, checksum, digests):
         deploy.rename(metadata)
     if not target.exists():
         (stage / "release").rename(target)
-    return metadata / SCRIPT
+    return metadata / script
 
 
 def receive(path, checksum, revision, expected):

@@ -20,6 +20,16 @@
       "originVariable": "WORLD_XMU_ORIGIN",
       "health": "/api/health",
       "data": "/var/lib/world-xmu"
+    },
+    "world-xmu-zhangzhou": {
+      "mode": "api",
+      "staticRoot": "/srv/world/services/world-xmu-zhangzhou/dist/client",
+      "hostname": "world-xmu-zhangzhou.leikunx.com",
+      "port": 3024,
+      "unit": "world-xmu-zhangzhou.service",
+      "originVariable": "WORLD_XMU_ZHANGZHOU_ORIGIN",
+      "health": "/api/health",
+      "data": "/var/lib/world-xmu-zhangzhou"
     }
   },
   "jobs": {}
