@@ -59,6 +59,7 @@ class Transfer(unittest.TestCase):
             self.assertIn('CPUQuota=10%', script)
             self.assertIn('IOSchedulingClass=idle', script)
             self.assertIn('readlink /srv/world/services/world-xmu', script)
+            self.assertLess(script.index(sender['CPU_GUARD']), script.index('mkdir -m 700'))
             if marker:
                 self.assertNotIn('receive-release.py', script)
                 encoded = re.search(r"<<'WORLD_PART'\n(.*?)WORLD_PART\n", script, re.S)[1]
@@ -72,6 +73,21 @@ class Transfer(unittest.TestCase):
         self.assertIn('cat -- "$stage/0000" "$stage/0001"', final)
         self.assertLess(final.index('sha256sum -c -'), final.index('python3 -I -B receive-release.py'))
         self.assertIn(self.digest + '  release.tar.gz', final)
+
+    def test_cpu_guard_stops_before_writes_even_if_metrics_are_delayed(self):
+        # Feed two aggregate CPU rows to the exact guest check, without using
+        # a real production host or relying on the test machine's current load.
+        guard = sender['CPU_GUARD'].replace(' < /proc/stat', '').replace('sleep 1', ':')
+        for busy, idle, allowed in [(5, 95, True), (69, 31, True), (70, 30, False),
+                                    (91, 9, False), (0, 0, False)]:
+            rows = f'cpu 0 0 0 0 0 0 0 0 0 0\ncpu {busy} 0 0 {idle} 0 0 0 0 0 0\n'
+            script = 'set -euo pipefail\n' + guard + 'echo proceed'
+            result = subprocess.run(['bash', '-c', script], input=rows, text=True,
+                                    capture_output=True)
+            self.assertEqual(result.returncode == 0, allowed)
+            self.assertEqual('proceed' in result.stdout, allowed)
+            if busy + idle:
+                self.assertIn(f'VM_CPU {busy}.00%', result.stdout)
 
     def test_azure_refuses_empty_and_oversized_packages(self):
         for size in (0, sender['AZURE_LIMIT'] + 1):

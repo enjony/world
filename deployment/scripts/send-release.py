@@ -13,6 +13,28 @@ VM = "vm-world-leikunx"
 RECEIVER = Path(__file__).with_name("receive-release.py")
 AZURE_PART = 128 * 1024
 AZURE_LIMIT = 2 * 1024 * 1024
+# Azure Monitor samples arrive a few minutes late. Check current guest CPU
+# immediately before each write as well, including the promotion command.
+CPU_GUARD = """cpu_sample() {
+    read -r label user nice system idle wait irq softirq steal rest < /proc/stat
+    test "$label" = cpu
+    busy=$((user + nice + system + irq + softirq + steal))
+    total=$((busy + idle + wait))
+}
+cpu_sample
+before_busy=$busy
+before_total=$total
+sleep 1
+cpu_sample
+test "$total" -gt "$before_total"
+test "$busy" -ge "$before_busy"
+usage=$((10000 * (busy - before_busy) / (total - before_total)))
+printf 'VM_CPU %d.%02d%%\\n' "$((usage / 100))" "$((usage % 100))"
+if (( usage >= 7000 )); then
+    echo "High VM CPU. Pause deployment and check the live service." >&2
+    exit 1
+fi
+"""
 PREFIX = """#!/bin/bash
 set -euo pipefail
 umask 077
@@ -76,6 +98,7 @@ set -euo pipefail
 umask 077
 base=/srv/world/releases/world-xmu
 test "$(readlink /srv/world/services/world-xmu)" = "$base/{expected}"
+{CPU_GUARD}
 stage="$base/.transfer-{digest}"
 if [[ ! -e $stage ]]; then mkdir -m 700 -- "$stage"; fi
 test "$(realpath -- "$stage")" = "$stage"
@@ -164,7 +187,7 @@ def deliver(archive, digest, revision, expected):
                 if marker is not None:
                     if marker not in result.splitlines():
                         sys.exit("Part not confirmed. Check staging before retrying.\n" + result)
-                    print(marker, flush=True)
+                    print(result, flush=True)
         print(result)
         if "RELEASE_OK " + revision not in result.splitlines():
             sys.exit("Activation not confirmed. Check the live version before retrying.")

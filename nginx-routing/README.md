@@ -32,6 +32,8 @@ Publish the reviewed commit to GitHub main after local checks. For a previously 
 
 Azure CLI sends archives up to 2 MiB in serial 128 KiB transport parts. Each part is checked in a private directory at `/srv/world/releases/world-xmu/.transfer-<archive-sha256>`. A temporary systemd service limits receipt and activation to 10% of one CPU, nice 19 and idle I/O priority. Nginx and the API keep their usual limits. Before activation the sender rechecks GitHub main and the public version. The VM verifies the joined archive, removes the parts and calls the same locked receiver used for full releases.
 
+Watch Azure Monitor's **Percentage CPU** and public health before, during and after deployment. Because platform metrics can be delayed, the sender also samples guest CPU for one second before every part and promotion. At 70% or higher it stops before writing. Prioritize restoring live service health and check CPU again before resuming.
+
 ```sh
 bash deployment/scripts/deploy-production.sh "$REVISION" "$CURRENT" "$OUT/world-xmu-$REVISION.tar.gz"
 bun run services:status --public

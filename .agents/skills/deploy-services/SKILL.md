@@ -39,6 +39,10 @@ Check the receiver can reconstruct the incremental package locally. Verify the c
 
 Verify the intended subscription and VM with `az account show` and `az vm show`. Check the current release link, deployment receipt, health, available space and load through Azure Run Command. If the host is busy, wait for capacity. Do not change other processes or open management ports. Never print credentials or put private data in a command payload.
 
+Measure VM CPU and public health before upload, during transfer, just before activation and after promotion. From the workstation, query `az monitor metrics list --resource "$VM_ID" --metric "Percentage CPU" --interval PT1M --aggregation Average Maximum` with the verified VM resource ID. Check the timestamps. Missing data is not zero. The sender also checks one second of current guest CPU before each part and activation, and stops at 70% or above.
+
+Prioritize production if CPU is high, responses slow down or health fails. Pause further writes. Compare recent Azure metrics with guest CPU, service health and read-only process observations. Resolve any release-related load first. Do not stop unrelated processes. Recheck stability and both revision pins before resuming. If the new version is already live and causing a regression, follow the recovery procedure. Check delayed metrics through the activation window before reporting success.
+
 Recheck both remote revisions. Publish the exact tested candidate by a normal fast-forward to main when authorized. Confirm main equals `REVISION` and the public site still reports `CURRENT`. Run the following commands for the World XMU Azure target.
 
 ```sh
