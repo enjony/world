@@ -1,4 +1,5 @@
 import records from "../../../../../data/survey/xmu-map/places.json" with { type: "json" };
+import { atStation } from "./station-tour";
 import { museumStops, museumVisit } from "./museum-tour";
 import { teachingAliases } from "./zengcuoan-plan";
 import { haibinNames, homeEntrance } from "./haibin-lots";
@@ -34,6 +35,7 @@ const localNames: Record<string, string[]> = {
 // Keep the school's original pin in the survey file. For the playable
 // directory use the roof and uphill approach registered against the aerial.
 function playable(p: Place): Place {
+  if (p.kind === "交通") return atStation(p);
   const home = haibinNames.get(p.name);
   if (home) {
     const [n, x, z] = home;

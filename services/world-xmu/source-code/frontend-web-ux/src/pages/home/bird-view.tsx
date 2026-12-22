@@ -134,6 +134,7 @@ export function birdView(
   sunlight: (sun: DirectionalLight, extent: number) => void,
   close: () => void,
   follow: (point: Point & { name: string }, walked: boolean) => void,
+  requestStations: () => void,
 ) {
   document.body.append(Explorer());
   const detail = el("world").dataset.quality === "mobile" ? mobileOverview(scene, sun) : undefined;
@@ -193,6 +194,7 @@ export function birdView(
     el("birdDetails").hidden = !p;
     el("birdTip").hidden = !!p;
     if (!p) return;
+    if (p.kind === "交通") requestStations();
     view.focus(p, p.kind === "校园风光" ? 510 : 330);
     el("birdName").textContent = p.name;
     const metres = Math.round(distance(game.subject, walkStart(p)));
@@ -208,6 +210,13 @@ export function birdView(
     hint.textContent = medical
       ? "游戏仅标示附近楼宇，急救设备位置请查看厦大校图和现场标识。"
       : (p.aliases?.join(" · ") ?? "");
+    if (p.kind === "交通")
+      hint.textContent =
+        p.key === "p389912"
+          ? "校图为名仕旧址，游戏在现行往珍珠湾方向站台候车。"
+          : p.key === "p389909"
+            ? "游戏在胡里山路边站候车，前往厦大白城。"
+            : "游戏按公交图中的模拟站台定位。实际出行请查公交公告。";
     hint.hidden = !hint.textContent;
     const link = el("birdSource") as HTMLAnchorElement;
     const origin = p.origin?.url ?? publicMap(p);

@@ -54,7 +54,11 @@ function Panel() {
 const title = (l: Line) => l.number + (l.service === "常规" ? "" : " · " + l.service);
 const label = (s: Kerb) => platforms[s.id][0] + " · " + platforms[s.id][1];
 
-export function openTransit(game: Game, t: Transit, arrived: (message: string) => void) {
+export function openTransit(
+  game: Game,
+  t: Transit,
+  arrived: (message: string, goal?: number, destination?: string) => void,
+) {
   const panel = Panel() as HTMLDialogElement;
   document.body.append(panel);
   const el = (id: string) => panel.querySelector<HTMLElement>("#" + id)!;
@@ -198,7 +202,8 @@ export function openTransit(game: Game, t: Transit, arrived: (message: string) =
       const { point, yaw } = waitingPoint(selected, sign);
       if (!game.walkTo(point, yaw)) continue;
       panel.close();
-      arrived("已步行到 " + platforms[selected.id][0]);
+      const station = platforms[selected.id][0];
+      arrived("已步行到 " + station, -1, station.endsWith("站") ? station : station + "站");
       return;
     }
     status.textContent = "站旁暂时没有安全落点，请稍后重试";

@@ -4,7 +4,7 @@ import url from "./transit.glb?url";
 import { type Game } from "./game";
 import { terrainHeight } from "./relief";
 import { Fleet, destination, coachPose, type Body } from "./transit-fleet";
-import { network, sample, type Kerb } from "./transit-path";
+import { transitNetwork, sample, type Kerb } from "./transit-path";
 import { type Outline } from "./geography";
 import { beside, furniture, platformBase } from "./transit-platform";
 import { printSigns, ledKey, panels } from "./transit-signs";
@@ -39,7 +39,7 @@ export async function transit(scene: T.Scene, game: Game, high: boolean) {
   const kit = await new GLTFLoader().loadAsync(url);
   const group = new T.Group();
   group.name = "思明公交";
-  const { stops, routes } = network();
+  const { stops, routes } = transitNetwork();
   const fleet = new Fleet(routes, actors(game));
   const atlas = printSigns(stops, routes, high);
   const boards = panels(group, atlas, stops.size * 2),

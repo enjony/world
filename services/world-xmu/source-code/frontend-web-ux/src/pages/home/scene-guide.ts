@@ -1,3 +1,4 @@
+import { stationTour } from "./station-tour";
 import { museumTour } from "./museum-tour";
 import { housingScene } from "./haiyun-housing";
 import { yanwuScene } from "./yanwu-plan";
@@ -49,6 +50,7 @@ const groups = [
       nurseryScene,
       mailScene,
       museumTour,
+      stationTour,
       yifuScene,
       huaqiaoScene,
       climbingScene,

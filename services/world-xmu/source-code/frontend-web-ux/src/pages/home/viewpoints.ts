@@ -1,6 +1,7 @@
 import { branch } from "./zengcuoan-plan";
 import { fieldLevel } from "./heightmap";
 import type { Game, Point } from "./game";
+import { stationVisits, stationTour } from "./station-tour";
 import { exhibitByName } from "./museum-tour";
 import { fieldVisits } from "./field-trip";
 import { guideEntries, sceneGuide } from "./scene-guide";
@@ -156,6 +157,7 @@ export function viewpoints(
   scene: T.Scene,
   game: Game,
   followPoint: (p: Point & { name: string }, walked: boolean) => void,
+  requestStations: () => void,
 ) {
   let index = -1;
   const bar = el("viewfinder");
@@ -258,6 +260,7 @@ export function viewpoints(
     visitGate.dataset.gate = gate?.id ?? "";
     const group = library[place.value];
     index = group ? (n + group.length) % group.length : (n + lenses.length) % lenses.length;
+    if (place.value === "scene-" + stationTour.id) requestStations();
     const scene = guide.display(index);
     if (scene) site.hidden = false;
     if (group) {
@@ -280,7 +283,9 @@ export function viewpoints(
   let requested = routes.has(key) ? key : (guide.requested(search) ?? viewpointName(search));
   // Prefer the original photo library when a tour shares a place name.
   if (requested && !Object.hasOwn(library, requested)) {
-    const site = fieldVisits.find((p) => p.name === requested || p.aliases.includes(requested!));
+    const site = [...fieldVisits, ...stationVisits].find(
+      (p) => p.name === requested || p.aliases.includes(requested!),
+    );
     const visit = site?.view ?? exhibitByName(requested);
     if (visit) {
       const url = new URLSearchParams(visit);
@@ -327,7 +332,7 @@ export function viewpoints(
     try {
       const { birdView } = await import("./bird-view");
       if (visit !== now || (!menu.open && site === undefined)) return;
-      bird ??= birdView(camera, sun, scene, game, sunlight, close, followPoint);
+      bird ??= birdView(camera, sun, scene, game, sunlight, close, followPoint, requestStations);
       menu.close();
       el("hud").hidden = true;
       bar.hidden = false;

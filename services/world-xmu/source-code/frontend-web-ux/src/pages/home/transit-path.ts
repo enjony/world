@@ -196,6 +196,11 @@ export function sample(track: Route, s: number): Course {
   };
 }
 
+// Stops, route samples and service tables do not carry simulation state.
+// Reuse them when the directory and the running fleet are both open.
+let shared: ReturnType<typeof network> | undefined;
+export const transitNetwork = () => (shared ??= network());
+
 export function network() {
   const roads = corridors();
   const routes: Route[] = [],

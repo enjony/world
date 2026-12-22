@@ -241,6 +241,12 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
   if (import.meta.env.DEV) Object.assign(window, { game });
   const { advance, arrived, bindGuide, followPoint } = controls(game),
     sound = audio();
+  let buses: import("./transit").Transit | undefined;
+  let loading: Promise<void> | undefined;
+  let retryBuses = 0;
+  function requestStations() {
+    if (!buses && !loading && performance.now() >= retryBuses) void loadBuses().catch(console.warn);
+  }
   let photograph: ReturnType<typeof import("./viewpoints").viewpoints> | undefined;
   let tour: Promise<void> | undefined;
   function guides() {
@@ -249,7 +255,7 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
       .then(() => initialGuide ?? guideModules())
       .then(([{ viewpoints }, entries]) => {
         bindGuide(entries);
-        photograph = viewpoints(camera, sun, scene, game, followPoint);
+        photograph = viewpoints(camera, sun, scene, game, followPoint, requestStations);
       })
       .catch((error) => {
         tour = undefined;
@@ -329,9 +335,6 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
   );
   let forest: ReturnType<typeof import("./aerial-forest").aerialForest> | undefined;
   let preparing = false;
-  let buses: import("./transit").Transit | undefined;
-  let loading: Promise<void> | undefined;
-  let retryBuses = 0;
   function loadBuses() {
     if (loading) return loading;
     canvas.dataset.transit = "loading";
