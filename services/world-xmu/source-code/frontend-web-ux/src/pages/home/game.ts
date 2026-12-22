@@ -1,4 +1,5 @@
 import { egret } from "./outfits";
+import type { BridgeContact, BridgeDecks } from "./bridge-decks";
 import type { BaichengWalk } from "./baicheng-walk";
 import { nearbyObstacles } from "./obstacle-grid";
 import { stairSurface } from "./hillside-steps";
@@ -61,7 +62,7 @@ export class Game {
     if (this.boating) return "靠岸后可骑摩托";
     if (this.falling) return "请先重新腾云";
     if (this.onRoof) return "屋顶只能步行或腾云";
-    if (this.onFootbridge) return "白城天桥请步行通过";
+    if (this.onBridge) return this.bridgeName + "请步行通过";
     this.biking = !this.biking;
     this.inflation = 0;
     this.speed = this.stride = 0;
@@ -103,7 +104,8 @@ export class Game {
   get touchdownClearance() {
     if (!this.falling) return Infinity;
     const { x, z } = this.approachPoint ?? this.player;
-    const surface = this.roofY ?? (this.approachPoint ? groundLevel(x, z) : waterHeight(x, z));
+    const surface =
+      this.bridge?.y ?? this.roofY ?? (this.approachPoint ? groundLevel(x, z) : waterHeight(x, z));
     return surface === undefined ? Infinity : Math.max(0, this.height - surface);
   }
   private takeoff = { ...spawn.player };
@@ -161,13 +163,40 @@ export class Game {
       !this.onOverpass
     );
   }
-  // An upper level is serialized as a flag. Re-sample the current geometry
-  // after loading, distinguishing the tunnel crossing and the beach footbridge.
+  // Keep the existing flag for the tunnel crossing and the curved stair.
+  // Multi-level interchanges also need the identity of the current span.
   onOverpass = false;
   footbridge?: BaichengWalk;
+  bridges?: BridgeDecks;
+  private bridge?: BridgeContact;
+  get onBridge() {
+    return this.onOverpass && (!!this.bridge || this.onFootbridge);
+  }
+  get bridgeName() {
+    return this.bridge?.span?.name ?? "白城天桥";
+  }
+  get approachingBridge() {
+    return this.falling && !!this.bridge;
+  }
+  get waitingForBus() {
+    if (!this.bridge || !this.falling || !this.busAt) return false;
+    const { x, z } = this.approachPoint!;
+    return this.busAt(x, z, 0.42, this.bridge.y - terrainHeight(x, z));
+  }
+  // Once the lane is clear, let the driver brake for the landing spot
+  // before the pilot enters the coach's vertical envelope.
+  get trafficHeight() {
+    return this.approachingBridge && !this.waitingForBus ? this.bridge!.y : this.height;
+  }
+  get overBridge() {
+    return this.flying && !this.falling && !!this.bridgeTarget();
+  }
   get onFootbridge() {
     return (
-      this.onOverpass && !this.driving && !!this.footbridge?.deck(this.player.x, this.player.z)
+      this.onOverpass &&
+      !this.bridge &&
+      !this.driving &&
+      !!this.footbridge?.deck(this.player.x, this.player.z)
     );
   }
   get height() {
@@ -175,6 +204,7 @@ export class Game {
     if (this.flightY !== undefined) return this.flightY;
     if (this.roofY !== undefined) return this.roofY;
     if (this.boatY !== undefined) return this.boatY;
+    if (this.bridge) return this.bridge.y;
     if (this.onOverpass && !this.driving) {
       const deck = this.footbridge?.deck(x, z);
       if (deck) return deck.y;
@@ -188,7 +218,7 @@ export class Game {
       this.boating ||
       this.underground ||
       this.biking ||
-      this.onFootbridge
+      this.onBridge
     )
       return false;
     return distance(this.player, this.car) < 4.95;
@@ -233,6 +263,9 @@ export class Game {
       )
         return true;
     }
+    return this.hitsObstacle(x, z, r, height, allowWater);
+  }
+  private hitsObstacle(x: number, z: number, r: number, height: number, allowWater = false) {
     return nearbyObstacles(this.obstacles, x, z, r).some((b) => {
       if (b.height <= height || Math.abs(x - b.x) > b.w / 2 + r || Math.abs(z - b.z) > b.d / 2 + r)
         return false;
@@ -326,12 +359,72 @@ export class Game {
     }
   }
 
+  // Use the actual edge of the viaduct. Before its collision data is
+  // available the first section of the curved staircase stays protected.
+  private coveredStair(x: number, z: number, stair: { t: number; y: number }) {
+    return this.bridges?.blocked(x, z, stair.y + 0.3) ?? stair.t < 0.24;
+  }
+  private bridgeLanding(x: number, z: number) {
+    const stair = this.footbridge?.deck(x, z, 0.82);
+    // The north flight runs under the viaduct. Always land on the upper
+    // surface, never through its floor or just inside a guard rail.
+    const deck =
+      stair && !this.coveredStair(x, z, stair)
+        ? { id: this.footbridge!.id, y: stair.y }
+        : this.bridges?.sample(x, z);
+    if (!deck) return;
+    // The conservative flight grid includes the empty corners of rotated
+    // buildings. Test actual roof triangles before rejecting a touchdown.
+    const roof = this.roofSurface ? this.roofSurface(x, z) : this.roofHeight?.(x, z);
+    if (
+      (roof !== undefined && roof > deck.y + 0.3) ||
+      this.hitsObstacle(x, z, 0.34, Math.max(0.05, deck.y - terrainHeight(x, z)))
+    )
+      return;
+    return deck;
+  }
+  private bridgeTarget() {
+    const { x, z } = this.player;
+    const deck = this.bridgeLanding(x, z);
+    if (deck && deck.y <= this.height) return { deck, point: { x, z } };
+    // A pilot over a railing can still set both feet down just inside.
+    // Never pull a flight above the adjacent water or road onto a bridge.
+    if (
+      !(this.footbridge?.deck(x, z, 1.27) || this.bridges?.blocked(x, z, -Infinity)) ||
+      this.height < this.airFloor(x, z)
+    )
+      return;
+    for (let i = 0; i < 8; i++) {
+      const angle = (i * Math.PI) / 4;
+      const point = { x: x + 0.65 * Math.sin(angle), z: z + 0.65 * Math.cos(angle) };
+      const safe = this.bridgeLanding(point.x, point.z);
+      if (
+        safe &&
+        safe.y + 0.4 < this.height &&
+        !this.bridges?.blocked(x, z, safe.y + 0.35) &&
+        this.airFloor(point.x, point.z) <= this.height
+      )
+        return { deck: safe, point };
+    }
+  }
+
+  private standOnBridge(deck: BridgeContact) {
+    this.onOverpass = true;
+    // Stair movement already tracks the exact tread via onOverpass.
+    this.bridge = deck.span ? deck : undefined;
+  }
+
   private clearLanding(x: number, z: number, yaw: number, surfaceOnly: boolean, fromAir: boolean) {
     if (waterHeight(x, z) !== undefined) return false;
     if (surfaceOnly && inPassage(x, z, 1.1) && Math.abs(x - 187) >= 8) return false;
     if (this.blocked(x, z, yaw, true)) return false;
     // A path under a cornice or viaduct may be walkable but unsafe for vertical descent.
-    if (fromAir && (underBridge(x, z) || (this.roofHeight?.(x, z) ?? 0) > groundLevel(x, z) + 1.2))
+    if (
+      fromAir &&
+      (underBridge(x, z) ||
+        this.bridges?.blocked(x, z, -Infinity) ||
+        (this.roofHeight?.(x, z) ?? 0) > groundLevel(x, z) + 1.2)
+    )
       return false;
     return !this.driving || !!this.exitPoint({ x, z }, yaw);
   }
@@ -383,7 +476,7 @@ export class Game {
     return true;
   }
   private cancelFlight(pack = false) {
-    this.flightY = this.roofY = undefined;
+    this.flightY = this.roofY = this.bridge = undefined;
     this.resumeWing = false;
     this.glideRight = this.glideForward = this.flightTilt = 0;
     this.fallSpeed = undefined;
@@ -397,13 +490,19 @@ export class Game {
     if (this.driving) return "请先下车再腾云";
     if (this.underground) return "请走出隧道再腾云";
     if (!this.flying) {
-      const span = this.footbridge?.deck(this.player.x, this.player.z, 1.67);
-      if (span && (!this.onFootbridge || span.t < 0.24)) return "请先走出桥下再腾云";
+      const { x, z } = this.player;
+      const stair = this.footbridge?.deck(x, z, 1.67);
+      if (
+        stair && !this.bridge
+          ? !this.onFootbridge || this.coveredStair(x, z, stair)
+          : this.bridges?.blocked(x, z, this.height + 0.3)
+      )
+        return "请先走出桥下再腾云";
     }
     if (this.falling) {
       // Re-engage only the original powered vehicle. Accelerate smoothly even
       // when a last-second go-around begins below normal flight clearance.
-      this.fallSpeed = this.approachPoint = this.roofY = undefined;
+      this.fallSpeed = this.approachPoint = this.roofY = this.bridge = undefined;
       this.glideRight = this.glideForward = 0;
       this.biking = this.resumeWing;
       this.resumeWing = false;
@@ -419,6 +518,20 @@ export class Game {
       return "已重新腾云";
     }
     if (this.flying) {
+      const bridge = this.bridgeTarget();
+      if (bridge) {
+        const { deck, point } = bridge;
+        if (this.height <= deck.y + 0.02) {
+          this.cancelFlight();
+          this.standOnBridge(deck);
+          this.pitch = clamp(this.pitch, -0.7, 0.85);
+          this.relocations++;
+          return "已取消起飞";
+        }
+        this.bridge = deck;
+        this.beginLanding(point);
+        return "正在滑翔至桥面";
+      }
       const roof = this.roofLanding();
       if (roof) {
         if (this.height <= roof.y + 0.02) {
@@ -475,7 +588,7 @@ export class Game {
     this.takeoff = { ...this.player };
     const floor = Math.max(this.height + 1.8, this.airFloor(this.player.x, this.player.z));
     this.flightY = this.height;
-    this.roofY = undefined;
+    this.roofY = this.bridge = undefined;
     this.launchSpeed = this.inflation = 0;
     this.boatY = undefined;
     this.launchTarget = floor + 16;
@@ -512,6 +625,7 @@ export class Game {
     if (
       y === undefined ||
       underBridge(x, z) ||
+      this.bridges?.blocked(x, z, -Infinity) ||
       this.blocked(x, z, this.player.yaw) ||
       (this.roofHeight?.(x, z) ?? 0) > y + 1
     )
@@ -543,18 +657,43 @@ export class Game {
     // A roof approach stays supported by both feet up to the final flare.
     // At an obstruction keep the last safe target, including escape paths
     // already chosen while opening over a gate or a bridge.
-    const roof = this.roofSupport(x, z);
+    const deck = this.approachingRoof ? undefined : this.bridgeLanding(x, z);
+    if (this.bridge && (!deck || Math.abs(deck.y - this.bridge.y) > 0.4)) return 0;
+    const roof = deck ? undefined : this.roofSupport(x, z);
     let water: number | undefined;
     if (this.approachingRoof && (roof === undefined || Math.abs(roof - this.roofY!) > 0.4))
       return 0;
-    if (roof === undefined) {
+    if (!deck && roof === undefined) {
       water = this.waterBelow(x, z);
-      if (water === undefined && !this.clearLanding(x, z, this.view, true, true)) return 0;
+      if (water === undefined && !this.clearLanding(x, z, this.view, true, true)) {
+        // The clearance zone extends beyond the rails. Only cross it
+        // towards an actual supported target, high enough to clear the deck.
+        if (underBridge(x, z) && this.height >= this.airFloor(x, z)) {
+          for (let d = 0.3; d <= 3.1; d += 0.3) {
+            const u = x + ((x - p.x) * d) / (dt * speed * strength);
+            const v = z + ((z - p.z) * d) / (dt * speed * strength);
+            const safe = this.bridgeLanding(u, v);
+            if (
+              !safe ||
+              this.height < this.airFloor(u, v) ||
+              (this.canTravel && !this.canTravel({ x: u, z: v }))
+            )
+              continue;
+            this.bridge = safe;
+            this.approachPoint = { x: u, z: v };
+            break;
+          }
+        }
+        return 0;
+      }
     }
-    const floor = roof ?? water ?? groundLevel(x, z);
+    const floor = deck?.y ?? roof ?? water ?? groundLevel(x, z);
     if (floor + 0.4 > this.height) return 0;
+    if (deck && floor + 4.5 > this.height && this.busAt?.(x, z, 0.42, floor - terrainHeight(x, z)))
+      return 0;
     p.x = x;
     p.z = z;
+    this.bridge = deck;
     this.roofY = roof;
     this.approachPoint = water === undefined ? { x, z } : undefined;
     return speed * strength;
@@ -601,6 +740,10 @@ export class Game {
       }
       this.speed = drift;
     }
+    // Let a coach already passing under the canopy clear the landing
+    // spot. Keep steering and go-around available throughout the wait.
+    const occupied = this.waitingForBus;
+    if (occupied) gap = Math.max(0, gap - 4.5);
     // Gravity loads the lines, drag checks the initial fall, and braking
     // distance (v² = vTouch² + 2ad) governs the flare over land and water.
     // Compress the long middle leg of very high descents only.
@@ -613,13 +756,19 @@ export class Game {
       this.flightY = this.height - step;
       return -1;
     }
-    if (offset > 0.001) {
+    if (offset > 0.001 || occupied) {
       // Still crossing an obstruction. Its clearance plane is not a landing.
       this.flightY = this.height - gap;
       this.fallSpeed = 0;
       return -1;
     }
     const roof = this.roofY;
+    const deck = this.bridge;
+    if (deck && this.bridgeLanding(p.x, p.z)?.id !== deck.id) {
+      // A replaced structure may invalidate an old approach.
+      this.toggleFlight();
+      return -1;
+    }
     this.cancelFlight(water === undefined);
     if (roof !== undefined) {
       this.roofY = roof;
@@ -632,7 +781,8 @@ export class Game {
     if (water !== undefined) {
       this.boatY = water;
     }
-    this.onOverpass = !!target && inPassage(p.x, p.z) && Math.abs(p.x - 187) < 8;
+    if (deck) this.standOnBridge(deck);
+    else this.onOverpass = !!target && inPassage(p.x, p.z) && Math.abs(p.x - 187) < 8;
     this.pitch = clamp(this.pitch, -0.7, 0.85);
     this.manualView = 0;
     this.relocations++;
@@ -661,7 +811,7 @@ export class Game {
     return Math.max(
       land + top + (top > 4 ? 4.5 : 1.8),
       (this.roofHeight?.(x, z) ?? 0) + 1.4,
-      underBridge(x, z) ? 18 : 0,
+      underBridge(x, z) || this.bridges?.blocked(x, z, -Infinity) ? 18 : 0,
     );
   }
 
@@ -740,7 +890,7 @@ export class Game {
 
   interact() {
     if (this.onRoof) return "请先从屋顶腾云离开";
-    if (this.onFootbridge) return "请先走下白城天桥";
+    if (this.onBridge) return "请先走下" + this.bridgeName;
     if (this.biking) return this.toggleBike();
     if (this.flying) return "请先降落再上车";
     if (this.boating) return "请先靠岸再上车";
@@ -792,6 +942,7 @@ export class Game {
       ...(this.firstPerson ? { firstPerson: true } : {}),
       ...(this.boating ? { boating: true } : {}),
       ...(this.roofY !== undefined ? { rooftop: true } : {}),
+      ...(this.bridge ? { bridgeId: this.bridge.id } : {}),
       ...(this.falling ? { fallSpeed: this.fallSpeed, canopyProgress: this.inflation } : {}),
       ...(this.flightY !== undefined && target > this.flightY && !this.falling
         ? { launchTarget: target }
@@ -850,6 +1001,26 @@ export class Game {
     }
     this.car = { ...saved.car };
     this.driving = saved.driving;
+    if (saved.bridgeId && saved.onOverpass && saved.flightY === undefined) {
+      const { x, z } = saved.player;
+      const deck = this.bridges?.sample(x, z, undefined, saved.bridgeId);
+      if (deck) {
+        this.player = { ...saved.player };
+        this.standOnBridge(deck);
+        this.view = saved.view;
+        this.pitch = saved.pitch;
+        this.outfit = saved.outfit ?? egret;
+        this.daylight = saved.daylight ?? 0;
+        return;
+      }
+      // A removed span cannot leave a player suspended above open water.
+      saved = {
+        ...saved,
+        onOverpass: undefined,
+        bridgeId: undefined,
+        boating: waterHeight(x, z) !== undefined,
+      };
+    }
     if (saved.rooftop && saved.flightY === undefined) {
       const { x, z, yaw } = saved.player;
       const roof = this.roofSupport(x, z);
@@ -943,7 +1114,14 @@ export class Game {
       if (saved.fallSpeed !== undefined) {
         const roof =
           saved.rooftop && destination ? this.roofSupport(destination.x, destination.z) : undefined;
-        if (destination && roof !== undefined && saved.flightY >= roof) {
+        const deck =
+          saved.bridgeId && destination
+            ? this.bridgeLanding(destination.x, destination.z)
+            : undefined;
+        if (destination && deck && deck.id === saved.bridgeId && saved.flightY >= deck.y) {
+          this.bridge = deck;
+          land = { ...destination };
+        } else if (destination && roof !== undefined && saved.flightY >= roof) {
           this.roofY = roof;
           land = { ...destination };
         } else if (
@@ -954,7 +1132,7 @@ export class Game {
         else if (water === undefined || destination)
           land = this.landing(this.player, saved.view, true, true);
       }
-      const surface = waterHeight(x, z) ?? groundLevel(x, z);
+      const surface = this.bridge?.y ?? waterHeight(x, z) ?? groundLevel(x, z);
       const starting =
         saved.fallSpeed === undefined &&
         saved.takeoff?.x === x &&
@@ -973,7 +1151,8 @@ export class Game {
       this.firstPerson = saved.firstPerson === true;
       const start = saved.takeoff;
       this.takeoff = (start &&
-        (this.roofSupport(start.x, start.z) !== undefined ||
+        (this.bridgeLanding(start.x, start.z) ||
+        this.roofSupport(start.x, start.z) !== undefined ||
         (waterHeight(start.x, start.z) !== undefined && !this.blocked(start.x, start.z, start.yaw))
           ? { ...start }
           : this.landing(start, start.yaw, true))) ??
@@ -1079,6 +1258,8 @@ export class Game {
   groundGrade(heading: number) {
     if (this.flying || this.underground || this.onRoof || this.boating) return 0;
     const { x, z } = this.subject;
+    const span = this.bridge?.span;
+    if (span) return span.grade * (span.ux * Math.sin(heading) - span.uz * Math.cos(heading));
     if (this.onFootbridge) return this.footbridge!.grade(x, z, heading);
     if (dockHeight(x, z) !== undefined) return 0;
     return slopeAlong(x, z, heading);
@@ -1121,9 +1302,34 @@ export class Game {
     // Walk through an open end, stay between the rails even on the bend,
     // and hand off to the ground only at the opposite landing or on return.
     // A car, bike or pedestrian already on the lower road keeps that level.
-    if (!step && this.onFootbridge) {
+    if (!step && this.onBridge) {
       this.stride = 0;
       return -1;
+    }
+    if (
+      this.bridges &&
+      !this.onFootbridge &&
+      !this.driving &&
+      !this.biking &&
+      !this.boating &&
+      step
+    ) {
+      const move = this.bridges.step(actor, dx, dz, this.bridge);
+      if (move) {
+        const hit = move.deck
+          ? this.busAt?.(move.x, move.z, 0.34, move.deck.y - terrainHeight(move.x, move.z))
+          : this.blocked(move.x, move.z, actor.yaw);
+        if (hit) {
+          this.speed = 0;
+          return -1;
+        }
+        actor.x = move.x;
+        actor.z = move.z;
+        this.bridge = move.deck;
+        this.onOverpass = !!move.deck;
+        this.stride += 2.48 * Math.hypot(actor.x - oldX, actor.z - oldZ) * Math.hypot(1, slope);
+        return this.discover();
+      }
     }
     if (this.footbridge && !this.driving && !this.biking && !this.boating && step) {
       const move = this.footbridge.step(actor, dx, dz, this.onFootbridge);

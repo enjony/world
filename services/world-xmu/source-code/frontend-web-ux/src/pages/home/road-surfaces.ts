@@ -46,6 +46,7 @@ export class CoastalAsphalt {
   private triangles: number[] = [];
   add(id: number, width: number, line: Outline, deck: number) {
     if (!viaduct.has(id) || line.length < 2) return;
+    const top = deck + 0.686;
     const r = width * 0.5 - 0.31;
     const off = id === 1551188289 ? 0.5 : 0;
     const start = this.xyz.length / 3;
@@ -63,13 +64,14 @@ export class CoastalAsphalt {
       const scale = r / (1 + a.x * b.x + a.z * b.z);
       if (k) s += a.length;
       for (const side of [-1, 1]) {
-        this.xyz.push(x + (a.x + b.x) * scale * side, deck + 0.686, z + (a.z + b.z) * scale * side);
+        this.xyz.push(x + (a.x + b.x) * scale * side, top, z + (a.z + b.z) * scale * side);
         this.uv.push(off + (side < 0 ? 0.003 : 0.497), s / 9);
       }
       if (!k) continue;
       const v = start + 2 * k;
       this.triangles.push(v - 2, v - 1, v, v, v - 1, v + 1);
     }
+    return top;
   }
   finish(scene: T.Scene) {
     if (!this.triangles.length) return;

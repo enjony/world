@@ -1,3 +1,4 @@
+import type { BridgeDecks } from "./bridge-decks";
 import * as T from "three";
 import { road, terrainHeight } from "./relief";
 import { distanceToSegment, type Pair } from "./geography";
@@ -69,7 +70,7 @@ export function yanwuProfile(key: YanwuRamp) {
 
 // Author the deck, kerbs and route from the same 3D centre line. Existing
 // horizontal viaducts remain the high through lanes at both crossings.
-export function yanwuApproaches(scene: T.Scene) {
+export function yanwuApproaches(scene: T.Scene, decks?: BridgeDecks) {
   const xyz: number[] = [],
     rgb: number[] = [],
     indices: number[] = [];
@@ -123,6 +124,17 @@ export function yanwuApproaches(scene: T.Scene) {
       const atGrade = y < 5 && y - terrainHeight(x, z) < 0.65;
       // Each of these is one lane. Two full dual carriageways would put
       // the innermost barriers through the opposite return loop.
+      decks?.add(
+        Math.abs(links[key][0]!),
+        "演武大桥 · 演武路匝道",
+        vertex(i - 1, -edge, 0),
+        vertex(i - 1, edge, 0),
+        vertex(i, -edge, 0),
+        vertex(i, edge, 0),
+        atGrade,
+        merge ? 0 : 0.54,
+        0.54,
+      );
       strip(-edge, 0, edge, 0, 0);
       strip(edge, -1.23, -edge, -1.23, 1);
       for (const sign of [-1, 1]) {

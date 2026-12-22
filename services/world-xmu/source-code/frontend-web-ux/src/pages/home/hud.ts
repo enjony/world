@@ -125,14 +125,14 @@ class Input {
       boating,
       this.g.underground,
       this.g.onRoof,
-      this.g.onFootbridge,
+      this.g.onBridge,
       this.g.approachingRoof,
     ]
       .map(Number)
       .join("");
     if (state !== this.lastMode) {
       const wasBoat = this.world.dataset.travel === "water";
-      this.world.dataset.surface = this.g.onFootbridge
+      this.world.dataset.surface = this.g.onBridge
         ? "bridge"
         : this.g.onRoof
           ? "roof"
@@ -165,7 +165,7 @@ class Input {
       const flightAction = falling ? "复飞" : flying ? "降落" : "腾云";
       el("flight").querySelector("span")!.textContent = flightAction;
       el("flight").title = flightAction + " (F)";
-      el("bike").hidden = mode || boating || falling || this.g.onRoof || this.g.onFootbridge;
+      el("bike").hidden = mode || boating || falling || this.g.onRoof || this.g.onBridge;
       const bikeAction = flying ? (biking ? "背包" : "飞翼") : biking ? "下摩托" : "摩托";
       el("bike").querySelector("span")!.textContent = bikeAction;
       el("bike").title = bikeAction + " (B)";
@@ -209,7 +209,7 @@ class Input {
           (area) => inside(area.outline, x, z) && !area.holes?.some((ring) => inside(ring, x, z)),
         ) ?? stops[this.g.nearest()]!);
     if (flying && !falling) {
-      const label = this.g.overRoof ? "屋顶降落" : "降落";
+      const label = this.g.overBridge ? "桥面降落" : this.g.overRoof ? "屋顶降落" : "降落";
       const action = el("flight");
       if (action.querySelector("span")!.textContent !== label) {
         action.querySelector("span")!.textContent = label;
@@ -222,11 +222,12 @@ class Input {
         flying ||
         boating ||
         this.g.underground ||
-        this.g.onFootbridge)
+        this.g.onBridge)
     )
       this.arrival = undefined;
     const local = this.arrival?.name;
-    el("location").textContent = this.g.onFootbridge ? "白城天桥" : (local ?? closest.name);
+    el("location").textContent =
+      this.g.onBridge || this.g.approachingBridge ? this.g.bridgeName : (local ?? closest.name);
     const roadGrade = Math.round(
       100 * this.g.groundGrade(this.g.subject.yaw) * (this.g.speed < 0 ? -1 : 1),
     );
@@ -236,9 +237,13 @@ class Input {
         : "";
     el("english").textContent =
       (falling
-        ? this.g.approachingRoof
-          ? "屋顶降落中"
-          : "降落中"
+        ? this.g.approachingBridge
+          ? this.g.waitingForBus && this.g.touchdownClearance < 4.6
+            ? "等待车辆通过"
+            : "桥面降落中"
+          : this.g.approachingRoof
+            ? "屋顶降落中"
+            : "降落中"
         : this.g.onRoof
           ? "屋顶步行"
           : flying
@@ -248,8 +253,8 @@ class Input {
             : boating
               ? "水上摩托"
               : gradeLabel ||
-                (this.g.onFootbridge
-                  ? "天桥步行"
+                (this.g.onBridge
+                  ? "桥面步行"
                   : biking
                     ? "摩托"
                     : local && local !== closest.name

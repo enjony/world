@@ -5,7 +5,7 @@ import { Campus, post, disk } from "./campus";
 import { canopy } from "./plants";
 import { map, span, furong, furongIslands, underBridge, type Outline } from "./geography";
 import { segments } from "./terrain";
-import { graded } from "./relief";
+import { graded, terrainHeight } from "./relief";
 import { crossesRoad } from "./paving";
 import { inGateApproach } from "./gate-clearance";
 
@@ -226,6 +226,15 @@ function streetTrees(c: Campus, len: number, w: number, id: number) {
         inGateApproach(at, 2) ||
         crossesRoad(at.x, at.z, id, 0.7) ||
         crossesRoad(light.x, light.z, id, 0.32)
+      )
+        continue;
+      // Keep the trunk, crown and lamp clear of pedestrian decks. A tall
+      // viaduct can still have an avenue running underneath it.
+      const decks = c.game.bridges;
+      if (
+        decks &&
+        (decks.blocked(at.x, at.z, -Infinity, terrainHeight(at.x, at.z) + 9.2) ||
+          decks.blocked(light.x, light.z, -Infinity, terrainHeight(light.x, light.z) + 8.2))
       )
         continue;
       // The inland avenue passes below the two main decks and the northern

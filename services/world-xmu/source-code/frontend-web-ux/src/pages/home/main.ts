@@ -56,6 +56,7 @@ type Chase = {
   air: number;
   wing: number;
   chute: number;
+  bridge: number;
   reveal: number;
   roadPitch: number;
   location: number;
@@ -110,7 +111,9 @@ function follow(
   const orbit = game.flying && Math.abs(pitch) > 0.85 ? 1 : air;
   const horizontal = lerp(1, Math.cos(pitch), orbit);
   const vertical = lerp(Math.tan(pitch), Math.sin(pitch), orbit);
-  const groundDistance = game.driving ? 7.3 : seated ? 4.27 : 3.06;
+  // Leave both boots and the next tread above the bottom controls.
+  chase.bridge = damp(chase.bridge, game.onBridge ? 1 : 0, 7, dt);
+  const groundDistance = game.driving ? 7.3 : seated ? 4.27 : 3.06 + 0.72 * chase.bridge;
   const poweredDistance = lerp(4.75, 6.7, chase.wing);
   let dist = lerp(lerp(groundDistance, poweredDistance, air), 7.62, canopy);
   if (camera.aspect < 0.75) {
@@ -149,12 +152,13 @@ function follow(
     const cx = x - fx * i * horizontal,
       cz = z - fz * i * horizontal;
     const y = focus + i * vertical;
-    const clearance = y - terrainHeight(cx, cz);
+    const clearance = y - (game.bridges?.ground(cx, cz) ?? terrainHeight(cx, cz));
     if (
       under
         ? Math.abs(cz - tunnelZ(cx)) > 3.52 || y > tunnelFloor + 3.94 || y < tunnelFloor + 0.3
         : clearance < 0.28 ||
           game.footbridge?.cameraBlocked(cx, cz, y) ||
+          game.bridges?.blocked(cx, cz, y - 0.29, y + 1.65) ||
           (game.onRoof || game.approachingRoof
             ? y < (game.roofSurface?.(cx, cz) ?? 0) + 0.25
             : (game.flying && y < (game.roofHeight?.(cx, cz) ?? 0) + 0.35) ||
@@ -210,7 +214,7 @@ async function start(
 ) {
   const game = new Game();
   const renderer = createRenderer(context);
-  const chase = { air: 0, wing: 0, chute: 0, reveal: 1, roadPitch: 0, location: -1 };
+  const chase = { air: 0, wing: 0, chute: 0, bridge: 0, reveal: 1, roadPitch: 0, location: -1 };
   const camera = new T.PerspectiveCamera(60, 1, 0.19, 2400);
   const scene = new T.Scene();
   const campus = streamCampus(scene, game, tier === "high", canvas, record.state);

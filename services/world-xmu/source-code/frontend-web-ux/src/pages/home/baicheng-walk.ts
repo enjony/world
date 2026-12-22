@@ -10,10 +10,11 @@ export const crest = 15.3,
   paving = 0.023;
 const clamp = T.MathUtils.clamp;
 export class BaichengWalk {
-  readonly curve = new T.CatmullRomCurve3(road(308027982).map(([x, z]) => new T.Vector3(x, 0, z)));
+  readonly id = 308027982;
+  readonly curve = new T.CatmullRomCurve3(road(this.id).map(([x, z]) => new T.Vector3(x, 0, z)));
   readonly length = this.curve.getLength();
-  private from = terrainHeight(...road(308027982)[0]!);
-  private to = terrainHeight(...road(308027982).at(-1)!);
+  private from = terrainHeight(...road(this.id)[0]!);
+  private to = terrainHeight(...road(this.id).at(-1)!);
   private samples = Array.from({ length: segments + 1 }, (_, i) =>
     this.curve.getPointAt(i / segments),
   );

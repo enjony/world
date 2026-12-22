@@ -22,6 +22,8 @@ export interface SaveData {
   launchTarget?: number;
   approachPoint?: Position;
   onOverpass?: boolean;
+  // Identify the span at multi-level crossings. Never trust a saved deck height.
+  bridgeId?: number;
   flightY?: number;
   takeoff?: Pose;
   firstPerson?: boolean;
@@ -97,6 +99,16 @@ export function isSaveData(input: unknown): input is SaveData {
         position(s.approachPoint) &&
         Math.hypot(s.approachPoint.x - s.player.x, s.approachPoint.z - s.player.z) <= 80.001)) &&
     (s.onOverpass === undefined || typeof s.onOverpass === "boolean") &&
+    (s.bridgeId === undefined ||
+      (Number.isSafeInteger(s.bridgeId) &&
+        s.bridgeId > 0 &&
+        !s.biking &&
+        !s.boating &&
+        !s.driving &&
+        !s.rooftop &&
+        (s.flightY === undefined
+          ? s.onOverpass === true
+          : s.fallSpeed !== undefined && s.approachPoint !== undefined))) &&
     Number.isFinite(s.view) &&
     Number.isFinite(s.pitch) &&
     (s.flightY === undefined
