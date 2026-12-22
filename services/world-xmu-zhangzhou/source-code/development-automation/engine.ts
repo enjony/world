@@ -68,6 +68,12 @@ export function engineChunks(): GetManualChunk {
       )
     )
       return "campus";
+    if (
+      /frontend-web-ux\/src\/(crossings|site-plan|land|navigation|places|journey|plantings|sports-sites|lake-trail|perspective)\.ts$/.test(
+        id,
+      )
+    )
+      return "navigation";
     return assigned.get(id);
   };
 }

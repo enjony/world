@@ -264,6 +264,19 @@ export class Navigation {
       }
     return true;
   }
+  // Follow the line of sight using the same oriented walls, bridge rails,
+  // vaulted passages and terrain as the walker. The camera can look over water.
+  cameraClear(x: number, y: number, z: number) {
+    const pad = 0.21;
+    if (y < this.land.elevation(x, z) + pad) return false;
+    const group = this.cells.get(key(x, z));
+    if (group)
+      for (const b of group) {
+        if (y < b.low - pad || y > b.high + pad || !covers(b, x, z, pad)) continue;
+        if (!b.roof || y < roofLevel(b.roof, x, z) + pad) return false;
+      }
+    return true;
+  }
   nearest(p: Point, range = 30) {
     for (let r = 0; r <= range; r += 0.75)
       for (let i = 0, n = Math.max(1, Math.ceil(7 * r)); i < n; i++) {

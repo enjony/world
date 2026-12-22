@@ -24,6 +24,12 @@
 - [材料清单](../data/survey/materials.json)列出 Poly Haven 的 CC0 1.0 作者、源文件链接与校验值。日景、晚霞从 HDR 天空的上部裁切。地平线以下使用场景地形。石材、瓦面、沥青、草地、树皮和枝叶分别取样。叶片边缘扩展颜色以减少缩小时的深色边线。
 - [远山](../source-code/sculta/relief.py)使用 [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) 的 Skadi 数据，主要来源为 USGS SRTM、GMTED2010 和 NOAA ETOPO1。两张相邻 HGT 各有 3601 × 3601 个高程点，合并时剔除共享边。按东经 118.043°、北纬 24.370° 附近的近似中心，生成 251 × 251 个间距 48 米的高程点。此网格只控制远处地平线。步行地面单独建模，楼基、运动场及主要路径保持可通行。
 
+## 人物与自行车
+
+两套装束使用仓库内思明校区的原创 Lanyu 骨骼、[海盐橙](../../world-xmu/source-code/blender/hero.py)和[白鹭机甲](../../world-xmu/source-code/blender/egret.py)。在服务目录用 `node source-code/development-automation/player-models.mjs` 从思明站的源 GLB 重建漳州站版本。加 `--check` 可逐字节核对。源模型保留在所属服务。漳州版本合并相近的材质，用顶点颜色区分布面、甲片和细节，分别保留高光、信号灯和透明罩的外观。保留待机、跑步、骑行、悬停和滑翔，删去乘船等未用动作。游戏在需要第三视角时只读取当前装束。
+
+[人物控制](../source-code/frontend-web-ux/src/player.ts)按距离推进步频。[曲柄、脚踏和车把](../source-code/frontend-web-ux/src/cycle-pose.ts)共用车架局部坐标，四肢按实际骨长解算，手腕与踝关节留出掌心和鞋底厚度。转向和压弯由车与人共同使用。镜头与人物碰撞各自计算，镜头变换不会改写人物位置、赛程或地图落点。
+
 ## 湖岸、步桥和倒影
 
 - 将 18 级斜视图反投影到地面，结合照片 4、7、19、28 和岸边道路，补齐被树冠和立面遮挡的水道。[岸线](../source-code/sculta/waterfront.py)保留水面连续性。[桥梁](../source-code/frontend-web-ux/src/crossings.ts)的桥头位置和大致跨度来自测绘，桥面标高、桥墩、栏杆及石材或木料均含推断。桥面逐段连接同一组高程点，行走和骑行共用这些斜面。四米间距的寻路网格可能越过窄桥，因此寻路器单独检查每个桥头和桥面。

@@ -1,6 +1,7 @@
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Journey } from "./journey";
+import { lean, pedal, steering } from "./cycle-pose";
 
 // Frame dimensions in metres. Forward is local -Z, and the two tyre
 // contacts lie on the same ground used by the rider. Batch by moving part.
@@ -131,6 +132,24 @@ export function bicycle() {
     b.rod([s * 0.061, 0.335, 0.473], [s * 0.02, 0.325, 0.06], 0.014, lacquer);
   }
   b.rod([0, 0.799, -0.567], [0, 1.074, -0.491], 0.032, lacquer, 20);
+  b.rod([-0.089, 0.325, 0.06], [0.089, 0.325, 0.06], 0.032, dark);
+  b.part(
+    new T.TorusGeometry(0.096, 0.011, 6, 28).rotateY(Math.PI / 2).translate(0.072, 0.325, 0.06),
+    steel,
+  );
+  const cranks = assembly("Crank arms");
+  const pedals = [-1, 1].map((side) => {
+    cranks.rod([side * 0.091, 0, 0], [side * 0.1, side * 0.158, 0], 0.015, steel, 8);
+    const body = assembly("Pedal");
+    body.part(new T.BoxGeometry(0.128, 0.022, 0.092), dark);
+    body.part(new T.BoxGeometry(0.089, 0.015, 0.096), brass);
+    const shoe = body.build();
+    root.add(shoe);
+    return { side, shoe };
+  });
+  const crank = cranks.build();
+  crank.position.set(0, 0.325, 0.06);
+  root.add(crank);
   const fixed = b.build();
   const front = wheel(),
     rear = front.clone();
@@ -220,9 +239,10 @@ export function bicycle() {
     update(j: Journey) {
       const e = j.eye;
       root.position.set(e.x, j.feet, e.z);
-      const turn = j.bikeSteer * Math.min(1, j.speed / 8);
-      root.rotation.set(0, -e.yaw, -turn * 0.058, "YXZ");
-      fork.rotation.y = -j.bikeSteer * (0.43 - 0.28 * Math.min(1, j.speed / 13));
+      root.rotation.set(0, -e.yaw, lean(j), "YXZ");
+      fork.rotation.y = steering(j);
+      crank.rotation.x = j.crankAngle;
+      for (const { side, shoe } of pedals) pedal(side, j.crankAngle, shoe.position);
       front.rotation.x = rear.rotation.x = j.wheelAngle;
       meter.display(j.speed);
     },

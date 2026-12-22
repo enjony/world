@@ -3,6 +3,7 @@ import { el } from "./elements";
 import { clamp, Journey } from "./journey";
 
 const shortcut: Record<string, string> = {
+  KeyV: "view",
   KeyB: "ride",
   KeyF: "fly",
   KeyC: "straight",
