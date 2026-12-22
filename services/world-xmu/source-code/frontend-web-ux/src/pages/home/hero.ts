@@ -4,6 +4,7 @@ import { slopeAlong } from "./relief";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { Game } from "./game";
+import { chassis } from "./bike-chassis";
 import { contact } from "./details";
 
 const sets: Record<string, number>[] = [
@@ -196,6 +197,44 @@ function addSuit(scene: T.Group, armor: boolean, skeleton?: T.Skeleton) {
   return { suit, skeleton: skeleton!, arms, cloth };
 }
 
+// Unlike the other kits, the core motorcycle is already rideable while
+// the dashboard, brakes and surface panels are still in flight.
+function motorcycle(scene: T.Scene, root: T.Group, world: HTMLCanvasElement) {
+  const group = on(root);
+  group.visible = false;
+  let roll: ReturnType<typeof chassis>["update"];
+  let instruments: ((g: Game) => void) | undefined;
+  let job: Promise<void> | undefined;
+  function prepare() {
+    if (job) return job;
+    const frame = chassis(group);
+    roll = frame.update;
+    scene.userData.lightAddedMeshes?.(group);
+    job = import("./moto")
+      .then(({ moto }) => {
+        instruments = moto(frame);
+        scene.userData.lightAddedMeshes?.(group);
+      })
+      .catch((error) => {
+        // The vehicle remains functional, even on a restored ride.
+        console.warn("Motorcycle detail unavailable", error);
+      });
+    return job;
+  }
+  function update(t: number, g: Game) {
+    roll(t, g);
+    instruments?.(g);
+  }
+  function use(needed: boolean) {
+    if (needed && !job) void prepare();
+    group.visible = needed;
+    const state = !needed ? "off" : instruments ? "ready" : "chassis";
+    if (world.dataset.motorcycle !== state) world.dataset.motorcycle = state;
+    return needed ? update : undefined;
+  }
+  return { prepare, use };
+}
+
 // A walk or drive needs none of these meshes, canvases or animations.
 // Mount each set once, including in a restored view. A late response may
 // finish after the player has already dismounted or entered a photo.
@@ -257,15 +296,7 @@ export async function protagonist(scene: T.Scene, outfit: number = egret) {
   const world = document.querySelector("canvas#world") as HTMLCanvasElement;
   const unavailable = () => world.dispatchEvent(new Event("equipmenterror"));
   const rig = harness(hero, root);
-  const bike = equipment(
-    scene,
-    root,
-    async (group) => {
-      const { moto } = await import("./moto");
-      return moto(group);
-    },
-    unavailable,
-  );
+  const bike = motorcycle(scene, root, world);
   const boat = equipment(
     scene,
     root,
@@ -284,9 +315,15 @@ export async function protagonist(scene: T.Scene, outfit: number = egret) {
     },
     unavailable,
   );
-  async function prepare(game: Pick<Game, "biking" | "boating" | "flying">) {
+  async function prepare(
+    game: Pick<Game, "biking" | "boating" | "flying">,
+    mode: "resume" | "trial",
+  ) {
+    // A restored motorcycle can roll before the dashboard arrives. Prepare
+    // the entire kit for a timed start, including a first-person cockpit.
+    const ride = game.biking && bike.prepare();
     await Promise.all([
-      game.biking && bike.prepare(),
+      mode === "trial" && ride,
       game.boating && boat.prepare(),
       game.flying && flight.prepare(),
     ]);
@@ -330,6 +367,7 @@ export async function protagonist(scene: T.Scene, outfit: number = egret) {
     prev = t;
     root.visible = !photo && !g.driving && g.passengerY === undefined;
     if (!root.visible) {
+      bike.use(false);
       if (!photo && world.dataset.canopy !== "closed") world.dataset.canopy = "closed";
       return;
     }

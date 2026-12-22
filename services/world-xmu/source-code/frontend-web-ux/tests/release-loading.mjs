@@ -987,6 +987,8 @@ async function travelGear(page, requests) {
     assert.ok(!requests.some((path) => vehicle.test(path) || flight.test(path) || surf.test(path)));
     await Promise.all([page.waitForRequest(vehicle), page.keyboard.press("b")]);
     await expect(world).toHaveAttribute("data-travel", "bike");
+    await expect(world).toHaveAttribute("data-motorcycle", "chassis");
+    await expect(world).toHaveAttribute("data-pose", "Bike");
     // A slow equipment fetch must not trap a player who dismounts.
     await page.keyboard.press("b");
     await expect(world).toHaveAttribute("data-travel", "walk");
@@ -996,13 +998,27 @@ async function travelGear(page, requests) {
   await expect(world).toHaveAttribute("data-pose", "Idle");
   await page.keyboard.press("b");
   await expect(world).toHaveAttribute("data-pose", "Bike");
+  await expect(world).toHaveAttribute("data-motorcycle", "ready");
   assert.equal(requests.filter((path) => vehicle.test(path)).length, 1);
   assert.ok(!requests.some((path) => flight.test(path) || surf.test(path)));
   await page.locator("#pause").tap();
   await page.locator("#save").tap();
-  await page.reload();
-  await playable(page);
-  assert.equal(await world.getAttribute("data-pose"), "Bike");
+  const resume = Promise.withResolvers();
+  await page.unroute(vehicle);
+  await page.route(vehicle, async (route) => {
+    await resume.promise;
+    await route.continue();
+  });
+  try {
+    await Promise.all([page.waitForRequest(vehicle), page.reload({ waitUntil: "commit" })]);
+    await playable(page);
+    assert.equal(await world.getAttribute("data-pose"), "Bike");
+    await expect(world).toHaveAttribute("data-motorcycle", "chassis");
+  } finally {
+    resume.resolve();
+  }
+  await expect(world).toHaveAttribute("data-motorcycle", "ready");
+  assert.equal(requests.filter((path) => vehicle.test(path)).length, 2);
   await page.keyboard.press("f");
   await expect.poll(() => requests.filter((path) => flight.test(path)).length).toBe(1);
   assert.ok(!requests.some((path) => surf.test(path)));

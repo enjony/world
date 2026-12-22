@@ -116,7 +116,7 @@ export function prepareModules(
     | "flight"
     | "surf"
     | "images",
-  priority: "auto" | "low",
+  priority: RequestPriority,
 ) {
   const meta = document.querySelector<HTMLMetaElement>('meta[name="xmu-' + group + '"]');
   if (!meta) return;

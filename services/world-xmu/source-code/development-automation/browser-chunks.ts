@@ -147,8 +147,9 @@ export function moduleGroup(id: string) {
   )
     return "gates";
   // Both the entrance crowd and the graduation portrait use the same
-  // face and limb geometry. Keep it with the other first-frame actors.
-  if (file === "pedestrian-shapes.ts") return "actors";
+  // face and limb geometry. The motorcycle chassis also has to be
+  // available on the first playable frame, before the district arrives.
+  if (file === "pedestrian-shapes.ts" || file === "bike-chassis.ts") return "actors";
   // The opening minimap uses the shoreline path. Walking and driving also
   // need the stair profiles before the district meshes arrive. Only the
   // car parts belong here. Sports cameras read the full grid on first use.

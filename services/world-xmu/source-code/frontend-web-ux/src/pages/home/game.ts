@@ -44,6 +44,7 @@ export const stampRadius = (id: number) =>
 export const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
 export const angleDiff = (a: number, b: number) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const approach = (a: number, b: number, delta: number) => a + clamp(b - a, -delta, delta);
+const footSpeed = (sprint: boolean) => (sprint ? 10 : 4.35);
 const forkLevels = trailLevels(terrainHeight);
 export function groundLevel(x: number, z: number) {
   const deck = dockHeight(x, z);
@@ -76,9 +77,16 @@ export class Game {
     if (this.onBridge) return this.bridgeName + "请步行通过";
     this.biking = !this.biking;
     this.inflation = 0;
-    this.speed = this.stride = 0;
-    if (!this.flying) this.firstPerson = false;
-    this.recenter();
+    // Movement is camera-relative in all four modes. Turning the camera to
+    // the rider here would apply the same stick angle a second time.
+    this.stride = 0;
+    if (!this.flying) {
+      this.firstPerson = false;
+      if (!this.biking) this.speed = Math.min(this.speed, footSpeed(this.boosted));
+      // Ease only the pitch while moving. Respect an explicit look gesture.
+      this.arrivalView = this.speed > 0.1;
+      if (!this.arrivalView && this.manualView <= 0) this.pitch = this.biking ? 0.16 : 0.025;
+    }
     return this.flying
       ? this.biking
         ? "飞翼已展开"
@@ -1429,9 +1437,7 @@ export class Game {
           ? sprint
             ? 39
             : 16
-          : sprint
-            ? 10
-            : 4.35;
+          : footSpeed(sprint);
       if (strength > 0) {
         heading = this.view + Math.atan2(lateral, forward);
         actor.yaw += angleDiff(heading, actor.yaw) * (1 - Math.exp(-dt * 17));

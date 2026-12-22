@@ -317,7 +317,7 @@ async function start(
   if (tier === "mobile") sun.shadow.mapSize.set(768, 768);
   const adapt = resolution(renderer, camera, tier);
   const [, student, autosave] = await Promise.all([buildings, playerModel, saves, initialDock]);
-  if (record.state && !tourLink) await student.prepare(game);
+  if (record.state && !tourLink) await student.prepare(game, "resume");
   const updateActors = actors(scene, student, renderer, camera);
   let skyMode = -1;
   const walk = pedestrians(scene, game, tier !== "high"),
@@ -364,11 +364,14 @@ async function start(
         async (course) => {
           await Promise.all([
             campus.ready(),
-            student.prepare({
-              biking: course === "flight" || course === "tunnel",
-              boating: false,
-              flying: course === "flight",
-            }),
+            student.prepare(
+              {
+                biking: course === "flight" || course === "tunnel",
+                boating: false,
+                flying: course === "flight",
+              },
+              "trial",
+            ),
           ]);
         },
         sound.cue,
@@ -464,7 +467,7 @@ async function start(
   if (initialGuide) await guides();
   // Unknown photo links fall through to the restored game.
   if (tourLink && record.state && document.getElementById("viewfinder")!.hidden)
-    await student.prepare(game);
+    await student.prepare(game, "resume");
   function waitFor(job: Promise<unknown>, action = () => {}) {
     if (waiting) return;
     waiting = true;

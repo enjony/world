@@ -134,6 +134,101 @@ for (const viewport of [
   });
 }
 
+test.describe("mount before the district finishes loading", () => {
+  test.use({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } });
+  test("a diagonal thumb keeps its course and speed through a motorcycle switch", async ({
+    page,
+  }) => {
+    const { send, tap, center, travel, idle } = await hands(page);
+    const diagonal = { ...center, x: center.x - 16, y: center.y - 24 };
+    const sample = () =>
+      page.evaluate(() => {
+        const { player, view, speed } = window.game;
+        return { x: player.x, z: player.z, view, speed };
+      });
+    const leg = async () => {
+      const a = await sample();
+      await page.waitForFunction(
+        ({ x, z }) => Math.hypot(window.game.player.x - x, window.game.player.z - z) > 0.22,
+        a,
+      );
+      const b = await sample();
+      return { ...b, direction: Math.atan2(b.x - a.x, a.z - b.z) };
+    };
+    await send("touchStart", center);
+    await send("touchMove", diagonal);
+    await page.waitForFunction(() => window.game.speed > 2.5);
+    const start = await leg();
+    await tap("bike", diagonal);
+    await travel("bike");
+    const ride = await leg();
+    expect(ride.view).toBeCloseTo(start.view, 4);
+    expect(ride.direction).toBeCloseTo(start.direction, 3);
+    expect(ride.speed).toBeGreaterThan(start.speed);
+    await tap("bike", diagonal);
+    await travel("walk");
+    const end = await leg();
+    expect(end.view).toBeCloseTo(start.view, 4);
+    expect(end.direction).toBeCloseTo(start.direction, 3);
+    await send("touchEnd");
+    await idle();
+    await page.waitForFunction(() => window.game.speed === 0);
+  });
+  for (const air of [false, true]) {
+    test(
+      "a slow motorcycle download keeps a moving rider seated " +
+        (air ? "through takeoff" : "until dismount"),
+      async ({ page }) => {
+        let release!: () => void;
+        const held = new Promise<void>((resolve) => (release = resolve));
+        const file = /\/moto\.ts(\?|$)/;
+        await page.route(file, async (route) => {
+          await held;
+          await route.continue();
+        });
+        const { send, tap, up, center, travel, idle } = await hands(page);
+        const world = page.locator("#world");
+        try {
+          await send("touchStart", center);
+          await send("touchMove", up);
+          await expect(world).toHaveAttribute("data-pose", "Run");
+          await Promise.all([page.waitForRequest(file), tap("bike")]);
+          await travel("bike");
+          await expect(world).toHaveAttribute("data-pose", "Bike", { timeout: 1200 });
+          await expect(world).toHaveAttribute("data-motorcycle", "chassis");
+          await page.waitForFunction(() => window.game.speed > 5);
+          if (air) {
+            await tap("flight");
+            await travel("wing");
+            await tap("perspective");
+            await expect(page.locator("#perspective")).toHaveText(/第三人称/);
+          } else {
+            await tap("bike");
+            await travel("walk");
+          }
+        } finally {
+          release();
+        }
+        if (!air) {
+          await expect(world).toHaveAttribute("data-pose", "Run");
+          await expect(world).toHaveAttribute("data-motorcycle", "off");
+          await tap("bike");
+        }
+        await expect(world).toHaveAttribute("data-motorcycle", "ready");
+        await expect(world).toHaveAttribute("data-pose", "Bike");
+        await travel(air ? "wing" : "bike");
+        await expect(page.locator("#stick div")).toHaveAttribute("style", /translate/);
+        await tap("bike");
+        await travel(air ? "jet" : "walk");
+        await expect(world).toHaveAttribute("data-motorcycle", "off");
+        await send("touchEnd");
+        await idle();
+        await expect(page.locator("#status")).toBeHidden();
+      },
+    );
+  }
+});
+
 test.describe("evening at the gate", () => {
   test.use({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } });
   test("switch from a lit motorcycle into flight while steering with the same thumb", async ({

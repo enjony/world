@@ -64,6 +64,14 @@ export function priorityChecks(origin, playable, modelCount) {
     await page.waitForTimeout(400);
     await expect(page.locator("#status")).toBeHidden();
     await expect(world).toHaveAttribute("data-pose", "Idle");
+    // The player can remount with the existing frame even after a 404.
+    await page.keyboard.press("b");
+    await expect(world).toHaveAttribute("data-motorcycle", "chassis");
+    await expect(world).toHaveAttribute("data-pose", "Bike");
+    await page.keyboard.down("w");
+    await page.waitForFunction(() => Number(document.querySelector("#speed").textContent) > 5);
+    await page.keyboard.up("w");
+    await expect(page.locator("#status")).toBeHidden();
   }
 
   async function meteredTour(page, requests) {

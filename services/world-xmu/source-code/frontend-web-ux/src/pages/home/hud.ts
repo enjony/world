@@ -668,8 +668,15 @@ export class Input {
         ["bike", "moto"],
         ["flight", "flight"],
       ] as const) {
-        const prepare = () => {
-          if (canWarm()) prepareModules(group, "low");
+        const prepare = (event: Event) => {
+          // A touch pointer enters on contact. Do not queue an imminent
+          // vehicle switch behind the district's speculative modules.
+          const pressing = event instanceof PointerEvent && event.pointerType === "touch";
+          if (canWarm())
+            prepareModules(
+              group,
+              pressing && (group === "moto" || group === "flight") ? "high" : "low",
+            );
         };
         el(button).addEventListener("pointerenter", prepare);
         el(button).addEventListener("focus", prepare);

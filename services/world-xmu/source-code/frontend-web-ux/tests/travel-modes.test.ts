@@ -110,3 +110,55 @@ test("a hood camera follows a turning car and stays separate from the rider came
   expect(h.hoodView).toBe(false);
   expect(isSaveData(h.snapshot())).toBe(true);
 });
+
+test("a held direction stays camera-relative when switching on the road or in flight", () => {
+  for (const air of [false, true]) {
+    for (const [x, y] of [
+      [0.5, 0.5],
+      [-0.65, 0],
+      [0, -0.7],
+    ] as const) {
+      const g = new Game();
+      if (air) {
+        g.toggleFlight();
+        advance(g, 1.6);
+      }
+      const view = g.view;
+      const tick = () => g.tick(1 / 60, x, y, false, false);
+      for (let i = 0; i < 18; i++) tick();
+      for (const equipped of [true, false]) {
+        const run = g.speed;
+        expect(run).toBeGreaterThan(2);
+        g.toggleBike();
+        expect(g.biking).toBe(equipped);
+        expect(g.view).toBe(view);
+        if (equipped || air) expect(g.speed).toBe(run);
+        else expect(g.speed).toBeLessThanOrEqual(4.35);
+        const before = { ...g.player };
+        tick();
+        const heading = Math.atan2(g.player.x - before.x, before.z - g.player.z);
+        expect(Math.cos(heading - view - Math.atan2(x, y))).toBeCloseTo(1, 5);
+        for (let i = 0; i < 6; i++) tick();
+      }
+      advance(g, 0.5);
+      expect(g.speed).toBe(0);
+    }
+  }
+});
+
+test("a stationary mount keeps free look, and the centre control is still explicit", () => {
+  const g = new Game();
+  g.view += 0.73;
+  g.pitch = 0.29;
+  g.manualView = 1;
+  const { view, pitch } = g;
+  g.toggleBike();
+  advance(g, 0.25);
+  expect([g.view, g.pitch, g.speed]).toEqual([view, pitch, 0]);
+  g.recenter();
+  expect(g.view).toBe(g.player.yaw);
+  expect(g.pitch).toBe(0.16);
+  g.toggleBike();
+  expect(g.speed).toBe(0);
+  expect(g.pitch).toBe(0.025);
+});
