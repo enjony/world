@@ -8,6 +8,12 @@ Press **R** or open **厦园挑战** in the pause menu. Pick [上弦百米](http
 
 Press **R** to retry, or pause to restart or return to your trip. The two-minute limit uses play time. Each off-centre gate costs 0.35 seconds and contact with a pedestrian adds two seconds. Split times include penalties. The fastest finish for each course stays in this browser. The gates are temporary and the events leave your tour, parked car and stamps intact.
 
+## Drive and listen
+
+Accelerate from Danan Gate and brake on the avenue. The body pitches over the wheels and rolls as you steer. A wall brings the chase camera closer. As the road opens it moves back smoothly. The lens widens at speed in third person. Enable your system’s reduced motion setting for a steady field of view as you accelerate.
+
+Choose **游戏音效** on the speaker button to hear the campus. Try the electric car, then ride through Furong Tunnel or walk from the track onto grass. Footsteps follow the ground, a passing bus moves across the stereo field and the surf follows the coast. The web browser synthesizes the sounds locally. The sound engine loads only when you enable it, and reloading starts silently. You can finish every course with sound off.
+
 ## Meet people on campus
 
 Walk toward either pavement at Danan Gate. A student who sees you coming will turn and make room. A late turn into a crowd slows you down while a nearby walker braces and steps aside. Try the promenade at Baicheng Beach or the side paths inside Furong Tunnel. People on the road above the tunnel stay on their own level.

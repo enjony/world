@@ -1,5 +1,6 @@
 import { type Game, type Point, distance } from "./game";
-import { map, span, spawn } from "./geography";
+import { shangxian } from "./track-plan";
+import { map, spawn } from "./geography";
 import { tunnelYaw, tunnelZ } from "./relief";
 
 export type CourseId = "track" | "drive" | "tunnel" | "flight";
@@ -20,15 +21,10 @@ export type Course = {
 
 // Local metres along and across the same surveyed axis as the six track lanes.
 function track() {
-  const field = map.fields.find(([id]) => id === 1485932619)!;
-  const center = span(field[1]);
-  const point = (forward: number, lateral: number) => ({
-    x: center.x + Math.cos(0.19) * forward - Math.sin(0.19) * lateral,
-    z: center.z + Math.sin(0.19) * forward + Math.cos(0.19) * lateral,
-  });
+  const { point, angle } = shangxian;
   return {
     origin: point(-50, -37.4),
-    yaw: Math.PI / 2 + 0.19,
+    yaw: Math.PI / 2 + angle,
     gates: [0, 1.15, -1.15, 0.8, 0].map((side, i) => point(-30 + 20 * i, -37.4 + side)),
   };
 }

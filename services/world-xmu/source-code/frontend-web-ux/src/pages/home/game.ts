@@ -1,3 +1,4 @@
+import { DriveMotion } from "./drive-motion";
 import type { Crowd } from "./crowd";
 import { egret } from "./outfits";
 import type { BridgeContact, BridgeDecks } from "./bridge-decks";
@@ -132,6 +133,7 @@ export class Game {
   speed = 0;
   stride = 0;
   steer = 0;
+  readonly drive = new DriveMotion();
   wheel = 0;
   view = spawn.player.yaw;
   pitch = 0.025;
@@ -519,6 +521,7 @@ export class Game {
     this.boatY = undefined;
     Object.assign(this.subject, landing);
     this.onOverpass = inPassage(landing.x, landing.z) && Math.abs(landing.x - 187) < 8;
+    this.drive.reset();
     this.speed = this.steer = this.stride = this.wheel = 0;
     this.recenter();
     this.arrivalView = pitch !== undefined;
@@ -958,6 +961,7 @@ export class Game {
       this.onOverpass = inPassage(exit.x, exit.z);
       this.driving = false;
     }
+    this.drive.reset();
     this.speed = this.steer = 0;
     this.recenter();
     return "";
@@ -977,6 +981,7 @@ export class Game {
     this.player = { ...spawn.player };
     this.car = { ...spawn.car };
     this.driving = false;
+    this.drive.reset();
     this.speed = this.steer = this.stride = this.wheel = 0;
     this.recenter();
     // Invalidate the previous approach on the first frame back at the gate.
@@ -1310,6 +1315,8 @@ export class Game {
     this.resumeView(dt);
     const actor = this.subject;
     let heading = actor.yaw;
+    const previousYaw = heading;
+    const previousSpeed = this.speed;
     if (this.driving) {
       const v = this.speed;
       const drag = brake ? 21 : forward === 0 ? 4.6 : 0;
@@ -1353,7 +1360,10 @@ export class Game {
         : clamp(1 - grade * 1.65 - Math.max(0, -grade - 0.05) * 3.1, 0.5, 1.07);
       this.speed = approach(this.speed, strength * limit * effort, dt * 29);
     }
-    return this.travel(dt, heading);
+    const stamp = this.travel(dt, heading);
+    if (this.driving)
+      this.drive.step(dt, previousSpeed, this.speed, actor.yaw - previousYaw, brake);
+    return stamp;
   }
   // Use the same two contact samples as the vehicle mesh. The grade of
   // the hills over a tunnel and under a roof is unrelated to the rider.

@@ -21,6 +21,7 @@ import { contextOptions, detectTier, type Tier } from "../../shared/quality";
 import { terrainHeight, tunnelZ, tunnelFloor, lakeLevel } from "./relief";
 import { nearGate } from "./opening";
 import { audio } from "./sound";
+import { ChaseMotion } from "./chase-motion";
 import { drifting } from "./details";
 import { atmosphere } from "./atmosphere";
 import { connectSaves, type localSave } from "./persistence";
@@ -55,6 +56,8 @@ function lighting(scene: T.Scene) {
   return sun;
 }
 type Chase = {
+  motion: ChaseMotion;
+  reduced: MediaQueryList;
   air: number;
   wing: number;
   chute: number;
@@ -84,6 +87,7 @@ function follow(
   const wide = game.flying ? 0 : T.MathUtils.smoothstep(-game.pitch, 0.22, 0.52);
   const fov =
     (camera.aspect < 1 ? 66 : 61) +
+    chase.motion.lens(game, dt, chase.reduced.matches) +
     20 * wide +
     (game.flying ? 0 : 6 * T.MathUtils.smoothstep(-game.pitch, 0.51, 0.56));
   if (fov !== camera.fov) {
@@ -150,6 +154,7 @@ function follow(
     chase.reveal = Math.min(1, chase.reveal + dt / 0.72);
     dist = lerp(0.72, dist, T.MathUtils.smoothstep(chase.reveal, 0, 1));
   } else chase.reveal = 1;
+  const ideal = dist;
   for (let i = 0.5; i < dist; i += 0.24) {
     const cx = x - fx * i * horizontal,
       cz = z - fz * i * horizontal;
@@ -171,6 +176,7 @@ function follow(
       break;
     }
   }
+  dist = chase.motion.clearance(ideal, dist, dt, game.driving && !chase.reduced.matches);
   const eyeY = Math.max(0.45, focus + dist * vertical);
   camera.position.set(x - fx * dist * horizontal, eyeY, z - fz * dist * horizontal);
   camera.lookAt(x + fx * horizontal, eyeY - (dist + 1) * vertical, z + fz * horizontal);
@@ -216,7 +222,17 @@ async function start(
 ) {
   const game = new Game();
   const renderer = createRenderer(context);
-  const chase = { air: 0, wing: 0, chute: 0, bridge: 0, reveal: 1, roadPitch: 0, location: -1 };
+  const chase = {
+    motion: new ChaseMotion(),
+    reduced: matchMedia("(prefers-reduced-motion: reduce)"),
+    air: 0,
+    wing: 0,
+    chute: 0,
+    bridge: 0,
+    reveal: 1,
+    roadPitch: 0,
+    location: -1,
+  };
   const camera = new T.PerspectiveCamera(60, 1, 0.19, 2400);
   const scene = new T.Scene();
   const campus = streamCampus(scene, game, tier === "high", canvas, record.state);
@@ -294,7 +310,7 @@ async function start(
     generation++;
   });
   const { input, advance, arrived, bindGuide, followPoint } = controls(game, prepareArrival),
-    sound = audio();
+    sound = audio((message) => input.notify(message));
   const panel = document.querySelector<HTMLDialogElement>("#trialPanel")!;
   async function openTrials(link?: string) {
     if (

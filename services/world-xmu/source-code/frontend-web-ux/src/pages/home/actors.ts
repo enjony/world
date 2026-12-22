@@ -14,8 +14,12 @@ function sportsCar(scene: T.Scene) {
   car.name = "Electric sports coupe";
   scene.add(car);
   contact(car, 4.08, 6.66);
-  const stopLights = coachwork(car);
-  addEnergyPlates(car);
+  // The tyres, contact shadow and suspension hardpoints stay on the road.
+  const body = new T.Group();
+  body.name = "Sprung chassis";
+  car.add(body);
+  const stopLights = coachwork(body);
+  addEnergyPlates(body);
   const turnWheels = createSportWheels(car);
   let previousSpeed = 0;
   return (g: Game, hide: boolean) => {
@@ -29,6 +33,7 @@ function sportsCar(scene: T.Scene) {
       "YXZ",
     );
     // Game.wheel is expressed in radians for the original 38 cm effective radius.
+    body.rotation.set(g.drive.pitch, 0, g.drive.roll);
     turnWheels(g.wheel * (0.38 / 0.37), g.steer);
     const speed = g.driving ? Math.abs(g.speed) : 0;
     stopLights(g.driving && (speed === 0 || speed < previousSpeed));

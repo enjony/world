@@ -1,3 +1,4 @@
+import { tracks, lanes, laneWidth } from "./track-plan";
 import { walkway } from "./bridge-walkways";
 import { BridgeDecks } from "./bridge-decks";
 import { crossesRoad } from "./paving";
@@ -55,7 +56,7 @@ import * as T from "three";
 import { buildings, nanputuo } from "./architecture";
 import { Campus, post, round, ridge, disk, type FoliageMaterials } from "./campus";
 import { entrances } from "./entrances";
-import { coastalDeck, map, span, distanceToSegment, type Outline } from "./geography";
+import { coastalDeck, map, distanceToSegment, type Outline } from "./geography";
 import type { Game } from "./game";
 import { groundMap } from "./grades";
 import { groundSections, segments } from "./terrain";
@@ -106,14 +107,12 @@ export function elevatedRoad(
   });
   c.base = undefined;
 }
-function track(c: Campus, outline: Outline) {
-  const { x, z } = span(outline);
-  const north = x < -900;
-  c.place(x, z, north ? 1.12 : -0.19);
+function track(c: Campus, field: (typeof tracks)[number]) {
+  const { x, z, angle, north, radius, length: off } = field;
+  c.place(x, z, -angle);
   const rubber = north ? "#2071a9" : "#b74934";
-  for (let j = 0; j < 6; j++) {
-    const r = (north ? 31 : 34) + j * 1.16;
-    const off = north ? 41 : 55;
+  for (let j = 0; j < lanes; j++) {
+    const r = radius + j * laneWidth;
     for (const side of [-1, 1]) {
       c.box(0, 0.013, side * (r + 0.56), off * 2, 0.024, 1.19, rubber);
       c.box(0, 0.029, side * r, off * 2, 0.008, 0.091, "#efddbc");
@@ -281,7 +280,7 @@ export function* worldSections(
     yanwuApproaches(scene, game.bridges);
     baichengPortals(scene);
   }
-  for (const [id, p] of map.fields) if (id === 1485932619 || id === 1485989280) track(c, p);
+  for (const field of tracks) track(c, field);
   promenade(c);
   yield;
   greenery(c);
