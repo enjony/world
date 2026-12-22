@@ -145,8 +145,13 @@ test.describe("站台触屏", () => {
     await expect(page.locator("#hud")).toBeVisible({ timeout: 15000 });
     for (const [width, height] of [
       [320, 480],
+      [320, 330],
+      [390, 360],
       [402, 714],
+      [420, 280],
+      [448, 255],
       [480, 255],
+      [519, 255],
       [667, 275],
       [844, 390],
       [1024, 768],

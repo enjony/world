@@ -28,19 +28,45 @@ body:has(#viewfinder:not([hidden])) #hail {
   max-width: calc(100vw - var(--left) - var(--right));
   white-space: normal;
 }
-@media (min-width: 480px) and (max-height: 500px) {
+@media (max-height: 399px), (min-width: 480px) and (max-height: 500px) {
   #hail {
     top: calc(var(--top) + 54px);
   }
-  /* Use the space between map attribution and the player in short landscape views. */
+  /* Keep an 8px gap to the 105px joystick, even with a two-line announcement. */
   #hud:has(> #hail:not([hidden])) #notice {
     top: calc(var(--top) + 70px);
-    left: calc(var(--left) + 98px);
-    max-width: calc(50vw - var(--left) - 118px);
+    left: calc(var(--left) + 113px);
+    max-width: max(52px, calc(50vw - var(--left) - 131px));
     transform: none;
     padding: 5px 8px;
     font-size: 12px;
     line-height: 15px;
     text-wrap: balance;
+  }
+}
+
+@media (max-width: 479px) and (max-height: 399px) {
+  #hail {
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+  #hud:has(> #hail:not([hidden])) #notice {
+    top: calc(var(--top) + 82px);
+    padding-inline: 6px;
+  }
+}
+
+/* A little extra height lets the confirmation span the space above the left thumb. */
+@media (max-width: 479px) and (min-height: 330px) and (max-height: 399px) {
+  #hail {
+    max-width: calc(50vw - var(--right) - 5px);
+    padding-inline: 4px;
+    text-wrap: balance;
+    font-size: 12px;
+  }
+  #hud:has(> #hail:not([hidden])) #notice {
+    left: var(--left);
+    top: calc(var(--top) + 96px);
+    max-width: calc(50vw - var(--left) - 18px);
   }
 }
