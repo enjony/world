@@ -636,17 +636,22 @@ p {
     width: clamp(36px, 10vw, 41px);
     height: clamp(36px, 10vw, 41px);
   }
+  #place {
+    flex: 1;
+    container-type: inline-size;
+  }
   #location {
     display: -webkit-box;
+    text-wrap: balance;
+    letter-spacing: 0;
+    font-size: clamp(14px, 14cqi, 16px);
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
   #english {
     line-height: 1.3;
-  }
-  #location {
-    font-size: 16px;
+    text-wrap: balance;
   }
 }
 @media (max-width: 389px) {
@@ -665,6 +670,9 @@ p {
   }
 }
 @media (max-width: 350px) {
+  #location {
+    -webkit-line-clamp: 3;
+  }
   #tour {
     font-size: 0;
   }

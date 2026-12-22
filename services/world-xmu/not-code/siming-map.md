@@ -63,6 +63,11 @@
 - 2026 年 12 月 22 日 UTC 对照[校图花圃区域](https://map.xmu.edu.cn/#/detail/fireBound/390053)、[设施点 390044](https://map.xmu.edu.cn/#/poi/detail/poi/390044)、[校友总会关于水库与花圃的记录](https://alumni.xmu.edu.cn/info/1025/22461.htm)、[道路 127162425](https://www.openstreetmap.org/way/127162425)尽头和 World Imagery。影像可见两组排列的苗床、几片浅色屋面和小路，拍摄日期未确认。游戏用五组屋面、十二排苗床表示。把服务间安排在设施点最近的屋面下。棚顶弧度、分间、花色和步道细节为估计，不能据此判断现场开放情况。
 - [推算围墙](../data/survey/gates/perimeter.json)从坡侧绕过东侧棚房。保留湖面、码头、环湖步道和原路纵坡。低空植物和鸟瞰树冠共用场地范围。坡地支撑取自地形网格，弧形顶面也可以降落。
 
+## 建南矿泉水公司
+
+- [从院内看厂房](https://world-xmu.leikunx.com/?scene=jiannan-water)。沿凌云路上坡，经过高尔夫练习场西侧支路，在山道闸门南面的弯道进入院子。「建南矿泉水厂」也能找到校图的同一地点。
+- 2026 年 12 月 22 日 UTC 对照[校图区域 390058](https://map.xmu.edu.cn/#/detail/fireBound/390058)、校方鸟瞰图、[山道 1240889779](https://www.openstreetmap.org/way/1240889779)和 World Imagery，路东两条长屋脊相交，短翼与内院朝向道路。原步行点会落入屋内，现设于内院。屋面、坡地基础和车道同步检查。层高、入口、标牌、厂房内部用途和路旁种植没有实测，模型不表示企业的营业或开放状态。
+
 ## 从坡地到墙脚
 
 1. [对齐脚本](../source-code/terrain/align.mjs)先按实际导出顺序应用地块位移和被替换部件的移除记录。重新生成时须使用当前模型配套的 Blender 实例清单，命令见[地形重建说明](terrain.md)。

@@ -10,6 +10,7 @@ import { onRange } from "./golf-plan";
 import { athleticGrounds, onCourt } from "./athletic-grounds";
 import { street } from "./opening";
 import { kindergarten } from "./kindergarten";
+import { bottlingPlant } from "./jiannan-water";
 import { inMappedYard } from "./mapped-lots";
 import { plantNursery } from "./nursery";
 import { zengcuoanTeaching } from "./zengcuoan-teaching";
@@ -309,6 +310,8 @@ export function* worldSections(scene: T.Scene, game: Game, high: boolean) {
     zengcuoanTeaching(c);
     yield;
     plantNursery(c);
+    yield;
+    bottlingPlant(c);
   }
   c.flush();
 }

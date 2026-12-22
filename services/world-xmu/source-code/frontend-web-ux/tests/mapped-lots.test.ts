@@ -1,3 +1,4 @@
+import { factoryScene, factoryRoofs, bottlingPlant } from "../src/pages/home/jiannan-water";
 import { expect, test } from "bun:test";
 import { InstancedMesh, MeshBasicMaterial, Scene } from "three";
 import { isSaveData } from "../../backend-service/save";
@@ -98,6 +99,7 @@ function checkSite(
   });
 }
 
+checkSite("b390058", factoryScene, bottlingPlant, factoryRoofs);
 checkSite("b390053", nurseryScene, plantNursery, nurseryRoofs);
 test("the east shore path and nursery share the yard without an interior campus fence", () => {
   const g = lot(plantNursery, false);
