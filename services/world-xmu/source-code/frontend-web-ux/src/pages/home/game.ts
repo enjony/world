@@ -139,7 +139,7 @@ export class Game {
   pitch = 0.025;
   manualView = 0;
   relocations = 0;
-  private arrivalView = false;
+  private arrivalView: boolean | (Point & { yaw: number }) = false;
   visited = new Set<number>();
   // Append static footprints or replace the array when swapping districts.
   obstacles: Obstacle[] = [];
@@ -501,10 +501,13 @@ export class Game {
   }
   // A footpath arrival leaves the car where it was. A failed search
   // must not change the player, current vehicle, or the saved position.
-  walkTo(point: Point, yaw: number) {
+  walkTo(point: Point, yaw: number, pitch?: number) {
     const driving = this.driving;
     this.driving = false;
-    if (this.teleport(point, yaw)) return true;
+    if (this.teleport(point, yaw, pitch)) {
+      if (pitch !== undefined) this.arrivalView = { ...this.player };
+      return true;
+    }
     this.driving = driving;
     return false;
   }
@@ -1272,6 +1275,17 @@ export class Game {
     if (!this.arrivalView) return;
     if (this.manualView > 0) this.arrivalView = false;
     else if (Math.abs(this.speed) > 0.1) {
+      // Keep a framed walk-in steady for the first step. Turning away or
+      // leaving the spot releases it, even if the player comes straight back.
+      const origin = this.arrivalView;
+      if (origin !== true) {
+        if (
+          distance(this.player, origin) < 0.85 &&
+          Math.abs(angleDiff(this.player.yaw, origin.yaw)) < 0.45
+        )
+          return;
+        this.arrivalView = true;
+      }
       const pitch = this.driving || this.boating || this.biking ? 0.16 : 0.025;
       this.pitch = approach(this.pitch, pitch, dt * 0.78);
       if (this.pitch === pitch) this.arrivalView = false;

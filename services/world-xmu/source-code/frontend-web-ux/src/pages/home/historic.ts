@@ -212,6 +212,22 @@ function founder(c: Campus) {
   const p = c.project(0, 21.4);
   c.place(p.x, p.z, -0.437);
   c.solid(0, 0, 2.34, 2.35, 6.73);
+  // Follow the clipped hedge. Keep its low edge separate from the tall plinth
+  // so a camera or a flyer can pass above the planting.
+  const ring = (radius: number) =>
+    Array.from({ length: 36 }, (_, i): [number, number] => {
+      const a = (i * Math.PI) / 18;
+      return [p.x + radius * Math.cos(a), p.z + radius * Math.sin(a)];
+    });
+  const hedge = 4.35;
+  c.game.obstacles.push({ ...p, w: 2 * hedge, d: 2 * hedge, height: 0.82, outline: ring(hedge) });
+  // Include the reach of a parked car's front and rear collision discs.
+  c.game.areas.push({
+    name: "陈嘉庚雕像",
+    en: "Tan Kah Kee Statue",
+    outline: ring(hedge + 2.35),
+    rebuilt: true,
+  });
   c.add(disk, 0, 0.12, 0, 4.9, 0.24, 4.88, "#8e887e");
   c.add(disk, 0, 0.266, 0, 4.7, 0.24, 4.7, "#425430");
   // The four-sided inscribed base and bronze share a separate Blender model.

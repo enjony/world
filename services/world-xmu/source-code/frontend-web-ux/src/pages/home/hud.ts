@@ -323,7 +323,7 @@ export class Input {
     el("visitSite").onclick = () => {
       const name = (el("placeStudy") as HTMLSelectElement).value;
       const start: Record<string, [Point, number, number]> = {
-        陈嘉庚铜像: [chenWalk, chenWalk.yaw, 0.025],
+        陈嘉庚铜像: [chenWalk, chenWalk.yaw, chenWalk.pitch],
         "艺术学院 · 穿楼通道": [artsWalk[0]!, -artsCourt.yaw, 0.05],
         艺术学院: [{ x: 488, z: 466 }, -0.04, -0.31],
         厦门软件园一期: [{ x: 979, z: 477 }, 1.66, -0.15],
@@ -340,7 +340,11 @@ export class Input {
         this.notify("请先下车，再步行出发");
         return;
       }
-      if (this.g.teleport(point[0], point[1], point[2])) {
+      const arrived =
+        point[0] === chenWalk
+          ? this.g.walkTo(chenWalk, chenWalk.yaw, chenWalk.pitch)
+          : this.g.teleport(point[0], point[1], point[2]);
+      if (arrived) {
         el("endView").click();
         this.finishTravel(
           name === "艺术学院 · 穿楼通道"

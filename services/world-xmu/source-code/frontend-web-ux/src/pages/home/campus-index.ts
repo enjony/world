@@ -22,6 +22,7 @@ export type Place = Point & {
   walk: number[];
   // Face an entrance when the official pin is over another part of the complex.
   look?: number[];
+  pitch?: number;
   aliases?: string[];
   origin?: { label: string; url: string };
   view?: string;
@@ -45,6 +46,7 @@ function playable(p: Place): Place {
     return {
       ...p,
       walk: [chenWalk.x, chenWalk.z],
+      pitch: chenWalk.pitch,
       look: [chenWalk.x + Math.sin(chenWalk.yaw), chenWalk.z - Math.cos(chenWalk.yaw)],
       view: "?place=陈嘉庚铜像&angle=6",
     };

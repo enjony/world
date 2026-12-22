@@ -312,7 +312,7 @@ export function birdView(
     const p = walkStart(place);
     const arrive = () => {
       if (!active() || selected !== place) return;
-      if (walk && !game.walkTo(p, p.yaw)) {
+      if (walk && !game.walkTo(p, p.yaw, place.pitch)) {
         el("birdKind").textContent = "附近没有安全落点，可以改用方向指引";
         return;
       }

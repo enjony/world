@@ -63,8 +63,11 @@ test.describe("陈嘉庚雕像的地图入口", () => {
     await expect(page.locator("#hud")).toBeVisible();
     const fromLens = await page.evaluate(() => window.game.snapshot());
     expect(fromLens.car).toEqual(car);
-    expect(fromLens.player.z).toBeGreaterThan(-226);
-    expect(fromLens.player.yaw).toBeCloseTo(0.437, 2);
+    expect(fromLens.player.x).toBeCloseTo(-989.46, 2);
+    expect(fromLens.player.z).toBeCloseTo(-226.63, 2);
+    await expect(page.locator("#location")).toHaveText("陈嘉庚雕像");
+    expect(fromLens.player.yaw).toBeCloseTo(0.527, 2);
+    expect(fromLens.pitch).toBeCloseTo(-0.197, 3);
     await page.locator("#pause").tap();
     await page.locator("#birdOpen").tap();
     await page.locator("#birdSearch").fill("陈嘉庚铜像");
@@ -75,6 +78,7 @@ test.describe("陈嘉庚雕像的地图入口", () => {
     expect(fromMap.player.x).toBeCloseTo(fromLens.player.x, 2);
     expect(fromMap.player.z).toBeCloseTo(fromLens.player.z, 2);
     expect(fromMap.player.yaw).toBeCloseTo(fromLens.player.yaw, 2);
+    expect(fromMap.pitch).toBeCloseTo(fromLens.pitch, 2);
     expect(fromMap.car).toEqual(car);
   });
   test("校图名称支持原机位和直接读铭文", async ({ page }) => {
@@ -92,7 +96,7 @@ test.describe("陈嘉庚雕像的地图入口", () => {
     await expect(page.locator("#placeStudy")).toHaveValue("陈嘉庚铜像 · 铭文");
     await page.locator("#visitSite").tap();
     await expect(page.locator("#hud")).toBeVisible();
-    expect(await page.evaluate(() => window.game.player.z)).toBeCloseTo(-224.14, 2);
+    expect(await page.evaluate(() => window.game.player.z)).toBeCloseTo(-226.63, 2);
     const target = page.locator("#target");
     await expect(target).toBeVisible();
     const top = (await target.boundingBox())!.y;

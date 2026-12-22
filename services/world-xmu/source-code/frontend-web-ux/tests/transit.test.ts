@@ -9,6 +9,7 @@ import { terrainHeight } from "../src/pages/home/relief";
 import { baichengApproaches } from "../src/pages/home/baicheng-ramps";
 import { yanwuApproaches } from "../src/pages/home/yanwu-ramps";
 import { spawn } from "../src/pages/home/geography";
+import { chenWalk } from "../src/pages/home/atlas";
 
 const { routes, stops } = network();
 const active = lines.filter((l) => l.service !== "限行绕行");
@@ -47,6 +48,19 @@ test("每条线路按行车方向停在站牌一侧，限行方案不重复计�
       .sort();
   expect(served("north")).toEqual(["1", "45", "87"]);
   expect(served("mansion")).toEqual(["2", "29", "310", "47", "48", "87", "92"]);
+});
+
+test("陈嘉庚铜像前的步行落点和第一步都在校车行驶范围外", () => {
+  const { x, z } = chenWalk;
+  const space = { x, z, y: terrainHeight(x, z), dx: 0, dz: 1, half: 1, width: 1 };
+  for (const route of routes) {
+    if (route.line.service !== "校内") continue;
+    for (let s = 0; s < route.length; s += 0.5) {
+      const p = sample(route, s);
+      if (Math.abs(p.x - x) > 7 || Math.abs(p.z - z) > 7) continue;
+      expect(overlaps(coachPose(route, s, 0.69), space, 0.3), route.line.number).toBe(false);
+    }
+  }
 });
 
 test("站台不悬空、不埋入山坡，候车点不占车道", () => {
