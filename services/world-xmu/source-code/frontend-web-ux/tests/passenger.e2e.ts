@@ -129,6 +129,14 @@ for (const mobile of [false, true]) {
       else await page.keyboard.press("Escape");
       await expect(page.locator("#rideDestination option:checked")).toContainText("厦大医院");
       expect((await stored(page))!.state).toEqual(state);
+      // Reopen before the previous dialog's queued close event is delivered.
+      const panels = await page.evaluate(() => {
+        document.getElementById("rideResume")!.click();
+        document.getElementById("pause")!.click();
+        return document.querySelectorAll("#ridePause").length;
+      });
+      expect(panels).toBe(1);
+      await expect(page.locator("#ridePause")).toBeVisible();
       await tap("#rideReturn");
       await expect(world(page)).toHaveAttribute("data-travel", "car");
       expect(await page.evaluate(() => window.game.snapshot())).toEqual(state);

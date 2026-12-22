@@ -297,6 +297,9 @@ export class Passenger {
   }
   pause() {
     if (!this.ride || document.querySelector("dialog[open]")) return;
+    // The close event runs on a later frame. A quick reopen must not bind
+    // the return and resume handlers to buttons in the retired dialog.
+    document.querySelector("#ridePause:not([open])")?.remove();
     const ride = this.ride;
     const panel = document.createElement("dialog");
     panel.id = "ridePause";
