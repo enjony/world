@@ -267,10 +267,14 @@ test.describe("leaving a landmark", () => {
   test("after reading at rest, the motorcycle fits beside the planter and can pull away", async ({
     page,
   }) => {
-    const { send, center, travel, idle } = await hands(page, "plaza");
+    const { send, center, point, travel, idle } = await hands(page, "plaza");
     const start = await page.evaluate(() => window.game.snapshot());
     await page.locator("#bike").tap();
     await travel("bike");
+    // The compass refreshes independently of the vehicle. Start a new
+    // gesture at the memorised point after the reading prompt has gone.
+    await expect(page.locator("#target")).toHaveAttribute("data-route", "");
+    expect(await point("stick", 1)).toEqual(center);
     const mounted = await page.evaluate(() => window.game.snapshot());
     expect(mounted.view).toBe(start.view);
     expect(mounted.player).toMatchObject({ x: start.player.x, z: start.player.z });
@@ -309,7 +313,32 @@ test.describe("leaving a landmark", () => {
     await page.waitForFunction(() => window.game.speed > 5);
     await send("touchCancel");
     await idle();
-    expect((await point("stick")).y).toBeGreaterThan(center.y);
+    expect(await point("stick", 1)).toEqual(center);
+  });
+  test("both thumbs stay in place when boarding and dismounting at the inscription", async ({
+    page,
+  }) => {
+    const { point, travel } = await hands(page, "plaza");
+    const prompt = page.locator("#target");
+    const controls = () => Promise.all(["stick", "bike", "flight", "boost"].map((id) => point(id)));
+    for (const [width, height] of [
+      [667, 312],
+      [402, 714],
+      [390, 844],
+      [320, 330],
+      [844, 390],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      const before = await controls();
+      await page.locator("#bike").tap();
+      await travel("bike");
+      await expect(prompt).toHaveAttribute("data-route", "");
+      expect.soft(await controls(), "mount " + width).toEqual(before);
+      await page.locator("#bike").tap();
+      await travel("walk");
+      await expect(prompt).toHaveAttribute("data-route", "inscription");
+      expect.soft(await controls(), "dismount " + width).toEqual(before);
+    }
   });
 });
 

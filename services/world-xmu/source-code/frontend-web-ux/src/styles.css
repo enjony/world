@@ -348,13 +348,6 @@ body.mobile #target[data-route]:not([data-route=""]) {
 body.mobile #target:is([data-route="ready"], [data-route="inscription"]) {
   min-height: 44px;
 }
-/* Keep the route row when switching between walking and a vehicle. Moving
-   either control pad mid-gesture would put the next button under the thumb. */
-@media (max-width: 399px), (max-width: 719px) and (min-height: 301px) {
-  body.mobile #hud:has(> #target[data-route]:not([data-route=""])) :is(#stick, #actions) {
-    bottom: calc(var(--bottom) + 52px);
-  }
-}
 dialog {
   color: #eaf7ff;
   background: #102d3e;
@@ -538,7 +531,6 @@ p {
     width: 111px;
     height: 111px;
     left: var(--left);
-    bottom: calc(var(--bottom) + 33px);
   }
   #boost,
   #gas {
@@ -602,20 +594,6 @@ p {
   }
   p {
     font-size: 12px;
-  }
-}
-/* Only a wide screen has room for the bearing between both thumbs. */
-@media (max-height: 500px) and (min-width: 520px) {
-  #stick,
-  body.mobile #actions {
-    bottom: var(--bottom);
-  }
-}
-/* Keep the short phone's walking controls above the destination, even on approach to a stop. */
-@media (max-width: 479px) and (max-height: 500px) {
-  body.mobile #hud #stick,
-  body.mobile [data-travel="walk"] ~ #hud #actions {
-    bottom: calc(var(--bottom) + 34px);
   }
 }
 #status {
@@ -976,15 +954,22 @@ body.mobile #hud #notice {
     font-size: 20px;
   }
 }
-@media (max-height: 300px) and (min-width: 400px) {
-  /* Share the bottom edge when stacking would cover the speedometer. */
-  body.mobile [data-travel] ~ #hud :is(#stick, #actions) {
+/* Reserve room for the route even when it is hidden. Both thumbs can
+   return to the same spots after a reading prompt or a vehicle change. */
+@media (max-width: 719px) {
+  body.mobile :is(#stick, #actions) {
+    bottom: calc(var(--bottom) + 52px);
+  }
+}
+@media (max-height: 300px) and (min-width: 400px), (max-height: 500px) and (min-width: 520px) {
+  /* In landscape the bearing fits between the two pads. */
+  body.mobile :is(#stick, #actions) {
     bottom: var(--bottom);
   }
   body.mobile #hud #target {
-    left: calc(var(--left) + 113px);
+    left: calc(var(--left) + 125px);
     right: calc(var(--right) + 159px);
-    max-width: calc(100vw - var(--left) - var(--right) - 272px);
+    max-width: calc(100vw - var(--left) - var(--right) - 284px);
     margin-inline: auto;
     transform: none;
     padding-inline: 6px;
