@@ -6,7 +6,7 @@ import { residencePlan, staffPlan, academics, blockOutline, eastPaths } from "./
 import { artsApproach } from "./haibin-plan";
 import { reservoirLink } from "./reservoir-loop";
 import { terrainHeight, grid, tunnelYaw, tunnelZ } from "./relief";
-import { map, type Outline } from "./geography";
+import { map, isYanwuCourt, type Outline } from "./geography";
 import { distance, Game, stops, type Point } from "./game";
 export const centerOfMap = { x: -280, z: -135 };
 export const mapScale = 0.19;
@@ -136,7 +136,7 @@ function drawBase(c: CanvasRenderingContext2D, areas: Game["areas"]) {
       c.fillRect(x, z, 8, 8);
     }
   for (const p of map.sand) area(p, "#d9bd7d");
-  for (const [, p] of map.fields) area(p, "#82ae61");
+  for (const [id, p] of map.fields) area(p, isYanwuCourt(id) ? "#45978d" : "#82ae61");
   for (const site of areas) if (site.color) area(site.outline, site.color, site.holes);
   for (const [id, p] of map.water) area(p, "#36a3b8", map.waterHoles[id]);
   for (const [, h, p] of map.buildings) area(p, h > 26 ? "#294752" : "#395753");

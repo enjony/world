@@ -1,15 +1,27 @@
 import { fieldOutline } from "./haiyun-sports";
 import { dongyuan } from "./net-courts";
-import { type Campus, post } from "./campus";
-import { map, span, inside, edgeDistance } from "./geography";
+import { type Campus } from "./campus";
+import { yanwuBasketball } from "./yanwu-basket";
+import { map, span, isYanwuCourt, inside, edgeDistance, distanceToSegment } from "./geography";
 import { GradedPaving } from "./graded-paving";
 import { Paving } from "./postcard-paving";
 
 const lots = map.fields
-  .filter(([id]) => id === 152570610 || (id >= 1116456166 && id <= 1116456184))
+  .filter(([id]) => id === 152570610 || isYanwuCourt(id))
   .map(([, poly]) => ({ poly, ...span(poly) }));
 lots.push({ poly: fieldOutline, ...span(fieldOutline) });
+// Include the paved crossing to the track. Its east end is outside the
+// playing rectangles and a planted trunk there used to block both lanes.
+const crossings = map.roads
+  .filter(([way]) => way === 1213243555)
+  .map(([, width, , points]) => ({ points, margin: width / 2 + 0.65, ...span(points) }));
 export const onCourt = (x: number, z: number) =>
+  crossings.some(
+    (b) =>
+      Math.abs(x - b.x) <= b.w / 2 + b.margin &&
+      Math.abs(z - b.z) <= b.d / 2 + b.margin &&
+      b.points.some((p, i) => i > 0 && distanceToSegment(x, z, b.points[i - 1]!, p) < b.margin),
+  ) ||
   lots.some(
     (b) =>
       Math.abs(x - b.x) <= b.w / 2 + 5.5 &&
@@ -28,32 +40,8 @@ export function athleticGrounds(c: Campus) {
   const surface = (x: number, z: number, w: number, d: number, tint: string, y = 0.014) =>
     paint.box(x, y - 0.003, z, w, 0.006, d, tint);
   const chalk = "#eeeedd";
-  const rule = (x: number, z: number, w: number, d: number) => surface(x, z, w, d, chalk, 0.041);
-  const centre = new Paving();
-  for (const [id, poly] of map.fields) {
-    if (id < 1116456166 || id > 1116456184) continue;
-    const { x, z } = span(poly);
-    c.place(x, z, -0.454);
-    // All nineteen small courts follow the long side of their source lot.
-    surface(0, 0, 15.4, 29.34, id % 2 ? "#3a8665" : "#377259");
-    for (let i = 0; i < 6; i++)
-      surface(0, i * 4.5 - 11.25, 13.5, 4.5, i % 2 ? "#437d4b" : "#4e8954", 0.025);
-    for (const sign of [-1, 1]) {
-      rule(sign * 6.75, 0, 0.128, 27.14);
-      rule(0, sign * 13.5, 13.5, 0.128);
-      rule(0, sign * 9.7, 7.36, 0.128);
-      for (const s of [-1, 1]) rule(s * 3.68, sign * 11.6, 0.128, 3.8);
-      if (c.high) {
-        for (const s of [-1, 1])
-          c.add(post, s * 1.51, 1.035, sign * 13.71, 0.06, 2.07, 0.06, "#dadeda");
-        c.box(0, 2.047, sign * 13.71, 3.1, 0.079, 0.084, "#e2e6df");
-      }
-    }
-    rule(0, 0, 13.5, 0.144);
-    centre.ring(x, z, 2.31, 2.443, 0.045, chalk);
-  }
+  yanwuBasketball(c);
   c.place();
-  centre.finish(c);
   dongyuan(c, paint);
   // The football pitches have different long axes and midfield markings.
   for (const [id, poly] of map.fields) {

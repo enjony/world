@@ -3,7 +3,7 @@ import { markedLane } from "./kindergarten-bank";
 import * as T from "three";
 import { grid, gridHeights, steppedPaths } from "./heightmap";
 import { tunnelZ } from "./relief";
-import { map, type Outline } from "./geography";
+import { map, isYanwuCourt, type Outline } from "./geography";
 import { paving as roads, isFootpath } from "./paving";
 
 // The road paint shares the cut-and-fill triangles with the grass and sand.
@@ -32,8 +32,8 @@ function groundMap(high: boolean) {
     path(p);
     ctx.fill();
   }
-  ctx.fillStyle = "#49783b";
-  for (const [, p] of map.fields) {
+  for (const [id, p] of map.fields) {
+    ctx.fillStyle = isYanwuCourt(id) ? "#387392" : "#49783b";
     path(p);
     ctx.fill();
   }

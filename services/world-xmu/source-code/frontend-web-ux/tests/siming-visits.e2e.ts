@@ -1,9 +1,15 @@
 import { expect, test } from "@playwright/test";
 import { campusPlaces, walkStart } from "../src/pages/home/campus-index";
 
-// Follow the reading-room approach and each side of the Yifu courtyard
-// with the rendered furniture, trees and graded building collisions loaded.
+// Trace the approaches with the rendered furniture, trees and graded building collisions loaded.
 const approaches: Record<string, [number, number][][]> = {
+  "yanwu-basket": [
+    [
+      [-1108.01, -103.2],
+      [-1042.2, -71.6],
+      [-1153.1, -124.6],
+    ],
+  ],
   "zengcuoan-teaching": [
     [
       [1102, -270],
@@ -27,6 +33,7 @@ const approaches: Record<string, [number, number][][]> = {
   ],
 };
 const sites = [
+  ["演武运动场篮球场", "yanwu-basket", "演武篮球场", "yanwu-basket", 3, "演武篮球场"],
   ["逸夫楼大堂", "b382466", "逸夫楼", "yifu", 4, "逸夫楼"],
   ["海韵北区教工住宅", "haiyun-housing", "海韵北区住宅", "haiyun-housing", 5, "海韵北区住宅"],
   ["厦大华侨之家", "b393354", "华侨之家", "huaqiao", 3, "华侨之家"],

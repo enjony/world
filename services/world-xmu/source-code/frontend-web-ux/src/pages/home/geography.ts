@@ -175,6 +175,8 @@ export function onIsland(ring: Outline, x: number, z: number, radius = 0) {
   );
 }
 export const furongIslands = islands.get(furong) ?? [];
+export const isYanwuCourt = (way: number) => way >= 1116456166 && way <= 1116456184;
+
 export function span(points: Outline) {
   const xs = points.map((p) => p[0]),
     zs = points.map((p) => p[1]);

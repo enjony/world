@@ -352,6 +352,12 @@ def solve(source, plane, pads, course, limits, dist, cover, off):
         (-1240, -150, 1.03, 49, 44, 4.2),
     ]:
         locks[mask(box(x, z, angle, w, d))] = y
+    # The broad Qunxian pad used to raise a corner of two Yanwu courts
+    # by 0.8 m. Carry the track level through each rectangle and its
+    # interpolation margin, leaving the solver to blend the outer verge.
+    for key, ring in CAMPUS["fields"]:
+        if 1116456166 <= key <= 1116456184:
+            locks[mask(Polygon(ring), 5.66)] = 5
     locks[mask(box(-390.85, 66.58, 0.1161, 26, 15))] = 24.54
     locks[mask(box(-435.32, 83.36, 0.1515, 26, 16))] = 26.67
     # Make the dock foundations and the rear court edge meet the hillside.
