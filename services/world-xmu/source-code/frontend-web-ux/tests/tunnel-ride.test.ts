@@ -46,6 +46,17 @@ test("the tunnel walls constrain a boosted bike and cars still stop at the porta
   for (let i = 0; i < 90; i++) g.tick(1 / 60, 0, 1, true, false);
   expect(g.underground && g.biking).toBe(true);
   expect(Math.abs(g.player.z - tunnelZ(g.player.x))).toBeLessThan(3.58);
+  const stop = { ...g.player };
+  for (let i = 0; i < 60; i++) {
+    g.tick(1 / 60, 0, 1, true, false);
+    expect(g.speed).toBe(0);
+    expect(g.boosted).toBe(false);
+    expect(g.player.z).toBe(stop.z);
+  }
+  for (let i = 0; i < 60; i++) g.tick(1 / 60, 1, 0.25, true, false);
+  expect(g.player.x - stop.x).toBeGreaterThan(12);
+  expect(g.underground && g.biking && g.boosted).toBe(true);
+  expect(Math.abs(g.player.z - tunnelZ(g.player.x))).toBeLessThan(3.58);
   g.reset();
   g.interact();
   expect(g.driving).toBe(true);

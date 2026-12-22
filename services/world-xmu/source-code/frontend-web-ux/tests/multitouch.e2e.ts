@@ -348,6 +348,34 @@ for (const viewport of [
 ]) {
   test.describe("two hands " + viewport.width, () => {
     test.use({ isMobile: true, hasTouch: true, viewport });
+    test("a held boost stops at the parked car and restarts on steering away", async ({ page }) => {
+      const { send, point, center, travel, idle } = await hands(page);
+      await page.locator("#bike").tap();
+      await travel("bike");
+      const gas = await point("boost");
+      const into = { ...center, x: center.x + 34, y: center.y - 34 };
+      const away = { ...center, x: center.x - 34, y: center.y + 34 };
+      const from = await page.evaluate(() => ({ ...window.game.player }));
+      await send("touchStart", center);
+      await send("touchStart", center, gas);
+      await send("touchMove", into, gas);
+      await page.waitForFunction(
+        ({ x, z }) => Math.hypot(window.game.player.x - x, window.game.player.z - z) > 1,
+        from,
+      );
+      await expect(page.locator("#speed")).toHaveText("0");
+      await expect(page.locator("#boost")).toHaveClass(/held/);
+      const stop = await page.evaluate(() => ({ ...window.game.player }));
+      expect(Math.hypot(stop.x - from.x, stop.z - from.z)).toBeLessThan(3);
+      await page.waitForFunction(() => !window.game.boosted && window.game.speed === 0);
+      await send("touchMove", away, gas);
+      await page.waitForFunction(() => window.game.boosted && window.game.speed > 5);
+      expect(await page.evaluate(() => window.game.player.z)).toBeLessThan(stop.z);
+      await send("touchEnd");
+      await idle();
+      await page.waitForFunction(() => window.game.speed === 0);
+    });
+
     test("slide between gas and brake while steering, then cancel both touches", async ({
       page,
     }) => {

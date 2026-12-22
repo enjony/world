@@ -45,6 +45,56 @@ test("bike boosts, unfolds wings, restores in flight, dismounts before landing o
   h.toggleFlight();
   expect(h.flying && !h.boating).toBe(true);
 });
+test("a held sprint cannot bank speed against a wall, but steering away still works", () => {
+  for (const hz of [30, 60, 120]) {
+    for (const ride of [false, true]) {
+      const g = new Game();
+      const start = { ...g.player };
+      g.view = 0;
+      if (ride) g.toggleBike();
+      g.obstacles.push({ x: start.x, z: start.z - 11, w: 160, d: 2, height: 5 });
+      const step = (forward: number) => g.tick(1 / hz, 0, forward, true, false);
+      for (let i = 0; i < 2 * hz; i++) step(1);
+      const stop = { ...g.player };
+      expect(distance(start, stop)).toBeGreaterThan(9);
+      expect(distance(start, stop)).toBeLessThan(10);
+      for (let i = 0; i < hz; i++) {
+        step(1);
+        expect(g.speed).toBe(0);
+        expect(g.boosted).toBe(false);
+      }
+      expect(distance(g.player, stop)).toBe(0);
+      // The last substep of a 16.7 ms frame can fit in a hairline gap.
+      // It must not relight the exhaust when the full step was blocked.
+      g.tick(1 / 30000, 0, 1, true, false);
+      expect(g.boosted).toBe(false);
+      step(1);
+      step(-1);
+      expect(g.speed).toBeCloseTo(29 / hz);
+      expect(g.boosted).toBe(true);
+      for (let i = 1; i < 0.4 * hz; i++) step(-1);
+      expect(distance(stop, g.player)).toBeGreaterThan(2);
+      expect(distance(stop, g.player)).toBeLessThan(3);
+      advance(g, 1);
+      expect(g.speed).toBe(0);
+      expect(g.boosted).toBe(false);
+    }
+  }
+});
+
+test("a glancing bike can still run along the wall at speed", () => {
+  const g = new Game();
+  const { x, z } = g.player;
+  g.view = 0;
+  g.toggleBike();
+  g.obstacles.push({ x, z: z - 6, w: 200, d: 2, height: 6 });
+  for (let i = 0; i < 120; i++) g.tick(1 / 60, 1, 0.25, true, false);
+  expect(g.player.x - x).toBeGreaterThan(40);
+  expect(z - g.player.z).toBeLessThan(5);
+  expect(g.speed).toBeGreaterThan(30);
+  expect(g.boosted).toBe(true);
+});
+
 test("old coastal journeys resume on foot at their saved departure point", () => {
   for (const [x, z] of [
     [-277, 290],

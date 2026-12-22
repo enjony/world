@@ -46,6 +46,8 @@ export const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.mi
 export const angleDiff = (a: number, b: number) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const approach = (a: number, b: number, delta: number) => a + clamp(b - a, -delta, delta);
 const footSpeed = (sprint: boolean) => (sprint ? 10 : 4.35);
+// Keep the wall test and the slide on the same line, even at very small timesteps.
+const tunnelClearance = 3.54;
 const forkLevels = trailLevels(terrainHeight);
 export function groundLevel(x: number, z: number) {
   const deck = dockHeight(x, z);
@@ -352,10 +354,10 @@ export class Game {
   private blocked(x: number, z: number, yaw: number, relocating = false) {
     // The two tunnels cross in plan. Only entering a Furong portal changes levels.
     if (!relocating && this.underground) {
-      return x >= -198.4 && x <= 805.4 && Math.abs(z - tunnelZ(x)) > 3.57;
+      return x >= -198.4 && x <= 805.4 && Math.abs(z - tunnelZ(x)) > tunnelClearance;
     }
     if (relocating && !this.driving && inPassage(x, z) && Math.abs(x - 187) >= 8)
-      return Math.abs(z - tunnelZ(x)) > 3.54;
+      return Math.abs(z - tunnelZ(x)) > tunnelClearance;
     if (inPassage(x, z, 1.1) && (x < -195 || x > 802)) {
       if (this.driving || Math.abs(z - tunnelZ(x)) > 3.55) return true;
     }
@@ -1488,6 +1490,9 @@ export class Game {
     const stamp = this.travel(dt, heading);
     if (this.driving)
       this.drive.step(dt, previousSpeed, this.speed, actor.yaw - previousYaw, brake);
+    // A fractional step after a collision can still fit inside the gap.
+    // Keep the exhaust idle until the rider actually starts moving.
+    else if (this.speed < 0.1) this.boosted = false;
     return stamp;
   }
   // Use the same two contact samples as the vehicle mesh. The grade of
@@ -1591,7 +1596,7 @@ export class Game {
       // This also lets a rider steer away after grazing the side at speed.
       const z = tunnelZ(actor.x + dx);
       actor.x += dx;
-      actor.z = clamp(actor.z + dz, z - 3.54, z + 3.54);
+      actor.z = clamp(actor.z + dz, z - tunnelClearance, z + tunnelClearance);
     } else if (mooringBlocked(actor.x + dx, actor.z + dz, 0.34)) {
       // Slide along the rotated deck axes. Splitting by world X/Z would
       // push a player sideways when walking straight into a rail or hull.
@@ -1614,6 +1619,9 @@ export class Game {
       }
     } else if (!this.blocked(actor.x + dx, actor.z, actor.yaw)) actor.x += dx;
     else if (!this.blocked(actor.x, actor.z + dz, actor.yaw)) actor.z += dz;
+    // A held stick can still steer out of a stop. Don't store throttle
+    // against a wall, or slow a genuine slide along it on every substep.
+    if (step > 0 && Math.hypot(actor.x - oldX, actor.z - oldZ) < step * 1e-6) this.speed = 0;
     this.crowd?.contact(this, oldX, oldZ);
     if (!this.driving) {
       const enteredPortal = oldX < -198.4 || oldX > 805.4;
