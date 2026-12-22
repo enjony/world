@@ -944,7 +944,8 @@ tube(
 brush = bpy.data.fonts.load(str(font))
 for i, (line, z, w, h) in enumerate(
     [
-        ("陳 嘉 庚", -75, 78, 20),
+        # Ma Shan Zheng has 陈 (U+9648). The traditional form exports as an empty box.
+        ("陈 嘉 庚", -75, 78, 20),
         ("1874~1961", -96, 64, 8),
         ("华侨旗帜", -139, 94, 29),
         ("民族光辉", -173, 94, 29),

@@ -1,8 +1,8 @@
 {
   "blender": "4.5.18 LTS",
   "source": "0bd9b2df5fc77fc7b68b5bf442281a58a6f2c3d86b60ecb02659f72b9f7330be",
-  "blend": "6f4c78cd821619e2840bc0c08b24a2f3f563bb974325c5113f9bc2a088c67868",
-  "glb": "ca69e3f90a1d52bba4c833a5d6a4116e8286e27e7d99f26441b571a74ba91a04",
+  "blend": "ad960e0ea70611bcef607a47b0f82e54dac29630862ee5f3b90ae52423503f94",
+  "glb": "9ece973caa94ef12e046fa47e6c0a9dbe72adff34761bb134ae94d59543794be",
   "waterTraining": {
     "name": "思源谷水库龙舟队水上训练基地",
     "targetGameXYZ": [

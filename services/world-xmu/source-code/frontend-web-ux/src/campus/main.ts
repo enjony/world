@@ -1,3 +1,4 @@
+import { inscription } from "../shared/inscription";
 import { startTelemetry } from "../shared/telemetry";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -213,7 +214,9 @@ async function start() {
   function view(target: T.Vector3, direction: T.Vector3, zoom: number) {
     isOverview = false;
     orbit.target.copy(target);
-    camera.position.copy(target).addScaledVector(direction.normalize(), 8000);
+    // A campus-wide orthographic shot sees the trees in front of the
+    // square. Move inside the tree line to inspect the plinth.
+    camera.position.copy(target).addScaledVector(direction.normalize(), reading ? 4 : 8000);
     camera.zoom = T.MathUtils.clamp(zoom, orbit.minZoom, orbit.maxZoom);
     camera.updateProjectionMatrix();
     if (!orbit.update()) draw();
@@ -263,7 +266,18 @@ async function start() {
   let activeTopic: Topic | undefined;
   let activeGate: Gate | undefined;
   let angle = 1;
+  let reading = false;
   const photo = el("photo") as HTMLAnchorElement;
+
+  function canRead() {
+    return activeScene?.name === "陈嘉庚铜像" && wantColor && models.stage(true) === "ready";
+  }
+
+  function showInscription(enabled: boolean) {
+    reading = enabled;
+    canvas.toggleAttribute("data-inscription", reading);
+    orbit.maxZoom = reading ? 520 : 50;
+  }
 
   function resize() {
     const w = canvas.clientWidth,
@@ -313,6 +327,8 @@ async function start() {
   el("minus").onclick = () => zoom(1 / 1.5);
 
   function updateShot(shot?: CampusScene) {
+    if (shot?.name === "陈嘉庚铜像")
+      el("focus").textContent = reading ? "返回原机位" : canRead() ? "查看铭文" : "聚焦场景";
     const gate = activeGate;
     el("previous").setAttribute("aria-label", gate ? "上一处校门" : "上一机位");
     el("next").setAttribute("aria-label", gate ? "下一处校门" : "下一机位");
@@ -323,11 +339,13 @@ async function start() {
       el("angle").textContent = "校门 " + (gates.indexOf(gate) + 1) + " / " + gates.length;
       return;
     }
-    const place = shot?.name ?? activeTopic?.gamePlace;
+    const place = reading ? inscription : (shot?.name ?? activeTopic?.gamePlace);
     photo.hidden = !place;
-    if (place) photo.href = "/?" + new URLSearchParams({ place, angle: String(angle) });
+    if (place)
+      photo.href = "/?" + new URLSearchParams({ place, angle: reading ? "1" : String(angle) });
     else photo.removeAttribute("href");
-    if (shot) el("angle").textContent = "机位 " + angle + " / " + shot.views.length;
+    if (shot)
+      el("angle").textContent = reading ? "铜像铭文" : "机位 " + angle + " / " + shot.views.length;
   }
 
   function syncLocation() {
@@ -347,6 +365,10 @@ async function start() {
     selection?: CampusScene | Topic | Gate,
     keepView = false,
   ) {
+    if (reading) {
+      showInscription(false);
+      if (!selection) focus();
+    }
     if (current && !lots.has(current)) current.material = clay;
     current = mesh;
     const estimate = mesh && lots.get(mesh);
@@ -431,6 +453,29 @@ async function start() {
 
   function focus() {
     const size = Math.min(canvas.clientWidth, canvas.clientHeight);
+    if (reading) {
+      // The sandbox's gilded name is only 78 cm wide. Keep the original
+      // numbered photographs separate from this front view of the relief.
+      const target = new T.Vector3(-986.504, 1.81, -229.655);
+      const direction = new T.Vector3(-0.4232, 0.213, 0.906);
+      // Find a clear frame above the card on phones or beside it in landscape.
+      const rect = canvas.getBoundingClientRect();
+      const card = el("detail").closest("section")!.getBoundingClientRect();
+      const left = card.right - rect.left + 12;
+      const above = card.top - rect.top;
+      const side = rect.width - left - 76;
+      const beside = Math.min(side / 1.35, (rect.height - 44) / 1.65);
+      const over = Math.min(rect.width / 1.38, above / 1.65);
+      const zoom = T.MathUtils.clamp(Math.max(beside, over), 1, 390);
+      const right = new T.Vector3().crossVectors(camera.up, direction).normalize();
+      const up = new T.Vector3().crossVectors(direction, right).normalize();
+      const bottom = beside >= over ? 44 : rect.height - above;
+      if (beside >= over)
+        target.addScaledVector(right, Math.min(0, rect.width / 2 - left - zoom * 0.6) / zoom);
+      target.addScaledVector(up, -bottom / (2 * zoom));
+      view(target, direction, zoom);
+      return;
+    }
     if (activeGate) {
       if (cut) setCutaway(false);
       const { x, z, yaw, width, height } = activeGate;
@@ -501,6 +546,7 @@ async function start() {
       return;
     }
     if (!activeScene) return;
+    if (reading) showInscription(false);
     const count = activeScene.views.length;
     angle = ((angle - 1 + delta + count) % count) + 1;
     updateShot(activeScene);
@@ -513,7 +559,13 @@ async function start() {
     if (event.key === "Escape" && !dialog.open && !directory.open && !gateDirectory.dialog.open)
       select();
   });
-  el("focus").onclick = focus;
+  el("focus").onclick = () => {
+    if (canRead()) {
+      showInscription(!reading);
+      updateShot(activeScene);
+    }
+    focus();
+  };
 
   for (const topic of topics) topicPicker.add(new Option(topic.name, topic.id));
   topicPicker.disabled = false;
@@ -586,7 +638,7 @@ async function start() {
   const ray = new T.Raycaster();
   let down: PointerEvent | undefined;
   canvas.addEventListener("pointerdown", (event) => {
-    down = event.button === 0 && event.isPrimary ? event : undefined;
+    down = !reading && event.button === 0 && event.isPrimary ? event : undefined;
   });
   canvas.addEventListener("pointercancel", () => {
     down = undefined;
@@ -651,6 +703,7 @@ async function start() {
   function present() {
     updateLayers();
     const stage = models.stage(wantColor);
+    if (activeScene?.name === "陈嘉庚铜像") updateShot(activeScene);
     const error = failed.has(wantColor);
     canvas.dataset.stage = error ? "error" : stage;
     Object.assign(canvas.dataset, models.stats());
@@ -703,6 +756,10 @@ async function start() {
   }
 
   function switchModel(showColor: boolean, initial = false) {
+    if (!showColor && reading) {
+      showInscription(false);
+      focus();
+    }
     // Only the inactive layer can have paused work. Recheck the mode on
     // wake so even a rapid switch back keeps the right downloads paused.
     if (wantColor !== showColor) {

@@ -511,6 +511,31 @@ footer {
   line-height: 1;
   background: #edf4f1;
 }
+/* Set the map tools aside while reading. Keep the return button in view
+   on short screens, even when there is no room for the angle controls. */
+#viewer[data-inscription] ~ :is(.views, .pickers, #north, .layer, #markers) {
+  display: none;
+}
+#viewer[data-inscription] ~ section {
+  max-height: calc(100% - 52px);
+  bottom: 44px;
+}
+@media (max-height: 410px) {
+  #viewer[data-inscription] ~ section {
+    max-width: 230px;
+    padding: 8px;
+  }
+  #viewer[data-inscription] ~ section .actions {
+    flex-direction: column;
+    margin-top: 6px;
+  }
+  #viewer[data-inscription] ~ section #focus {
+    flex: auto;
+  }
+  #viewer[data-inscription] ~ section #angles {
+    display: none;
+  }
+}
 #detail:has(#attributes[hidden]):has(#angles[hidden]) #sheet {
   margin-top: 10px;
 }

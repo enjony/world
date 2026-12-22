@@ -99,6 +99,7 @@ test("the sandbox directory links every registered scene to its game bearing", a
   await page.screenshot({ path: info.outputPath("directory.png") });
   const category = page.getByLabel("场景类别");
   const search = page.getByRole("searchbox");
+  await expect(search).toBeFocused();
   await category.selectOption("体育场馆");
   await expect(rows).toHaveText([
     "演武场",
@@ -149,6 +150,29 @@ test("the sandbox directory links every registered scene to its game bearing", a
   await page.locator("#previous").click();
   await checkShot("海韵园一期教学与实验楼群", 2);
   expect(errors).toEqual([]);
+});
+
+test.describe("touch scene directory", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 760 } });
+  test("browse without a keyboard, select the statue with a single tap and search on demand", async ({
+    page,
+  }) => {
+    await page.goto("/campus.html?mode=sandbox");
+    const open = page.locator("#browse");
+    const search = page.getByRole("searchbox");
+    await open.tap();
+    await expect(search).toBeVisible();
+    await expect(search).not.toBeFocused();
+    await page.getByRole("button", { name: "陈嘉庚铜像", exact: true }).tap();
+    await expect(page.locator("#directory")).toBeHidden();
+    await expect(page.locator("#name")).toHaveText("陈嘉庚铜像");
+    await open.tap();
+    await search.tap();
+    await expect(search).toBeFocused();
+    await search.fill("鲁迅广场");
+    await search.press("Enter");
+    await expect(page.locator("#name")).toHaveText("鲁迅广场");
+  });
 });
 
 test("landmark projections and labelled AI references switch on desktop", async ({

@@ -239,10 +239,13 @@ export function setupDirectory(choose: (item: CampusScene) => void) {
   };
   document.getElementById("sceneCount")!.textContent = scenes.length + " 处实景";
   browse.disabled = false;
-  browse.onclick = () => {
+  browse.onclick = (event) => {
     filter();
+    // On iOS the first tap on a scene can simply dismiss the keyboard.
+    // Keep the list visible for touch and let keyboard users type at once.
+    search.autofocus = event.detail === 0 || !matchMedia("(pointer: coarse)").matches;
     dialog.showModal();
-    search.select();
+    if (search.autofocus) search.select();
   };
   return dialog;
 }

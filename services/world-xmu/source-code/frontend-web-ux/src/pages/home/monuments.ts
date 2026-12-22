@@ -1,3 +1,4 @@
+import { gild } from "../../shared/inscription";
 import type { Monument } from "./nearby";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -45,6 +46,7 @@ outgoingLight+=mix(vec3(.29,.24,.2),reflectedSky,smoothstep(-.2,.42,ray.y))
 `;
 
 function finish(m: T.MeshStandardMaterial, bronze: boolean) {
+  if (bronze && m.name === "Letters") return gild(m, studyLight.nightWeight);
   if (m.name === "Letters" || m.name === "gold") return;
   if (!bronze && m.map) {
     // Smooth the contrast of the fine grains in the daylight pass.

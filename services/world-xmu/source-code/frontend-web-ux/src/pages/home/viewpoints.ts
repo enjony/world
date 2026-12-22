@@ -1,3 +1,4 @@
+import { inscription } from "../../shared/inscription";
 import { branch } from "./zengcuoan-plan";
 import { fieldLevel } from "./heightmap";
 import type { PrepareArrival } from "./atlas";
@@ -189,6 +190,11 @@ export function viewpoints(
       [549, 81, 496, 490, 6, 411, 55, 0],
     ],
     "鲁迅石雕 · 面部": [[-752.86, 4.117, -73.8, -752.143, 4.29, -71.108, 15.5, 0]],
+    // Look squarely at the relief from three metres in front of the granite.
+    [inscription]: [
+      [-987.771, 1.79, -226.94, -986.057, 1.79, -230.611, 39, 0],
+      [-987.771, 2.29, -226.94, -986.057, 2.29, -230.611, 15.8, 0],
+    ],
     "陈嘉庚铜像 · 面部": [[-987.62, 6.135, -228.53, -986.11, 6.347, -230.48, 15.42, 0]],
   };
   // Retain the five paired photographs in the campus viewer. In the game
@@ -245,7 +251,7 @@ export function viewpoints(
   };
   lighting.onchange = () => changeLight(lighting.selectedIndex);
   place.onchange = () => select(0);
-  const select = (n: number) => {
+  const select = (n: number, light?: number) => {
     frame.reset();
     el("visitDock").hidden = !place.value.endsWith("水上训练基地");
     const site = el("visitSite");
@@ -267,7 +273,7 @@ export function viewpoints(
     const scene = guide.display(index);
     if (scene) site.hidden = false;
     if (group) {
-      changeLight(group[index]![7]);
+      changeLight(light ?? group[index]![7]);
       el("caption").textContent =
         index + 1 + " / " + group.length + "   " + (gate?.name ?? scene?.name ?? place.value);
       return;
@@ -309,8 +315,11 @@ export function viewpoints(
     if (Number.isSafeInteger(shot) && shot >= 1 && shot <= library[requested]!.length)
       select(shot - 1);
   }
-  el("backView").onclick = () => select(index - 1);
-  el("nextView").onclick = () => select(index + 1);
+  // The two crops of the same inscription share the player's chosen light.
+  const step = (offset: number) =>
+    select(index + offset, place.value === inscription ? lighting.selectedIndex : undefined);
+  el("backView").onclick = () => step(-1);
+  el("nextView").onclick = () => step(1);
   let bird: ReturnType<typeof import("./bird-view").birdView> | undefined;
   const close = () => {
     if (bird?.active()) bird.hide();
@@ -379,8 +388,8 @@ export function viewpoints(
       e.stopImmediatePropagation();
       e.preventDefault();
       if (e.code === "Escape") close();
-      else if (e.code === "ArrowRight") select(index + 1);
-      else if (e.code === "ArrowLeft") select(index - 1);
+      else if (e.code === "ArrowRight") step(1);
+      else if (e.code === "ArrowLeft") step(-1);
     },
     true,
   );
@@ -417,6 +426,7 @@ export function viewpoints(
         guideEntries.get(name)?.entry.fitPortrait
       )
         fit = 1.08;
+      if (name === inscription) fit = index === 0 ? 0.82 : 1.25;
       if (name === "scene-haiyun-gables") fit = 1.35;
       if (name === "scene-jiannan" && index >= 3) fit = 0.82;
       camera.fov = fov;
@@ -426,6 +436,17 @@ export function viewpoints(
           98,
           T.MathUtils.radToDeg(2 * Math.atan((half * fit) / camera.aspect)),
         );
+      }
+      // On short screens frame the lettering between the two toolbars.
+      // Keep the optical axis perpendicular to the granite when shifting up.
+      if (name === inscription && innerHeight < 560) {
+        const top = el("photoTools").getBoundingClientRect().bottom;
+        const bottom = el("lenses").getBoundingClientRect().top;
+        const room = Math.max(0.25, (bottom - top) / innerHeight);
+        const half = Math.tan(T.MathUtils.degToRad(camera.fov / 2));
+        const span = Math.max(half * 6, (index === 0 ? 1.42 : 0.49) / room);
+        camera.fov = T.MathUtils.radToDeg(2 * Math.atan(span / 6));
+        camera.translateY(((top + bottom - innerHeight) * span) / (2 * innerHeight));
       }
       camera.updateProjectionMatrix();
       const extent = T.MathUtils.clamp(camera.position.distanceTo(target) * 0.93, 22, 750);

@@ -25,7 +25,7 @@
       "whitebox_holes": 0
     }
   ],
-  "datablock_faces": 80694,
+  "datablock_faces": 82142,
   "images": [],
   "libraries": [],
   "coverage": "Stored meshes before modifiers, not evaluated instances. Checks file images, libraries, movie and sound strips only.",

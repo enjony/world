@@ -1,3 +1,4 @@
+import { gild } from "../shared/inscription";
 import { parseSite } from "./site-loader";
 import { backgroundLoader } from "../shared/background-model";
 import * as T from "three";
@@ -21,6 +22,8 @@ function prepareSite(site: T.Group) {
     if (/山体|五老峰/.test(node.name)) mountains.push(node);
     if (!(node instanceof T.Mesh)) return;
     node.receiveShadow = true;
+    if (node.material instanceof T.MeshStandardMaterial && node.material.name === "Letters")
+      gild(node.material);
     if (!/^(canopy|tree)[-_]/i.test(node.name)) return;
     node.castShadow = true;
     if (node instanceof T.InstancedMesh) {

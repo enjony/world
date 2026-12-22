@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import registry from "../src/pages/home/reference-views.json" with { type: "json" };
 
 test("雕像直达、两处实拍机位、近景与返回游览", async ({ page }, info) => {
@@ -41,3 +41,123 @@ test("雕像直达、两处实拍机位、近景与返回游览", async ({ page 
   await expect(page.locator("#world")).toHaveAttribute("data-pose", "Hover");
   expect(errors).toEqual([]);
 });
+
+test("陈嘉庚铜像的座铭与姓名近景可以直达并返回游戏", async ({ page }) => {
+  await page.goto("/?place=" + encodeURIComponent("陈嘉庚铜像 · 铭文"));
+  const world = page.locator("#world");
+  await expect(world).toHaveAttribute("data-chen-jiageng", "ready", { timeout: 24000 });
+  await expect(page.locator("#caption")).toContainText("1 / 2");
+  await expect(page.locator("#caption")).toContainText("陈嘉庚铜像 · 铭文");
+  await page.locator("#nextView").click();
+  await expect(page.locator("#caption")).toContainText("2 / 2");
+  await page.locator("#lightStudy").selectOption({ label: "夜景" });
+  // Sample the raised gold on the first glyph, away from the photo tools.
+  // A successful model request alone cannot tell if the relief disappears in shadow.
+  await page.setViewportSize({ width: 1024, height: 720 });
+  await expect
+    .poll(async () => {
+      const patch = await page.screenshot({ clip: { x: 182, y: 181, width: 211, height: 169 } });
+      const { gold, dark } = await lettering(page, patch, true);
+      // Wait for the night frame. The preceding daylight frame has gold too.
+      return dark > 0.45 ? gold : 0;
+    })
+    .toBeGreaterThan(0.025);
+  await page.locator("#backView").click();
+  await expect(page.locator("#caption")).toContainText("1 / 2");
+  await expect(page.locator("#lightStudy")).toHaveValue("夜景");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("#caption")).toContainText("2 / 2");
+  await expect(page.locator("#lightStudy")).toHaveValue("夜景");
+  await page.locator("#placeStudy").selectOption("陈嘉庚铜像 · 面部");
+  await expect(page.locator("#lightStudy")).toHaveValue("晴天");
+  await page.locator("#endView").click();
+  await expect(page.locator("#hud")).toBeVisible();
+});
+
+test("沙盘就地查看铜像铭文，保留实景机位", async ({ page }, info) => {
+  test.setTimeout(60_000);
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text().slice(0, 300));
+  });
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/assets/")) requests.push(new URL(request.url()).pathname);
+  });
+  await page.goto("/campus.html?mode=sandbox");
+  await page.locator("#browse").click();
+  await page.getByRole("button", { name: "陈嘉庚铜像", exact: true }).click();
+  await page.locator("#next").click();
+  const photo = page.locator("#photo");
+  const original = await photo.getAttribute("href");
+  const inspect = page.getByRole("button", { name: "查看铭文" });
+  await expect(inspect).toBeVisible({ timeout: 30000 });
+  const assets = requests.length;
+  await inspect.click();
+  const link = new URL((await photo.getAttribute("href"))!, page.url());
+  expect(link.searchParams.get("place")).toBe("陈嘉庚铜像 · 铭文");
+  for (const [width, height] of [
+    [1280, 800],
+    [390, 744],
+    [812, 340],
+    [667, 300],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    const back = page.getByRole("button", { name: "返回原机位" });
+    await expect(back).toBeInViewport({ ratio: 1 });
+    expect((await back.boundingBox())!.height).toBeGreaterThanOrEqual(36);
+    const image = await page.screenshot({ path: info.outputPath("relief-" + width + ".png") });
+    // A correct selection and scale can still put a tree in front of the
+    // pedestal. Look for four separate rows of gold in the painted frame.
+    const { rows } = await lettering(page, image);
+    expect(rows, "gold rows at " + width).toBe(4);
+  }
+  await page.getByRole("button", { name: "返回原机位" }).click();
+  await expect(photo).toHaveAttribute("href", original!);
+  await expect(page.locator("#angle")).toHaveText("机位 2 / 16");
+  expect(requests.slice(assets)).toEqual([]);
+  await inspect.click();
+  await page.locator("#white").click();
+  await expect(page.locator("#focus")).toHaveText("聚焦场景");
+  await expect(photo).toHaveAttribute("href", original!);
+  expect(errors).toEqual([]);
+});
+
+async function lettering(page: Page, capture: Buffer, night = false) {
+  return page.evaluate(
+    async ({ png, night }) => {
+      const image = new Image();
+      image.src = "data:image/png;base64," + png;
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const ctx = canvas.getContext("2d")!;
+      ctx.drawImage(image, 0, 0);
+      const { data, width, height } = ctx.getImageData(0, 0, image.width, image.height);
+      let last = -5,
+        rows = 0,
+        gold = 0,
+        dark = 0;
+      for (let y = 0; y < height; y++) {
+        let ink = 0;
+        for (let x = 0; x < width; x++) {
+          const i = (y * width + x) * 4;
+          const r = data[i]!,
+            g = data[i + 1]!,
+            b = data[i + 2]!;
+          if (r < 65 && g < 65 && b < 75) dark++;
+          if (night ? r > 104 && g > 80 && r - b > 35 : r > 195 && r - g > 25 && g - b > 42) ink++;
+        }
+        gold += ink;
+        if (ink < 3) continue;
+        if (y - last > 3) rows++;
+        last = y;
+      }
+      const total = width * height;
+      return { rows, gold: gold / total, dark: dark / total };
+    },
+    { png: capture.toString("base64"), night },
+  );
+}
