@@ -1,3 +1,4 @@
+import { lawYard } from "./law-courts-plan";
 import { fieldOutline } from "./haiyun-sports";
 import { dongyuan } from "./net-courts";
 import { type Campus } from "./campus";
@@ -9,6 +10,7 @@ import { Paving } from "./postcard-paving";
 const lots = map.fields
   .filter(([id]) => id === 152570610 || isYanwuCourt(id))
   .map(([, poly]) => ({ poly, ...span(poly) }));
+lots.push({ poly: lawYard, ...span(lawYard) });
 lots.push({ poly: fieldOutline, ...span(fieldOutline) });
 // Include the paved crossing to the track. Its east end is outside the
 // playing rectangles and a planted trunk there used to block both lanes.

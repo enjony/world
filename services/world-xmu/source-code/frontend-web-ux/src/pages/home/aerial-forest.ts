@@ -8,6 +8,7 @@ import { paving } from "./paving";
 import { overviewShade } from "./terrain";
 import { studyLight } from "./light-study";
 
+import { lawYard } from "./law-courts-plan";
 import { fieldOutline } from "./haiyun-sports";
 import { rangeOutline } from "./golf-plan";
 import { mappedYards } from "./mapped-lots";
@@ -82,6 +83,7 @@ function planting(game: Game, high: boolean) {
     ctx.stroke();
   }
   clear(fieldOutline, 7);
+  clear(lawYard, 4);
   for (const [id, p] of map.fields) clear(p, id === 152570610 ? 9 : 6);
   for (const [id, width, , line] of paving) {
     if (id === 151338217) continue;

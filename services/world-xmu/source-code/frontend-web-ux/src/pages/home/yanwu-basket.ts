@@ -62,6 +62,40 @@ function basket(c: Campus, u: number, v: number, s: number) {
   }
 }
 
+export function basketballCourt(
+  c: Campus,
+  paint: Paving,
+  u: number,
+  v: number,
+  halfWidth = 7.5,
+  end = 14,
+) {
+  const rect = (x: number, z: number, w: number, d: number, y = 0.059, color = chalk) =>
+    paint.slab(u + x - w / 2, u + x + w / 2, v + z - d / 2, v + z + d / 2, y, color);
+  const width = halfWidth * 2;
+  rect(0, 0, width, end * 2, 0.032, "#4e926e");
+  rect(0, 0, width, 0.086);
+  paint.ring(u, v, 1.75, 1.84, 0.061, chalk);
+  for (const s of [-1, 1]) {
+    rect(s * halfWidth, 0, 0.094, end * 2 + 0.1);
+    rect(0, s * end, width, 0.1);
+    rect(0, s * (end - 2.9), 4.9, 5.8, 0.044, blue);
+    rect(0, s * (end - 5.8), 4.9, 0.089);
+    paint.ring(u, v + s * (end - 5.8), 1.74, 1.83, 0.062, chalk);
+    const center = s > 0 ? Math.PI : 0;
+    const corner = halfWidth - 0.9,
+      rim = end - 1.575,
+      arc = Math.asin(corner / 6.75),
+      cut = rim - 6.75 * Math.cos(arc);
+    paint.ring(u, v + s * rim, 6.7, 6.8, 0.06, chalk, center - arc, center + arc);
+    for (const side of [-1, 1]) {
+      rect(side * 2.45, s * (end - 2.9), 0.084, 5.8);
+      rect(side * corner, (s * (end + cut)) / 2, 0.091, end - cut);
+    }
+    basket(c, u, v + s * (end - 14), s);
+  }
+}
+
 export function yanwuBasketball(c: Campus) {
   const { ox, oz, axis, base, lot, rooftop } = c;
   c.place(...yanwuAt(0, 0), courtAxis);
@@ -94,29 +128,7 @@ export function yanwuBasketball(c: Campus) {
     paint.slab(-36.28, 31.93, z - 1.13, z + 1.12, 0.027, "#c9b8a1");
   }
   // All 19 courts, markings and arcs share one mesh in either tier.
-  for (const { u, v } of yanwuCourts) {
-    const rect = (x: number, z: number, w: number, d: number, y = 0.059, color = chalk) =>
-      paint.slab(u + x - w / 2, u + x + w / 2, v + z - d / 2, v + z + d / 2, y, color);
-    rect(0, 0, 15, 28, 0.032, "#4e926e");
-    rect(0, 0, 15, 0.086);
-    paint.ring(u, v, 1.75, 1.84, 0.061, chalk);
-    for (const s of [-1, 1]) {
-      rect(s * 7.5, 0, 0.094, 28.1);
-      rect(0, s * 14, 15, 0.1);
-      rect(0, s * 11.1, 4.9, 5.8, 0.044, blue);
-      rect(0, s * 8.2, 4.9, 0.089);
-      paint.ring(u, v + s * 8.2, 1.74, 1.83, 0.062, chalk);
-      const center = s > 0 ? Math.PI : 0;
-      const arc = Math.asin(6.6 / 6.75),
-        cut = 12.425 - 6.75 * Math.cos(arc);
-      paint.ring(u, v + s * 12.425, 6.7, 6.8, 0.06, chalk, center - arc, center + arc);
-      for (const side of [-1, 1]) {
-        rect(side * 2.45, s * 11.1, 0.084, 5.8);
-        rect(side * 6.6, (s * (14 + cut)) / 2, 0.091, 14 - cut);
-      }
-      basket(c, u, v, s);
-    }
-  }
+  for (const { u, v } of yanwuCourts) basketballCourt(c, paint, u, v);
   paint.finish(c);
   c.place(ox, oz, axis);
   Object.assign(c, { base, lot, rooftop });

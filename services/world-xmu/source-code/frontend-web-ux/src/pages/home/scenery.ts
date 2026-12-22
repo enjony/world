@@ -7,6 +7,7 @@ import { hallForecourt } from "./fengyu-plan";
 import { haiyunSports } from "./haiyun-sports";
 import { golfRange } from "./golf";
 import { onRange } from "./golf-plan";
+import { lawBasketball } from "./law-courts";
 import { athleticGrounds, onCourt } from "./athletic-grounds";
 import { street } from "./opening";
 import { kindergarten } from "./kindergarten";
@@ -286,6 +287,7 @@ export function* worldSections(scene: T.Scene, game: Game, high: boolean) {
   yield;
   if (!scene.userData.recordLot) {
     athleticGrounds(c);
+    lawBasketball(c);
     yield;
     haiyunSports(c);
     yield;

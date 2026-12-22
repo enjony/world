@@ -5,6 +5,7 @@ import { teachingAliases } from "./zengcuoan-plan";
 import { haibinNames, homeEntrance } from "./haibin-lots";
 import { housingScene, housingWalk } from "./haiyun-housing";
 import { staffPlan } from "./east-plan";
+import { lawVisit } from "./law-courts-plan";
 import { yanwuVisit } from "./yanwu-plan";
 import { fieldVisits } from "./field-trip";
 import { sportScenes } from "./sport-scenes";
@@ -69,6 +70,7 @@ export const campusPlaces: Place[] = [
   ...records.map(playable),
   ...fieldVisits,
   yanwuVisit,
+  lawVisit,
   {
     key: "haiyun-housing",
     name: housingScene.name,

@@ -17,6 +17,19 @@ const approaches: Record<string, [number, number][][]> = {
       [-1157.55, -359.93],
     ],
   ],
+  "law-courts": [
+    [
+      [336, 347.75],
+      [320.8, 348.28],
+      [351, 347.23],
+    ],
+    [
+      [335.53, 334.76],
+      [350.1, 334.25],
+      [354.8, 334.3],
+      [354.5, 324],
+    ],
+  ],
   "yanwu-basket": [
     [
       [-1108.01, -103.2],
@@ -48,6 +61,7 @@ const approaches: Record<string, [number, number][][]> = {
 };
 const sites = [
   ["群贤门信箱", "b391447", "厦大信箱", "mail", 3, "厦大信箱"],
+  ["法学院篮球场", "law-courts", "法学院球场旧景", "law-courts", 3, "法学院球场旧景"],
   ["演武运动场篮球场", "yanwu-basket", "演武篮球场", "yanwu-basket", 3, "演武篮球场"],
   ["逸夫楼大堂", "b382466", "逸夫楼", "yifu", 4, "逸夫楼"],
   ["海韵北区教工住宅", "haiyun-housing", "海韵北区住宅", "haiyun-housing", 5, "海韵北区住宅"],

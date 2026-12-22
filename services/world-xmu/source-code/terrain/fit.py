@@ -290,6 +290,25 @@ def solve(source, plane, pads, course, limits, dist, cover, off):
         penalties.append(
             matrix([ids[j - delta], ids[j], ids[j + delta]], [strength, -2 * strength, strength])
         )
+    # At the edge of the two old courts the Law road turns downhill
+    # towards Arts. Constrain the slope along each segment of the drive,
+    # including both orientations of the terrain triangles. Leave room for
+    # the centimetre quantisation used by the web terrain.
+    approach = SITES["artsApproach"][3]
+    for start, end in zip(approach, approach[1:]):
+        axis = np.subtract(end, start)
+        dx, dz = axis / np.linalg.norm(axis)
+        line = LineString([start, end])
+        ind = mask(line, STEP * 2)
+        corners = np.ravel_multi_index(ind, X.shape)
+        for sign in (1, -1):
+            pts = shapely.points(X[ind] + sign * STEP / 3, Z[ind] + sign * STEP / 3)
+            j = corners[shapely.distance(pts, line) <= 0.76 * STEP]
+            grade = matrix(
+                [ids[j], ids[j + sign], ids[j + sign * STRIDE]], [-dx - dz, dx, dz]
+            )
+            inequalities.append(grade)
+            caps.append(np.full(len(j), STEP * 0.055))
     # On the dam, limit crossfall separately from the uphill grade. Project
     # each NE/SW triangle gradient onto the normal of the adjacent road.
     drive = LineString(SITES["west"][23:])
@@ -331,6 +350,12 @@ def solve(source, plane, pads, course, limits, dist, cover, off):
         (-728, 46, -0.194, 233, 75, TRACK),
         (-733, 93, -0.194, 205, 89, TRACK),
         (-975, -93, 1.12, 162, 86, 5),
+        # Two courts in the university bird's-eye view, OSM 424890139.
+        # Estimate from the last approach (127162453). Ease the west bank
+        # down from the 24.7 m Law podium in two steps of the 4 m grid.
+        (336, 348, 0, 32.2, 32.2, 21.0),
+        (316, 346, 0, 1, 29, 22.4),
+        (312, 346, 0, 1, 29, 23.65),
         (475, 386, -0.052, 55, 25, 17),
         (457, 401, -0.052, 44, 74, 17),
         (490, 423, -0.052, 74, 15, 17),

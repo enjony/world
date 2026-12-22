@@ -1,6 +1,7 @@
 import { stationTour } from "./station-tour";
 import { museumTour } from "./museum-tour";
 import { housingScene } from "./haiyun-housing";
+import { lawCourts } from "./law-courts-plan";
 import { yanwuScene } from "./yanwu-plan";
 import { fieldTour } from "./field-trip";
 import { sportScenes } from "./sport-scenes";
@@ -43,6 +44,7 @@ const groups = [
       ...sportScenes,
       fieldTour,
       yanwuScene,
+      lawCourts,
       housingScene,
       dananScene,
       haibinScene,
