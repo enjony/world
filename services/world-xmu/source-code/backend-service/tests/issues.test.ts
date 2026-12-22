@@ -27,8 +27,9 @@ async function isolated(run: (app: ReturnType<typeof createApp>, dir: string) =>
   }
 }
 const url = "https://world-xmu.leikunx.com/api/issues";
+const submit = "https://world-xmu.leikunx.com/api/submit_issue";
 function post(data: unknown, extra: Record<string, string> = {}) {
-  return new Request(url, {
+  return new Request(submit, {
     method: "POST",
     body: JSON.stringify(data),
     headers: {
@@ -39,6 +40,23 @@ function post(data: unknown, extra: Record<string, string> = {}) {
     },
   });
 }
+
+test("submit is write-only and neither the list nor details accept a report", () =>
+  isolated(async (app) => {
+    for (const path of [url, url + "/1"]) {
+      const result = await app(new Request(path, post(requestBody())));
+      expect(result.status).toBe(405);
+      expect(result.headers.get("Allow")).toBe("GET, HEAD");
+    }
+    for (const method of ["GET", "HEAD", "PUT"]) {
+      const result = await app(new Request(submit, { method }));
+      expect(result.status).toBe(405);
+      expect(result.headers.get("Allow")).toBe("POST");
+    }
+    expect((await app(new Request(submit + "/1", post(requestBody())))).status).toBe(404);
+    expect((await app(new Request(submit + "?q=abc", post(requestBody())))).status).toBe(400);
+    expect(await (await app(new Request(url))).json()).toMatchObject({ items: [] });
+  }));
 
 test("a report survives restart, retries are idempotent and no private key is returned", () =>
   isolated(async (app, dir) => {
@@ -113,7 +131,7 @@ test("only text feedback is accepted, with bounded input and no cross-site brows
     expect(
       (
         await app(
-          new Request(url, {
+          new Request(submit, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: "{",
@@ -139,7 +157,7 @@ test("same-port local previews accept a report, other local tabs cannot post", (
   isolated(async (app) => {
     const target = "http://127.0.0.1:5298";
     const send = (origin: string) =>
-      app(new Request(target + "/api/issues", post(requestBody(), { origin })));
+      app(new Request(target + "/api/submit_issue", post(requestBody(), { origin })));
     expect((await send("http://127.0.0.1:5299")).status).toBe(403);
     expect((await send(target)).status).toBe(201);
   }));

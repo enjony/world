@@ -35,7 +35,7 @@ map $uri $xmu_cache {
 # Client addresses are used transiently by Nginx, never written to reports.
 map "$request_method:$uri" $xmu_issue_writer {
     default "";
-    "POST:/api/issues" $binary_remote_addr;
+    "POST:/api/submit_issue" $binary_remote_addr;
 }
 map "$request_method:$uri" $xmu_issue_reader {
     default "";
@@ -95,9 +95,21 @@ server {
     error_page 404 /404.html;
 
     location = /a535fc15ff8fc233661c047ea66cac62.txt { root /var/www/world-xmu; }
-    location ^~ /api/issues {
+    location = /api/submit_issue {
         proxy_pass http://127.0.0.1:3022;
         limit_req zone=xmu_issue_create burst=3 nodelay;
+        limit_req_status 429;
+        access_log off;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header Connection "";
+        proxy_set_header Cookie "";
+        proxy_set_header Authorization "";
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_intercept_errors off;
+    }
+    location ^~ /api/issues {
+        proxy_pass http://127.0.0.1:3022;
         limit_req zone=xmu_issue_read burst=24 nodelay;
         limit_req_status 429;
         access_log off;

@@ -13,7 +13,11 @@ for (const touch of [false, true])
       const errors: string[] = [];
       page.on("pageerror", (e) => errors.push(e.message));
       page.on("request", (r) => {
-        if (r.url().includes("/api/save") || r.url().includes("/api/issues"))
+        if (
+          r.url().includes("/api/save") ||
+          r.url().includes("/api/issues") ||
+          r.url().includes("/api/submit_issue")
+        )
           errors.push(r.method() + " " + r.url());
       });
       const click = async (q: string) => (touch ? page.locator(q).tap() : page.locator(q).click());

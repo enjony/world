@@ -217,7 +217,7 @@ export function bindFeedback(dialog: HTMLDialogElement) {
     const controller = new AbortController(),
       timer = setTimeout(() => controller.abort(), 12000);
     try {
-      const response = await fetch("/api/issues", {
+      const response = await fetch("/api/submit_issue", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...report, receipt: retry.receipt }),

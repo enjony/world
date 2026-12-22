@@ -19,7 +19,7 @@ for (const touch of [false, true]) {
       const early: string[] = [],
         saves: string[] = [];
       page.on("request", (r) => {
-        if (/feedback|\/api\/issues|github\.com/.test(r.url())) early.push(r.url());
+        if (/feedback|\/api\/(issues|submit_issue)|github\.com/.test(r.url())) early.push(r.url());
         if (r.url().includes("/api/save") || r.url().includes("github.com")) saves.push(r.url());
       });
       await page.goto("/");
@@ -118,7 +118,7 @@ for (const touch of [false, true]) {
       const message = "移动时出现 <b>测试文字</b> " + Date.now();
       await area.fill(message);
       const ack = page.waitForResponse(
-        (r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/api/issues",
+        (r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/api/submit_issue",
       );
       await click("#issueSubmit");
       const res = await ack;
@@ -176,7 +176,7 @@ test("a lost acknowledgement keeps the draft and a retry returns the original nu
 }) => {
   const receipts: string[] = [];
   const codes: number[] = [];
-  await page.route("**/api/issues", async (route) => {
+  await page.route("**/api/submit_issue", async (route) => {
     const data = route.request().postDataJSON();
     receipts.push(data.receipt);
     const res = await route.fetch();
@@ -275,7 +275,7 @@ test.describe("landscape keyboard", () => {
     await field.tap();
     await keyboard(0, 96);
     const submitted = page.waitForResponse(
-      (r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/api/issues",
+      (r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/api/submit_issue",
     );
     await send.tap();
     const response = await submitted;

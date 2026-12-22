@@ -45,7 +45,10 @@ async function saves(request: Request, store: Store) {
 export function createApp(store: Store, version: unknown = null, issues?: IssueStore) {
   return async (request: Request) => {
     const path = new URL(request.url).pathname;
-    if (issues && (path === "/api/issues" || path.startsWith("/api/issues/"))) {
+    if (
+      issues &&
+      (path === "/api/submit_issue" || path === "/api/issues" || path.startsWith("/api/issues/"))
+    ) {
       try {
         return await issueApi(request, issues);
       } catch {

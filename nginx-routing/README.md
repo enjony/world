@@ -4,7 +4,7 @@
 
 Nginx serves the static game, campus viewer and [public feedback board](https://world-issues.leikunx.com/), selects precompressed Brotli or gzip files and proxies only `/api/` to Bun at `127.0.0.1:3022`. The three `/_telemetry/` routes go directly to Analytics. The HTTP listener redirects to HTTPS except for ACME and the domain verification file. Keep both verification routes and the file in `/var/www/world-xmu` across upgrades.
 
-The board uses a separate TLS virtual host in the same site file, with its own certificate and no access to player saves. It serves `issues.html` at `/` and proxies read-only list and detail requests to the same API process. The game accepts submissions at `POST /api/issues`. Keep both certificates available before activating a release containing the board. Both use the same ACME webroot and renewal hook.
+The board uses a separate TLS virtual host in the same site file, with its own certificate and no access to player saves. It serves `issues.html` at `/` and proxies read-only list and detail requests to the same API process. The game accepts submissions at `POST /api/submit_issue`. Keep both certificates available before activating a release containing the board. Both use the same ACME webroot and renewal hook.
 
 The game loads the feedback form on demand. During promotion, `/srv/world/services/world-xmu-previous` points to the outgoing release. When an open tab asks for a missing, content-hashed JavaScript or CSS file, Nginx checks that one release for the same filename. Keep both linked releases installed. HTML, models and API requests always use the active version. A failed promotion restores both links. An explicit rollback clears the extra link so a withdrawn version stops serving files.
 

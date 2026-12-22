@@ -13,7 +13,7 @@ test("a second page can be retried without gaps and long details keep all action
   const long = tag.padEnd(600, "坡");
   const ids: number[] = [];
   for (let i = 0; i < 21; i++) {
-    const res = await request.post("/api/issues", {
+    const res = await request.post("/api/submit_issue", {
       maxRedirects: 0,
       data: {
         category: "scene",

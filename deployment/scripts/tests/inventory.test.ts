@@ -50,7 +50,7 @@ test("production keeps static and anonymous telemetry traffic outside the Bun AP
     join(root, "nginx-routing/nginx/sites-available", service!.hostname),
   ).text();
   expect(config).toContain("root " + service!.staticRoot + ";");
-  expect(config.match(/proxy_pass http:\/\/127\.0\.0\.1:/g)).toHaveLength(3);
+  expect(config.match(/proxy_pass http:\/\/127\.0\.0\.1:/g)).toHaveLength(4);
   expect(config).toMatch(/location \^~ \/api\/ \{\s+proxy_pass http:\/\/127\.0\.0\.1:3022;/);
   expect(config).toContain('"POST:https://world-xmu.leikunx.com" 1;');
   expect(config).toContain("proxy_pass https://analytics.leikunx.com;");
@@ -87,14 +87,17 @@ test("one static issue board exposes the public list and details, without game s
   expect(board).not.toContain("/api/save");
   expect(board).not.toContain("location ^~ /api/");
   expect(board).not.toContain("_telemetry");
-  const write = source.split("location ^~ /api/issues {")[1]!.split("}")[0]!;
+  expect(board).not.toContain("/api/submit_issue");
+  const read = source.split("location ^~ /api/issues {")[1]!.split("}")[0]!;
+  expect(read).toContain("limit_req zone=xmu_issue_read burst=24 nodelay;");
+  const write = source.split("location = /api/submit_issue {")[1]!.split("}")[0]!;
   expect(write).toContain("limit_req zone=xmu_issue_create burst=3 nodelay;");
-  for (const scope of [write, board]) {
+  for (const scope of [write, read, board]) {
     expect(scope).toContain('proxy_set_header Cookie "";');
     expect(scope).toContain('proxy_set_header Authorization "";');
     expect(scope).toContain("access_log off;");
   }
-  expect(source).toContain('"POST:/api/issues" $binary_remote_addr;');
+  expect(source).toContain('"POST:/api/submit_issue" $binary_remote_addr;');
 });
 
 test("an open game and board can finish loading a previous hashed script or style", async () => {

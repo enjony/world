@@ -119,10 +119,14 @@ export async function issueApi(request: Request, store: IssueStore) {
     new Response(request.method === "HEAD" ? null : JSON.stringify(data), { status, headers });
   const fail = (error: string, status = 400) => reply({ error }, status);
   const missing = () => fail("没有找到这条反馈", 404);
-  const collection = pathname === "/api/issues";
+  const submit = pathname === "/api/submit_issue";
   const id = positive(pathname.match(/^\/api\/issues\/(\d+)$/)?.[1] ?? null);
-  if (!collection && !id) return missing();
-  if (request.method === "GET" || request.method === "HEAD") {
+  if (!submit && pathname !== "/api/issues" && !id) return missing();
+  if (submit ? request.method !== "POST" : request.method !== "GET" && request.method !== "HEAD") {
+    headers.set("Allow", submit ? "POST" : "GET, HEAD");
+    return fail("不支持此请求方式", 405);
+  }
+  if (!submit) {
     if (id) {
       const issue = store.get(id);
       return issue ? reply({ issue }) : missing();
@@ -146,10 +150,6 @@ export async function issueApi(request: Request, store: IssueStore) {
     )
       return fail("筛选条件不正确");
     return reply(store.list(category, q, status, cursor, limit));
-  }
-  if (!collection || request.method !== "POST") {
-    headers.set("Allow", collection ? "GET, HEAD, POST" : "GET, HEAD");
-    return fail("不支持此请求方式", 405);
   }
   if (!canSubmit(request)) return fail("请在厦大漫游中提交反馈", 403);
   if (
