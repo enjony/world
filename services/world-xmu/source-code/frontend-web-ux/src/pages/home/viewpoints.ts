@@ -185,6 +185,10 @@ export function viewpoints(
     "鲁迅石雕 · 面部": [[-752.86, 4.117, -73.8, -752.143, 4.29, -71.108, 15.5, 0]],
     "陈嘉庚铜像 · 面部": [[-987.62, 6.135, -228.53, -986.11, 6.347, -230.48, 15.42, 0]],
   };
+  // Retain the five paired photographs in the campus viewer. In the game
+  // their original lenses now look into relocated walls. Resolve the old
+  // ?place links (including angles 1–5) through the matching tour alias.
+  delete library["海韵北区教工住宅"];
   const guide = sceneGuide(
     place,
     () => el("photos").click(),

@@ -1,5 +1,6 @@
 // Workstation-only. All height queries use the full terrain, even for the
 // buildings transferred with the small entrance mesh on a cold start.
+import { placeInstances } from "../frontend-web-ux/src/pages/home/place-instances";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { edgeLow, supportLevel } from "../frontend-web-ux/src/pages/home/foundation";
 import { map } from "../frontend-web-ux/src/pages/home/geography";
@@ -76,7 +77,7 @@ function isSupport(name, datum, kind, bottom, w, h, d) {
   return h >= 0.28 || (w * d >= 1.35 && Math.min(w, d) > 0.22);
 }
 
-export async function foundations(file, groups, shifts, offsets, origins) {
+export async function foundations(file, groups, shifts, placements, origins) {
   const bytes = await Bun.file(file).arrayBuffer();
   const { scene } = await new GLTFLoader().parseAsync(bytes, "");
   const bases = {};
@@ -98,6 +99,7 @@ export async function foundations(file, groups, shifts, offsets, origins) {
       return;
     if (finish === "vehicle" || finish === "bus-glass") return;
     const m = node.instanceMatrix.array;
+    placeInstances(m, node.count, placements[g]);
     const geo = node.geometry;
     geo.computeBoundingBox();
     const { min, max } = geo.boundingBox;
@@ -121,9 +123,8 @@ export async function foundations(file, groups, shifts, offsets, origins) {
           Math.abs(m[j + 1]) + Math.abs(m[j + 9]) + Math.abs(m[j + 4]) + Math.abs(m[j + 6]) > 0.0001
         )
           continue;
-        const [moveX, moveZ] = offsets.get(name) ?? [0, 0];
-        const x = Math.fround(m[j + 12] + moveX),
-          z = Math.fround(m[j + 14] + moveZ);
+        const x = m[j + 12],
+          z = m[j + 14];
         const y = Math.fround(m[j + 13] + mm / 1000);
         const bottom = y + m[j + 5] * min.y,
           h = m[j + 5] * (max.y - min.y);

@@ -1,4 +1,5 @@
 import * as T from "three";
+import { placeInstances } from "./place-instances";
 import binding from "../../../../../data/survey/terrain/buildings.json" with { type: "json" };
 
 // Same verified order as the Blender export, including the compressed path.
@@ -14,19 +15,7 @@ export function gradeBuildings(scene: T.Group, partial = false) {
     const runs = binding.shifts[index];
     if (!runs) throw Error("建筑分组与地形不匹配");
     const matrix = node.instanceMatrix.array;
-    const moves = (binding.translations as Record<number, number[]>)[index];
-    if (moves) {
-      for (let k = 0; k < moves.length; k += 4) {
-        const start = moves[k]!,
-          end = start + moves[k + 1]!;
-        if (start < 0 || end > node.count) throw Error("建筑平面位置与模型不匹配");
-        for (let j = start; j < end; j++) {
-          const p = j * 16 + 12;
-          matrix[p] = matrix[p]! + moves[k + 2]!;
-          matrix[p + 2] = matrix[p + 2]! + moves[k + 3]!;
-        }
-      }
-    }
+    placeInstances(matrix, node.count, (binding.placements as Record<number, number[]>)[index]);
     const colors = node.instanceColor?.array;
     let read = 0,
       write = 0;

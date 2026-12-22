@@ -16,6 +16,7 @@ import {
   academics,
   teachingGate,
   eastPaths,
+  blockOutline,
   residencePlan,
   staffPlan,
   type Block,
@@ -260,6 +261,13 @@ function residence(c: Campus, plan: Block, n: number) {
 function staff(c: Campus, [x, z, a, w, d]: Block, n: number) {
   c.place(x, z, a);
   c.lot = "海韵北区教工住宿 · " + (n + 1);
+  // Older dry-land saves may now fall inside a rotated residence.
+  c.game.areas.push({
+    name: "海韵北区住宅",
+    en: "Haiyun North",
+    rebuilt: true,
+    outline: blockOutline([x, z, a, w + 8, d + 14]),
+  });
   const h = (13 + (n % 3)) * 3.1;
   c.box(0, h / 2, 0, w, h, d, "#b79078");
   c.solid(0, 0, w, d, h);
@@ -282,7 +290,7 @@ function staff(c: Campus, [x, z, a, w, d]: Block, n: number) {
         c.box(s * (w / 2 + 0.04), y + 1.7, k * 5, 0.21, 1.72, 3.32, glazing);
     }
   for (let k = -4; k <= 4; k++) c.box(k * w * 0.122, h / 2, d / 2 + 0.23, 0.67, h, 0.98, "#cfb294");
-  garden(c, 0, d * 0.5 + 4, w - 4, 2.7);
+  if (c.scene.userData.recordLot) garden(c, 0, d * 0.5 + 4, w - 4, 2.7);
   c.place();
 }
 function college(c: Campus, [x, z, a, w, d]: Block, n: number) {

@@ -8,7 +8,11 @@ import { unpackSiming } from "../../frontend-web-ux/src/pages/home/siming-transf
 import { gridHeights, unpack } from "../../frontend-web-ux/src/pages/home/heightmap";
 import { gradeBuildings } from "../../frontend-web-ux/src/pages/home/building-grades";
 import { roofMap } from "../../frontend-web-ux/src/pages/home/blender-buildings";
-import { residencePlan, staffPlan } from "../../frontend-web-ux/src/pages/home/east-plan";
+import {
+  blockOutline,
+  residencePlan,
+  staffPlan,
+} from "../../frontend-web-ux/src/pages/home/east-plan";
 import { terrainHeight } from "../../frontend-web-ux/src/pages/home/relief";
 import { Game } from "../../frontend-web-ux/src/pages/home/game";
 
@@ -70,7 +74,15 @@ test("gate and district preserve the complete graded GLB, including relocated ro
   const game = new Game();
   game.roofHeight = roofs.height;
   game.roofSurface = roofs.surfaces.height;
-  for (const [x, z] of [residencePlan[3]!, residencePlan[10]!, staffPlan[5]!]) {
+  // A translation alone can leave the centre covered but the corners empty.
+  for (const block of staffPlan) {
+    for (const [x, z] of blockOutline(block)) {
+      expect(roofs.surfaces.height(x, z), "residence corner " + [x, z]).toBeGreaterThan(
+        terrainHeight(x, z) + 30,
+      );
+    }
+  }
+  for (const [x, z] of [residencePlan[3]!, residencePlan[10]!, ...staffPlan]) {
     const roof = roofs.surfaces.height(x, z)!;
     expect(roof).toBeGreaterThan(terrainHeight(x, z) + 5);
     game.reset();

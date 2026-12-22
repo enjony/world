@@ -18,14 +18,22 @@ const groups = await Bun.file(process.argv[2]).json();
 const levels = new Map();
 const offsets = new Map();
 const origins = new Map();
-offsets.set("海韵图书馆", [branch.x - referenceBranch.x, branch.z - referenceBranch.z]);
+const transforms = new Map();
+function place(name, a, b, x, z, yaw) {
+  if (a === x && b === z && yaw === 0) return;
+  const cos = Math.cos(yaw),
+    sin = Math.sin(yaw);
+  offsets.set(name, [x - a, z - b]);
+  transforms.set(name, [x - a * cos - b * sin, z - b * cos + a * sin, cos, sin]);
+}
+place("海韵图书馆", referenceBranch.x, referenceBranch.z, branch.x, branch.z, 0);
 for (const [label, source, target] of [
   ["海韵学生住宿", plan.masterResidences, plan.residencePlan],
   ["海韵北区教工住宿", plan.masterStaff, plan.staffPlan],
 ]) {
-  source.forEach(([a, b], i) => {
-    const [x, z] = target[i];
-    if (x !== a || z !== b) offsets.set(label + " · " + (i + 1), [x - a, z - b]);
+  source.forEach(([a, b, angle], i) => {
+    const [x, z, yaw] = target[i];
+    place(label + " · " + (i + 1), a, b, x, z, yaw - angle);
   });
 }
 function lot(name, x, z) {
@@ -177,19 +185,22 @@ function offset(name, x, z, localHeight) {
   return terrainHeight(x, z) - original(x, z);
 }
 // Sparse horizontal runs in original (pre-compaction) GLB instance order.
-const translations = {};
+const placements = {};
 const shifts = groups.map((group, index) => {
   const runs = [];
   for (const [j, [name, [x, y, z]]] of group.entries()) {
-    const move = offsets.get(name);
-    if (move) {
-      const steps = (translations[index] ??= []);
-      const [dx, dz] = move;
-      if (steps.at(-4) + steps.at(-3) === j && steps.at(-2) === dx && steps.at(-1) === dz)
-        steps[steps.length - 3]++;
-      else steps.push(j, 1, dx, dz);
+    const transform = transforms.get(name);
+    let u = x,
+      v = z;
+    if (transform) {
+      const steps = (placements[index] ??= []);
+      const [dx, dz, cos, sin] = transform;
+      u = x * cos + z * sin + dx;
+      v = z * cos - x * sin + dz;
+      if (j > 0 && group[j - 1][0] === name) steps[steps.length - 5]++;
+      else steps.push(j, 1, ...transform);
     }
-    const dy = offset(name, x + (move?.[0] ?? 0), z + (move?.[1] ?? 0), y);
+    const dy = offset(name, u, v, y);
     if (dy !== null && !Number.isFinite(dy)) throw Error(name);
     const mm = dy === null ? null : Math.round(dy * 1000);
     if (runs.length && runs.at(-1) === mm) runs[runs.length - 2]++;
@@ -214,11 +225,11 @@ const bases = await foundations(
   resolve(import.meta.dir, "../..", manifest.glb),
   groups,
   shifts,
-  offsets,
+  placements,
   origins,
 );
 await Bun.write(
   resolve(import.meta.dir, "../../data/survey/terrain/buildings.json"),
-  JSON.stringify({ glb: manifest.glbSHA256, shifts, translations, bases }) + "\n",
+  JSON.stringify({ glb: manifest.glbSHA256, shifts, placements, bases }) + "\n",
 );
 console.log("Registered", count, shifts.length, shifts.flat().length / 2);

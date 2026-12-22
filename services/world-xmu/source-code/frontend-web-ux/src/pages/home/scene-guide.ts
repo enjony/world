@@ -1,3 +1,4 @@
+import { housingScene } from "./haiyun-housing";
 import { fieldTour } from "./field-trip";
 import { sportScenes } from "./sport-scenes";
 import { kindergartenScene } from "./kindergarten";
@@ -31,6 +32,7 @@ const groups = [
       kindergartenScene,
       ...sportScenes,
       fieldTour,
+      housingScene,
       dananScene,
       haibinScene,
       teachingScene,

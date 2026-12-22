@@ -1,6 +1,8 @@
 import records from "../../../../../data/survey/xmu-map/places.json" with { type: "json" };
 import { teachingAliases } from "./zengcuoan-plan";
 import { haibinNames, homeEntrance } from "./haibin-lots";
+import { housingScene, housingWalk } from "./haiyun-housing";
+import { staffPlan } from "./east-plan";
 import { fieldVisits } from "./field-trip";
 import { sportScenes } from "./sport-scenes";
 import { dockHeading, dockOrigin } from "./training-dock";
@@ -50,6 +52,17 @@ function playable(p: Place): Place {
 export const campusPlaces: Place[] = [
   ...records.map(playable),
   ...fieldVisits,
+  {
+    key: "haiyun-housing",
+    name: housingScene.name,
+    kind: "居住",
+    aliases: housingScene.aliases!,
+    x: staffPlan[2]![0],
+    z: staffPlan[2]![1],
+    walk: housingWalk,
+    origin: { label: "OSM", url: "https://www.openstreetmap.org/way/1587334090" },
+    view: "?scene=" + housingScene.id,
+  },
   {
     key: "climbing",
     name: "攀岩基地",

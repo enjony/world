@@ -70,7 +70,7 @@
 
 `models/siming.blend` 和原有沙盘保留建模时的高度基准。[原始地形](../source-code/blender/master-relief.ts)使用间距 50 米的 `hills.json`，在局部生成 336 × 310 个方格。主校区平地和芙蓉隧道路面取 0 米，情人谷入口约 39.6 米，水面 41 米。`artifacts/rebuild/ground.json` 和 `models/xmu-sandbox.blend` 走这套独立流程。网页读取 `data/survey/terrain/ground.json`，两份同名文件用途不同。
 
-[提取脚本](../source-code/terrain/master.py)在 Blender 内核对 GLB 文件摘要、节点名、实例数与每个实例的中心位置。[对齐脚本](../source-code/terrain/align.mjs)按新旧地面算出整栋建筑的垂直位移，按 GLB 顺序以毫米写入 `buildings.json`。另以米记录东区两栋学生公寓和一栋教工住宅的平面位移，用于让开道路转角。海韵学生公寓分馆按教学楼西翼重新定位，圆厅及南门所在的平台约高 20.2 米。楼北侧和西侧绕行路段、旧址的地面和行车坡度由同一组网格重新计算。`null` 表示略过旧实例，例如沿坡重建的围墙或铺装。[网页端](../source-code/frontend-web-ux/src/pages/home/building-grades.ts)将墙体和门窗一起平移，并用预先计算的基础延长量把承重构件底部埋入坡地，保留原顶面及门洞。详见[逐段接地与复验](siming-map.md)。
+[提取脚本](../source-code/terrain/master.py)在 Blender 内核对 GLB 文件摘要、节点名、实例数与每个实例的中心位置。[对齐脚本](../source-code/terrain/align.mjs)按新旧地面算出整栋建筑的垂直位移，按 GLB 顺序以毫米写入 `buildings.json`。两栋学生公寓与六栋北区住宅沿用原建筑尺寸。对齐脚本按每栋楼的新旧中心和朝向求水平刚体变换，分组记录旋转的余弦、正弦和以米为单位的平移量。地基与前端共用[实例变换](../source-code/frontend-web-ux/src/pages/home/place-instances.ts)，在压缩实例序号前应用。道路 127162568 北段和 479151596 至 479151598 之间的住宅按航拍屋脊方向退让。海韵学生公寓分馆按教学楼西翼重新定位，圆厅及南门所在的平台约高 20.2 米。楼北侧和西侧绕行路段、旧址的地面和行车坡度由同一组网格重新计算。`null` 表示略过旧实例，例如沿坡重建的围墙或铺装。[网页端](../source-code/frontend-web-ux/src/pages/home/building-grades.ts)将墙体和门窗同步转向和移动，并用预先计算的基础延长量把承重构件底部埋入坡地，保留原顶面及门洞。详见[逐段接地与复验](siming-map.md)。
 
 [原始地块记录](../data/survey/terrain/anchors.csv)保留 538 条原场景地块和处理方式，含 520 条整体移动、15 条重建、2 条隧道和 1 条水面记录。`source_grade_m` 指原始基准。这张表用于对照，下面的脚本不会读取或改写它。
 

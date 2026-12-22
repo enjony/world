@@ -31,15 +31,25 @@ export const masterStaff: Block[] = [
 // The original GLB and campus viewer keep the master placements. Move the
 // game lots as units so the façades, roofs, paths and collision volumes agree.
 // School housing along ways 127162237 and 127162568 is set back from the
-// bends. The north block is on the housing side of the sports court road.
+// bends. Check the two sides of every north district road when moving a lot.
 function relocate([, , yaw, width, depth]: Block, x: number, z: number): Block {
   return [x, z, yaw, width, depth];
 }
 export const residencePlan = masterResidences.slice();
 residencePlan[3] = relocate(masterResidences[3]!, 1021, -255);
 residencePlan[10] = relocate(masterResidences[10]!, 1201, -267);
-export const staffPlan = masterStaff.slice();
-staffPlan[5] = relocate(masterStaff[5]!, 1184, -659);
+// Rigid placements within the six existing game lots. Estimate the long
+// axes from aerial roof rows. Keep the residential streets and the internal
+// lane free, including the swept area of balconies and entrance planting.
+const staffSites: [number, number, number][] = [
+  [1114, -648, 0.53],
+  [1171, -547, 0.535],
+  [1195, -492, 0.535],
+  [1096, -465, 0.535],
+  [1024, -538, 1.32],
+  [1224, -607, 0.535],
+];
+export const staffPlan: Block[] = masterStaff.map(([, , , w, d], i) => [...staffSites[i]!, w, d]);
 
 // The teaching precinct is west of way 127162296. Crosswalk, gate and
 // foyer run east to west, approximately 7.6 degrees south of east looking out.

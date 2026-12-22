@@ -210,6 +210,31 @@ function dormitoryGate(c: Campus) {
   road.finish();
 }
 
+// Approximate an exterior entrance at the centre of each housing frontage.
+// Keep the lobby closed. The walk meets the public path through the planting.
+function housingFront(c: Campus, paths: GradedPaving, w: number, v: number) {
+  const { seed, base } = c;
+  for (const side of sides) bed(c, paths, side * (w / 4 + 0.45), v + 4, w / 2 - 4.9, true);
+  c.seed = seed;
+  paths.box(0, 0.041, v + 3.3, 5.12, 0.066, 6.35, paving);
+  const p = c.project(0, v + 1);
+  c.base = terrainHeight(p.x, p.z);
+  c.support(0, 1.46, v + 0.46, 5.34, 2.94, 1.12, "#c9ac92");
+  c.support(0, 1.39, v + 1.05, 4.25, 2.78, 0.15, "#3d4341");
+  c.solid(0, v + 0.5, 5.34, 1.25, 3);
+  c.box(0, 2.96, v + 1.55, 6.1, 0.3, 3.22, "#efe1c7");
+  c.box(0, 3.16, v + 1.55, 6.22, 0.13, 3.32, "#675d50");
+  for (const side of sides) {
+    c.box(side * 0.61, 1.38, v + 1.146, 1.12, 2.42, 0.05, "#334c57");
+    c.box(side * 1.63, 1.56, v + 1.146, 0.75, 2.06, 0.05, "#526977");
+    c.box(side * 0.16, 1.25, v + 1.205, 0.053, 0.66, 0.105, "#dbbe82");
+    c.box(side * 1.95, 2.787, v + 2.13, 0.58, 0.046, 0.2, "#fff2ce");
+    c.support(side * 2.49, 1.41, v + 2.58, 0.35, 2.85, 0.46, "#cfb294");
+    c.solid(side * 2.49, v + 2.58, 0.35, 0.46, 3);
+  }
+  c.base = base;
+}
+
 function courts(c: Campus) {
   const paths = new GradedPaving(c);
   // east-campus supplies the foliage. These are the masonry edges and soil
@@ -240,19 +265,34 @@ function courts(c: Campus) {
   for (const [x, z, a, w, d] of staffPlan) {
     c.place(x, z, a);
     footing(c, w, d, terrainHeight(x, z));
-    if (!c.scene.userData.recordLot) planter(0, d / 2 + 4, w - 4, 2.7);
+    if (!c.scene.userData.recordLot) housingFront(c, paths, w, d / 2);
+    // Keep the short ends close to the building where roads bend. Stop
+    // the long strips and flower beds short of nearby street edges.
     for (const s of sides) {
-      const v = s * (d / 2 + 10.63);
-      paths.box(0, 0.005, v, w + 5, 0.065, 4.56, clay);
-      paths.box(0, 0.047, v - 2.24 * s, w + 5, 0.067, 0.18, paving);
-      for (const side of sides) {
-        const u = side * w * 0.273;
-        bed(c, paths, u, v + 3.4 * s, w * 0.381);
-        plant(c, u, v - 4.46 * s, 0.81, true);
-        plant(c, u * 1.71, v + 4.34 * s, 0.97);
+      const v = s * (d / 2 + 7.2),
+        end = w / 2 + 1.95;
+      const clear = (u: number, z: number, margin: number) => {
+        const p = c.project(u, z);
+        return !crossesRoad(p.x, p.z, 0, margin);
+      };
+      let from = -end,
+        to = end;
+      while (from < to && !clear(from, v, 1.94)) from += 0.5;
+      while (to > from && !clear(to, v, 1.94)) to -= 0.5;
+      if (to - from > 2) {
+        paths.box((from + to) / 2, 0.005, v, to - from, 0.065, 3.25, clay);
+        paths.box((from + to) / 2, 0.047, v - 1.57 * s, to - from, 0.067, 0.15, paving);
       }
-      paths.box(s * (w / 2 + 5.2), 0.006, 0, 3.36, 0.074, d + 25, clay);
-      light(c, s * (w / 2 + 3), -3.8, s);
+      for (const side of sides) {
+        const u = side * w * 0.238,
+          z = v + 3.25 * s;
+        if (clear(u - 5, z, 1.54) && clear(u + 5, z, 1.54)) bed(c, paths, u, z, 9.6);
+        plant(c, u * 1.68, z + 1.27 * s, 0.91, true);
+      }
+      const u = s * end;
+      if (clear(u, -d / 2 - 4, 1.28) && clear(u, d / 2 + 4, 1.28))
+        paths.box(u, 0.006, 0, 2.02, 0.074, d + 11.4, clay);
+      light(c, s * (w / 2 + 3.38), -3.8, s);
     }
   }
   c.place();
