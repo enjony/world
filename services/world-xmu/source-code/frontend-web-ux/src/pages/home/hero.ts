@@ -294,12 +294,14 @@ export async function protagonist(scene: T.Scene) {
     const { x, z, yaw } = g.player;
     const ridingSlope = wings && !g.flying && !g.underground && !g.onRoof;
     const pitch = ridingSlope ? Math.atan(slopeAlong(x, z, yaw)) : 0;
-    const roll = ridingSlope ? Math.atan(slopeAlong(x, z, yaw + Math.PI / 2)) : 0;
+    const bank = -0.26 * g.glideRight;
+    const roll = ridingSlope ? Math.atan(slopeAlong(x, z, yaw + Math.PI / 2)) : bank;
     root.rotation.set(tilt + pitch, -yaw, roll, "YXZ");
-    const shift = 0.96 * Math.sin(tilt);
-    root.position.x += Math.sin(g.player.yaw) * shift;
-    root.position.z -= Math.cos(g.player.yaw) * shift;
-    root.position.y += 0.96 * (1 - Math.cos(tilt));
+    const shift = 0.96 * Math.sin(tilt) * Math.cos(bank);
+    const side = 0.96 * Math.sin(bank);
+    root.position.x += Math.sin(yaw) * shift + Math.cos(yaw) * side;
+    root.position.z += -Math.cos(yaw) * shift + Math.sin(yaw) * side;
+    root.position.y += 0.96 * (1 - Math.cos(tilt) * Math.cos(bank));
     rig.pose(g, dt);
     effects(g, t, dt);
     const phase = !g.canopy

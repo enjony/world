@@ -164,7 +164,7 @@ class Input {
       el("gas").hidden = !mode;
       el("vehicle").hidden = !(mode || biking || boating || flying);
       const movement = falling
-        ? "自动开伞降落 · <kbd>F</kbd> 复飞"
+        ? "<kbd>W A S D</kbd> 调整落点 <kbd>F</kbd> 复飞"
         : flying
           ? "<kbd>W A S D</kbd> 飞行 <kbd>空格</kbd> 上升 <kbd>Q</kbd> 下降 <kbd>Shift</kbd> 加速"
           : mode
@@ -398,11 +398,11 @@ class Input {
       }),
     );
     el("instructions").textContent = this.mobile
-      ? "左摇杆移动，滑动环顾。点腾云启动喷气背包，骑摩托时展开飞翼。按住上升或下降，松开悬停。点降落自动开伞，落地前可点复飞。近水自动上艇，水面也可腾云。靠近红车可上车，停稳后下车。"
+      ? "左摇杆移动，滑动环顾。点腾云启动喷气背包，骑摩托时展开飞翼。按住上升或下降，松开悬停。按住左摇杆时也可点降落。开伞后用摇杆调整落点，松手自动降落，落地前可点复飞。近水自动上艇，水面也可腾云。靠近红车可上车，停稳后下车。"
       : (this.canLock
           ? "单击画面锁定鼠标，移动鼠标环顾。按 Esc 释放，再按一次暂停。"
           : "Esc 暂停。") +
-        "拖动环顾，C 回正。WASD 移动，Shift 加速，M 小地图。F 腾云，再按 F 自动开伞降落，落地前可按 F 复飞。B 骑摩托，空中切换飞翼和喷气背包。空格上升，Q 下降，V 切换人称。入水自动上艇。E 上下车，空格刹车。";
+        "拖动环顾，C 回正。WASD 移动，Shift 加速，M 小地图。F 腾云，再按 F 开伞。WASD 或方向键调整落点，松手自动降落，落地前可按 F 复飞。B 骑摩托，空中切换飞翼和喷气背包。空格上升，Q 下降，V 切换人称。入水自动上艇。E 上下车，空格刹车。";
     this.refreshOptions();
     this.menu.showModal();
     this.menu.scrollTop = 0;
@@ -453,10 +453,16 @@ class Input {
     el("center").onclick = () => this.g.recenter();
     el("enter").onclick = this.interact;
     const flight = () => {
-      const wasFlying = this.g.flying;
       const notice = this.g.toggleFlight();
-      if (wasFlying !== this.g.flying || this.g.falling) this.clearInput();
-      this.notify(notice);
+      // Keep the stick's pointer capture and held direction keys across
+      // liftoff, deployment and go-around. Only powered controls retire.
+      if (this.g.falling) {
+        for (const id of ["boost", "rise", "sink"]) {
+          this.keys.delete(id);
+          el(id).classList.remove("held");
+        }
+      }
+      this.notify(this.mobile && this.g.falling ? notice + " · 摇杆调整落点" : notice);
       this.mapTime = -1;
       this.refresh(performance.now() / 1000);
     };
@@ -464,7 +470,24 @@ class Input {
       if (this.g.flying || this.g.biking || this.g.boating)
         this.g.firstPerson = !this.g.firstPerson;
     };
-    el("flight").onclick = flight;
+    // A second finger gets pointer events but often no click. Use the same
+    // release gesture for both fingers. A compatibility click (including
+    // Safari's MouseEvent) must not immediately put the pilot back in flight.
+    const action = el("flight");
+    let touch = false;
+    action.onpointerdown = (e) => {
+      touch = e.pointerType === "touch";
+    };
+    action.onpointerup = (e) => {
+      if (
+        e.pointerType === "touch" &&
+        action.contains(document.elementFromPoint(e.clientX, e.clientY))
+      )
+        flight();
+    };
+    action.onclick = (e) => {
+      if (!touch || !e.detail) flight();
+    };
     el("perspective").onclick = perspective;
     window.onkeydown = (e) => {
       if (!el("viewfinder").hidden || e.ctrlKey || e.metaKey || e.altKey) return;

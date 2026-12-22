@@ -223,7 +223,13 @@ export function flightKit(parent: T.Group, straps: Harness) {
     mesh.count = 0;
     for (const [i, strap] of straps.entries()) {
       const side = i ? 1 : -1;
-      riser.set(side * (0.15 + q * 0.19), 1.34 + 0.55 * q, 0.33 * (1 - q) - 0.08 * q);
+      // Pull the inside brake line in a bank and both lines when braking.
+      const brake = clamp(side * g.glideRight - g.glideForward, 0, 1);
+      riser.set(
+        side * (0.15 + q * 0.19),
+        1.34 + 0.55 * q - 0.19 * brake,
+        0.33 * (1 - q) - 0.08 * q,
+      );
       cord(strap.shoulder, riser, 0.022, ocean);
       cord(strap.grip, riser, 0.012, orange);
       for (const a of anchors) {

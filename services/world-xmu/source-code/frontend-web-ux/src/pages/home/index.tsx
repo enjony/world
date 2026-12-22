@@ -15,8 +15,8 @@ function Header() {
             探索进度 <b id="count">0 / {stops.length}</b>
           </button>
         </div>
+        <Tools />
       </header>
-      <Tools />
     </>
   );
 }
@@ -130,7 +130,21 @@ function RestoreDialog() {
 
 function Tools() {
   return (
-    <section className="tools">
+    <section className="tools" aria-label="游戏工具">
+      <a
+        id="reportIssue"
+        className="round"
+        href="https://github.com/leikunx/world/issues/new"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="反馈问题"
+        title="在 GitHub 上反馈问题（新标签页）"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-9l-6 4v-4a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2Z" />
+          <path d="M12 7v4m0 3h.01" />
+        </svg>
+      </a>
       <button
         id="audio"
         className="round"

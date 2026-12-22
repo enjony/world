@@ -79,6 +79,9 @@ export class Game {
   private resumeWing = false;
   // Radians about the pilot's local right axis, independent of camera pitch.
   flightTilt = 0;
+  // The same damped inputs move the harness and the touchdown point.
+  glideRight = 0;
+  glideForward = 0;
   get boating() {
     return this.boatY !== undefined;
   }
@@ -369,7 +372,7 @@ export class Game {
   private cancelFlight(pack = false) {
     this.flightY = this.roofY = undefined;
     this.resumeWing = false;
-    this.flightTilt = 0;
+    this.glideRight = this.glideForward = this.flightTilt = 0;
     this.fallSpeed = undefined;
     this.firstPerson = false;
     this.launchTarget = 0;
@@ -388,6 +391,7 @@ export class Game {
       // Re-engage only the original powered vehicle. Accelerate smoothly even
       // when a last-second go-around begins below normal flight clearance.
       this.fallSpeed = this.approachPoint = this.roofY = undefined;
+      this.glideRight = this.glideForward = 0;
       this.biking = this.resumeWing;
       this.resumeWing = false;
       this.inflation = 0;
@@ -490,8 +494,7 @@ export class Game {
     this.relocations++;
   }
 
-  private waterBelow() {
-    const { x, z } = this.player;
+  private waterBelow(x = this.player.x, z = this.player.z) {
     const y = waterHeight(x, z);
     if (
       y === undefined ||
@@ -503,8 +506,50 @@ export class Game {
     return y;
   }
 
-  private descend(dt: number) {
+  private steerCanopy(dt: number, lateral: number, forward: number) {
+    // Use camera axes for the stick as well as the keyboard. A small dead
+    // zone leaves a neutral stick on the original automatic approach.
+    const length = Math.hypot(lateral, forward);
+    const gain = length > 0.08 ? clamp((length - 0.08) / 0.92, 0, 1) / length : 0;
+    const clearance = this.touchdownClearance;
+    const authority = this.canopy * clamp((clearance - 0.45) / 2.65, 0, 1);
+    const response = 1 - Math.exp(-dt * (gain ? 7.5 : 11));
+    this.glideRight += (lateral * gain * authority - this.glideRight) * response;
+    this.glideForward += (forward * gain * authority - this.glideForward) * response;
+    const strength = Math.hypot(this.glideRight, this.glideForward);
+    if (strength < 0.001 || clearance < 0.45 || dt <= 0) return 0;
     const p = this.player;
+    const sin = Math.sin(this.view),
+      cos = Math.cos(this.view);
+    const speed = 6.8;
+    const x = p.x + dt * speed * (cos * this.glideRight + sin * this.glideForward);
+    const z = p.z + dt * speed * (sin * this.glideRight - cos * this.glideForward);
+    if (this.canTravel && !this.canTravel({ x, z })) return 0;
+
+    // The saved destination must be valid even if the player releases now.
+    // A roof approach stays supported by both feet up to the final flare.
+    // At an obstruction keep the last safe target, including escape paths
+    // already chosen while opening over a gate or a bridge.
+    const roof = this.roofSupport(x, z);
+    let water: number | undefined;
+    if (this.approachingRoof && (roof === undefined || Math.abs(roof - this.roofY!) > 0.4))
+      return 0;
+    if (roof === undefined) {
+      water = this.waterBelow(x, z);
+      if (water === undefined && !this.clearLanding(x, z, this.view, true, true)) return 0;
+    }
+    const floor = roof ?? water ?? groundLevel(x, z);
+    if (floor + 0.4 > this.height) return 0;
+    p.x = x;
+    p.z = z;
+    this.roofY = roof;
+    this.approachPoint = water === undefined ? { x, z } : undefined;
+    return speed * strength;
+  }
+
+  private descend(dt: number, lateral: number, forward: number) {
+    const p = this.player;
+    const drift = this.steerCanopy(dt, lateral, forward);
     const target = this.approachPoint;
     const water = target ? undefined : this.waterBelow();
     if (!target && water === undefined) {
@@ -541,7 +586,7 @@ export class Game {
         p.x = target.x;
         p.z = target.z;
       }
-      this.speed = 0;
+      this.speed = drift;
     }
     // Gravity loads the lines, drag checks the initial fall, and braking
     // distance (v² = vTouch² + 2ad) governs the flare over land and water.
@@ -937,13 +982,16 @@ export class Game {
     }
     if (this.flying) {
       const y = this.height;
-      const stamp = this.falling ? this.descend(dt) : this.fly(dt, lateral, forward, sprint, lift);
+      const stamp = this.falling
+        ? this.descend(dt, lateral, forward)
+        : this.fly(dt, lateral, forward, sprint, lift);
       if (this.flying && dt > 0) {
         // Measure actual vertical motion so the nose levels off at a ceiling
         // or over a roof even with the climb or descent control still held.
         const climb = (this.height - y) / dt;
         const target = this.falling
-          ? -0.085 * this.canopy * Math.min(1, this.touchdownClearance / 3)
+          ? (-0.085 * this.canopy - 0.21 * this.glideForward) *
+            Math.min(1, this.touchdownClearance / 3)
           : 0.21 * Math.tanh(climb / 15);
         this.flightTilt += (target - this.flightTilt) * (1 - Math.exp(-6.5 * dt));
       }
