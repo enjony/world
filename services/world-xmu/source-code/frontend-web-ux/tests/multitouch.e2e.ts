@@ -245,6 +245,42 @@ for (const viewport of [
 ]) {
   test.describe("two hands " + viewport.width, () => {
     test.use({ isMobile: true, hasTouch: true, viewport });
+    test("slide between gas and brake while steering, then cancel both touches", async ({
+      page,
+    }) => {
+      const { send, point, travel, center, idle } = await hands(page);
+      await page.locator("#enter").tap();
+      await travel("car");
+      const gas = await point("gas");
+      const brake = await point("boost");
+      const gap = { ...gas, x: (gas.x + brake.x) / 2 };
+      const steer = { ...center, x: center.x + 5 };
+      const pedals = () =>
+        page.locator("#actions .held").evaluateAll((nodes) => nodes.map((el) => el.id));
+      await send("touchStart", center);
+      await send("touchMove", steer);
+      await send("touchStart", steer, gas);
+      await page.waitForFunction(() => window.game.speed > 2 && window.game.steer > 0);
+      await send("touchMove", steer, gap);
+      await expect.poll(pedals).toEqual(["gas"]);
+      await send("touchMove", steer, brake);
+      await expect.poll(pedals).toEqual(["boost"]);
+      await page.waitForFunction(() => window.game.speed === 0);
+      await send("touchMove", steer, gas);
+      await expect.poll(pedals).toEqual(["gas"]);
+      await page.waitForFunction(() => window.game.speed > 2 && window.game.steer > 0);
+      await send("touchMove", steer, brake);
+      await expect.poll(pedals).toEqual(["boost"]);
+      await send("touchEnd", brake);
+      await expect.poll(pedals).toEqual([]);
+      await expect(page.locator("#stick div")).toHaveAttribute("style", /translate/);
+      await send("touchStart", steer, brake);
+      await send("touchMove", steer, gas);
+      await expect.poll(pedals).toEqual(["gas"]);
+      await send("touchCancel");
+      await idle();
+      await page.waitForFunction(() => window.game.speed === 0);
+    });
     test("whole-point touches keep a straight course and stop at neutral after braking", async ({
       page,
     }) => {
@@ -319,12 +355,18 @@ for (const viewport of [
       await send("touchEnd", enter);
       await travel("car");
       await expect(page.locator("#boost")).not.toHaveClass(/held/);
+      // Moving the old sprint contact onto a pedal must not give it a new role.
+      const retired = await point("gas", sprint.id);
+      await send("touchMove", center, retired);
+      await page.evaluate(() => new Promise(requestAnimationFrame));
+      await expect(page.locator("#gas")).not.toHaveClass(/held/);
       const right = { ...up, x: up.x + 15 };
-      await send("touchMove", right, sprint);
+      await send("touchMove", right, retired);
       await page.waitForFunction(() => window.game.speed > 2 && window.game.steer > 0.1);
+      await expect(page.locator("#gas")).not.toHaveClass(/held/);
       const brake = await point("boost", 4);
-      await send("touchStart", right, sprint, brake);
-      await send("touchEnd", sprint);
+      await send("touchStart", right, retired, brake);
+      await send("touchEnd", retired);
       await expect(page.locator("#boost")).toHaveClass(/held/);
       await page.waitForFunction(() => window.game.speed === 0);
       await send("touchEnd");

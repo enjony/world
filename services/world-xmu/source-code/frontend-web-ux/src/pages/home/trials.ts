@@ -14,7 +14,7 @@ const retryButton = '<button id="trialRetry" class="trialGo">再来一次</butto
 const changeButton = '<button id="trialSwitch">换个项目</button>';
 const actionKeys: Record<CourseId, [string, string]> = {
   track: ["W 前进 · Shift 冲刺 · A / D 横移", "左摇杆向前 · 按住冲刺"],
-  drive: ["W 油门 · A / D 转向 · 空格刹车 · S 倒车", "右侧油门和刹车 · 左摇杆转向或后拉倒车"],
+  drive: ["W 油门 · A / D 转向 · 空格刹车 · S 倒车", "左手转向或后拉倒车，右手滑动切换踏板"],
   tunnel: ["W 前进 · Shift 氮气 · A / D 横移", "左摇杆向前 · 按住氮气"],
   flight: [
     "W 前进 · A / D 横移 · 空格上升 · Q 下降 · Shift 加速",

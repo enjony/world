@@ -600,7 +600,7 @@ export class Input {
       }),
     );
     el("instructions").textContent = this.mobile
-      ? "左手推住摇杆，右手滑动环顾，点摩托或靠近红车点上车。上车后推杆给油，松开摇杆、按住刹车，停稳再下车。点腾云起飞，骑摩托时展开飞翼。空中可切换飞翼、背包和视角。按住上升或下降，松开悬停。点降落后用摇杆调整落点，松手自动降落，落地前可点复飞。近水自动上艇，水面也可腾云。"
+      ? "左手推住摇杆，右手滑动环顾，点摩托或靠近红车点上车。开车时左手转向，右手可在油门和刹车间滑动。摇杆回中，刹停再下车。点腾云起飞，骑摩托时展开飞翼。空中可切换飞翼、背包和视角。按住上升或下降，松开悬停。点降落后用摇杆调整落点，松手自动降落，落地前可点复飞。近水自动上艇，水面也可腾云。"
       : (this.canLock
           ? "单击画面锁定鼠标，移动鼠标环顾。按 Esc 释放，再按一次暂停。"
           : "Esc 暂停。") +
@@ -802,20 +802,39 @@ export class Input {
         (e) => {
           if (e.pointerId === this.pointer) this.releaseStick();
         };
+    const hold = (id: string, pointer: number) => {
+      this.holds.set(id, pointer);
+      this.keys.add(id);
+      el(id).classList.add("held");
+    };
+    const heldBy = (pointer: number) => {
+      for (const [id, owner] of this.holds) if (owner === pointer) return id;
+    };
     for (const id of ["boost", "gas", "rise", "sink"]) {
       const btn = el(id);
       btn.onpointerdown = (e) => {
         if (this.holds.has(id)) return;
         btn.setPointerCapture(e.pointerId);
-        this.holds.set(id, e.pointerId);
-        this.keys.add(id);
-        btn.classList.add("held");
+        hold(id, e.pointerId);
       };
+      // Keep capture on the original button. Crossing the gap alone must
+      // not swap pedals, and a retired sprint cannot start driving.
+      if (id === "boost" || id === "gas")
+        btn.onpointermove = (e) => {
+          if (!this.g.driving || e.pointerType !== "touch") return;
+          const active = heldBy(e.pointerId);
+          if (!active) return;
+          const next = active === "gas" ? "boost" : "gas";
+          if (document.elementFromPoint(e.clientX, e.clientY) !== el(next)) return;
+          this.release(active);
+          if (!this.holds.has(next)) hold(next, e.pointerId);
+        };
       btn.onpointerup =
         btn.onpointercancel =
         btn.onlostpointercapture =
           (e) => {
-            if (this.holds.get(id) === e.pointerId) this.release(id);
+            const active = heldBy(e.pointerId);
+            if (active) this.release(active);
           };
     }
   }
