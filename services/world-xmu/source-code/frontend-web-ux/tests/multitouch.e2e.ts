@@ -1,8 +1,16 @@
 import { test, expect, type Page } from "@playwright/test";
 
 type Contact = { id: number; x: number; y: number };
-async function hands(page: Page) {
-  await page.goto("/");
+async function hands(page: Page, start: "gate" | "route" | "plaza" = "gate") {
+  await page.goto(start === "gate" ? "/" : "/?place=思明鸟瞰&site=陈嘉庚雕像");
+  if (start === "plaza") {
+    await page.locator("#birdWalk").tap();
+    await expect(page.locator("#target")).toHaveAttribute("data-route", "inscription");
+  } else if (start === "route") {
+    await page.locator("#birdPoint").tap();
+    await page.locator('#target[data-route="ready"]').tap();
+    await expect(page.locator("#target")).toHaveAttribute("aria-pressed", "true");
+  }
   const world = page.locator("#world"),
     knob = page.locator("#stick div");
   await expect(world).toHaveAttribute("data-travel", "walk");
@@ -37,8 +45,90 @@ test.afterEach(async ({ page }) => {
   expect(await page.pageErrors()).toEqual([]);
 });
 
+for (const [width, height, action, vehicle] of [
+  [390, 844, "enter", "car"],
+  [667, 312, "bike", "bike"],
+  [320, 568, "flight", "jet"],
+] as const) {
+  test.describe("walking directions " + width, () => {
+    test.use({ isMobile: true, hasTouch: true, viewport: { width, height } });
+    test("changing to " + vehicle + " keeps the stick under the moving thumb", async ({ page }) => {
+      const { send, point, tap, center, travel, idle } = await hands(page, "route");
+      const forward = { ...center, y: center.y - 32 };
+      const knob = () => point("stick div");
+      const alignment = async (finger: Contact) => {
+        const cursor = await knob();
+        return Math.hypot(cursor.x - finger.x, cursor.y - finger.y);
+      };
+      await send("touchStart", center);
+      await send("touchMove", forward);
+      await expect.poll(() => alignment(forward)).toBeLessThan(1);
+      await tap(action, forward);
+      await travel(vehicle);
+      await expect(page.locator("#target")).toHaveAttribute("data-route", "direct");
+      expect(await alignment(forward)).toBeLessThan(1);
+      const right = { ...forward, x: forward.x + 9 };
+      await send("touchMove", right);
+      await expect.poll(() => alignment(right)).toBeLessThan(1);
+      await send("touchMove", center);
+      await expect.poll(() => alignment(center)).toBeLessThan(1);
+      await send("touchEnd");
+      await idle();
+      expect(await alignment(await point("stick"))).toBeLessThan(1);
+    });
+  });
+}
+
+test.describe("leaving a landmark", () => {
+  test.use({ isMobile: true, hasTouch: true, viewport: { width: 667, height: 312 } });
+  test("the reading action can disappear without moving a held stick", async ({ page }) => {
+    const { send, point, tap, center, travel, idle } = await hands(page, "plaza");
+    const forward = { ...center, y: center.y - 30 };
+    await send("touchStart", forward);
+    await tap("bike", forward);
+    await travel("bike");
+    await expect(page.locator("#target")).toHaveAttribute("data-route", "");
+    expect(Math.abs((await point("stick div")).y - forward.y)).toBeLessThan(1);
+    await send("touchCancel");
+    await idle();
+    expect((await point("stick")).y).toBeGreaterThan(center.y);
+  });
+});
+
 test.describe("compact phone", () => {
   test.use({ isMobile: true, hasTouch: true, viewport: { width: 320, height: 330 } });
+  test("short landscape leaves room for the map, speed and vehicle actions", async ({ page }) => {
+    const { travel } = await hands(page, "route");
+    for (const mode of ["walk", "bike", "wing", "jet"]) {
+      if (mode !== "walk") await page.locator(mode === "wing" ? "#flight" : "#bike").tap();
+      await travel(mode);
+      for (const [width, height] of [
+        [480, 255],
+        [568, 265],
+        [390, 288],
+        [375, 320],
+      ] as const) {
+        await page.setViewportSize({ width, height });
+        const conflicts = await page.evaluate(() => {
+          const controls = document.querySelectorAll("#stick, #actions button");
+          const labels = document.querySelectorAll("#vehicle, #attribution, #notice, #target");
+          const overlaps: string[] = [];
+          for (const control of controls) {
+            const a = control.getBoundingClientRect();
+            if (!a.width) continue;
+            for (const label of labels) {
+              const b = label.getBoundingClientRect();
+              if (b.width && a.right > b.x && b.right > a.x && a.bottom > b.y && b.bottom > a.y)
+                overlaps.push(control.id + " / " + label.id);
+            }
+          }
+          return overlaps;
+        });
+        expect(conflicts, mode + " " + width + "×" + height).toEqual([]);
+      }
+    }
+  });
+
   test("a tap on Pause does not pass through to the newly opened Close button", async ({
     page,
   }) => {

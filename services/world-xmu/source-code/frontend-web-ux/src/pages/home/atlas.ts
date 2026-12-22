@@ -304,7 +304,7 @@ export function guide(
           Math.ceil(
             route?.remaining ?? (waypoint ? distance(waypoint, g.subject) : g.landmarkDistance(id)),
           ) +
-          " m" +
+          "\u00a0m" +
           (state === "ready" ? (active ? "  ·  跟随中" : "  ·  跟随") : "")
         : "✓ 全部打卡完成";
 }

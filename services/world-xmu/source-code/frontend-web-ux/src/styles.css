@@ -338,17 +338,20 @@ body.mobile #target {
   padding: 5px 12px;
   font-size: 12px;
 }
-body.mobile #target:is([data-route="ready"], [data-route="inscription"]) {
-  min-height: 44px;
+body.mobile #target[data-route]:not([data-route=""]) {
   max-width: calc(100vw - var(--left) - var(--right));
   white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   line-height: 16px;
 }
-/* On narrow screens the tappable route needs a separate row below both thumbs. */
-@media (max-width: 719px) {
-  body.mobile
-    #hud:has(> #target:is([data-route="ready"], [data-route="inscription"]))
-    :is(#stick, #actions) {
+body.mobile #target:is([data-route="ready"], [data-route="inscription"]) {
+  min-height: 44px;
+}
+/* Keep the route row when switching between walking and a vehicle. Moving
+   either control pad mid-gesture would put the next button under the thumb. */
+@media (max-width: 399px), (max-width: 719px) and (min-height: 301px) {
+  body.mobile #hud:has(> #target[data-route]:not([data-route=""])) :is(#stick, #actions) {
     bottom: calc(var(--bottom) + 52px);
   }
 }
@@ -610,7 +613,8 @@ p {
 }
 /* Keep the short phone's walking controls above the destination, even on approach to a stop. */
 @media (max-width: 479px) and (max-height: 500px) {
-  body.mobile [data-travel="walk"] ~ #hud :is(#actions, #stick) {
+  body.mobile #hud #stick,
+  body.mobile [data-travel="walk"] ~ #hud #actions {
     bottom: calc(var(--bottom) + 34px);
   }
 }
@@ -890,8 +894,8 @@ body:has(#viewfinder:not([hidden])) #world {
     top: calc(var(--top) + 71px);
   }
 }
-/* Keep walking directions below the map credit and away from the route button. */
-body.mobile [data-travel="walk"] ~ #hud #notice {
+/* Keep directions and vehicle messages clear of the header and both thumbs. */
+body.mobile #hud #notice {
   top: calc(var(--top) + clamp(80px, 15vmin, 150px) + 26px);
   bottom: auto;
   transform: translateX(-50%);
@@ -901,22 +905,42 @@ body.mobile [data-travel="walk"] ~ #hud #notice {
   text-wrap: balance;
 }
 @media (max-height: 500px) {
-  body.mobile [data-travel="walk"] ~ #hud #notice {
+  body.mobile #hud #notice {
     top: calc(var(--top) + 94px);
     padding: 5px 8px;
     font-size: 12px;
     line-height: 15px;
   }
 }
-@media (max-height: 500px) and (min-width: 400px) {
+@media (max-height: 500px) and (min-width: 370px) {
   /* The 105px stick and 151px travel pad leave a narrow lane in landscape. */
-  body.mobile [data-travel="walk"] ~ #hud #notice {
+  body.mobile #hud #notice {
     top: calc(var(--top) + 76px);
     left: calc(var(--left) + 113px);
     right: calc(var(--right) + 159px);
     max-width: calc(100vw - var(--left) - var(--right) - 272px);
     margin-inline: auto;
     transform: none;
+  }
+}
+@media (max-height: 300px) and (min-width: 400px) {
+  /* Share the bottom edge when stacking would cover the speedometer. */
+  body.mobile [data-travel] ~ #hud :is(#stick, #actions) {
+    bottom: var(--bottom);
+  }
+  body.mobile #hud #target {
+    left: calc(var(--left) + 113px);
+    right: calc(var(--right) + 159px);
+    max-width: calc(100vw - var(--left) - var(--right) - 272px);
+    margin-inline: auto;
+    transform: none;
+    padding-inline: 6px;
+    gap: 4px;
+    white-space: normal;
+    text-wrap: balance;
+  }
+  #bearing {
+    flex-shrink: 0;
   }
 }
 #quality {

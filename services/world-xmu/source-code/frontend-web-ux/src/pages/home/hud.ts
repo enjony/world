@@ -384,13 +384,17 @@ export class Input {
     else if (el("notice").textContent === "请先刹车停稳") el("notice").hidden = true;
     this.refresh(performance.now() / 1000);
   };
-  clearInput = () => {
+  private releaseStick() {
     this.pointer = -1;
-    this.look = undefined;
-    this.h = this.v = 0;
-    this.keys.clear();
-    this.knob.style.transform = "";
     this.origin = undefined;
+    this.h = this.v = 0;
+    this.stick.style.top = "";
+    this.knob.style.transform = "";
+  }
+  clearInput = () => {
+    this.releaseStick();
+    this.look = undefined;
+    this.keys.clear();
     this.clearTaps();
     for (const id of this.holds.keys()) this.release(id);
   };
@@ -602,11 +606,9 @@ export class Input {
     this.menu.scrollTop = 0;
   };
   moveStick = (e: PointerEvent) => {
-    if (this.pointer !== e.pointerId) return;
-    // The navigation row can move the controls while the thumb stays
-    // down. Keep the same physical origin for the life of the gesture.
-    const b = (this.origin ??= this.stick.getBoundingClientRect()),
-      r = b.width * 0.36;
+    const b = this.origin;
+    if (!b || this.pointer !== e.pointerId) return;
+    const r = b.width * 0.36;
     let dx = (e.clientX - b.left - b.width / 2) / r;
     const dy = (e.clientY - b.top - b.height / 2) / r;
     // Safari rounds the centre of a 111px stick to a whole point. Even
@@ -781,6 +783,10 @@ export class Input {
       if (this.pointer !== -1) return;
       this.pointer = e.pointerId;
       this.stick.setPointerCapture(this.pointer);
+      // A destination or reading prompt can disappear while moving. Pin
+      // the visible ring and its input origin together until release.
+      this.origin = this.stick.getBoundingClientRect();
+      this.stick.style.top = this.origin.top + "px";
       this.moveStick(e);
     };
     this.stick.onpointermove = this.moveStick;
@@ -788,12 +794,7 @@ export class Input {
       this.stick.onpointercancel =
       this.stick.onlostpointercapture =
         (e) => {
-          if (e.pointerId === this.pointer) {
-            this.pointer = -1;
-            this.origin = undefined;
-            this.h = this.v = 0;
-            this.knob.style.transform = "";
-          }
+          if (e.pointerId === this.pointer) this.releaseStick();
         };
     for (const id of ["boost", "gas", "rise", "sink"]) {
       const btn = el(id);
