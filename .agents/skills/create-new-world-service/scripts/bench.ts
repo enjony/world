@@ -8,11 +8,11 @@ const suites = ["desktop", "cold", "streaming"];
 if (
   extra.length ||
   !/^world-[a-z0-9-]+$/.test(name) ||
-  ![...suites, "all", "live"].includes(mode) ||
+  ![...suites, "all", "campus", "walk", "live"].includes(mode) ||
   !/^[1-9]\d?$/.test(count)
 )
   throw Error(
-    "From repo root: bun .agents/skills/create-new-world-service/scripts/bench.ts world-xmu [all|desktop|cold|streaming|live] [1..99] [previous-dist/client]",
+    "From repo root: bun .agents/skills/create-new-world-service/scripts/bench.ts world-xmu [all|desktop|cold|streaming|campus|walk|live] [1..99] [previous-dist/client]",
   );
 const service = resolve("services", name);
 if (!existsSync("nginx-routing/production.json") || !existsSync(resolve(service, "package.json")))
@@ -50,6 +50,15 @@ for (const suite of probes)
 
 async function sample(root: string, suite: string) {
   let compressed = 0;
+  // Preserve the browser URL. A service can share its entry shell or
+  // provide dedicated files for the viewer and its older deep links.
+  const shell = (first: string, second: string) =>
+    [first, second].find((file) => existsSync(resolve(root, file))) ?? "index.html";
+  const entries = new Map([
+    ["/", "index.html"],
+    ["/sky-view", shell("sky-view.html", "campus.html")],
+    ["/campus", shell("campus.html", "sky-view.html")],
+  ]);
   const missing = () => new Response(null, { status: 404 });
   const server = Bun.serve({
     hostname: "127.0.0.1",
@@ -58,10 +67,7 @@ async function sample(root: string, suite: string) {
       if (req.method !== "GET" && req.method !== "HEAD") return missing();
       const path = new URL(req.url).pathname;
       if (path.startsWith("/api/")) return missing();
-      const file = resolve(
-        root,
-        "." + (path === "/" ? "/index.html" : path === "/campus" ? "/campus.html" : path),
-      );
+      const file = resolve(root, entries.get(path) ?? "." + path);
       const local = (p: string) =>
         p.startsWith(root + sep) && existsSync(p) && realpathSync(p).startsWith(root + sep);
       if (!local(file) || !(await Bun.file(file).exists())) return missing();
@@ -112,6 +118,19 @@ for (const suite of probes) {
       if (code) process.exitCode = 1;
       const context = [suite, label, run].join(" ");
       const assertion = error.match(/^AssertionError[^\n]*/m)?.[0];
+      if (suite === "campus" || suite === "walk") {
+        if (error) console.error(context, error);
+        if (process.env.WORLD_BENCH_VERBOSE === "1") console.log(context, log);
+        if (!log.startsWith("[")) throw Error(context + " missing metrics");
+        const readings = JSON.parse(log);
+        if (!Array.isArray(readings) || !readings.length) throw Error(context + " empty report");
+        for (const r of readings) {
+          if (![r.ready, r.entered, r.p95, r.max, r.initial].every(Number.isFinite))
+            throw Error(context + " incomplete metrics");
+          rows.push({ build: label, run, result: code ? "FAIL" : "pass", ...r });
+        }
+        continue;
+      }
       if (code && (!assertion || suite === "streaming" || !log.startsWith("{"))) {
         console.error(context, "failed", error, log);
         continue;
