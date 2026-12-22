@@ -1,5 +1,9 @@
 # World releases
 
+## Suzhou and Changsha
+
+The [city release guide](../deployment/docs/cities.md) covers [Suzhou](https://world-suzhou.leikunx.com/) and [Changsha](https://world-changsha.leikunx.com/), their independent Nginx sites, private transfers, verification and rollback.
+
 ## Zhangzhou
 
 Follow the [Zhangzhou release and recovery guide](../deployment/docs/zhangzhou.md) for `world-xmu-zhangzhou.leikunx.com`, including first-time DNS and TLS setup, private Azure transfer and rollback.

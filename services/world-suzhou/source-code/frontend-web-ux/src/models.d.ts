@@ -1,0 +1,7 @@
+declare module "virtual:suzhou-models" {
+  const files: Record<
+    "riverside" | "teaware" | "chinese_screen_panels" | "chinese_tea_table" | "chinese_stool",
+    [string, number][]
+  >;
+  export default files;
+}

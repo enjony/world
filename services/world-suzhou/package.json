@@ -1,0 +1,37 @@
+{
+  "name": "world-suzhou",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.2",
+  "scripts": {
+    "dev": "bun source-code/development-automation/dev.ts",
+    "start": "bun --smol source-code/backend-service/index.ts",
+    "check": "tsc --noEmit && prettier --check source-code package.json tsconfig.json not-code",
+    "format": "prettier --write source-code package.json tsconfig.json not-code",
+    "build": "bun source-code/development-automation/build.ts",
+    "build:dev": "bun run check && bun run build && bun run test && bun run verify",
+    "test": "bun test source-code && bun run --cwd ../../services-libraries/city-runtime test",
+    "test:e2e": "playwright test --config source-code/development-automation/playwright.config.ts",
+    "test:ios": "bun source-code/frontend-web-ux/tests/ios/run.ts",
+    "models": "bun source-code/sculta/compile.ts",
+    "test:mcp": "bun source-code/sculta/tests/mcp.ts",
+    "verify": "bun source-code/development-automation/verify-build.ts"
+  },
+  "dependencies": {
+    "@libraries/city-runtime": "file:../../services-libraries/city-runtime",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@libraries/development-automation": "file:../../services-libraries/development-automation",
+    "@playwright/test": "1.66.0",
+    "@types/bun": "1.4.2",
+    "@types/three": "0.187.0",
+    "prettier": "3.6.2",
+    "sculta-3d": "0.4.7",
+    "sharp": "0.34.5",
+    "typescript": "5.9.3",
+    "vite": "7.3.6"
+  }
+}

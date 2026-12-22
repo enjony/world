@@ -91,13 +91,21 @@ function* tar(contents: Contents, epoch: number, previous?: string) {
   yield Buffer.alloc(1024);
 }
 
+const releaseNames = [
+  "world-xmu",
+  "world-xmu-zhangzhou",
+  "world-suzhou",
+  "world-changsha",
+] as const;
+export type ReleaseName = (typeof releaseNames)[number];
+
 export async function writeArchive(
   contents: Contents,
   epoch: number,
   output: string,
   revision: string,
   previousRoot?: string,
-  service: "world-xmu" | "world-xmu-zhangzhou" = "world-xmu",
+  service: ReleaseName = "world-xmu",
 ) {
   if (!/^[0-9a-f]{40}$/.test(revision)) throw new Error("Invalid release ID");
   const previous = previousRoot && realpathSync(previousRoot);
@@ -106,8 +114,7 @@ export async function writeArchive(
     if (!lstatSync(assets).isDirectory() || realpathSync(assets) !== assets)
       throw new Error("Invalid previous release root");
   }
-  if (service !== "world-xmu" && service !== "world-xmu-zhangzhou")
-    throw new Error("Invalid release service");
+  if (!releaseNames.includes(service)) throw new Error("Invalid release service");
   const name = service + "-" + revision + ".tar.gz";
   mkdirSync(output, { recursive: true });
   const temp = mkdtempSync(join(output, ".package-"));

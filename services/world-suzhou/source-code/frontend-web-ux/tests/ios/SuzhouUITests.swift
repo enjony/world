@@ -1,0 +1,109 @@
+import XCTest
+
+/// Safari on an isolated simulator. Check controls through WebKit's accessibility tree.
+final class SuzhouUITests: XCTestCase {
+    @MainActor func testSafari() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        app.open(URL(string: "http://127.0.0.1:5338/?place=canal&prefetch=0")!)
+        let web = app.webViews.firstMatch
+        func shot(_ name: String) {
+            let item = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            item.name = name
+            item.lifetime = .keepAlways
+            add(item)
+        }
+        func button(_ name: String) -> XCUIElement {
+            let item = web.buttons[name].firstMatch
+            XCTAssertTrue(item.waitForExistence(timeout: 20), name)
+            return item
+        }
+        func arrive(_ name: String) {
+            XCTAssertTrue(web.buttons["关闭游览图"].firstMatch.waitForNonExistence(timeout: 10))
+            XCTAssertTrue(web.staticTexts[name].firstMatch.waitForExistence(timeout: 15), name)
+            XCTAssertTrue(button("游览图").isHittable)
+        }
+        func travel(_ name: String) {
+            button("游览图").tap()
+            button(name).tap()
+            arrive(name)
+        }
+        XCTAssertTrue(web.waitForExistence(timeout: 20))
+        if app.buttons["Close"].exists && app.staticTexts["View Bookmarks, Share Menu, and Open Tabs"].exists {
+            app.buttons["Close"].firstMatch.tap()
+        }
+        XCTAssertTrue(web.staticTexts["平江历史街区"].firstMatch.waitForExistence(timeout: 20))
+        arrive("平江路")
+        web.coordinate(withNormalizedOffset: CGVector(dx: 0.44, dy: 0.24)).tap()
+        let stick = web.descendants(matching: .any)["行走摇杆"].firstMatch
+        XCTAssertTrue(stick.waitForExistence(timeout: 8))
+        shot("01 Pingjiang canal")
+        let center = stick.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let up = stick.coordinate(withNormalizedOffset: CGVector(dx: 0.60, dy: 0.09))
+        center.press(forDuration: 0.12, thenDragTo: up, withVelocity: .slow, thenHoldForDuration: 1.7)
+        shot("02 Walk north")
+        button("游览图").tap()
+        _ = button("众安桥")
+        shot("03 Walking distances")
+        button("众安桥").tap()
+        arrive("众安桥")
+        shot("04 Zhong'an Bridge")
+        travel("伏羲琴茶馆")
+        shot("05 Qin teahouse")
+        travel("大儒巷")
+        shot("05b Daru Lane")
+        travel("小飞虹")
+        shot("06 Flying Rainbow")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        button("俯瞰").tap()
+        let ground = web.descendants(matching: .any)["回到地面"].firstMatch
+        XCTAssertTrue(ground.waitForExistence(timeout: 10))
+        XCTAssertTrue(ground.isHittable)
+        shot("07 Garden bird's-eye")
+        ground.tap()
+        XCUIDevice.shared.orientation = .portrait
+        travel("远香堂")
+        shot("07b Yuanxiang Hall")
+        travel("荷风四面亭")
+        shot("08 Lotus pavilion")
+        travel("苏州博物馆")
+        shot("08b Suzhou Museum")
+        let straight = stick.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.09))
+        web.descendants(matching: .any)["切换快走"].firstMatch.tap()
+        center.press(forDuration: 0.12, thenDragTo: straight, withVelocity: .slow, thenHoldForDuration: 5.5)
+        web.descendants(matching: .any)["切换快走"].firstMatch.tap()
+        arrive("苏州博物馆")
+        shot("08c Museum courtyard")
+        button("游览图").tap()
+        XCTAssertTrue(web.staticTexts["当前位置 · 苏州博物馆"].firstMatch.waitForExistence(timeout: 8))
+        shot("08d Museum position")
+        button("关闭游览图").tap()
+        button("玩法说明").tap()
+        let model = web.links.matching(NSPredicate(format: "label CONTAINS '建筑白模'")).firstMatch
+        XCTAssertTrue(model.waitForExistence(timeout: 10))
+        model.tap()
+        let museum = web.switches["苏州博物馆"].firstMatch
+        XCTAssertTrue(museum.waitForExistence(timeout: 20))
+        XCTAssertEqual(museum.value as? String, "1")
+        shot("08e Museum white model in portrait")
+        button("放大白模").tap()
+        button("缩小白模").tap()
+        let sandbox = web.switches["全景沙盘"].firstMatch
+        XCTAssertTrue(sandbox.waitForExistence(timeout: 10))
+        sandbox.tap()
+        // The vegetation switch appears only once the new model is mounted.
+        let plants = web.switches["植被"].firstMatch
+        XCTAssertTrue(plants.waitForExistence(timeout: 20))
+        XCTAssertTrue(button("放大沙盘").isHittable)
+        XCTAssertEqual(sandbox.value as? String, "1")
+        shot("Sky view sandbox")
+        web.switches["建筑白模"].firstMatch.tap()
+        XCTAssertTrue(plants.waitForNonExistence(timeout: 10))
+        XCTAssertTrue(button("放大白模").isHittable)
+        web.links["进入漫游"].firstMatch.tap()
+        arrive("苏州博物馆")
+        travel("平江路")
+        shot("09 Return")
+    }
+}

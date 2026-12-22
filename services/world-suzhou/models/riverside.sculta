@@ -1,0 +1,15 @@
+# Suzhou riverside. Z up, metre dimensions. All heights relative to the seating face.
+units("m")
+# Local stone baluster for the landings, including the square base and turned collar.
+pier = revolve([(0.15,0),(0.15,0.11),(0.135,0.13),(0.118,0.15),(0.108,0.19),(0.09,0.215),(0.09,0.72),(0.124,0.755),(0.135,0.80),(0.135,0.86),(0.104,0.89),(0.104,0.92),(0.14,0.95),(0.115,1.01),(0.075,1.047),(0.04,1.06)],segs=12)
+# The lantern shell and tassel socket share the bottom pivot.
+silk = revolve([(0.163,0),(0.185,0.02),(0.236,0.058),(0.284,0.136),(0.311,0.245),(0.314,0.30),(0.311,0.355),(0.284,0.464),(0.236,0.542),(0.185,0.58),(0.163,0.60)],segs=24) | smooth(45)
+brass = revolve([(0.115,-0.081),(0.146,-0.07),(0.151,-0.045),(0.175,-0.033),(0.175,0.012),(0.163,0.022)],segs=20)
+# Beam-end bracket profile in local X, vertical Y. Tongue faces out of the facade.
+bracket = extrude2d([(-0.52,0.27),(0.52,0.27),(0.52,0.15),(0.402,0.15),(0.31,0.052),(0.20,0.052),(0.127,-0.04),(0.04,-0.04),(-0.10,-0.18),(-0.19,-0.18),(-0.28,-0.29),(-0.52,-0.29)],-0.078,0.078) | rot(90,0,0)
+# Hollow moon gate jamb. The void is intentionally traversable.
+moon = pipe(1.54,1.32,0.38,segs=64) | rot(90,0,0)
+# Upturned ends for the roof ridge, extruded along the short axis.
+chi = extrude2d([(-0.46,0.0),(0.2,0.0),(0.31,0.07),(0.378,0.19),(0.419,0.32),(0.429,0.49),(0.36,0.52),(0.309,0.421),(0.20,0.332),(0.08,0.268),(-0.12,0.199),(-0.46,0.174)],-0.092,0.092) | rot(90,0,0)
+# Stone pedestal of the timber columns.
+foot = revolve([(0.256,0),(0.256,0.065),(0.225,0.082),(0.225,0.12),(0.2,0.149),(0.196,0.187),(0.221,0.221),(0.223,0.25),(0.18,0.27),(0.173,0.29)],segs=16)

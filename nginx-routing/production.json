@@ -30,6 +30,26 @@
       "originVariable": "WORLD_XMU_ZHANGZHOU_ORIGIN",
       "health": "/api/health",
       "data": "/var/lib/world-xmu-zhangzhou"
+    },
+    "world-suzhou": {
+      "mode": "api",
+      "staticRoot": "/srv/world/services/world-suzhou/dist/client",
+      "hostname": "world-suzhou.leikunx.com",
+      "port": 3032,
+      "unit": "world-suzhou.service",
+      "originVariable": "WORLD_SUZHOU_ORIGIN",
+      "health": "/api/health",
+      "data": "/var/lib/world-suzhou"
+    },
+    "world-changsha": {
+      "mode": "api",
+      "staticRoot": "/srv/world/services/world-changsha/dist/client",
+      "hostname": "world-changsha.leikunx.com",
+      "port": 3030,
+      "unit": "world-changsha.service",
+      "originVariable": "WORLD_CHANGSHA_ORIGIN",
+      "health": "/api/health",
+      "data": "/var/lib/world-changsha"
     }
   },
   "jobs": {}

@@ -12,10 +12,8 @@ import tempfile
 import unittest
 
 SCRIPTS = Path(__file__).resolve().parents[1]
-NAME = "world-xmu-zhangzhou"
-HOST = NAME + ".leikunx.com"
 FIRST, SECOND = "a" * 40, "b" * 40
-ACTIVATE, RELOAD = "activate-zhangzhou.sh", "reload-zhangzhou.sh"
+
 
 # The command path contains only basic local file tools. All service, certificate
 # and HTTP requests below operate on files in this test's temporary directory.
@@ -65,26 +63,27 @@ curl() {
   local broken=
   if [[ $(readlink "$current" || true) == "$target" ]]; then broken=$fault; fi
   case "$url" in
-    http://127.0.0.1:3024/) status=404 ;;
+    http://127.0.0.1:$expected_port/) status=404 ;;
     "http://$host/") grep -Fq 'location / { return 404; }' "$base/served" && status=404 ;;
-    "http://$host/campus?$query"|"$web/campus.html?$query")
-      status="308$web/campus?$query"
-      if [[ $broken == redirect ]]; then status="308$web/campus"; fi ;;
+    "http://$host/$expected_page?$query"|"$web/$expected_page.html?$query")
+      status="308$web/$expected_page?$query"
+      if [[ $broken == redirect ]]; then status="308$web/$expected_page"; fi ;;
     "$web/index.html?$query") status="308$web/?$query" ;;
-    "$web/"|"$web/campus")
+    "$web/"|"$web/$expected_page")
       if [[ $broken == stale || -e $base/lag ]]; then
         echo stale > "$out"
         rm -f "$base/lag"
       else
         cp "$current/dist/client/index.html" "$out"
       fi ;;
-    "$web/api/health"|http://127.0.0.1:3024/api/health)
+    "$web/white.html"|"$web/sky-view"|"$web/sky-view?mode=sandbox"|"$web/sky-view?mode=whitebox") cp "$current/dist/client/white.html" "$out" ;;
+    "$web/api/health"|http://127.0.0.1:$expected_port/api/health)
       if [[ $broken == campus ]]; then
         echo '{"service":"world-xmu-zhangzhou","campus":377507,"status":"ok"}' > "$out"
       else
-        echo '{"service":"world-xmu-zhangzhou","campus":377509,"status":"ok"}' > "$out"
+        cp "$base/health" "$out"
       fi ;;
-    "$web/api/version"|http://127.0.0.1:3024/api/version)
+    "$web/api/version"|http://127.0.0.1:$expected_port/api/version)
       running=$(<"$base/running") || return 1
       if [[ $broken == version && $url == "$web/"* ]]; then
         echo '{}' > "$out"
@@ -99,21 +98,31 @@ curl() {
 
 
 class Activation(unittest.TestCase):
+    name = "world-xmu-zhangzhou"
+    port = 3024
+    identity = {"campus": 377509}
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.base = base = Path(tmp.name).resolve()
         self.lock = base / "lock"
-        self.current = base / "root/services" / NAME
-        self.releases = base / "root/releases" / NAME
-        self.unit = base / "etc/systemd/system" / (NAME + ".service")
-        self.site = base / "etc/nginx/sites-available" / HOST
-        self.hook = base / "etc/letsencrypt/renewal-hooks/deploy" / NAME
-        enabled = base / "etc/nginx/sites-enabled" / HOST
+        city = "city" in self.identity
+        self.host = self.name + ".leikunx.com"
+        self.activate = "activate-" + (self.name if city else "zhangzhou") + ".sh"
+        self.reload = "reload-city.sh" if city else "reload-zhangzhou.sh"
+        self.page = "map" if city else "campus"
+        (base / "health").write_text(json.dumps(dict(self.identity, service=self.name, status="ok")))
+        self.current = base / "root/services" / self.name
+        self.releases = base / "root/releases" / self.name
+        self.unit = base / "etc/systemd/system" / (self.name + ".service")
+        self.site = base / "etc/nginx/sites-available" / self.host
+        self.hook = base / "etc/letsencrypt/renewal-hooks/deploy" / self.name
+        enabled = base / "etc/nginx/sites-enabled" / self.host
         for p in (self.current, self.unit, self.site, enabled, self.hook):
             p.parent.mkdir(parents=True, exist_ok=True)
         enabled.symlink_to(self.site)
-        self.gate = (f"server_name {HOST};\n"
+        self.gate = (f"server_name {self.host};\n"
                      "location ^~ /.well-known/acme-challenge/ { root /var/www/acme; }\n"
                      "location / { return 404; }\n")
         self.site.write_text(self.gate)
@@ -123,7 +132,7 @@ class Activation(unittest.TestCase):
         for name in ("realpath", "readlink", "cmp", "cp", "ln", "mktemp", "grep", "rm", "install", "cat"):
             (tools / name).symlink_to(shutil.which(name))
         (tools / "python3").symlink_to(sys.executable)
-        script = (SCRIPTS / ACTIVATE).read_text()
+        script = (SCRIPTS / "activate-zhangzhou.sh").read_text()
         for original, replacement in {
             "PATH=/usr/sbin:/usr/bin:/sbin:/bin": "PATH=" + shlex.quote(str(tools)),
             "$EUID == 0": "$EUID == " + str(os.geteuid()),
@@ -135,7 +144,7 @@ class Activation(unittest.TestCase):
         }.items():
             self.assertIn(original, script)
             script = script.replace(original, replacement)
-        self.script = base / ACTIVATE
+        self.script = base / self.activate
         self.script.write_text(script)
         for rev in (FIRST, SECOND):
             controls = self.releases / ".deploy" / rev
@@ -144,13 +153,15 @@ class Activation(unittest.TestCase):
             (target / "dist/client").mkdir(parents=True)
             version = {"commitId": rev, "version": rev[:12], "githubLink": "https://example/" + rev,
                        "buildTime": "2026-12-22T00:00:00Z"}
-            (base / (rev + ".api")).write_text(json.dumps(dict(version, service=NAME)))
+            (base / (rev + ".api")).write_text(json.dumps(dict(version, service=self.name)))
             (target / "version.json").write_text(json.dumps(dict(version, timestampSource="git-commit")))
-            (target / "dist/client/index.html").write_text("campus " + rev)
-            (controls / HOST).write_text(f"server_name {HOST};\n# {rev}")
+            (target / "dist/client/index.html").write_text("home " + rev)
+            if city:
+                (target / "dist/client/white.html").write_text("white " + rev)
+            (controls / self.host).write_text(f"server_name {self.host};\n# {rev}")
             (controls / self.unit.name).write_text("unit " + rev)
-            (controls / RELOAD).write_text("hook " + rev)
-            (controls / ACTIVATE).write_text(script)
+            (controls / self.reload).write_text("hook " + rev)
+            (controls / self.activate).write_text(script)
             checks = []
             for folder, prefix in ((target, "release"), (controls, "deploy")):
                 for item in folder.rglob("*"):
@@ -164,7 +175,8 @@ class Activation(unittest.TestCase):
         args = ["/bin/bash", self.script, rev, expected]
         if fd is not None:
             args.append(str(fd))
-        result = subprocess.run(args, cwd=self.base, env={"fault": fault}, capture_output=True,
+        result = subprocess.run(args, cwd=self.base, env={"fault": fault, "expected_port": str(self.port),
+                                              "expected_page": self.page}, capture_output=True,
                                 text=True, pass_fds=() if fd is None else (fd,), timeout=30)
         log = result.stdout + result.stderr
         self.assertEqual(result.returncode == 0, not fail, log)
@@ -233,14 +245,28 @@ class Activation(unittest.TestCase):
             tool.write_text('#!/bin/sh\necho "$0 $*" >> "$events"\n')
             tool.chmod(0o755)
         events = self.base / "events"
-        for name in ("", "world-xmu.leikunx.com", HOST):
-            subprocess.run(["/bin/sh", SCRIPTS / RELOAD], check=True, cwd=self.base,
+        hook = self.base / self.name
+        shutil.copyfile(SCRIPTS / self.reload, hook)
+        for name in ("", "world-xmu.leikunx.com", self.host):
+            subprocess.run(["/bin/sh", hook], check=True, cwd=self.base,
                            env={"PATH": str(tools), "RENEWED_LINEAGE": "/etc/letsencrypt/live/" + name,
                                 "events": str(events)})
-            if name != HOST:
+            if name != self.host:
                 self.assertFalse(events.exists())
         self.assertEqual([line.split("/")[-1] for line in events.read_text().splitlines()],
                          ["nginx -t", "systemctl reload nginx"])
+
+
+class SuzhouActivation(Activation):
+    name = "world-suzhou"
+    port = 3032
+    identity = {"city": "苏州"}
+
+
+class ChangshaActivation(Activation):
+    name = "world-changsha"
+    port = 3030
+    identity = {"city": "长沙"}
 
 
 if __name__ == "__main__":

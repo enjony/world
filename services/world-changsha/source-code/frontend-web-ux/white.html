@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta
+      name="description"
+      content="从空中探索长沙湘江两岸。切换建筑白模与全景沙盘，选择地标进入街景漫游。"
+    />
+    <link rel="canonical" href="%ORIGIN%/sky-view" />
+    <link rel="icon" href="/favicon.svg" />
+    <title>长沙 · 城市鸟瞰</title>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <img src="/favicon.svg" alt="湘" width="38" height="38" />
+        <div>
+          <h1>长沙</h1>
+          <small>湘江两岸 · 城市鸟瞰</small>
+        </div>
+      </div>
+      <nav aria-label="模型模式">
+        <button id="sandbox">全景沙盘</button>
+        <button id="whitebox">建筑白模</button>
+      </nav>
+      <a href="/" id="back">返回游戏 ↗</a>
+    </header>
+    <main>
+      <canvas
+        tabindex="0"
+        aria-label="长沙城市模型，拖动或方向键旋转，双指、滚轮或加减键缩放"
+      ></canvas>
+      <div id="survey" role="status">
+        <span>正在载入长沙…</span><button id="retry" hidden>重试</button>
+      </div>
+    </main>
+    <footer>
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer"
+        >© OpenStreetMap 贡献者</a
+      >
+      <span class="tip">拖动旋转　右键平移　滚轮缩放</span>
+      <span id="scale"></span>
+    </footer>
+    <script type="module" src="/src/white.ts"></script>
+  </body>
+</html>

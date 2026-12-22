@@ -1,0 +1,27 @@
+[Unit]
+Description=World Changsha riverside API
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+User=world-changsha
+StateDirectory=world-changsha
+StateDirectoryMode=0750
+WorkingDirectory=/srv/world/services/world-changsha
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=3030
+Environment=WORLD_CHANGSHA_DATA_DIRECTORY=/var/lib/world-changsha
+Environment=BACKEND_VERSION_FILE=/srv/world/services/world-changsha/version.json
+ExecStart=/usr/local/bin/bun --no-env-file --smol source-code/backend-service/index.ts --api-only
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

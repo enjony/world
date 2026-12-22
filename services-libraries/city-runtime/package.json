@@ -1,0 +1,24 @@
+{
+  "name": "@libraries/city-runtime",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./resources": "./src/resources.ts",
+    "./controls": "./src/controls.ts",
+    "./frames": "./src/frames.ts",
+    "./tests/cold-load": "./tests/cold-load.mjs",
+    "./sky-view": "./src/sky-view.ts",
+    "./cockpit": "./src/cockpit.ts",
+    "./cockpit.css": "./src/cockpit.css",
+    "./tests/sky-play": "./tests/sky-play.ts"
+  },
+  "files": [
+    "src",
+    "tests/cold-load.mjs",
+    "tests/sky-play.ts"
+  ],
+  "scripts": {
+    "test": "bun test tests"
+  }
+}

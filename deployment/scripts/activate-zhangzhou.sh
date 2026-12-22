@@ -4,7 +4,7 @@
 set -euo pipefail
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C
 umask 022
-reject() { echo "Zhangzhou activation failed. $*" >&2; exit 1; }
+reject() { echo "Site activation failed. $*" >&2; exit 1; }
 [[ $EUID == 0 && ( $# == 2 || $# == 3 ) ]] || reject "Pass the desired revision, expected live revision and optional lock fd as root."
 revision=$1
 expected=$2
@@ -14,7 +14,14 @@ expected=$2
 root=/srv/world
 etc=/etc
 lock=/run/lock/world-xmu-deploy
-name=world-xmu-zhangzhou
+# The receiver chooses the installed script name from an explicit allowlist.
+# Never infer the target from an uploaded service file or the caller's environment.
+case "${0##*/}" in
+  activate-zhangzhou.sh) name=world-xmu-zhangzhou; port=3024; atlas=campus; hook_file=reload-zhangzhou.sh ;;
+  activate-world-suzhou.sh) name=world-suzhou; port=3032; atlas=map; hook_file=reload-city.sh ;;
+  activate-world-changsha.sh) name=world-changsha; port=3030; atlas=map; hook_file=reload-city.sh ;;
+  *) reject "Unknown activation target." ;;
+esac
 host=$name.leikunx.com
 current=$root/services/$name
 releases=$root/releases/$name
@@ -48,9 +55,9 @@ PY
 for dir in "$target" "$controls" "$root/services"; do
   [[ -d $dir && $(realpath "$dir") == "$dir" ]] || reject "Unexpected directory $dir"
 done
-[[ -L $enabled && $(realpath "$enabled") == "$site" ]] || reject "Expected the enabled Zhangzhou site link."
+[[ -L $enabled && $(realpath "$enabled") == "$site" ]] || reject "Expected the enabled $name site link."
 for file in "$site" "$controls/SHA256SUMS" "$controls/archive.sha256" "$controls/$host" \
-            "$controls/$name.service" "$controls/reload-zhangzhou.sh" "$target/version.json"; do
+            "$controls/$name.service" "$controls/$hook_file" "$target/version.json"; do
   [[ -f $file && -s $file && ! -L $file ]] || reject "Invalid release file $file"
 done
 [[ $(<"$controls/archive.sha256") =~ ^[0-9a-f]{64}$ ]] || reject "Invalid archive receipt."
@@ -69,8 +76,8 @@ if [[ $expected == none ]]; then
   grep -Fq 'location / { return 404; }' "$site"
   state=$(systemctl show --property=LoadState --value "$name.service" || true)
   [[ $state == not-found ]] || reject "Service already present or unit state unavailable."
-  listeners=$(ss -H -ltn 'sport = :3024')
-  [[ -z $listeners ]] || reject "Port 3024 already in use."
+  listeners=$(ss -H -ltn "sport = :$port")
+  [[ -z $listeners ]] || reject "Port $port already in use."
 else
   [[ -L $current && $(readlink "$current") == "$releases/$expected" ]] || reject "Unexpected active revision."
   [[ -d $releases/$expected && ! -L $releases/$expected ]] || reject "Missing expected release."
@@ -79,7 +86,7 @@ else
   if (( $# == 3 )); then systemctl is-active --quiet "$name"; fi
 fi
 
-work=$(mktemp -d "$root/services/.activate-zhangzhou-XXXXXXXX")
+work=$(mktemp -d "$root/services/.activate-$name-XXXXXXXX")
 changed=0
 prepared=0
 routed=0
@@ -104,17 +111,22 @@ from pathlib import Path
 work = Path(sys.argv[1])
 release = json.loads(Path(sys.argv[2]).read_bytes())
 service = sys.argv[4]
-if json.loads((work / "health").read_bytes()) != {"service": service, "status": "ok", "campus": 377509}:
-    sys.exit("Wrong campus or unhealthy API")
+identity = {
+    "world-xmu-zhangzhou": {"campus": 377509},
+    "world-suzhou": {"city": "苏州"},
+    "world-changsha": {"city": "长沙"},
+}
+if json.loads((work / "health").read_bytes()) != {"service": service, "status": "ok", **identity[service]}:
+    sys.exit("Wrong service or unhealthy API")
 expected = {k: release[k] for k in ("version", "commitId", "githubLink", "buildTime")}
 expected["service"] = service
 if expected["commitId"] != sys.argv[3] or json.loads((work / "version").read_bytes()) != expected:
-    sys.exit("Unexpected Zhangzhou API version")
+    sys.exit("Unexpected site API version")
 PY
 }
 
 check_backend() {
-  check_api http://127.0.0.1:3024 "$1" && fetch http://127.0.0.1:3024/ "$work/root" 404
+  check_api http://127.0.0.1:$port "$1" && fetch http://127.0.0.1:$port/ "$work/root" 404
 }
 
 check_site() {
@@ -125,10 +137,17 @@ check_site() {
   local home=$releases/$1/dist/client/index.html query='check=release&v=1'
   check_api "https://$host" "$1" || return 1
   fetch "https://$host/" "$work/home" && cmp "$work/home" "$home" || return 1
-  fetch "https://$host/campus" "$work/campus" && cmp "$work/campus" "$home" || return 1
-  fetch "http://$host/campus?$query" "$work/redirect" "308https://$host/campus?$query" || return 1
+  fetch "https://$host/$atlas" "$work/atlas" && cmp "$work/atlas" "$home" || return 1
+  if [[ $atlas == map ]]; then
+    local view
+    for view in sky-view 'sky-view?mode=sandbox' 'sky-view?mode=whitebox'; do
+      fetch "https://$host/$view" "$work/sky" && cmp "$work/sky" "$releases/$1/dist/client/white.html" || return 1
+    done
+    fetch "https://$host/white.html" "$work/white" && cmp "$work/white" "$releases/$1/dist/client/white.html" || return 1
+  fi
+  fetch "http://$host/$atlas?$query" "$work/redirect" "308https://$host/$atlas?$query" || return 1
   fetch "https://$host/index.html?$query" "$work/redirect" "308https://$host/?$query" || return 1
-  fetch "https://$host/campus.html?$query" "$work/redirect" "308https://$host/campus?$query"
+  fetch "https://$host/$atlas.html?$query" "$work/redirect" "308https://$host/$atlas?$query"
 }
 
 # Wait for startup and for old Nginx workers to drain. Repeat the full site
@@ -200,7 +219,7 @@ fi
 
 changed=1
 install -m 0644 "$controls/$name.service" "$unit"
-install -m 0755 "$controls/reload-zhangzhou.sh" "$hook"
+install -m 0755 "$controls/$hook_file" "$hook"
 point_to "$target"
 systemctl daemon-reload
 if [[ $expected == none ]]; then

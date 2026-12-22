@@ -81,14 +81,18 @@ def unpack(archive, stage, revision, old=None):
     return core.unpack(archive, stage, revision, old, accepts=allowed, check=validate)
 
 
-def receive(path, checksum, revision, expected):
+def receive(path, checksum, revision, expected, *, service=SERVICE, extract=unpack):
+    # Pin the directory and activation file together, independently of tar contents.
+    scripts = {SERVICE: SCRIPT, "world-suzhou": "activate-world-suzhou.sh",
+               "world-changsha": "activate-world-changsha.sh"}
+    require(service in scripts, "Unsupported destination")
     require(path.is_absolute(), "Expected an absolute archive path")
     require(re.fullmatch("[a-f0-9]{64}", checksum), "Expected a SHA-256")
     require(re.fullmatch("[a-f0-9]{40}", revision) and
             (expected == "none" or re.fullmatch("[a-f0-9]{40}", expected)), "Expected full commit IDs")
     require(revision != expected, "Target is already current")
-    releases = ROOT / "releases" / SERVICE
-    current = ROOT / "services" / SERVICE
+    releases = ROOT / "releases" / service
+    current = ROOT / "services" / service
     controls = releases / ".deploy"
     fd = os.open(LOCK, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
     with os.fdopen(fd, "r+b"):
@@ -113,10 +117,10 @@ def receive(path, checksum, revision, expected):
             stage = Path(work)
             with tempfile.TemporaryFile(dir=stage) as archive:
                 core.snapshot(path, checksum, archive)
-                digests = unpack(archive, stage, revision, old)
+                digests = extract(archive, stage, revision, old)
             controls.mkdir(mode=0o700, exist_ok=True)
             core.trusted(controls, directory=True)
-            script = core.publish(stage, releases, controls, revision, checksum, digests, script=SCRIPT)
+            script = core.publish(stage, releases, controls, revision, checksum, digests, script=scripts[service])
         subprocess.run(
             ["/bin/bash", str(script), revision, expected, str(fd)], pass_fds=(fd,), check=True,
             cwd="/", env={"LC_ALL": "C", "PATH": "/usr/sbin:/usr/bin:/sbin:/bin"},

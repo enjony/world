@@ -1,11 +1,15 @@
 ---
 name: deploy-services
-description: Publish or roll back a reviewed World service using workstation-built artifacts and the repository release runbook. Use for requests to deploy, publish online, verify production or recover an interrupted rollout. Covers World XMU, Azure CLI, private incremental uploads and low CPU activation.
+description: Publish or roll back a reviewed World service using workstation-built artifacts and the repository release runbook. Use for requests to deploy, publish online, verify production or recover an interrupted rollout. Covers World XMU, Zhangzhou, Suzhou, Changsha, Azure CLI, private incremental uploads and low CPU activation.
 ---
 
 # Deploy World services
 
-Run commands from the repository root on the workstation. Read [AGENTS.md](../../../AGENTS.md), the [inventory](../../../nginx-routing/production.json) and the [runbook](../../../nginx-routing/README.md) first. Resolve the requested service, domains, route dependencies, data path and rollback target. The current packaging and activation scripts target **world-xmu** only. Never substitute it for another service.
+Run commands from the repository root on the workstation. Read [AGENTS.md](../../../AGENTS.md), the [inventory](../../../nginx-routing/production.json) and the [runbook](../../../nginx-routing/README.md) first. Resolve the requested service, domains, route dependencies, data path and rollback target. Select the release procedure by exact service name. Keep the CPU, health, authorization and recovery checks below for every service.
+
+- For **world-suzhou** or **world-changsha**, use the [city release guide](../../../deployment/docs/cities.md). Package each service separately with `package-city.ts` and use its exact `--service` name with the shared Azure sender. Activate one site at a time. Verify the walk, map, and `/sky-view` with the default white model and both explicit modes.
+- For **world-xmu-zhangzhou**, use the [Zhangzhou runbook](../../../deployment/docs/zhangzhou.md).
+- For **world-xmu**, use the Siming packaging commands and public route checks below. Never substitute a Siming package for another service.
 
 ## Establish the release
 

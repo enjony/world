@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#f4f0e4" />
+    <meta
+      name="description"
+      content="沿苏州平江路走过众安桥，探访青石桥畔的茶馆、拙政园的小飞虹和东北街上的苏州博物馆前院。"
+    />
+    <link rel="canonical" href="%ORIGIN%/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>姑苏漫游 · 平江路、拙政园与苏州博物馆</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="city" tabindex="0" aria-label="苏州街景，拖动环顾，方向键或摇杆行走"></canvas>
+    <div id="waiting" role="status">
+      <img src="/favicon.svg" width="44" height="44" alt="苏" />姑苏漫游
+    </div>
+    <header>
+      <div id="identity">
+        <button id="map" aria-label="游览图" title="游览图 (M)">
+          <canvas id="radar" width="240" height="240" aria-hidden="true"></canvas>
+          <span id="compass" aria-hidden="true"
+            ><svg viewBox="0 0 100 100">
+              <text x="50" y="12" text-anchor="middle">N</text>
+            </svg></span
+          >
+        </button>
+        <div id="locality">
+          <h1 id="location">平江路</h1>
+          <small id="district">姑苏漫游</small>
+          <span id="progress">探索进度 <b></b></span>
+        </div>
+      </div>
+      <div class="tools" aria-label="漫游工具">
+        <button class="round" id="help" aria-label="玩法说明" title="玩法说明">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M7 19H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-8l-5 3zM9 9a3 3 0 1 1 4 2.8c-.8.3-1 .6-1 1.3m0 2.5v.1"
+            />
+          </svg>
+        </button>
+        <button
+          class="round"
+          id="sound"
+          aria-pressed="false"
+          aria-label="游戏音效"
+          title="游戏音效"
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9h4l5-4v14l-5-4H3z" />
+            <path id="mute" d="m16 10 5 5m-5 0 5-5" />
+            <path id="waves" d="M16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12" />
+          </svg>
+        </button>
+        <button class="round" id="center" aria-label="视角回正" title="视角回正 (C)">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="7.5" />
+            <circle cx="12" cy="12" r="2.5" />
+            <path d="M12 1v4m0 14v4M1 12h4m14 0h4" />
+          </svg>
+        </button>
+        <button class="round" id="pause" aria-label="暂停" title="暂停 (Esc)">
+          <svg viewBox="0 0 24 24"><path stroke-width="3.7" d="M8 5v14M16 5v14" /></svg>
+        </button>
+      </div>
+    </header>
+    <div id="perspectives">
+      <a id="sky" href="/sky-view" title="城市鸟瞰与建筑白模"
+        ><svg viewBox="0 0 24 24">
+          <path d="m2 9 10-5 10 5-10 5ZM2 13l10 5 10-5M2 17l10 5 10-5" /></svg
+        >城市鸟瞰</a
+      >
+      <button class="round" title="俯瞰 (V)" aria-label="俯瞰" id="aerial">
+        <svg viewBox="0 0 24 24">
+          <path d="m2 12 10-6 10 6-10 6zM3 16l9 5 9-5M12 2v8m-3-3 3 3 3-3" />
+        </svg>
+      </button>
+    </div>
+    <footer>
+      <div id="keys">
+        <kbd>W A S D</kbd> 移动 <kbd>Shift</kbd> 加速 <kbd>N</kbd> 时段 <kbd>拖动</kbd> 环顾
+        <kbd>M</kbd> 地图
+      </div>
+      <button id="nearby" title="打开游览图">
+        <svg viewBox="0 0 20 20"><path d="M10 1L18 18 10 14 2 18Z" /></svg><span></span>
+      </button>
+    </footer>
+    <div id="stick" role="button" aria-label="行走摇杆"><i></i></div>
+    <div id="rides" role="group" aria-label="移动方式">
+      <button id="bike" title="摩托 (B)" aria-pressed="false"><kbd>B</kbd><span>摩托</span></button>
+      <button id="flight" title="腾云或降落 (F)" aria-pressed="false">
+        <svg viewBox="0 0 24 24">
+          <path d="M7 18h11a4 4 0 1 0 0-8A6 6 0 0 0 6.4 9 4.5 4.5 0 0 0 7 18Z" />
+        </svg>
+        <kbd>F</kbd><span>腾云</span>
+      </button>
+      <button id="car" title="上车或下车 (E)" aria-pressed="false">
+        <kbd>E</kbd><span>上车</span>
+      </button>
+      <button id="fast" aria-label="切换快走" aria-pressed="false">冲刺</button>
+    </div>
+    <dialog id="paused" aria-labelledby="pause-title">
+      <h2 id="pause-title">漫游暂停</h2>
+      <p id="pause-place"></p>
+      <form method="dialog"><button id="resume" autofocus>继续漫游</button></form>
+      <button id="hour">切换时段 · 日间</button>
+      <button id="open-atlas">打开游览图</button>
+      <a href="/sky-view" id="overview">城市鸟瞰 ↗</a>
+    </dialog>
+    <dialog id="atlas" aria-label="苏州游览图"></dialog>
+    <dialog id="guide" aria-labelledby="guide-title">
+      <form method="dialog"><button class="close" aria-label="关闭说明">×</button></form>
+      <p class="eyebrow">姑苏漫游</p>
+      <h2 id="guide-title">沿河入巷</h2>
+      <p>
+        拖动画面看四周，用方向键或 WASD 行走，按住 Shift
+        快走。手机用左下角摇杆行走，右手滑动看风景。
+      </p>
+      <p>
+        点左上角小地图直达景点，距离为直线距离。按 V 俯瞰附近，城市鸟瞰可切换白模和全景沙盘。按 C
+        让视角回正，按 N 切换时段。
+      </p>
+      <p>
+        B 骑摩托，点按 E 上车，F 腾云，再按一次返回步行。驾驶时用 A/D
+        或摇杆转向。腾云时拖动画面调整飞行高度，在可步行地点降落。按 Esc 暂停。进度保存在本浏览器。
+      </p>
+      <a id="white" href="/sky-view">建筑白模 ↗</a>
+      <a id="colored" href="/sky-view?mode=sandbox">全景沙盘 ↗</a>
+      <p class="credit">
+        地图数据 ©
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer"
+          >OpenStreetMap 贡献者</a
+        >
+        · ODbL<br />茶室陈设 Kirill Sannikov / Poly Haven · CC0
+      </p>
+    </dialog>
+    <div id="notice" role="status" hidden></div>
+    <a
+      class="credit source"
+      href="https://www.openstreetmap.org/copyright"
+      target="_blank"
+      rel="noopener noreferrer"
+      >© OpenStreetMap</a
+    >
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

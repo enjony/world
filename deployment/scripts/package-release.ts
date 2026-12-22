@@ -8,7 +8,7 @@ import { unpackGeometry } from "../../services/world-xmu/source-code/frontend-we
 import { landmarkFiles } from "../../services/world-xmu/source-code/development-automation/landmark-files";
 import { buildPlan, root } from "./inventory";
 import { requireLocalBuild } from "./local-build";
-import { writeArchive, type Contents } from "./release-archive";
+import { writeArchive, type Contents, type ReleaseName } from "./release-archive";
 
 const backend = [
   "app",
@@ -336,10 +336,21 @@ export async function packageRelease(
   revision: string,
   output: string,
   previous?: string,
-  target: { name: "world-xmu" | "world-xmu-zhangzhou"; collect: typeof releaseContents } = {
+  target: { name: ReleaseName; collect: typeof releaseContents } = {
     name: "world-xmu",
     collect: releaseContents,
   },
+) {
+  return withReleaseBuild(revision, (checkout, epoch) => {
+    const contents = target.collect(checkout, revision, epoch);
+    return writeArchive(contents, epoch, output, revision, previous, target.name);
+  });
+}
+
+// A coordinated release can collect independent archives from one verified build.
+export async function withReleaseBuild<T>(
+  revision: string,
+  collect: (checkout: string, epoch: number) => Promise<T>,
 ) {
   requireLocalBuild(realpathSync(root));
   assert(Bun.version === "1.4.2", "Expected Bun 1.4.2");
@@ -373,6 +384,8 @@ export async function packageRelease(
       SOURCE_DATE_EPOCH: String(epoch),
       WORLD_XMU_DATA_DIRECTORY: join(scratch, "game-data"),
       WORLD_XMU_ZHANGZHOU_DATA_DIRECTORY: join(scratch, "zhangzhou-data"),
+      WORLD_SUZHOU_DATA_DIRECTORY: join(scratch, "suzhou-data"),
+      WORLD_CHANGSHA_DATA_DIRECTORY: join(scratch, "changsha-data"),
     };
     const bun = (cwd: string, ...args: string[]) =>
       execFileSync(process.execPath, args, { cwd, env, stdio: "inherit" });
@@ -389,8 +402,7 @@ export async function packageRelease(
     }
     bun(checkout, "run", "build:dev");
     checkRevision(checkout, revision);
-    const contents = target.collect(checkout, revision, epoch);
-    return await writeArchive(contents, epoch, output, revision, previous, target.name);
+    return await collect(checkout, epoch);
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }
