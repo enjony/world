@@ -56,8 +56,9 @@ test("a held sprint cannot bank speed against a wall, but steering away still wo
       const step = (forward: number) => g.tick(1 / hz, 0, forward, true, false);
       for (let i = 0; i < 2 * hz; i++) step(1);
       const stop = { ...g.player };
-      expect(distance(start, stop)).toBeGreaterThan(9);
-      expect(distance(start, stop)).toBeLessThan(10);
+      const gap = 10 - distance(start, stop);
+      expect(gap).toBeGreaterThanOrEqual(ride ? 1.11 : 0.34);
+      expect(gap).toBeLessThan(ride ? 1.15 : 0.38);
       for (let i = 0; i < hz; i++) {
         step(1);
         expect(g.speed).toBe(0);
@@ -93,6 +94,42 @@ test("a glancing bike can still run along the wall at speed", () => {
   expect(z - g.player.z).toBeLessThan(5);
   expect(g.speed).toBeGreaterThan(30);
   expect(g.boosted).toBe(true);
+});
+
+test("a bike glancing almost head on reports its motion along the wall", () => {
+  for (const hz of [30, 60, 120]) {
+    const g = new Game();
+    g.view = 0;
+    g.toggleBike();
+    g.obstacles.push({ ...g.player, z: g.player.z - 12, w: 120, d: 2, height: 4 });
+    const ride = () => g.tick(1 / hz, 0.05, 1, true, false);
+    for (let i = 0; i < 2 * hz; i++) ride();
+    const start = { ...g.player };
+    for (let i = 0; i < hz; i++) ride();
+    const along = g.player.x - start.x;
+    expect(along).toBeGreaterThan(1.6);
+    expect(along).toBeLessThan(2.1);
+    expect(g.speed).toBeCloseTo(along, 1);
+    g.tick(1 / hz, 0, -1, true, false);
+    expect(g.speed).toBeLessThan(3.1);
+  }
+});
+
+test("a rider next to a wall can load a close save and steer away without dismounting", () => {
+  const g = new Game();
+  g.view = g.player.yaw = 0;
+  const start = { ...g.player };
+  g.obstacles.push({ x: start.x, z: start.z - 1.4, w: 10, d: 2, height: 5 });
+  g.toggleBike();
+  const save = g.snapshot();
+  g.restore(save);
+  expect(g.snapshot()).toEqual(save);
+  advance(g, 0.5, 1, true);
+  expect(g.speed).toBe(0);
+  expect(g.player.z).toBe(start.z);
+  advance(g, 0.5, -1, true);
+  expect(g.biking).toBe(true);
+  expect(g.player.z - start.z).toBeGreaterThan(3);
 });
 
 test("old coastal journeys resume on foot at their saved departure point", () => {

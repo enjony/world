@@ -16,7 +16,7 @@ import {
   wasOnOldDock,
   atDockShelter,
 } from "./training-dock";
-import { terrainHeight, tunnelFloor, inPassage, tunnelZ, slopeAlong } from "./relief";
+import { terrainHeight, tunnelFloor, inPassage, tunnelYaw, tunnelZ, slopeAlong } from "./relief";
 import {
   elevation,
   wasInletSpur,
@@ -1441,7 +1441,8 @@ export class Game {
     }
     this.resumeView(dt, !!(lateral || forward));
     const actor = this.subject;
-    let heading = actor.yaw;
+    let heading = actor.yaw,
+      requested = 0;
     const previousYaw = heading;
     const previousSpeed = this.speed;
     if (this.driving) {
@@ -1485,9 +1486,10 @@ export class Game {
       const effort = this.biking
         ? clamp(1 - grade * 0.55, 0.75, 1.055)
         : clamp(1 - grade * 1.65 - Math.max(0, -grade - 0.05) * 3.1, 0.5, 1.07);
-      this.speed = approach(this.speed, strength * limit * effort, dt * 29);
+      requested = strength * limit * effort;
+      this.speed = approach(this.speed, requested, dt * 29);
     }
-    const stamp = this.travel(dt, heading);
+    const stamp = this.travel(dt, heading, requested);
     if (this.driving)
       this.drive.step(dt, previousSpeed, this.speed, actor.yaw - previousYaw, brake);
     // A fractional step after a collision can still fit inside the gap.
@@ -1506,7 +1508,55 @@ export class Game {
     if (dockHeight(x, z) !== undefined) return 0;
     return slopeAlong(x, z, heading);
   }
-  private travel(dt: number, heading: number) {
+  private moveBike(heading: number, step: number, requested: number) {
+    const p = this.player;
+    const u = Math.sin(heading),
+      v = -Math.cos(heading);
+    // The front axle sits 78 cm ahead of the pivot. Probe in the direction
+    // of travel so a rider can turn out of a tight spot, even from an old save.
+    const blocked = (x: number, z: number) =>
+      this.blocked(x, z, p.yaw) || this.blocked(x + 0.78 * u, z + 0.78 * v, p.yaw);
+    const x = p.x + u * step,
+      z = p.z + v * step;
+    if (!blocked(x, z)) {
+      p.x = x;
+      p.z = z;
+      return;
+    }
+    // Limit the throttle to the component along the wall. Projecting the
+    // remaining speed again each frame would brake even a shallow graze.
+    const slide = (a: number, b: number) => {
+      const dot = a * u + b * v;
+      const speed = Math.min(this.speed, Math.abs(dot) * requested);
+      if (speed < 0.01) return false;
+      const d = (Math.sign(dot) * step * speed) / this.speed;
+      const x = p.x + a * d,
+        z = p.z + b * d;
+      if (blocked(x, z)) return false;
+      p.x = x;
+      p.z = z;
+      this.speed = speed;
+      return true;
+    };
+    const below = this.underground;
+    const angle = below ? -tunnelYaw : mooringBlocked(x, z, 0.34) ? platformHeading : 0;
+    const c = Math.cos(angle),
+      s = Math.sin(angle);
+    if (slide(c, s) || (!below && slide(s, -c))) return;
+    // Close the last fraction of a fast step. Otherwise the next frame
+    // sees an open gap, accelerates again and flashes the exhaust.
+    let lo = 0,
+      hi = step;
+    while (hi - lo > 0.0001) {
+      const d = (lo + hi) / 2;
+      if (blocked(p.x + d * u, p.z + d * v)) hi = d;
+      else lo = d;
+    }
+    p.x += lo * u;
+    p.z += lo * v;
+    this.speed = 0;
+  }
+  private travel(dt: number, heading: number, requested: number) {
     const actor = this.subject;
     const below = this.underground;
     const slope = this.groundGrade(heading);
@@ -1587,13 +1637,13 @@ export class Game {
         return this.discover();
       }
     }
-    if (!this.blocked(actor.x + dx, actor.z + dz, actor.yaw)) {
+    if (this.biking && step > 0) this.moveBike(heading, step, requested);
+    else if (!this.blocked(actor.x + dx, actor.z + dz, actor.yaw)) {
       actor.x += dx;
       actor.z += dz;
     } else if (this.driving) this.speed = 0;
     else if (below && inPassage(actor.x + dx, tunnelZ(actor.x + dx))) {
-      // Follow the diagonal passage wall without stepping through the vault.
-      // This also lets a rider steer away after grazing the side at speed.
+      // Follow the diagonal passage wall on foot without crossing the vault.
       const z = tunnelZ(actor.x + dx);
       actor.x += dx;
       actor.z = clamp(actor.z + dz, z - tunnelClearance, z + tunnelClearance);

@@ -46,6 +46,14 @@ test("the tunnel walls constrain a boosted bike and cars still stop at the porta
   for (let i = 0; i < 90; i++) g.tick(1 / 60, 0, 1, true, false);
   expect(g.underground && g.biking).toBe(true);
   expect(Math.abs(g.player.z - tunnelZ(g.player.x))).toBeLessThan(3.58);
+  // The tunnel slopes diagonally across the map. A due-north stick has
+  // a small component along the wall, so the rider can still drift east.
+  expect(g.speed).toBeCloseTo(39 * Math.sin(tunnelYaw), 2);
+  expect(Math.abs(g.player.z - 0.78 - tunnelZ(g.player.x))).toBeLessThan(3.55);
+  g.reset();
+  g.teleport({ x: 167, z: tunnelZ(167) }, -tunnelYaw);
+  g.toggleBike();
+  for (let i = 0; i < 90; i++) g.tick(1 / 60, 0, 1, true, false);
   const stop = { ...g.player };
   for (let i = 0; i < 60; i++) {
     g.tick(1 / 60, 0, 1, true, false);
@@ -57,6 +65,7 @@ test("the tunnel walls constrain a boosted bike and cars still stop at the porta
   expect(g.player.x - stop.x).toBeGreaterThan(12);
   expect(g.underground && g.biking && g.boosted).toBe(true);
   expect(Math.abs(g.player.z - tunnelZ(g.player.x))).toBeLessThan(3.58);
+  expect(g.speed).toBeGreaterThan(20);
   g.reset();
   g.interact();
   expect(g.driving).toBe(true);

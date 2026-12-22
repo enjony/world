@@ -367,7 +367,17 @@ for (const viewport of [
       await expect(page.locator("#boost")).toHaveClass(/held/);
       const stop = await page.evaluate(() => ({ ...window.game.player }));
       expect(Math.hypot(stop.x - from.x, stop.z - from.z)).toBeLessThan(3);
-      await page.waitForFunction(() => !window.game.boosted && window.game.speed === 0);
+      const clear = await page.evaluate(async () => {
+        const g = window.game;
+        // Catch a flickering exhaust between speedometer refreshes.
+        for (let i = 0; i < 24; i++) {
+          await new Promise(requestAnimationFrame);
+          if (g.boosted || Math.round(g.speed * 3.6)) return false;
+        }
+        const a = g.player.yaw;
+        return !g.touchesCar(g.player.x + 0.77 * Math.sin(a), g.player.z - 0.77 * Math.cos(a));
+      });
+      expect(clear).toBe(true);
       await send("touchMove", away, gas);
       await page.waitForFunction(() => window.game.boosted && window.game.speed > 5);
       expect(await page.evaluate(() => window.game.player.z)).toBeLessThan(stop.z);

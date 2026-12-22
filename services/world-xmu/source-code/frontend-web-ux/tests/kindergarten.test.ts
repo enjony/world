@@ -143,9 +143,15 @@ test("both sides of the retaining wall stop pedestrians, motorcycles and cars", 
         if (vehicle === "bike") g.toggleBike();
         const start = g.height;
         for (let i = 0; i < 120; i++) g.tick(1 / 60, 0, 1, true, false);
-        const gap = (g.subject.z - seam) * side;
+        // Compare the front axle with the same wall that stops the walker.
+        expect(g.biking).toBe(vehicle === "bike");
+        const gap = (g.subject.z - seam) * side - (g.biking ? 0.78 : 0);
         expect(gap).toBeGreaterThan(0.4);
         expect(gap).toBeLessThan(g.driving ? 3.55 : 1.5);
+        if (g.biking) {
+          expect(g.solid(x, g.player.z - 0.78 * side, 0.34)).toBe(false);
+          expect(g.solid(x, g.player.z - 0.8 * side, 0.34)).toBe(true);
+        }
         expect(Math.abs(g.height - start)).toBeLessThan(0.2);
       }
     }
