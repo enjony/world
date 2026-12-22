@@ -32,6 +32,20 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+#bird #birdBoundary {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  stroke: var(--gold);
+  stroke-width: 2.2;
+  fill: rgba(253, 211, 110, 0.19);
+  stroke-dasharray: 6 5;
+}
+#birdTrace {
+  filter: drop-shadow(0 1px 2px #173632);
+}
 #bird a {
   color: inherit;
   text-decoration: none;

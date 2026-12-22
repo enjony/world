@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { campusPlaces as places } from "../src/pages/home/campus-index";
+import { checkWorld, fixtures } from "./siming-coverage";
 import catalog from "../../../data/survey/xmu-map/places.json" with { type: "json" };
 
 const aerial = "/?place=" + encodeURIComponent("思明鸟瞰");
@@ -75,6 +76,9 @@ test("all public Siming records have reachable exterior starts and valid view li
   page,
 }) => {
   await page.goto(aerial);
+  await expect(page.locator("#bird")).toBeVisible();
+  await expect(page.locator("#world")).toHaveAttribute("data-buildings", "ready");
+  expect(await page.evaluate(checkWorld, fixtures())).toEqual([]);
   await page.locator("#birdDirectory").click();
   await expect(page.locator("#birdList button")).toHaveCount(places.length);
   expect(new Set(catalog.map((p) => p.key)).size).toBe(349);
@@ -134,6 +138,8 @@ test.describe("touch aerial directory", () => {
     await page.goto(aerial + "&site=b377588");
     await expect(page.locator("#birdName")).toContainText("颂恩楼");
     await expect(page.locator("#world")).toHaveAttribute("data-quality", "mobile");
+    await expect(page.locator("#world")).toHaveAttribute("data-buildings", "ready");
+    expect(await page.evaluate(checkWorld, fixtures())).toEqual([]);
     await page.locator("#birdReset").tap();
     await choose(page, "AED");
     await expect(page.locator("#birdPoint")).toBeHidden();

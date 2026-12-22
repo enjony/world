@@ -1,4 +1,5 @@
 import records from "../../../../../data/survey/xmu-map/places.json" with { type: "json" };
+import { eastKey, eastSlope, eastWalk } from "./east-slope";
 import { atDining, gardenVisit } from "./dining-tour";
 import { atStation } from "./station-tour";
 import { museumStops, museumVisit } from "./museum-tour";
@@ -30,6 +31,8 @@ export type Place = Point & {
 const localNames: Record<string, string[]> = {
   ...Object.fromEntries(sportScenes.map((p) => [p.site, p.aliases])),
   b390034: teachingAliases,
+  p390036: ["勤业餐厅公厕"],
+  p390038: ["芙蓉餐厅公厕"],
   b382452: ["南光五号楼", "国际学生公寓五号楼", "外国留学生宿舍五号楼", "留学生公寓五号楼"],
   b382454: ["南光四号楼", "国际学生公寓四号楼", "外国留学生宿舍四号楼", "留学生公寓四号楼"],
 };
@@ -37,6 +40,14 @@ const localNames: Record<string, string[]> = {
 // directory use the roof and uphill approach registered against the aerial.
 function playable(p: Place): Place {
   if (p.kind === "交通") return atStation(p);
+  if (p.key === eastKey)
+    return {
+      ...p,
+      walk: [eastWalk.x, eastWalk.z],
+      look: [458, 280],
+      aliases: eastSlope.aliases!.filter((n) => n !== p.name),
+      view: "?scene=" + eastSlope.id,
+    };
   const home = haibinNames.get(p.name);
   if (home) {
     const [n, x, z] = home;

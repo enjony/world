@@ -371,6 +371,33 @@ export function eastGardens(c: Campus) {
   dormitoryGate(c);
   courts(c);
   if (c.scene.userData.recordLot) seaside(c);
+  else {
+    // Satellite imagery and the university bird’s-eye view both show
+    // tree cover between the Law and Arts buildings. Preserve the road,
+    // the bend of the Arts approach and both nearby walking starts.
+    c.place();
+    c.base = undefined;
+    c.game.areas.push({
+      name: "海滨东区林坡",
+      en: "East hillside",
+      outline: [
+        [382, 259.5],
+        [486, 259.5],
+        [494, 315],
+        [447, 326],
+        [398, 326],
+        [380, 315],
+      ],
+    });
+    c.seed = 390544;
+    for (let row = 0; row < 6; row++)
+      for (let col = 0; col < 10; col++) {
+        const x = 389 + col * 10.8 + 4 * (row % 2) + 8 * (c.rnd() - 0.5);
+        const z = 267.5 + row * 10.1 + 7 * (c.rnd() - 0.5);
+        if (Math.hypot(x - 476.4, z - 260.7) < 8 || Math.hypot(x - 481.6, z - 294.8) < 6) continue;
+        plant(c, x, z, 1.36 + c.rnd() * 0.68);
+      }
+  }
   c.place();
   c.seed = seed;
 }

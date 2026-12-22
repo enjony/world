@@ -1,6 +1,7 @@
 /** @jsxImportSource ../../shared/dom */
 import { Vector3, type Scene, type DirectionalLight, type PerspectiveCamera } from "three";
 import { campusPlaces, publicMap, searchPlaces, walkStart, type Place } from "./campus-index";
+import { eastKey, eastOutline, eastNotice } from "./east-slope";
 import { museumVisit } from "./museum-tour";
 import { mobileOverview } from "./mobile-overview";
 import { birdCamera } from "./bird-camera";
@@ -51,6 +52,9 @@ function Explorer() {
       <button id="birdExit">
         返回游戏 <kbd>Esc</kbd>
       </button>
+      <svg id="birdBoundary" aria-hidden="true">
+        <path id="birdTrace" />
+      </svg>
       <div id="birdLabels"></div>
       <div className="birdTools">
         <button id="birdNorth" aria-label="朝北" title="朝北">
@@ -210,6 +214,7 @@ export function birdView(
     hint.textContent = medical
       ? "游戏仅标示附近楼宇，急救设备位置请查看厦大校图和现场标识。"
       : (p.aliases?.join(" · ") ?? "");
+    if (p.key === eastKey) hint.textContent = eastNotice;
     if (p.kind === "交通")
       hint.textContent =
         p.key === "p389912"
@@ -228,6 +233,7 @@ export function birdView(
     el("birdScene").textContent = exhibit && exhibit === p.view ? "展馆取景" : "取景";
     el("birdMuseum").hidden = !exhibit || exhibit === p.view;
     el("birdWalk").textContent = medical ? "在楼外步行" : "在此步行";
+    if (p.key === eastKey) el("birdWalk").textContent = "在坡顶步行";
     el("birdPoint").hidden = medical;
     star("birdStar", stars.has(p.key));
   }
@@ -366,6 +372,19 @@ export function birdView(
     if (sig === last) return;
     last = sig;
     el("birdNorth").style.transform = "rotate(" + yaw + "rad)";
+    // This site has only a plan outline. Follow the terrain in screen
+    // space while selected, without inserting a roof into the game.
+    const trace = el("birdTrace");
+    if (selected?.key === eastKey) {
+      const poly = eastOutline.map(([x, z]) => {
+        const p = scratch.set(x, terrainHeight(x, z) + 0.25, z).project(camera);
+        return p.z >= -1 && p.z <= 1
+          ? [Math.round(((1 + p.x) * innerWidth) / 2), Math.round(((1 - p.y) * innerHeight) / 2)]
+          : undefined;
+      });
+      if (poly.every(Boolean)) trace.setAttribute("d", "M" + poly.join("L") + "Z");
+      else trace.removeAttribute("d");
+    } else trace.removeAttribute("d");
     const kept = new Set<string>();
     const bounds: { x: number; y: number; w: number }[] = [];
     const mobile = innerWidth < 680;

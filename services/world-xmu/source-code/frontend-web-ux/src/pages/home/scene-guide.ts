@@ -1,3 +1,4 @@
+import { eastSlope } from "./east-slope";
 import { diningWalk } from "./dining-tour";
 import { stationTour } from "./station-tour";
 import { museumTour } from "./museum-tour";
@@ -55,6 +56,7 @@ const groups = [
       museumTour,
       stationTour,
       diningWalk,
+      eastSlope,
       yifuScene,
       huaqiaoScene,
       climbingScene,

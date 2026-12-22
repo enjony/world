@@ -15,6 +15,7 @@
 | 车辆穿桥、卡住或浮空 | 对照[上下行和临时绕行](../../../../services/world-xmu/not-code/transit.md)。沿渲染网格抽查车轮支撑、车身两侧和梁底净空。加上出生点的人和车，长时间模拟，检查每辆车能完成行程、每站有停靠、排队能消散。 | `transit.test.ts`、`transit.e2e.ts` |
 | 飞行形态或降落穿模 | 略带水平速度起降。降落时脱离动力载具，只显示人和自动展开的伞，触地收伞并步行。核对屋顶边缘、复飞、读档。 | `flight.e2e.ts`、`rooftops.e2e.ts` |
 | 键鼠和触控打架 | 点击场景锁定鼠标，第一次 Esc 释放，再按打开地图。控件不抢视角。手机检查拖动、按钮和横竖屏。 | `pointer-lock.e2e.ts`、`quality.e2e.ts` |
+| 菜单能搜到，但到达后空无一物 | 从地图原始分类逐一核对[地点、别名和例外](../../../../services/world-xmu/not-code/siming-map.md#地点核对)，含非建筑、服务点、历史活动和重复编号。独立原表与游戏目录双向比对。删除实体但保留菜单和步行点，测试应失败。双档完整载入后核对模型、碰撞、落点、地名和[反馈](../../../../services/world-xmu/not-code/feedback.md)，在手机上复走。 | [提取与检查](../../../../services/world-xmu/source-code/terrain/siming-places.py)、`siming-coverage.test.ts`、`bird-view.e2e.ts`、`feedback.e2e.ts` |
 | 鸟瞰、地面与地图对不上 | 同一地点从分享链接、搜索、传送、沙盘和读档到达。近景和鸟瞰用固定姿态复拍对比，验证低画质没有丢失路和碰撞。 | `bird-view.e2e.ts`、`teleport.e2e.ts`、`views.e2e.ts` |
 
 新服务只继承适用的交互和验收方法。思明专属的地点、跑车号牌和航线由当地证据及本次需求决定。

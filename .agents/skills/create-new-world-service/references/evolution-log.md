@@ -12,3 +12,4 @@
 | P95 正常仍有一次短暂停顿 | [校区切换](../../../../services/world-xmu/source-code/frontend-web-ux/src/pages/home/district-shaders.ts)预编译可见材质，用同一测试比较 `swapFrameMs`。两轮桌面和移动端对照都降低了切换长帧。 | 渲染目标、灯光或驱动变化时复测。若增加总延迟、丢失模型或影响交互，撤回预编译。 |
 | 重访时带哈希的公交模型仍发请求 | [缓存测试](../../../../deployment/scripts/tests/inventory.test.ts)与本地 Nginx 均验证三种编码使用长期缓存，固定文件名仍重新验证。 | 模型哈希、压缩或打包来源改变时重测。无法保证内容变更会改名时恢复重新验证。 |
 | 新服务技能在子服务内，根目录依赖链接 | 在 `world/.agents/skills/create-new-world-service/` 保存唯一一份技能。用普通文件检出验证项目入口和[测试脚本](../scripts/bench.ts)，服务内的示例按仓库相对路径引用。 | 仓库布局或技能发现规则变化时，重新核对入口、文档链接和脚本。 |
+| 目录收录高尔夫练习场，现场只有树 | 旧导入只收普通球场。对所有休闲类型、院系和历史图层按来源编号记录去向。[负例](../../../../services/world-xmu/source-code/frontend-web-ux/tests/siming-coverage.test.ts)会拒绝缺分类、错站台和有目录却没有打位的场景。[两档实测](../../../../services/world-xmu/source-code/frontend-web-ux/tests/bird-view.e2e.ts)在完整场景抽样屋顶和打位。 | 校图、OSM、配准或场景变化时对照来源重新选样。未核实的区域只标示范围，避免推断实体。 |

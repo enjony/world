@@ -11,6 +11,39 @@
 - 校图轮廓和四条示例路线只有二维坐标。区域记录均未标注可下载的三维模型。颂恩楼楼层平面资料无法给出道路海拔。游戏沿用[地形资料](terrain.md)，楼高、檐口、植被和[屋顶类型](../data/survey/xmu-map/roofs.json)属于建模估计。
 - 校图位置采用 24 组同名建筑配准。对该批公开坐标尝试 GCJ-02 转换并按对应点校正，留一检验的中位偏差约 6 米，90 分位约 15 米。以已确认的游戏入口、实体或院系场景为优先，另设室外步行点。地图中心和楼门可能相差数十米。
 
+## 地点核对
+
+[来源摘要](../data/survey/xmu-map/source-inventory.json)记录名称、别名、分类和坐标摘要。[对应表](../data/survey/xmu-map/coverage.json)逐条说明游戏如何使用这些记录。两份文件仅用于开发检查，玩家首次进入时无需下载。范围以这次留存的思明资料为准，校方更新地图后需要重新对照。
+
+| 来源 | 记录数 | 游戏中的处理 |
+| --- | ---: | --- |
+| 校图区域 | 285 | 284 个编号。510828 的南北两处各留一个入口。按 271 处屋顶、9 座校门、2 处田径场、东苑球场、高尔夫练习场和东区综合楼示意分别检查。 |
+| 景观 | 4 | 两座湖、纪念物和隧道。 |
+| 服务设施 | 60 | 10 类，含一个空分类。43 处关联建筑，10 处只说明附近位置，7 处对照[公交站台](transit.md)。 |
+| 院系对照 | 31 | 复用取景建筑，保留院系检索与导览。 |
+| 百年校庆服务点及活动 | 8 + 32 | 六处展馆可参观外观。两处典礼和 32 处历史活动关联当时的场地，避免重复建楼或误报当前活动。 |
+
+以上共 420 条，前三组对应 349 个基础地点，加上另行核实或注明年代的 10 处场景，鸟瞰目录有 359 个室外步行起点。另对照[OpenStreetMap 原始范围与许可](../data/osm/raw/source.json)内全部 63 条 `leisure` 记录，含 61 个面和两个点。40 条映射到场地，23 条位于其他学校、校外住宅区等处，在表中注明原因。多个球场轮廓可属于同一场景。
+
+在 `services/world-xmu` 下离线复查。若持有原校图快照，给第二条命令加上 `--archive not-code/runtime/xmu-map/siming-20261221`，一并核对校区、分类、名称、坐标变化和重复编号。公开仓库不含这份原始快照。
+
+```sh
+python3 source-code/osm/siming.py --check
+python3 source-code/terrain/siming-places.py --check
+bun test source-code/frontend-web-ux/tests/siming-coverage.test.ts
+bun run test:e2e bird-view.e2e.ts east-slope.e2e.ts golf.e2e.ts
+```
+
+更新资料时，将第二条命令的 `--check` 换为 `--export candidate.json`，与来源摘要逐项比较。省略 `--archive` 只会刷新 OSM 部分。先核实新增、删除和移动的记录，再更新来源、对应表、场景和测试。不要根据游戏菜单生成来源摘要。
+
+[抽样检查](../source-code/frontend-web-ux/tests/siming-coverage.ts)等完整建筑加载后，用两档画质验证每处屋顶的五个固定点、校门支撑、练习场楼顶的三处打位和运动场轮廓。内院和偏移地块的抽样中心在对应表中另列，复查时不能自动改用最近楼顶。只有搜索结果和步行落点的空场景会触发负例。抽样可发现实体缺失，楼体外观和入口朝向仍需与图片对照。
+
+## 东区综合楼与林坡
+
+[校图 390544](https://map.xmu.edu.cn/#/detail/fireBound/390544)标有东区综合楼。2026 年 12 月 22 日核对思明鸟瞰图、[World Imagery 影像](../data/survey/east-neighbors/sources.json)和[周边屋顶记录](../data/survey/east-neighbors/footprints.json)，法学院和艺术学院之间可见林坡。标注为 2025 年 3 月 20 日的影像中看不清对应屋顶，无法确认楼体现状。
+
+在[思明鸟瞰中选择该区域](https://world-xmu.leikunx.com/?place=思明鸟瞰&site=b390544)才显示虚线。边界按校图估算，随视角转动。[沿林坡步行](https://world-xmu.leikunx.com/?scene=east-slope)时使用「海滨东区林坡」作为游戏地名和默认反馈地点。树种、密度和坡面细节为游戏估值。
+
 ## 思源谷北的高尔夫球场
 
 - [高尔夫教学练习场](https://world-xmu.leikunx.com/?scene=golf)有场边、打位和空中三个机位。Esc 选择「运动场馆」可搜索「高尔夫球场」「高尔夫球练习场」等称呼。沿思源谷北侧步道在岔口向东走，打位楼西端有入口。新增场地沿用原存档中的探索编号。
