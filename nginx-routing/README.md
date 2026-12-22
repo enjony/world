@@ -26,7 +26,11 @@ To send a smaller update, append a previous local service directory containing `
 
 ## Transfer and check
 
+Use the repository's [deploy-services skill](../.agents/skills/deploy-services/SKILL.md) for the release checklist. Run `python3 -I -B deployment/scripts/tests/send-release.test.py` on the workstation before transfer.
+
 Publish the reviewed commit to GitHub main after local checks. For a previously verified SSH route, set `WORLD_XMU_SSH_HOST` to the configured SSH destination. The remote user needs passwordless sudo. For a small incremental archive, Azure Run Command is also supported. Leave the SSH destination unset and export `AZURE_SUBSCRIPTION_ID` and `AZURE_RESOURCE_GROUP=VM-WORLD-LEIKUNX_GROUP` after confirming your Azure identity and target. Large packages need a protected transfer channel such as SSH. Do not open public management ports.
+
+Azure CLI sends archives up to 2 MiB in serial 128 KiB transport parts. Each part is checked in a private directory at `/srv/world/releases/world-xmu/.transfer-<archive-sha256>`. A temporary systemd service limits receipt and activation to 10% of one CPU, nice 19 and idle I/O priority. Nginx and the API keep their usual limits. Before activation the sender rechecks GitHub main and the public version. The VM verifies the joined archive, removes the parts and calls the same locked receiver used for full releases.
 
 ```sh
 bash deployment/scripts/deploy-production.sh "$REVISION" "$CURRENT" "$OUT/world-xmu-$REVISION.tar.gz"
@@ -40,7 +44,7 @@ To check an upgrade, leave a game tab open without using feedback. After activat
 
 ## Recover
 
-If transport is interrupted, check the live version before retrying. An activation failure restores the previous Nginx site, certificate hook, systemd unit and release link. Check `journalctl -u world-xmu`, `nginx -t` and `readlink /srv/world/services/world-xmu`. Retry the identical package when the failure has been resolved.
+If transport is interrupted, check the live version and release link before retrying. For Azure also check the private staging directory for that digest. When the old version is still active and no promotion is running, sending the identical package again validates existing parts and installs any missing ones. Never retry activation if the target is already live. An activation failure restores the previous Nginx site, certificate hook, systemd unit and release link. Check `journalctl -u world-xmu`, `nginx -t` and `readlink /srv/world/services/world-xmu`. Retry the identical package when the failure has been resolved.
 
 For a deliberate rollback to an installed compatible release, set `ACTIVE` and `PREVIOUS` to their full Git IDs on the host and run the following.
 

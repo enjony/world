@@ -1,15 +1,19 @@
 """Check the transport off-host with no SSH or Azure access."""
 import base64
 import hashlib
+import os
 import runpy
 import re
 import subprocess
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import Mock, patch
 
 scripts = Path(__file__).resolve().parents[1]
-packet = runpy.run_path(str(scripts / 'send-release.py'))['packet']
+sender = runpy.run_path(str(scripts / 'send-release.py'))
+packet = sender['packet']
+azure_packets = sender['azure_packets']
 
 
 class Transfer(unittest.TestCase):
@@ -40,6 +44,60 @@ class Transfer(unittest.TestCase):
         ]:
             with self.assertRaises(ValueError):
                 list(packet(self.archive, digest, new, old))
+            with self.assertRaises(ValueError):
+                next(azure_packets(self.archive, digest, new, old))
+
+    def test_azure_parts_are_bounded_and_only_last_command_can_activate(self):
+        packets = list(azure_packets(self.archive, self.digest, 'a' * 40, 'b' * 40))
+        self.assertEqual(len(packets), 3)
+        restored = bytearray()
+        for marker, script in packets:
+            subprocess.run(['bash', '-n'], input=script, check=True, text=True)
+            inner = script.split("<<'WORLD_RECEIPT'\n")[1].rsplit('WORLD_RECEIPT', 1)[0]
+            subprocess.run(['bash', '-n'], input=inner, check=True, text=True)
+            self.assertLess(len(script), 180000)
+            self.assertIn('CPUQuota=10%', script)
+            self.assertIn('IOSchedulingClass=idle', script)
+            self.assertIn('readlink /srv/world/services/world-xmu', script)
+            if marker:
+                self.assertNotIn('receive-release.py', script)
+                encoded = re.search(r"<<'WORLD_PART'\n(.*?)WORLD_PART\n", script, re.S)[1]
+                part = base64.b64decode(encoded)
+                self.assertLessEqual(len(part), sender['AZURE_PART'])
+                self.assertIn(hashlib.sha256(part).hexdigest(), marker)
+                restored.extend(part)
+        self.assertEqual(restored, self.data)
+        self.assertIsNone(packets[-1][0])
+        final = packets[-1][1]
+        self.assertIn('cat -- "$stage/0000" "$stage/0001"', final)
+        self.assertLess(final.index('sha256sum -c -'), final.index('python3 -I -B receive-release.py'))
+        self.assertIn(self.digest + '  release.tar.gz', final)
+
+    def test_azure_refuses_empty_and_oversized_packages(self):
+        for size in (0, sender['AZURE_LIMIT'] + 1):
+            data = bytes(size)
+            self.archive.write_bytes(data)
+            with self.assertRaises(ValueError):
+                next(azure_packets(self.archive, hashlib.sha256(data).hexdigest(), 'a'*40, 'b'*40))
+
+    def test_missing_receipt_or_revision_drift_cannot_activate(self):
+        deliver = sender['deliver']
+        args = self.archive, self.digest, 'a' * 40, 'b' * 40
+        markers = [m for m, _ in azure_packets(*args) if m]
+        with patch.dict(os.environ, {'WORLD_XMU_SSH_HOST': ''}):
+            upload = Mock(return_value='Enable succeeded')
+            with patch.dict(deliver.__globals__, azure=upload):
+                with self.assertRaisesRegex(SystemExit, 'Part not confirmed'):
+                    deliver(*args)
+                upload.assert_called_once()
+            for main, live in [('c', 'b'), ('a', 'c')]:
+                upload = Mock(side_effect=markers)
+                checks = [main * 40 + '\trefs/heads/main', '{"commitId":"' + live * 40 + '"}']
+                with patch.dict(deliver.__globals__, azure=upload), \
+                        patch.object(subprocess, 'check_output', side_effect=checks):
+                    with self.assertRaisesRegex(ValueError, 'changed during transfer'):
+                        deliver(*args)
+                    self.assertEqual(upload.call_count, len(markers))
 
 
 if __name__ == '__main__':

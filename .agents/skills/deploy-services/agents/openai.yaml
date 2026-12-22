@@ -1,0 +1,6 @@
+interface:
+  display_name: "Deploy World services"
+  short_description: "Build locally, release via Azure CLI and verify live routes"
+  default_prompt: "Use $deploy-services to publish the reviewed World service from this workstation and verify it online."
+policy:
+  allow_implicit_invocation: false

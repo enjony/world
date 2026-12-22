@@ -11,6 +11,8 @@ import tempfile
 
 VM = "vm-world-leikunx"
 RECEIVER = Path(__file__).with_name("receive-release.py")
+AZURE_PART = 128 * 1024
+AZURE_LIMIT = 2 * 1024 * 1024
 PREFIX = """#!/bin/bash
 set -euo pipefail
 umask 077
@@ -22,16 +24,26 @@ cd "$work"
 """
 
 
-def packet(archive, digest, revision, expected):
+def validate(archive, digest, revision, expected):
     if not re.fullmatch(r"[0-9a-f]{64}", digest) or any(
         not re.fullmatch("[0-9a-f]{40}", value) for value in (revision, expected)
     ):
         raise ValueError("Invalid digest or revision")
     if revision == expected or archive.is_symlink() or not archive.is_file():
         raise ValueError("Invalid release")
+
+
+def packet(archive, digest, revision, expected, parts=0):
+    validate(archive, digest, revision, expected)
     sources = [("receive-release.py", RECEIVER), ("release.tar.gz", archive)]
     yield PREFIX
     for name, source in sources:
+        if parts and source == archive:
+            files = " ".join(f'"$stage/{i:04d}"' for i in range(parts))
+            yield f"cat -- {files} > {name}\n"
+            yield f"echo '{digest}  {name}' | sha256sum -c -\n"
+            yield f'rm -- {files}\nrmdir -- "$stage"\n'
+            continue
         yield f"base64 -d > {name} <<'WORLD_ASSET'\n"
         checksum = hashlib.sha256()
         with source.open("rb") as stream:
@@ -43,6 +55,73 @@ def packet(archive, digest, revision, expected):
             raise ValueError("Package changed")
         yield f"echo '{checksum.hexdigest()}  {name}' | sha256sum -c -\n"
     yield f'python3 -I -B receive-release.py "$work/release.tar.gz" {digest} {revision} {expected}\n'
+
+
+def azure_packets(archive, digest, revision, expected):
+    """Stage small, independently verified parts. Only the last command can activate."""
+    validate(archive, digest, revision, expected)
+    if not 0 < archive.stat().st_size <= AZURE_LIMIT:
+        raise ValueError("Azure Run Command needs a nonempty delta of at most 2 MiB")
+    data = archive.read_bytes()
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError("Package changed")
+    # A transient service limits only the transfer and receiver, never the live
+    # game. Fail closed if the host cannot provide the CPU and I/O controls.
+    start = f"""#!/bin/bash
+set -euo pipefail
+test "$(hostname -s)" = {VM}
+test "$(id -u)" = 0
+exec systemd-run --quiet --wait --pipe --collect -p CPUQuota=10% -p Nice=19 -p IOSchedulingClass=idle -- /bin/bash -s <<'WORLD_RECEIPT'
+set -euo pipefail
+umask 077
+base=/srv/world/releases/world-xmu
+test "$(readlink /srv/world/services/world-xmu)" = "$base/{expected}"
+stage="$base/.transfer-{digest}"
+if [[ ! -e $stage ]]; then mkdir -m 700 -- "$stage"; fi
+test "$(realpath -- "$stage")" = "$stage"
+test "$(stat -c '%u:%a' -- "$stage")" = 0:700
+test -d "$stage"
+exec 8<"$stage"
+flock -n 8
+"""
+    end = "WORLD_RECEIPT\n"
+    count = (len(data) + AZURE_PART - 1) // AZURE_PART
+    for index in range(count):
+        part = data[index * AZURE_PART:(index + 1) * AZURE_PART]
+        checksum = hashlib.sha256(part).hexdigest()
+        marker = f"PART_OK {index + 1}/{count} {checksum}"
+        # Keep each base64 line short and on a four-character boundary.
+        encoded = base64.b64encode(part).decode("ascii")
+        lines = "\n".join(encoded[i:i + 65536] for i in range(0, len(encoded), 65536))
+        body = f"""cd "$stage"
+file={index:04d}
+if [[ ! -e $file && ! -L $file ]]; then
+    tmp=$(mktemp .part-XXXXXXXX)
+    trap 'rm -f -- "$tmp"' EXIT
+    base64 -d > "$tmp" <<'WORLD_PART'
+{lines}
+WORLD_PART
+    echo "{checksum}  $tmp" | sha256sum -c --quiet -
+    mv -T -- "$tmp" "$file"
+fi
+test -f "$file" && test ! -L "$file" || exit 1
+echo "{checksum}  $file" | sha256sum -c --quiet -
+echo '{marker}'
+"""
+        yield marker, start + body + end
+    yield None, start + "".join(packet(archive, digest, revision, expected, count)) + end
+
+
+def check_before_activation(revision, expected):
+    # Run Command transfers can span several minutes. Recheck both pins.
+    main = subprocess.check_output([
+        "git", "ls-remote", "https://github.com/leikunx/world.git", "refs/heads/main",
+    ], text=True).split()
+    live = json.loads(subprocess.check_output([
+        "curl", "-qfsS", "--max-time", "30", "https://world-xmu.leikunx.com/api/version",
+    ]))
+    if main != [revision, "refs/heads/main"] or live.get("commitId") != expected:
+        raise ValueError("GitHub main or production changed during transfer")
 
 
 def azure(script):
@@ -61,22 +140,31 @@ def azure(script):
 
 def deliver(archive, digest, revision, expected):
     host = os.environ.get("WORLD_XMU_SSH_HOST")
-    if not host and archive.stat().st_size > 2 * 1024 * 1024:
-        sys.exit("Use SSH for large packages or send a smaller delta via Azure Run Command.")
     with tempfile.TemporaryDirectory(prefix="world-transfer-") as directory:
         script = Path(directory) / "release.sh"
-        with script.open("w", encoding="ascii", newline="\n") as out:
-            out.writelines(packet(archive, digest, revision, expected))
         if host:
             if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.@-]+", host):
                 raise ValueError("Invalid SSH destination")
+            with script.open("w", encoding="ascii", newline="\n") as out:
+                out.writelines(packet(archive, digest, revision, expected))
             with script.open("rb") as source:
                 result = subprocess.check_output(
                     ["ssh", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes", host,
                      "sudo -n /bin/bash -s"], stdin=source, text=True
                 )
         else:
-            result = azure(script)
+            # Pin the receiver and all bytes locally before the first remote call.
+            packets = list(azure_packets(archive, digest, revision, expected))
+            for marker, body in packets:
+                script.write_text(body, encoding="ascii")
+                if marker is None:
+                    check_before_activation(revision, expected)
+                    print("Verified main and live version. Requesting activation.", flush=True)
+                result = azure(script)
+                if marker is not None:
+                    if marker not in result.splitlines():
+                        sys.exit("Part not confirmed. Check staging before retrying.\n" + result)
+                    print(marker, flush=True)
         print(result)
         if "RELEASE_OK " + revision not in result.splitlines():
             sys.exit("Activation not confirmed. Check the live version before retrying.")
