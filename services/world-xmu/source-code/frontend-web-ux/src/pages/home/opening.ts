@@ -1,9 +1,9 @@
 import * as T from "three";
-import { gateGardens } from "./districts";
-import { Campus } from "./campus";
-import { entrances } from "./entrances";
+import { gateGardens } from "./gate-gardens";
+import { Campus, type FoliageMaterials } from "./campus";
+import { dananGate } from "./danan-gate";
 import { dananBus } from "./danan-bus";
-import { gateDetails } from "./street-details";
+import { gateDetails } from "./danan-details";
 import { ground, walls, segments } from "./terrain";
 import { map, spawn, type Outline } from "./geography";
 import type { Game, Point } from "./game";
@@ -13,13 +13,19 @@ export function nearGate(p: Point) {
   return Math.hypot(p.x - spawn.player.x, p.z - spawn.player.z) < gateRadius - 14;
 }
 
-export function buildGate(scene: T.Scene, game: Game, high: boolean) {
-  const c = new Campus(scene, game, high);
-  ground(scene, game, high, true);
+export function buildGate(
+  scene: T.Scene,
+  game: Game,
+  high: boolean,
+  roadMap: T.CanvasTexture,
+  foliage?: FoliageMaterials,
+) {
+  const c = Campus.forWorld(scene, game, high);
+  ground(scene, game, roadMap, true);
   for (const [id, height, outline] of map.buildings)
     if (id !== 1486350758 && map.buildingUses[id] !== "stadium") walls(game, outline, height);
   c.lot = "大南校门";
-  entrances(c, true);
+  dananGate(c);
   dananBus(c);
   c.lot = "";
   for (const [id, w, , points] of map.roads)
@@ -29,7 +35,7 @@ export function buildGate(scene: T.Scene, game: Game, high: boolean) {
   gateGardens(c);
   c.lot = "";
   gateDetails(c);
-  c.flush();
+  c.flush(foliage);
 }
 
 export function street(c: Campus, id: number, w: number, p: Outline) {

@@ -1,3 +1,4 @@
+import { prepareModules, whenWarm } from "../../shared/warm";
 import * as T from "three";
 
 export const daylight = {
@@ -29,15 +30,37 @@ export function streamFinishes() {
   active = true;
   for (const start of pending.splice(0)) start();
 }
-export function streamTexture(name: string, apply: (texture: T.Texture) => void) {
-  const start = () => {
-    new T.TextureLoader().load("/assets/materials/" + name + "-v1.webp", (map) => {
-      map.colorSpace = T.SRGBColorSpace;
-      apply(map);
-    });
-  };
+export function afterPlayable(start: () => void) {
   if (active) start();
   else pending.push(start);
+}
+export function streamTexture(name: string, apply: (texture: T.Texture) => void) {
+  // A gate material can be retired before a metered connection improves
+  // or while the district is sharing its image download.
+  let paint: typeof apply | undefined = apply;
+  let cancel: ReturnType<typeof whenWarm>;
+  afterPlayable(() => {
+    if (!paint) return;
+    cancel = whenWarm(() => {
+      prepareModules("images", "low");
+      void import("../../shared/images")
+        .then(({ textureImage }) => textureImage("/assets/materials/" + name + "-v1.webp"))
+        .then((image) => {
+          if (!paint) return;
+          const map = new T.Texture(image);
+          map.colorSpace = T.SRGBColorSpace;
+          map.needsUpdate = true;
+          paint(map);
+          paint = undefined;
+        })
+        // The procedural sky and foliage remain usable on a failed download.
+        .catch((error) => console.warn("材质载入失败", error));
+    });
+  });
+  return () => {
+    paint = undefined;
+    cancel?.();
+  };
 }
 export function streamSky() {
   streamTexture("sky", (map) => {

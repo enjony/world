@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
-import { brotliCompressSync, constants } from "node:zlib";
-import { heroTransfer, packHero, unpackHero } from "../src/pages/home/hero-transfer";
+import { expandModel } from "../src/shared/expand-model";
+import { packHero } from "../../development-automation/hero";
+import { heroChannels, unpackHero } from "../src/pages/home/hero-transfer";
 
 const loadHero = () =>
   Bun.file(new URL("../public/assets/hero.glb", import.meta.url)).arrayBuffer();
@@ -8,12 +9,14 @@ const loadHero = () =>
 test("the compact hero restores the complete source GLB including skin, outfits and poses", async () => {
   const source = await loadHero();
   const packed = packHero(source.slice(0));
-  expect(heroTransfer).toBe("hero-v2.bin");
-  const compressed = brotliCompressSync(Buffer.from(packed), {
-    params: { [constants.BROTLI_PARAM_QUALITY]: 11 },
+  const frame = Bun.zstdCompressSync(new Uint8Array(packed), { level: 19 });
+  expect(frame.byteLength).toBeLessThan(82_000);
+  const decoded = expandModel({
+    buffer: new Uint8Array(frame).buffer,
+    raw: source.byteLength,
+    encoding: "hero",
   });
-  expect(compressed.length).toBeLessThan(105000);
-  expect(Buffer.from(unpackHero(packed)).equals(Buffer.from(source))).toBe(true);
+  expect(Buffer.from(decoded).equals(Buffer.from(source))).toBe(true);
 });
 
 test("a primitive with an incompatible normal remains lossless", async () => {
@@ -33,5 +36,23 @@ test("a primitive with an incompatible normal remains lossless", async () => {
       Buffer.from(source, start, normal.count * 12),
     ),
   ).toBe(true);
+  expect(Buffer.from(unpackHero(packed)).equals(Buffer.from(source))).toBe(true);
+});
+
+test("a late precision mismatch keeps only affected normal accessors uncompressed", async () => {
+  const source = await loadHero();
+  const { primitives } = heroChannels(source);
+  const affected = new Set([0, Math.floor(primitives.length / 2), primitives.length - 1]);
+  for (const i of affected) {
+    const { byteOffset, byteLength } = primitives[i]!.normals;
+    const x = 1 / Math.PI;
+    new Float32Array(source, byteOffset + byteLength - 12, 3).set([x, Math.sqrt(1 - x * x), -0]);
+  }
+  const packed = packHero(source.slice(0));
+  for (const [i, { normals }] of primitives.entries()) {
+    const { byteOffset, byteLength } = normals;
+    const before = Buffer.from(source, byteOffset, byteLength);
+    expect(Buffer.from(packed, byteOffset, byteLength).equals(before)).toBe(affected.has(i));
+  }
   expect(Buffer.from(unpackHero(packed)).equals(Buffer.from(source))).toBe(true);
 });

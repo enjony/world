@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import * as T from "three";
 import { distanceDetail } from "../src/pages/home/distance-detail";
+import { distantShapes } from "../src/pages/home/detail-shapes";
 import { fineLeaf } from "../src/pages/home/plants";
 
 test("distant sashes keep their tint and transforms, then recover on approach and zoom", () => {
@@ -135,4 +136,71 @@ test("walkers keep their colours and poses on either side of the shadow range", 
   update(153, false, camera, 1518);
   expect(near!.count).toBeGreaterThanOrEqual(8 * 126);
   expect(walkers()).toEqual(initial);
+});
+
+test("a retired gate palm is no longer updated with the permanent district", () => {
+  const detail = distanceDetail();
+  const camera = new T.PerspectiveCamera(60, 1, 0.2, 2000);
+  const makePalm = () => new T.InstancedMesh(fineLeaf, new T.MeshLambertMaterial(), 1);
+  const gate = makePalm(),
+    permanent = makePalm();
+  detail.add(gate);
+  detail.add(permanent);
+  gate.dispose();
+  camera.position.z = 750;
+  detail.update(camera, 900);
+  expect(gate.geometry).toBe(fineLeaf);
+  expect(permanent.geometry).not.toBe(fineLeaf);
+  camera.position.z = 0;
+  detail.update(camera, 900);
+  expect(permanent.geometry).toBe(fineLeaf);
+});
+
+test("a distant batch follows its source between scenes and retires only its own resources", () => {
+  const detail = distanceDetail(),
+    camera = new T.PerspectiveCamera(60, 1, 0.2, 2400);
+  const temporary = new T.Scene(),
+    scene = new T.Scene();
+  const shape = new T.CylinderGeometry(),
+    reduced = new T.CylinderGeometry(1, 1, 1, 5),
+    material = new T.MeshLambertMaterial();
+  distantShapes.set(shape, reduced);
+  distantShapes.set(reduced, new T.BoxGeometry());
+  const batch = new T.InstancedMesh(shape, material, 1);
+  batch.position.z = -700;
+  temporary.add(batch);
+  detail.add(batch);
+  detail.update(camera, 900);
+  const proxy = temporary.children[1] as T.InstancedMesh;
+  expect(proxy.geometry).toBe(reduced);
+  expect(proxy.instanceMatrix).toBe(batch.instanceMatrix);
+  detail.add(proxy);
+  detail.update(camera, 900);
+  expect(temporary.children).toHaveLength(2);
+  scene.add(batch);
+  detail.update(camera, 900);
+  expect(proxy.parent).toBe(scene);
+  expect(temporary.children).toHaveLength(0);
+  batch.removeFromParent();
+  detail.update(camera, 900);
+  expect(proxy.parent).toBeNull();
+  expect(batch.visible).toBe(true);
+  scene.add(batch);
+  detail.update(camera, 900);
+  expect(proxy.parent).toBe(scene);
+  expect(proxy.visible).toBe(true);
+  expect(batch.visible).toBe(false);
+  let instances = 0,
+    shared = 0;
+  proxy.addEventListener("dispose", () => instances++);
+  shape.addEventListener("dispose", () => shared++);
+  reduced.addEventListener("dispose", () => shared++);
+  material.addEventListener("dispose", () => shared++);
+  batch.removeFromParent();
+  batch.dispose();
+  batch.dispose();
+  detail.update(camera, 900);
+  expect(scene.children).toHaveLength(0);
+  expect(instances).toBe(1);
+  expect(shared).toBe(0);
 });

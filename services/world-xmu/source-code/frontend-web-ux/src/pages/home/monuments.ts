@@ -1,4 +1,4 @@
-import { modelBytes } from "./model-transfer";
+import type { Monument } from "./nearby";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { daylight, surroundings } from "./daylight";
@@ -88,32 +88,25 @@ function finish(m: T.MeshStandardMaterial, bronze: boolean) {
   };
 }
 
-export async function loadMonuments(scene: T.Scene) {
-  const loader = new GLTFLoader();
-  const collection = [
-    ["chen-jiageng", -986.0569786, -230.6110563, -0.437],
-    ["luxun", -752, -71, -3.04],
-  ] as const;
-  await Promise.all(
-    collection.map(async ([name, x, z, yaw]) => {
-      if (scene.getObjectByName(name)) return;
-      const bytes = await modelBytes(name + ".glb");
-      const { scene: sculpture } = await loader.parseAsync(bytes, "/assets/");
-      sculpture.name = name;
-      sculpture.position.set(x, terrainHeight(x, z), z);
-      sculpture.rotation.y = yaw;
-      const seen = new Set<T.MeshStandardMaterial>();
-      sculpture.traverse((o) => {
-        if (!(o instanceof T.Mesh)) return;
-        o.castShadow = o.receiveShadow = true;
-        for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
-          if (!(m instanceof T.MeshStandardMaterial) || seen.has(m)) continue;
-          seen.add(m);
-          finish(m, name === "chen-jiageng");
-        }
-      });
-      scene.userData.lightAddedMeshes?.(sculpture);
-      scene.add(sculpture);
-    }),
-  );
+export async function loadMonument(
+  scene: T.Scene,
+  { name, x, z, yaw }: Monument,
+  bytes: ArrayBuffer,
+) {
+  const { scene: sculpture } = await new GLTFLoader().parseAsync(bytes, "/assets/");
+  sculpture.name = name;
+  sculpture.position.set(x, terrainHeight(x, z), z);
+  sculpture.rotation.y = yaw;
+  const seen = new Set<T.MeshStandardMaterial>();
+  sculpture.traverse((o) => {
+    if (!(o instanceof T.Mesh)) return;
+    o.castShadow = o.receiveShadow = true;
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+      if (!(m instanceof T.MeshStandardMaterial) || seen.has(m)) continue;
+      seen.add(m);
+      finish(m, name === "chen-jiageng");
+    }
+  });
+  scene.userData.lightAddedMeshes?.(sculpture);
+  scene.add(sculpture);
 }

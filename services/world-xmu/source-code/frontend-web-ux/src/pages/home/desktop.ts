@@ -1,4 +1,4 @@
-import { prepareDistrict } from "./district-shaders";
+import { loadDistrictShaders } from "./draw-scene";
 import { distanceDetail } from "./distance-detail";
 import { sunVector } from "./light-study";
 import * as T from "three";
@@ -42,7 +42,12 @@ function shadows(
 function prepareMaterials(scene: T.Scene, csm: CSM, renderer: T.WebGLRenderer) {
   const detail = distanceDetail();
   const apply = surfaceMaps(renderer);
-  const seen = new Set<T.Material>();
+  // CSM registers each material before compilation. Drop the temporary
+  // gate's materials and texture uniforms when the district replaces it.
+  function release({ target }: T.Event<"dispose", T.Material>) {
+    csm.shaders.delete(target);
+    target.removeEventListener("dispose", release);
+  }
   const register = (root: T.Object3D) =>
     root.traverse((child) => {
       if (!(child instanceof T.Mesh)) return;
@@ -51,12 +56,16 @@ function prepareMaterials(scene: T.Scene, csm: CSM, renderer: T.WebGLRenderer) {
         ? child.material
         : [child.material];
       for (const mat of materials) {
-        if (seen.has(mat) || mat instanceof T.ShaderMaterial || mat instanceof T.MeshBasicMaterial)
+        if (
+          csm.shaders.has(mat) ||
+          mat instanceof T.ShaderMaterial ||
+          mat instanceof T.MeshBasicMaterial
+        )
           continue;
-        seen.add(mat);
         const key = mat.customProgramCacheKey() + String(mat.userData.surface);
         const original = mat.onBeforeCompile.bind(mat);
         csm.setupMaterial(mat);
+        mat.addEventListener("dispose", release);
         const setup = mat.onBeforeCompile.bind(mat);
         mat.customProgramCacheKey = () => key;
         mat.onBeforeCompile = (shader, renderer) => {
@@ -79,7 +88,7 @@ export function desktop(
   const { compose, target } = screenPass(renderer, camera);
   if (scene.userData.streamingGate) {
     scene.userData.completeGrass = grass;
-    scene.userData.prepareDistrict = prepareDistrict(scene, camera, renderer, target);
+    scene.userData.loadDistrictShaders = () => loadDistrictShaders(scene, camera, renderer, target);
   } else grass(scene);
   const { csm, detail } = shadows(scene, camera, sun, renderer);
   // Near shadows follow the player every frame. Reuse the two larger

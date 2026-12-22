@@ -5,9 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#f9faf7" />
     <title>校园全景沙盘 · 厦门大学思明校区</title>
+    <link rel="preload" as="fetch" href="/assets/campus-overview.glb" crossorigin />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
-    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=xmu" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="stylesheet" href="/src/campus/style.css" />
   </head>
@@ -140,8 +139,8 @@
       </button>
       <section class="panel" aria-live="polite">
         <div id="summary">
-          <strong id="count">建筑轮廓</strong>
-          <p id="tip">点选建筑查看白模信息</p>
+          <strong id="count">校园全景</strong>
+          <p id="tip">拖动旋转，缩放查看建筑</p>
         </div>
         <div id="detail" hidden>
           <button id="close" aria-label="取消选择">×</button>
@@ -182,6 +181,10 @@
             <a id="photo" hidden target="_blank" rel="noopener">游戏取景 ↗</a>
           </div>
         </div>
+        <div id="stream" hidden>
+          <span id="progress"></span>
+          <button id="retry" hidden>重试</button>
+        </div>
       </section>
       <dialog id="projection" aria-labelledby="title">
         <form method="dialog">
@@ -198,7 +201,7 @@
         <button id="plus" aria-label="放大">+</button>
         <button id="minus" aria-label="缩小">−</button>
       </div>
-      <div id="status" role="status" class="panel">正在载入建筑白模…</div>
+      <div id="status" role="status" class="panel">正在载入校园模型…</div>
       <footer>
         <div>
           <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer"

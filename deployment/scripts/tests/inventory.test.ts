@@ -50,8 +50,6 @@ test("production keeps static and anonymous telemetry traffic outside the Bun AP
     join(root, "nginx-routing/nginx/sites-available", service!.hostname),
   ).text();
   expect(config).toContain("root " + service!.staticRoot + ";");
-  expect(config).toContain("location = / { try_files /index.html =404; }");
-  expect(config).toContain("location = /campus { try_files /campus.html =404; }");
   expect(config.match(/proxy_pass http:\/\/127\.0\.0\.1:/g)).toHaveLength(3);
   expect(config).toMatch(/location \^~ \/api\/ \{\s+proxy_pass http:\/\/127\.0\.0\.1:3022;/);
   expect(config).toContain('"POST:https://world-xmu.leikunx.com" 1;');
@@ -77,7 +75,13 @@ test("one static issue board exposes the public list and details, without game s
   ).text();
   const board = source.split("server_name " + site!.hostname + ";")[2]!;
   expect(board).toContain("root " + service!.staticRoot + ";");
-  expect(board).toContain("location = / { try_files /issues.html =404; }");
+  const entry = board.split("location = / {")[1]!.split("\n    }")[0]!;
+  expect(entry).toContain("types { }");
+  expect(entry).toContain("default_type text/html;");
+  expect(entry).toContain("try_files /issues.html$xmu_suffix /issues.html =404;");
+  expect(board).toContain("add_header Vary $xmu_vary;");
+  expect(board).toContain("add_header Content-Encoding $xmu_encoding;");
+  expect(board).toContain("location = /issues.html { return 308 /$is_args$args; }");
   expect(board).toContain("location ~ ^/api/issues(/[1-9][0-9]*)?$");
   expect(board).toContain("if ($request_method !~ ^(GET|HEAD)$) { return 405; }");
   expect(board).not.toContain("/api/save");
@@ -93,27 +97,94 @@ test("one static issue board exposes the public list and details, without game s
   expect(source).toContain('"POST:/api/issues" $binary_remote_addr;');
 });
 
-test("only the content-hashed transit GLB can outlive a release in the model cache", async () => {
+test("pages and icons negotiate sidecars and only content-addressed model URLs are immutable", async () => {
   const [service] = buildPlan("world-xmu");
-  const site = await Bun.file(
+  const config = await Bun.file(
     join(root, "nginx-routing/nginx/sites-available", service!.hostname),
   ).text();
-  const map = site.split("map $uri $xmu_cache {")[1]!.split("\n}")[0]!;
+  expect(config).toContain("add_header Vary $xmu_vary;");
+  expect(config).toContain("add_header Content-Encoding $xmu_encoding;");
+  expect(config).toContain("add_header Cache-Control $xmu_cache;");
+  expect(config).toContain(
+    String.raw`~^/(index\.html|campus\.html|issues\.html|favicon\.svg)(\.(br|gz))?$ Accept-Encoding;`,
+  );
+  for (const [route, type, file] of [
+    ["/", "text/html", "/index.html"],
+    ["/campus", "text/html", "/campus.html"],
+    ["/favicon.svg", "image/svg+xml", "$uri"],
+  ]) {
+    const block = config.split("location = " + route + " {")[1]?.split("\n    }")[0];
+    expect(block).toContain("types { }");
+    expect(block).toContain("default_type " + type + ";");
+    expect(block).toContain("try_files " + file + "$xmu_suffix " + file + " =404;");
+  }
+  const map = config.split("map $uri $xmu_cache {")[1]!.split("\n}")[0]!;
   expect(map).toContain('default "no-cache";');
   const rules = Array.from(
     map.matchAll(/^\s*"?~(\^\S+\$)"? "public, max-age=31536000, immutable";/gm),
     ([, pattern]) => new RegExp(pattern!),
   );
   const cached = (file: string) => rules.some((rule) => rule.test("/assets/" + file));
+  // Evaluate all immutable rules so a broader match cannot override the
+  // model and image restrictions. Packed pieces have no HTTP sidecars.
+  expect(rules.length).toBe(map.match(/immutable";/g)?.length ?? 0);
   for (const ending of ["", ".br", ".gz"]) {
-    expect(cached("transit-0_b-xY80.glb" + ending)).toBe(true);
+    expect(cached("transit-0_b-xY80.js" + ending)).toBe(true);
+    expect(cached("transit-map-0_b-xY80.css" + ending)).toBe(true);
+    expect(cached("transit-0123456789abcdef.bin" + ending)).toBe(ending === "");
     for (const file of [
+      "transit.bin",
+      "transit-0123456789abcde.bin",
+      "transit-0123456789ABCDEF.bin",
       "transit.glb",
       "transit-1234567.glb",
+      "transit-0_b-xY80.glb",
       "campus-site.glb",
       "watersports.glb",
       "siming-v3.bin",
     ])
       expect(cached(file + ending)).toBe(false);
   }
+  for (const name of [
+    "campus-site",
+    "campus-overview",
+    "campus-white",
+    "siming-gate",
+    "siming-detail",
+    "hero",
+    "egret",
+    "watersports",
+    "transit",
+    "luxun",
+    "chen-jiageng",
+  ])
+    expect(cached(name + "-0123456789abcdef.bin")).toBe(true);
+  for (const prefix of ["materials/tree-v1", "seedream-library"]) {
+    expect(cached(prefix + "-0123456789abcdef.part")).toBe(true);
+    expect(cached(prefix + "-0123456789abcdef.part.gz")).toBe(false);
+    expect(cached(prefix + ".part")).toBe(false);
+    expect(cached(prefix + ".webp")).toBe(false);
+  }
+  expect(config).toContain("location = /assets/osm-siming.json {");
+  expect(config).toContain("gzip_static always;");
+  expect(config).toContain("gunzip on;");
+  for (const name of [
+    "hero.bin",
+    "hero-0123456789abcdef.bin.br",
+    "egret.bin",
+    "egret.glb",
+    "egret-0123456789abcde.bin",
+    "egret-0123456789ABCDEF.bin",
+    "egret-0123456789abcdef.bin.gz",
+    "siming-v1.bin",
+    "siming-v2.bin.br",
+    "siming-v3.bin.gz",
+    "hero-v1.bin",
+    "hero-v1.bin.br",
+    "campus-site-v2.bin.gz",
+    "hero-0123456789abcdef.bin.old",
+    "other-0123456789abcdef.bin",
+    "hero-01234567.bin",
+  ])
+    expect(cached(name)).toBe(false);
 });

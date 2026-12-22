@@ -15,18 +15,20 @@ map $uri $xmu_encoding {
 }
 map $uri $xmu_vary {
     default "";
-    ~^/assets/.+\.(js|css|glb|bin)(\.(br|gz))?$ Accept-Encoding;
+    ~^/(index\.html|campus\.html|issues\.html|favicon\.svg)(\.(br|gz))?$ Accept-Encoding;
+    ~^/assets/.+\.(js|css)(\.(br|gz))?$ Accept-Encoding;
 }
 map $uri $xmu_disposition {
     default "";
-    ~^/assets/.+\.(glb|bin)(\.(br|gz))?$ inline;
+    ~^/assets/.+\.(bin|part)$ inline;
 }
 map $uri $xmu_cache {
     default "no-cache";
     ~^/(api|_telemetry)/ "";
+    # The bus kit and other models are shipped as independently hashed pieces.
+    "~^/assets/(campus-site|siming-gate|siming-detail|hero|egret|campus-overview|campus-white|watersports|transit|luxun|chen-jiageng)-[a-f0-9]{16}\.bin$" "public, max-age=31536000, immutable";
+    "~^/assets/(materials/)?[A-Za-z0-9_-]+-[a-f0-9]{16}\.part$" "public, max-age=31536000, immutable";
     ~^/assets/.+-[A-Za-z0-9_-]+\.(js|css)(\.(br|gz))?$ "public, max-age=31536000, immutable";
-    # Only Vite content hashes are immutable. Keep fixed-name models revalidating.
-    "~^/assets/transit-[A-Za-z0-9_-]{8}\.glb(\.(br|gz))?$" "public, max-age=31536000, immutable";
 }
 
 # Empty limit keys skip all unrelated routes, including health and saves.
@@ -118,11 +120,19 @@ server {
         proxy_intercept_errors off;
     }
 
-    location = / { try_files /index.html =404; }
+    location = / {
+        types { }
+        default_type text/html;
+        try_files /index.html$xmu_suffix /index.html =404;
+    }
     # Use one canonical path per page. Shared Analytics excludes file extensions.
     location = /index.html { return 308 /$is_args$args; }
     location = /campus.html { return 308 /campus$is_args$args; }
-    location = /campus { try_files /campus.html =404; }
+    location = /campus {
+        types { }
+        default_type text/html;
+        try_files /campus.html$xmu_suffix /campus.html =404;
+    }
     location = /404.html { try_files $uri =404; }
     location ~ ^/_telemetry/(client\.js|config|v2/track)$ {
         if ($xmu_metrics_method = 0) { return 405; }
@@ -147,7 +157,12 @@ server {
         proxy_pass https://analytics.leikunx.com;
         access_log off;
     }
-    location ~ ^/(favicon\.svg|favicon\.ico|favicon-192\.png|apple-touch-icon\.png|robots\.txt|sitemap\.xml)$ {
+    location = /favicon.svg {
+        types { }
+        default_type image/svg+xml;
+        try_files $uri$xmu_suffix $uri =404;
+    }
+    location ~ ^/(favicon\.ico|favicon-192\.png|apple-touch-icon\.png|robots\.txt|sitemap\.xml)$ {
         try_files $uri =404;
     }
     location ~ ^/assets/[\w.-]+\.js$ {
@@ -160,15 +175,18 @@ server {
         default_type text/css;
         try_files $uri$xmu_suffix $uri =404;
     }
-    location ~ ^/assets/[\w.-]+\.glb$ {
-        types { }
-        default_type model/gltf-binary;
-        try_files $uri$xmu_suffix $uri =404;
-    }
-    location ~ ^/assets/[\w.-]+\.bin$ {
+    # Each model or image piece is already compressed and content-addressed.
+    location ~ ^/assets/(materials/)?[\w-]+\.(bin|part)$ {
         types { }
         default_type application/octet-stream;
-        try_files $uri$xmu_suffix $uri =404;
+        try_files $uri =404;
+    }
+    location = /assets/osm-siming.json {
+        types { }
+        default_type application/json;
+        gzip_static always;
+        gzip_vary on;
+        gunzip on;
     }
     location ~ ^/assets/(materials/)?[\w.-]+\.(webp|json|ttf|txt)$ {
         try_files $uri =404;
@@ -210,7 +228,11 @@ server {
     add_header Vary $xmu_vary;
     add_header Content-Encoding $xmu_encoding;
 
-    location = / { try_files /issues.html =404; }
+    location = / {
+        types { }
+        default_type text/html;
+        try_files /issues.html$xmu_suffix /issues.html =404;
+    }
     location = /issues.html { return 308 /$is_args$args; }
     location ~ ^/api/issues(/[1-9][0-9]*)?$ {
         if ($request_method !~ ^(GET|HEAD)$) { return 405; }

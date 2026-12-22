@@ -166,14 +166,16 @@ function forest(c: Campus) {
   }
   c.base = undefined;
 }
-export function valley(c: Campus) {
+export function* valley(c: Campus) {
   plaza(c);
+  yield;
   c.lot = "情人谷亭廊";
   pavilion(c);
   c.lot = "";
   boardwalk(c);
   if (!c.scene.userData.recordLot) paveReservoir(c);
   forest(c);
+  yield;
   // Cluster vegetation around the reservoir. Keep the plaza sightline open.
   for (let i = 0; i < 640; i++) {
     const x = c.rnd() * 298 - 153,

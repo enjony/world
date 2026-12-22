@@ -2,6 +2,10 @@ import * as T from "three";
 import { placeInstances } from "./place-instances";
 import binding from "../../../../../data/survey/terrain/buildings.json" with { type: "json" };
 
+// Source GLBs use the full survey in development and offline tools.
+// In a release the two independent GLBs each carry just their own rows.
+const source = import.meta.env?.PROD ? undefined : binding;
+
 // Same verified order as the Blender export, including the compressed path.
 // A null run delegates its geometry to a new terrain-dependent runtime mesh.
 // Compact the instance and colour buffers together before indexing the roofs.
@@ -12,10 +16,15 @@ export function gradeBuildings(scene: T.Group, partial = false) {
     if (!(node instanceof T.InstancedMesh)) return;
     const index = partial ? node.userData.surveyGroup : group;
     group++;
-    const runs = binding.shifts[index];
+    const runs: (number | null)[] | undefined = partial
+      ? node.userData.shifts
+      : source?.shifts[index];
     if (!runs) throw Error("建筑分组与地形不匹配");
     const matrix = node.instanceMatrix.array;
-    placeInstances(matrix, node.count, (binding.placements as Record<number, number[]>)[index]);
+    const placements: number[] | undefined = partial
+      ? node.userData.placements
+      : (source?.placements as Record<number, number[]> | undefined)?.[index];
+    placeInstances(matrix, node.count, placements);
     const colors = node.instanceColor?.array;
     let read = 0,
       write = 0;
@@ -39,7 +48,9 @@ export function gradeBuildings(scene: T.Group, partial = false) {
     if (read !== node.count) throw Error("建筑实例与地形不匹配");
     // Preserve the top plane exactly, including profiles extruded from
     // y=0 and boxes centred at y=0. Horizontal bearings never move.
-    const bases = (binding.bases as Record<number, number[]>)[index];
+    const bases: number[] | undefined = partial
+      ? node.userData.bases
+      : (source?.bases as Record<number, number[]> | undefined)?.[index];
     if (bases) {
       const geometry = node.geometry;
       if (!geometry.boundingBox) geometry.computeBoundingBox();
@@ -67,6 +78,6 @@ export function gradeBuildings(scene: T.Group, partial = false) {
     if (node.instanceColor) node.instanceColor.needsUpdate = true;
     kept += write;
   });
-  if (!partial && group !== binding.shifts.length) throw Error("校园地形缺少建筑");
+  if (!partial && group !== source?.shifts.length) throw Error("校园地形缺少建筑");
   return kept;
 }

@@ -1,4 +1,6 @@
 import * as T from "three";
+import { cockpit } from "./cockpit";
+import type { Game } from "./game";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 type Point = [number, number, number];
@@ -342,6 +344,7 @@ function wing(parent: T.Group, s: number) {
 }
 
 export function moto(group: T.Group) {
+  const instruments = cockpit(group);
   const frame = new Parts();
   frame.shell(navy, [
     [-0.68, 0.74, 0.11, 0.12],
@@ -504,7 +507,10 @@ export function moto(group: T.Group) {
   let prev = 0,
     distance = 0,
     deployment = 0;
-  return (t: number, speed: number, air: boolean, boost: boolean) => {
+  return (t: number, game: Game) => {
+    instruments(game);
+    const { speed, boosted: boost } = game;
+    const air = game.flying && !game.falling;
     const dt = T.MathUtils.clamp(t - prev, 0, 0.1);
     prev = t;
     deployment = T.MathUtils.clamp(deployment + (air ? 1 : -1) * dt * 1.65, 0, 1);

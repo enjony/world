@@ -116,8 +116,19 @@ class Room extends Campus {
   frame(x = 0, z = 0, yaw = 0) {
     this.place(this.x + x, this.z + z, yaw);
   }
-  printed(map: T.Texture, shape: T.BufferGeometry = new T.PlaneGeometry()) {
-    this.finishes.set(shape, new T.MeshBasicMaterial({ map, alphaTest: 0.4 }));
+  printed(map: T.Texture | (() => T.Texture), shape: T.BufferGeometry = new T.PlaneGeometry()) {
+    const material = new T.MeshBasicMaterial({
+      map: typeof map === "function" ? new T.Texture() : map,
+      alphaTest: 0.4,
+    });
+    // Only defer self-contained artwork. Callbacks using the room's
+    // random sequence must still run in layout order.
+    if (typeof map === "function")
+      material.onBeforeRender = () => {
+        material.map = map();
+        material.onBeforeRender = T.Material.prototype.onBeforeRender;
+      };
+    this.finishes.set(shape, material);
     return shape;
   }
   floor(
@@ -678,9 +689,8 @@ const covers = [
 
 // The featured psychology shelf is read at arm's length. Wrap individual
 // volumes with a single atlas of vertical spines, call labels and shelf marks.
-function psychology(r: Room) {
-  r.frame(6.59, 1);
-  const atlas = paint(titles.length * 80, 640, (ctx) => {
+function bookSpines() {
+  return paint(titles.length * 80, 640, (ctx) => {
     ctx.textAlign = "center";
     titles.forEach((title, i) => {
       const x = i * 80 + 40;
@@ -710,7 +720,10 @@ function psychology(r: Room) {
       ctx.fillText("心灵专架", x, 86);
     });
   });
+}
 
+function psychology(r: Room) {
+  r.frame(6.59, 1);
   // Place each front panel in its own atlas interval in a shared mesh.
   const positions: number[] = [],
     uv: number[] = [];
@@ -735,7 +748,7 @@ function psychology(r: Room) {
   const shape = new T.BufferGeometry();
   shape.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
   shape.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
-  r.add(r.printed(atlas, shape), 0, 0, 0, 1, 1, 1, cream);
+  r.add(r.printed(bookSpines, shape), 0, 0, 0, 1, 1, 1, cream);
   r.sign("心 灵 专 架", 0, 1.911, 0.169, 0.51, 0.082, "#e6d4ad", "#49364c");
   r.frame();
 }

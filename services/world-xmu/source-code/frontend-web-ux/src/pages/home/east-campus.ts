@@ -439,18 +439,20 @@ function teachingGrounds(c: Campus) {
   for (let i = -4; i <= 4; i++) c.box(i * 1.55, 2.58, 0.85, 0.12, 5.11, 0.18, steel);
   c.place();
 }
-export function eastCampus(c: Campus) {
+export function* eastCampus(c: Campus) {
   // Start from the existing Siming layout in each graphics tier. Clearing a
   // courtyard by the lake must not move trees in the apartment district.
   if (!c.scene.userData.recordLot) c.seed = c.high ? 220311655 : 3250543579;
   teachingGrounds(c);
   residencePlan.forEach((b, i) => residence(c, b, i + 1));
   staffPlan.forEach((b, i) => staff(c, b, i));
+  yield;
   entrance(c);
   faculties(c);
   facultyAnnexes(c);
   haibinDining(c);
   eastNeighbors(c);
+  yield;
   haiyunLife(c);
   c.lot = "";
   for (let i = 0; i < 19; i++) {
@@ -481,5 +483,6 @@ export function eastCampus(c: Campus) {
     } else c.tree(x, z, palm, 1.36);
   }
   c.place();
+  yield;
   eastGardens(c);
 }

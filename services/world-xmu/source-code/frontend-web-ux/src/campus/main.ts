@@ -1,7 +1,8 @@
-import "../shared/telemetry";
+import { startTelemetry } from "../shared/telemetry";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MissingTransfer, yieldForInput } from "../shared/download";
+import { campusModels } from "./models";
 import { contextOptions, detectTier, profiles, renderRatio } from "../shared/quality";
 import {
   academics,
@@ -10,15 +11,13 @@ import {
   type Block,
 } from "../pages/home/east-plan";
 import { gates } from "../pages/home/gates";
-import { loadGround } from "../pages/home/heightmap";
-import { terrainHeight } from "../pages/home/relief";
 import { gateMeta, setupGates, type Gate } from "./gate-directory";
 import { type CampusScene, scenes, setupDirectory, type Topic, topics } from "./scenes";
 
 const el = (id: string) => document.getElementById(id)!;
 const canvas = el("viewer") as HTMLCanvasElement;
 const status = el("status");
-const loader = new GLTFLoader();
+declare const __CAMPUS_GATE_HEIGHTS__: Record<string, number>;
 
 interface Landmark {
   id: string;
@@ -67,55 +66,6 @@ const heightSources: Record<string, string> = {
   "legacy estimate": "原模型估算",
   "default estimate": "默认估算",
 };
-
-function prepareSite(site: T.Group) {
-  const mountains: T.Object3D[] = [];
-  const vegetation: { mesh: T.InstancedMesh; total: number; flat: number }[] = [];
-  const groups = new Map<string, T.Mesh[]>();
-  site.updateMatrixWorld(true);
-  site.traverse((node) => {
-    if (/山体|五老峰/.test(node.name)) mountains.push(node);
-    if (!(node instanceof T.Mesh)) return;
-    node.receiveShadow = true;
-    if (!/^(canopy|tree)[-_]/i.test(node.name)) return;
-    node.castShadow = true;
-    if (node instanceof T.InstancedMesh) {
-      vegetation.push({ mesh: node, total: node.count, flat: node.count });
-      return;
-    }
-    // Linked trees share one vertex-coloured mesh and material per species.
-    const key = node.geometry.uuid + "/" + node.material.uuid;
-    const group = groups.get(key) ?? [];
-    group.push(node);
-    groups.set(key, group);
-  });
-  const inverse = site.matrixWorld.clone().invert();
-  const matrix = new T.Matrix4();
-  for (const group of groups.values()) {
-    const first = group[0]!;
-    const mesh = new T.InstancedMesh(first.geometry, first.material, group.length);
-    mesh.name = "canopy-" + vegetation.length;
-    mesh.castShadow = mesh.receiveShadow = true;
-    // Place trees rooted on the plain first. A cutaway can then remove the
-    // suspended hillside trees by changing the draw count, without rebatching.
-    let flat = 0,
-      hill = group.length;
-    for (const tree of group) {
-      // Shangxian's crowns start at the top of trunks fixed to the stand,
-      // which stays in place when the mountain terrain is cut away.
-      const onHill =
-        !tree.name.startsWith("tree-shangxian-palm-") && tree.matrixWorld.elements[13] > 0.5;
-      const index = onHill ? --hill : flat++;
-      mesh.setMatrixAt(index, matrix.multiplyMatrices(inverse, tree.matrixWorld));
-      tree.removeFromParent();
-    }
-    // Include all trees in the bounds even if the first render is a cutaway.
-    mesh.computeBoundingSphere();
-    site.add(mesh);
-    vegetation.push({ mesh, total: group.length, flat });
-  }
-  return { mountains, vegetation };
-}
 
 function setupMarkers(camera: T.OrthographicCamera, choose: (scene: CampusScene) => void) {
   const layer = el("markers");
@@ -202,27 +152,10 @@ async function start() {
   orbit.zoomToCursor = true;
   orbit.maxZoom = 50;
 
-  const [{ scene: white }] = await Promise.all([
-    loader.loadAsync("/assets/campus-white.glb"),
-    loadGround(),
-  ]);
-  scene.add(white);
-  white.updateMatrixWorld(true);
-  const buildings: T.Mesh[] = [];
-  const bounds = new T.Box3();
-  const clay = new T.MeshLambertMaterial({ color: 0xfffdf5 });
-  const selected = new T.MeshLambertMaterial({ color: 0xe67648 });
-  white.traverse((node) => {
-    if (!(node instanceof T.Mesh)) return;
-    node.receiveShadow = true;
-    if (!node.name.startsWith("osm-") || node.userData.osm_id == null) return;
-    node.material = clay;
-    node.castShadow = true;
-    buildings.push(node);
-    bounds.expandByObject(node);
-  });
-  if (!buildings.length) throw Error("白模没有可选的 OSM 建筑");
   const { lots, outline } = haiyunLots();
+  const models = await campusModels(scene);
+  const { buildings, bounds, clay } = models;
+  const selected = new T.MeshLambertMaterial({ color: 0xe67648 });
   const sandboxBuildings = [...buildings, ...lots.keys()];
   scene.add(outline);
   const center = bounds.getCenter(new T.Vector3());
@@ -266,6 +199,12 @@ async function start() {
     renderer.render(scene, camera);
     updateMarkers();
   }
+  // There is no animation loop to repaint a restored context. Terrain may
+  // have finished loading while WebGL was suspended in a background tab.
+  canvas.addEventListener("webglcontextrestored", () => {
+    renderer.shadowMap.needsUpdate = true;
+    draw();
+  });
   orbit.addEventListener("change", draw);
   orbit.addEventListener("start", () => {
     isOverview = false;
@@ -341,8 +280,7 @@ async function start() {
     if (activeScene || activeTopic || activeGate) focus();
     else overview();
   }
-  resize();
-  new ResizeObserver(resize).observe(canvas);
+
   el("overview").onclick = () => {
     select();
     overview();
@@ -403,7 +341,12 @@ async function start() {
     if (url.href !== location.href) history.replaceState(null, "", url);
   }
 
-  function select(mesh?: T.Mesh, place?: Landmark, selection?: CampusScene | Topic | Gate) {
+  function select(
+    mesh?: T.Mesh,
+    place?: Landmark,
+    selection?: CampusScene | Topic | Gate,
+    keepView = false,
+  ) {
     if (current && !lots.has(current)) current.material = clay;
     current = mesh;
     const estimate = mesh && lots.get(mesh);
@@ -459,7 +402,7 @@ async function start() {
     const id = estimate?.id ?? landmark?.id;
     const shot = item ?? (id ? scenes.find((entry) => entry.landmark === id) : undefined);
     photo.textContent = estimate ? "楼群取景 ↗" : "游戏取景 ↗";
-    angle = shot?.angle ?? 1;
+    if (!keepView) angle = shot?.angle ?? 1;
     updateShot(shot);
     if (mesh && !estimate) mesh.material = selected;
     const data = mesh?.userData;
@@ -472,7 +415,7 @@ async function start() {
         ? "—"
         : Number(Number(data.height_m).toFixed(2)) + " m" + (source ? " · " + source : "");
     el("source").textContent = data?.source || (mesh ? "OpenStreetMap" : "—");
-    if (selection) focus();
+    if (selection && !keepView) focus();
     else draw();
   }
 
@@ -491,7 +434,7 @@ async function start() {
     if (activeGate) {
       if (cut) setCutaway(false);
       const { x, z, yaw, width, height } = activeGate;
-      const target = new T.Vector3(x, terrainHeight(x, z) + height * 0.5, z);
+      const target = new T.Vector3(x, __CAMPUS_GATE_HEIGHTS__[activeGate.id]! + height * 0.5, z);
       // Clear the coastal viaduct and the roof opposite the apartment entrance.
       const slope = activeGate.id === "baicheng" || activeGate.id === "apartments" ? 0.98 : 0.46;
       const direction = new T.Vector3(Math.sin(yaw), slope, Math.cos(yaw));
@@ -538,10 +481,10 @@ async function start() {
     frame(target, direction, (size * 0.57) / span);
   }
 
-  function selectScene(item: CampusScene) {
+  function selectScene(item: CampusScene, keepView = false) {
     const place = landmarks.find((entry) => entry.id === item.landmark);
     const mesh = buildings.find((node) => Number(node.userData.osm_id) === place?.osm_id);
-    select(mesh, place, item);
+    select(mesh, place, item, keepView);
   }
   const directory = setupDirectory((item) => {
     selectScene(item);
@@ -581,32 +524,50 @@ async function start() {
     if (!topic) overview();
   };
 
-  function showReference(ai: boolean) {
+  let sheet: AbortController | undefined;
+  function clearReference() {
+    sheet?.abort();
+    sheet = undefined;
+    picture.hidden = true;
+    picture.removeAttribute("src");
+  }
+  dialog.addEventListener("close", () => {
+    if (!dialog.open) clearReference();
+  });
+  async function showReference(ai: boolean) {
     if (!landmark) return;
+    clearReference();
+    sheet = new AbortController();
+    const { signal } = sheet;
+    const path = "/assets/" + (ai ? "seedream-" : "projection-") + landmark.id + ".webp";
     el("title").textContent = landmark.name;
     el("blender").setAttribute("aria-pressed", String(!ai));
     el("seedream").setAttribute("aria-pressed", String(ai));
     el("caption").textContent = ai
       ? "即梦 AI 生成，仅供造型辅助参考，尺寸与细节未经实测核验。"
       : "由现有 Blender 模型正交投影生成。";
-    picture.hidden = true;
     picture.alt = landmark.name + (ai ? "的即梦 AI 生成参考图" : "的模型正交三视图");
-    picture.onload = () => {
-      picture.hidden = false;
-    };
-    picture.onerror = () => {
+    try {
+      const { referenceUrl } = await import("../shared/images");
+      const url = await referenceUrl(path, signal);
+      if (signal.aborted) return;
+      picture.src = url;
+      await picture.decode();
+      if (!signal.aborted) picture.hidden = false;
+    } catch {
+      if (signal.aborted) return;
+      clearReference();
       el("caption").textContent = ai
         ? "该建筑暂未提供即梦 AI 生成图。"
         : "该建筑的 Blender 图纸暂不可用。";
-    };
-    picture.src = "/assets/" + (ai ? "seedream-" : "projection-") + landmark.id + ".webp";
+    }
   }
   el("sheet").onclick = () => {
-    showReference(false);
+    void showReference(false);
     dialog.showModal();
   };
-  el("seedream").onclick = () => showReference(true);
-  el("blender").onclick = () => showReference(false);
+  el("seedream").onclick = () => void showReference(true);
+  el("blender").onclick = () => void showReference(false);
   places.onchange = () => {
     const item = landmarks.find((entry) => entry.id === places.value);
     if (!item) {
@@ -646,106 +607,116 @@ async function start() {
       ),
       camera,
     );
-    const targets = white.visible ? buildings : sandboxBuildings;
+    const targets = wantColor ? sandboxBuildings : buildings;
     select(ray.intersectObjects<T.Mesh>(targets, false)[0]?.object);
   });
 
   const trees = el("trees");
   const perimeter = el("perimeter");
-  const walls: T.Mesh[] = [];
   const cutaway = el("cutaway");
-  let layers: ReturnType<typeof prepareSite> | undefined;
   let cut = false;
   let autoCut = false;
   function setCutaway(enabled: boolean) {
     cut = enabled;
-    if (layers) {
-      for (const node of layers.mountains) node.visible = !cut;
-      for (const { mesh, total, flat } of layers.vegetation) mesh.count = cut ? flat : total;
-    }
+    updateLayers();
     cutaway.setAttribute("aria-pressed", String(cut));
     cutaway.querySelector("span")!.textContent = cutaway.title = cut ? "恢复山体" : "剖开山体";
-    renderer.shadowMap.needsUpdate = true;
   }
   cutaway.onclick = () => {
     autoCut = false;
     setCutaway(!cut);
     draw();
   };
-  trees.onclick = () => {
-    if (!layers) return;
-    const visible = trees.getAttribute("aria-pressed") !== "true";
-    for (const { mesh } of layers.vegetation) mesh.visible = visible;
-    trees.setAttribute("aria-pressed", String(visible));
+  for (const button of [trees, perimeter]) {
+    button.onclick = () => {
+      button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") !== "true"));
+      updateLayers();
+      draw();
+    };
+  }
+
+  function updateLayers() {
+    models.show(
+      wantColor,
+      cut,
+      trees.getAttribute("aria-pressed") === "true",
+      perimeter.getAttribute("aria-pressed") === "true",
+    );
     renderer.shadowMap.needsUpdate = true;
-    draw();
-  };
-  perimeter.onclick = () => {
-    const visible = perimeter.getAttribute("aria-pressed") !== "true";
-    for (const mesh of walls) mesh.visible = visible;
-    perimeter.setAttribute("aria-pressed", String(visible));
-    renderer.shadowMap.needsUpdate = true;
-    draw();
-  };
-  let color: T.Group | undefined;
-  let loading = false;
-  async function switchModel(showColor: boolean) {
-    wantColor = showColor;
-    if (showColor && !color) {
-      if (loading) return;
-      loading = true;
-      status.hidden = false;
-      status.textContent = "正在载入全景沙盘…";
-      try {
-        const [model, site] = await Promise.all([
-          loader.loadAsync("/assets/siming.glb"),
-          loader.loadAsync("/assets/campus-site.glb"),
-        ]);
-        // siming.glb stores instance paint without material definitions.
-        // GLTFLoader defaults to metal, which needs an environment map.
-        const plain = new T.MeshLambertMaterial();
-        const painted = new T.MeshLambertMaterial({ vertexColors: true });
-        model.scene.traverse((node) => {
-          if (!(node instanceof T.Mesh)) return;
-          if (node.userData.finish === "perimeter") walls.push(node);
-          node.material = node.geometry.hasAttribute("color") ? painted : plain;
-          node.castShadow = node.userData.kind !== "disk";
-          node.receiveShadow = true;
-        });
-        layers = prepareSite(site.scene);
-        canvas.dataset.perimeterBatches = String(walls.length);
-        canvas.dataset.treeInstances = String(
-          layers.vegetation.reduce((sum, batch) => sum + batch.total, 0),
-        );
-        canvas.dataset.treeBatches = String(layers.vegetation.length);
-        canvas.dataset.mountainNodes = String(layers.mountains.length);
-        setCutaway(cut);
-        color = new T.Group();
-        color.add(site.scene, model.scene);
-        color.visible = false;
-        scene.add(color);
-        if (!wantColor) return;
-      } catch (error) {
-        console.error(error);
-        status.textContent = "沙盘加载失败，请点击「全景沙盘」重试";
-        wantColor = false;
-        return;
-      } finally {
-        loading = false;
-      }
+  }
+
+  const loading = new Set<boolean>();
+  const paused = new Set<() => void>();
+  const failed = new Map<boolean, "reload" | "retry">();
+  function present() {
+    updateLayers();
+    const stage = models.stage(wantColor);
+    const error = failed.has(wantColor);
+    canvas.dataset.stage = error ? "error" : stage;
+    Object.assign(canvas.dataset, models.stats());
+    trees.hidden = !wantColor || !models.layers.vegetation.length;
+    perimeter.hidden = !wantColor || !models.walls.length;
+    cutaway.hidden = !wantColor || !models.layers.mountains.length;
+    el("stream").hidden = stage === "ready";
+    el("retry").hidden = !error;
+    const stale = failed.get(wantColor) === "reload";
+    el("retry").textContent = stale ? "刷新" : "重试";
+    el("progress").textContent = stale
+      ? "请刷新页面以重新载入校园细节"
+      : error
+        ? "细节载入失败，仍可浏览"
+        : wantColor && stage === "overview"
+          ? "正在载入建筑细节…"
+          : "正在载入地形细节…";
+  }
+
+  // Continue in the requested mode only. A late response can populate the
+  // cache, but cannot change a selection, camera or layer preference.
+  async function refine(color: boolean) {
+    if (loading.has(color) || failed.get(color) === "reload" || models.stage(color) === "ready")
+      return;
+    loading.add(color);
+    failed.delete(color);
+    async function awaitSelection() {
+      while (color !== wantColor) await new Promise<void>((resume) => paused.add(resume));
     }
-    white.visible = !showColor;
-    if (color) color.visible = showColor;
+    try {
+      while (color === wantColor && models.stage(color) !== "ready") {
+        await models.loadNext(color, awaitSelection, async (done, total) => {
+          await awaitSelection();
+          // A sibling part may have failed while this response was paused.
+          if (!failed.has(color))
+            el("progress").textContent = "正在载入地形细节 " + done + " / " + total;
+        });
+        if (color === wantColor) {
+          present();
+          draw();
+        }
+      }
+    } catch (error) {
+      failed.set(color, error instanceof MissingTransfer ? "reload" : "retry");
+      if (color === wantColor) present();
+      console.warn("校园细节载入失败", error);
+    } finally {
+      loading.delete(color);
+    }
+  }
+
+  function switchModel(showColor: boolean, initial = false) {
+    // Only the inactive layer can have paused work. Recheck the mode on
+    // wake so even a rapid switch back keeps the right downloads paused.
+    if (wantColor !== showColor) {
+      wantColor = showColor;
+      for (const resume of paused) resume();
+      paused.clear();
+    }
     if (!showColor && (activeTopic || activeGate)) {
       select();
-      overview();
+      isOverview = true;
     } else if (!showColor && current && lots.has(current)) select();
     el("count").textContent = showColor
       ? buildings.length + " 个 OSM 轮廓 · " + lots.size + " 栋海韵估算楼"
       : buildings.length + " 个校园及周边建筑轮廓";
-    trees.hidden = !showColor || !layers?.vegetation.length;
-    perimeter.hidden = !showColor || !walls.length;
-    cutaway.hidden = !showColor || !layers?.mountains.length;
     el("labels").hidden = !showColor;
     el("white").setAttribute("aria-pressed", String(!showColor));
     el("color").setAttribute("aria-pressed", String(showColor));
@@ -756,18 +727,27 @@ async function start() {
         " 个取景机位"
       : "点选建筑查看白模信息";
     syncLocation();
-    renderer.shadowMap.needsUpdate = true;
-    status.hidden = true;
-    if (isOverview) overview();
+    if (!initial) void refine(showColor);
+    present();
+    if (initial) resize();
+    else if (isOverview) overview();
     else draw();
+    status.hidden = true;
   }
   el("white").onclick = () => switchModel(false);
   el("color").onclick = () => switchModel(true);
-  el("count").textContent = buildings.length + " 个校园及周边建筑轮廓";
+  el("retry").onclick = () =>
+    failed.get(wantColor) === "reload" ? location.reload() : switchModel(wantColor);
+  switchModel(wantColor, true);
   if (initialView) select(undefined, undefined, initialView);
-  else if (params.has("gate")) syncLocation();
-  if (wantColor) void switchModel(true);
-  else status.hidden = true;
+  new ResizeObserver(resize).observe(canvas);
+  // Let the overview paint before starting the surrounding buildings. A
+  // hidden tab can still finish its selected layer without waiting on RAF.
+  await yieldForInput();
+  await yieldForInput();
+  performance.mark("xmu-campus-interactive");
+  void refine(wantColor);
+  startTelemetry();
 
   // The directory also works without model projections.
   try {
@@ -776,7 +756,8 @@ async function start() {
     landmarks.push(...(await response.json()));
     for (const item of landmarks) places.add(new Option(item.name, item.id));
     places.disabled = false;
-    if (activeScene) selectScene(activeScene);
+    // A visitor can already have changed cameras while the index was in flight.
+    if (activeScene?.landmark) selectScene(activeScene, true);
     else if (current) select(current);
   } catch (error) {
     console.warn(error);
@@ -787,5 +768,9 @@ async function start() {
 start().catch((error) => {
   console.error(error);
   status.hidden = false;
-  status.textContent = "无法显示建筑白模，请检查模型文件和 WebGL 支持后刷新。";
+  const refresh = document.createElement("button");
+  refresh.type = "button";
+  refresh.textContent = "刷新";
+  refresh.onclick = () => location.reload();
+  status.replaceChildren("无法载入校园，请检查网络和 WebGL 支持。", refresh);
 });

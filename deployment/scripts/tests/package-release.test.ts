@@ -13,6 +13,7 @@ import {
 import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { brotliCompressSync, gzipSync } from "node:zlib";
+import { packGeometry } from "../../../services/world-xmu/source-code/frontend-web-ux/src/shared/geometry-transfer";
 import { requireLocalBuild } from "../local-build";
 import { checkRevision, releaseContents } from "../package-release";
 import { writeArchive } from "../release-archive";
@@ -23,8 +24,41 @@ const service = "services/world-xmu/";
 const runtime = service + "source-code/backend-service/";
 const client = service + "dist/client/";
 const source = service + "source-code/frontend-web-ux/public/";
-const transit = "assets/transit-9_aB-q02.glb";
 const transitSource = service + "source-code/frontend-web-ux/src/pages/home/transit.glb";
+const modelNames = [
+  "campus-site",
+  "campus-overview",
+  "siming-gate",
+  "siming-detail",
+  "hero",
+  "egret",
+  "campus-white",
+  "watersports",
+  "transit",
+  "luxun",
+  "chen-jiageng",
+];
+const osm = "assets/osm-siming.json";
+const localMap = "assets/siming-20261221.json";
+// Match the four-byte content-size field expected by the browser decoder.
+const glb = Buffer.alloc(70_000);
+glb.write("glTF");
+glb.writeUInt32LE(2, 4);
+glb.writeUInt32LE(glb.length, 8);
+glb.writeUInt32LE(16, 12);
+glb.write('JSON{"meshes":[]}   ', 16);
+glb.writeUInt32LE(glb.length - 44, 36);
+glb.write("BIN\0", 40);
+const compressed = Bun.zstdCompressSync(glb);
+const largeImage = Buffer.concat([Buffer.alloc(98_000, 1), Buffer.alloc(2_000, 2)]);
+const originals = ["assets/materials/atlas-v1.webp", "assets/photo.webp"];
+function partPath(stem: string, data: Buffer, extension: string) {
+  const id = createHash("sha256").update(data).digest("hex").slice(0, 16);
+  return stem + "-" + id + extension;
+}
+function modelPath(model: string) {
+  return partPath("assets/" + model, compressed, ".bin");
+}
 const scratch: string[] = [];
 afterEach(() => {
   for (const path of scratch.splice(0)) rmSync(path, { recursive: true, force: true });
@@ -37,6 +71,11 @@ function fixture() {
     const path = join(root, file);
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, bytes);
+  };
+  const putPacked = (name: string, data: string | Buffer) => {
+    put(client + name, data);
+    put(client + name + ".br", brotliCompressSync(data));
+    put(client + name + ".gz", gzipSync(data));
   };
   put(service + "package.json", '{"name":"world-xmu","private":true}');
   for (const key of [
@@ -55,36 +94,67 @@ function fixture() {
   put("nginx-routing/nginx/sites-available/world-xmu.leikunx.com", "server {}");
   put("nginx-routing/systemd/world-xmu.service", "[Service]");
   const script = '<script type="module" src="/assets/game-01234567.js"></script>';
-  put(
-    client + "index.html",
-    '<link rel="canonical" href="https://world-xmu.leikunx.com/"/>' + script,
+  putPacked(
+    "index.html",
+    '<link rel="canonical" href="https://world-xmu.leikunx.com/"/>' +
+      '<link rel="preload" as="fetch" href="/' +
+      modelPath("siming-gate") +
+      '" crossorigin>' +
+      script,
   );
-  put(client + "campus.html", script);
-  put(
-    client + "issues.html",
+  putPacked(
+    "campus.html",
+    '<link rel="preload" as="fetch" href="/' +
+      modelPath("campus-overview") +
+      '" crossorigin>' +
+      '<a href="/assets/osm-siming.json">Map</a>' +
+      script,
+  );
+  putPacked(
+    "issues.html",
     '<link rel="canonical" href="https://world-issues.leikunx.com/"/>' + script,
   );
-  const js = client + "assets/game-01234567.js";
-  put(js, "export {}");
-  put(js + ".br", brotliCompressSync("export {}"));
-  put(js + ".gz", gzipSync("export {}"));
-  const hero = client + "assets/hero-v1.bin";
-  put(hero, "character");
-  put(hero + ".br", brotliCompressSync("character"));
-  put(hero + ".gz", gzipSync("character"));
-  for (const name of ["404.html", "sitemap.xml", "robots.txt"]) put(client + name, name);
-  const glb = Buffer.alloc(24);
-  glb.write("glTF");
-  glb.writeUInt32LE(2, 4);
-  glb.writeUInt32LE(glb.length, 8);
-  glb.writeUInt32LE(4, 12);
-  glb.write("JSON{}  ", 16);
-  for (const name of ["assets/watersports.glb", "assets/campus-site.glb", transit]) {
-    put(name === transit ? transitSource : source + name, glb);
-    put(client + name, glb);
-    put(client + name + ".gz", gzipSync(glb));
-    put(client + name + ".br", brotliCompressSync(glb));
+  putPacked("404.html", "404.html");
+  put(source + "favicon.svg", "<svg/>");
+  putPacked("favicon.svg", "<svg/>");
+  putPacked("assets/game-01234567.js", "export {}");
+  putPacked("assets/game-01234567.css", "body{}");
+  for (const name of ["sitemap.xml", "robots.txt"]) put(client + name, name);
+  for (const name of ["assets/watersports.glb", "assets/campus-site.glb"]) put(source + name, glb);
+  put(transitSource, glb);
+  const models = {
+    paths: {} as Record<string, { bytes: number; raw: number; files: string[] }>,
+    site: { bytes: 0, raw: 0, files: [] as string[] },
+  };
+  const images: Record<string, { bytes: number; files: string[] }> = {};
+  const manifests = () => {
+    put(service + "dist/models.json", JSON.stringify(models));
+    put(service + "dist/images.json", JSON.stringify(images));
+  };
+  const split = (stem: string, data: Buffer, extension: string) => {
+    const files = [];
+    for (let i = 0; i < data.length; i += 98_000) {
+      const part = data.subarray(i, i + 98_000);
+      const file = partPath(stem, part, extension);
+      put(client + file, part);
+      files.push("/" + file);
+    }
+    return { bytes: data.length, files };
+  };
+  for (const model of modelNames) {
+    const entry = { ...split("assets/" + model, compressed, ".bin"), raw: glb.length };
+    if (model === "campus-site") models.site = entry;
+    else models.paths["/assets/" + model + ".bin"] = entry;
   }
+  for (const name of originals) {
+    put(source + name, largeImage);
+    images["/" + name] = split(name.slice(0, -5), largeImage, ".part");
+  }
+  put(source + "assets/small.webp", "image");
+  put(client + "assets/small.webp", "image");
+  manifests();
+  put(client + osm + ".gz", gzipSync('{"land":[]}'));
+  put(client + localMap, '{"buildings":[]}');
   for (const path of [
     runtime + "pages.ts",
     service + ".env",
@@ -94,7 +164,16 @@ function fixture() {
     service + "node_modules/secret.js",
   ])
     put(path, "excluded");
-  return { root, put, contents: () => releaseContents(root, commit, epoch) };
+  return {
+    root,
+    put,
+    putPacked,
+    models,
+    images,
+    manifests,
+    split,
+    contents: () => releaseContents(root, commit, epoch),
+  };
 }
 
 test("release output is deterministic, checksummed and contains only the static client, API and deploy files", async () => {
@@ -110,14 +189,20 @@ test("release output is deterministic, checksummed and contains only the static 
   const files = await new Bun.Archive(bytes).files();
   const sums = await files.get("SHA256SUMS")!.text();
   files.delete("SHA256SUMS");
-  expect(files.size).toBe(35);
+  expect(files.size).toBe(44 + modelNames.length);
   for (const module of ["issues", "issue-types"])
     expect(files.has("release/source-code/backend-service/" + module + ".ts")).toBe(true);
   for (const encoding of ["", ".br", ".gz"])
-    expect(files.has("release/dist/client/" + transit + encoding)).toBe(true);
-  expect(files.has("release/dist/client/assets/hero-v1.bin.br")).toBe(true);
+    expect(files.has("release/dist/client/issues.html" + encoding)).toBe(true);
+  for (const model of modelNames)
+    expect(files.has("release/dist/client/" + modelPath(model))).toBe(true);
+  expect(files.has("release/dist/client/" + osm + ".gz")).toBe(true);
+  expect(files.has("release/dist/client/" + osm)).toBe(false);
+  for (const original of originals)
+    expect(files.has("release/dist/client/" + original)).toBe(false);
+  for (const path of files.keys())
+    expect(path).not.toMatch(/\.glb$|\.(?:part|bin)\.(?:gz|br)$|\/(?:models|images)\.json$/);
   expect([...files.keys()].filter((path) => path.endsWith(".ts"))).toHaveLength(8);
-  expect(files.has("release/dist/client/issues.html")).toBe(true);
   expect(files.has("release/source-code/backend-service/pages.ts")).toBe(false);
   expect(await files.get("release/version.json")!.json()).toEqual({
     version: commit.slice(0, 12),
@@ -137,22 +222,27 @@ test("release output is deterministic, checksummed and contains only the static 
   expect(readFileSync(a.archive).equals(bytes)).toBe(true);
 });
 
-test("requires one versioned transit model, source-identical bytes and both encodings", () => {
-  const { root, put, contents } = fixture();
-  const load = () => contents().get("release/dist/client/" + transit)!();
-  const model = readFileSync(join(root, transitSource));
-  expect(load()).toEqual(model);
-  put(client + transit, "changed");
-  expect(load).toThrow("Transit model changed");
-  put(client + transit, model);
-  const extra = client + "assets/transit-22222222.glb";
-  put(extra, model);
-  expect(contents).toThrow("Expected one versioned transit model");
-  unlinkSync(join(root, extra));
-  unlinkSync(join(root, client + transit + ".br"));
-  expect(contents).toThrow("Missing compressed file");
-  unlinkSync(join(root, client + transit));
-  expect(contents).toThrow("Expected one versioned transit model");
+test("requires one transit manifest and restores the packed bus kit byte-for-byte", () => {
+  const { root, put, contents, models, manifests, split } = fixture();
+  const key = "/assets/transit.bin";
+  delete models.paths[key];
+  manifests();
+  expect(contents).toThrow("Unexpected model manifest");
+  unlinkSync(join(root, client + modelPath("transit")));
+
+  const model = readFileSync(join(import.meta.dir, "../../..", transitSource));
+  const packed = new Uint8Array(packGeometry(Uint8Array.from(model).buffer));
+  expect(model.equals(packed)).toBe(false);
+  const parts = split("assets/transit", Bun.zstdCompressSync(packed, { level: 19 }), ".bin");
+  models.paths[key] = { ...parts, raw: model.length };
+  manifests();
+  put(transitSource, model);
+  const release = contents();
+  for (const file of parts.files) expect(release.has("release/dist/client" + file)).toBe(true);
+
+  model[model.length - 1] = model[model.length - 1]! ^ 1;
+  put(transitSource, model);
+  expect(contents).toThrow("Transit model changed");
 });
 
 test("rejects private, unexpected or linked output and non-API imports", () => {
@@ -163,7 +253,35 @@ test("rejects private, unexpected or linked output and non-API imports", () => {
     "assets/debug.js.map",
     "assets/server.ts",
     "assets/transit.glb",
+    "assets/transit-9_aB-q02.glb",
     "assets/unrelated-9_aB-q02.glb",
+    "assets/transit-0123456789abcdef.bin",
+    "assets/transit.bin",
+    "assets/campus-site-unknown.bin",
+    "assets/other-0123456789abcdef.bin",
+    "assets/hero.bin",
+    "assets/hero-0123456789abcde.bin",
+    "assets/hero-0123456789ABCDEF.bin",
+    "assets/hero-0123456789abcdef.bin.br.gz",
+    "assets/hero-v1.bin",
+    "assets/egret.bin",
+    "assets/egret.glb",
+    "assets/egret-0123456789abcde.bin",
+    "assets/egret-0123456789ABCDEF.bin",
+    modelPath("egret") + ".br",
+    "assets/siming-v3.bin.gz",
+    "assets/campus-site.glb",
+    "assets/watersports.glb.br",
+    "assets/other-0123456789abcdef.part",
+    "assets/materials/atlas-v1-0123456789abcdef.part.gz",
+    "assets/materials/raw.part",
+    "assets/osm-siming.json",
+    "assets/osm-siming.json.br",
+    "assets/siming-20261221.json.gz",
+    modelPath("hero") + ".gz",
+    modelPath("campus-site") + ".br",
+    "robots.txt.br",
+    "favicon.ico.gz",
     "privkey.pem",
   ]) {
     put(client + name, "unwanted");
@@ -179,21 +297,12 @@ test("rejects private, unexpected or linked output and non-API imports", () => {
 
 test("fails closed on missing, malformed, changed or mismatched assets and a development origin", () => {
   const { root, put, contents } = fixture();
-  const target = "assets/watersports.glb";
-  const load = (file: string) => contents().get("release/dist/client/" + file)!();
-  put(client + target + ".gz", gzipSync("another asset"));
-  put(client + target + ".br", brotliCompressSync("another asset"));
-  expect(() => load(target + ".gz")).toThrow("Mismatched compression");
-  expect(() => load(target + ".br")).toThrow("Mismatched compression");
+  const target = "assets/small.webp";
   put(client + target, "bad");
-  expect(() => load(target)).toThrow("Public asset changed");
-  put(source + target, "bad");
-  expect(() => load(target)).toThrow("Invalid GLB");
-  unlinkSync(join(root, client + target + ".br"));
-  expect(contents).toThrow("Missing compressed file");
+  expect(contents().get("release/dist/client/" + target)!).toThrow("Public asset changed");
   unlinkSync(join(root, client + target));
   expect(contents).toThrow("Missing client file");
-  put(client + target, "bad");
+  put(client + target, "image");
   put(client + "index.html", '<link rel="canonical" href="http://localhost/"/>');
   expect(contents).toThrow("Invalid origin");
   put(
@@ -201,6 +310,23 @@ test("fails closed on missing, malformed, changed or mismatched assets and a dev
     '<link rel="canonical" href="https://world-xmu.leikunx.com/"><div id="world">',
   );
   expect(contents).toThrow("Expected a static entry");
+});
+
+test("requires the production issue board with a working script and both API modules", () => {
+  const { root, contents, put, putPacked } = fixture();
+  for (const path of [client + "issues.html", runtime + "issues.ts", runtime + "issue-types.ts"]) {
+    const data = readFileSync(join(root, path));
+    unlinkSync(join(root, path));
+    expect(contents).toThrow();
+    put(path, data);
+  }
+  const page = readFileSync(join(root, client + "issues.html"), "utf8");
+  putPacked("issues.html", page.replace("world-issues", "world-xmu"));
+  expect(contents).toThrow("Invalid board origin");
+  putPacked("issues.html", page.replace("game-01234567.js", "gone-01234567.js"));
+  expect(contents).toThrow("Broken asset reference in issues.html");
+  putPacked("issues.html", page.padEnd(99_999));
+  expect(contents).not.toThrow();
 });
 
 test("rejects stale HTML and a mismatched verification file", () => {
@@ -264,4 +390,167 @@ test("delta lists only identical same-path client assets and keeps checksums for
   await expect(
     writeArchive(contents(), epoch, join(root, "linked"), commit, previous),
   ).rejects.toThrow("previous asset");
+});
+
+test("checks Brotli and gzip for pages, scripts, styles and SVG", () => {
+  const { root, put, contents } = fixture();
+  for (const name of [
+    "index.html",
+    "campus.html",
+    "issues.html",
+    "404.html",
+    "favicon.svg",
+    "assets/game-01234567.js",
+    "assets/game-01234567.css",
+  ]) {
+    for (const ext of [".gz", ".br"]) {
+      const file = client + name + ext;
+      const original = readFileSync(join(root, file));
+      unlinkSync(join(root, file));
+      expect(contents).toThrow("Missing compressed file");
+      put(file, ext === ".gz" ? gzipSync("x") : brotliCompressSync("x"));
+      expect(contents().get("release/dist/client/" + name + ext)!).toThrow(
+        "Mismatched compression",
+      );
+      put(file, original);
+    }
+  }
+});
+
+test("requires all model parts and correct names, digests, frame lengths and GLB headers", () => {
+  const { root, put, contents, models, manifests, split } = fixture();
+  for (const name of modelNames) {
+    const file = client + modelPath(name);
+    put(file, "stale bytes");
+    expect(contents).toThrow("Incorrect part name or digest");
+    unlinkSync(join(root, file));
+    expect(contents).toThrow("Missing part");
+    put(file, compressed);
+  }
+  models.site.raw += 4;
+  manifests();
+  expect(contents).toThrow("Invalid GLB");
+  models.site.raw -= 4;
+  models.site.bytes++;
+  manifests();
+  expect(contents).toThrow("Incorrect part size");
+  models.site.bytes--;
+  // The gate is preloaded. Either avatar can be selected from the local save.
+  for (const key of ["/assets/hero.bin", "/assets/egret.bin"]) {
+    const avatar = models.paths[key]!;
+    delete models.paths[key];
+    manifests();
+    expect(contents).toThrow("Unexpected model manifest");
+    models.paths[key] = avatar;
+  }
+  const egret = models.paths["/assets/egret.bin"]!;
+  models.paths["/assets/egret.bin"] = models.paths["/assets/hero.bin"]!;
+  manifests();
+  expect(contents).toThrow("Incorrect part name or digest");
+  models.paths["/assets/egret.bin"] = egret;
+  const badGLB = Bun.zstdCompressSync(Buffer.alloc(glb.length));
+  models.site = { ...split("assets/campus-site", badGLB, ".bin"), raw: glb.length };
+  manifests();
+  expect(contents).toThrow("Invalid GLB");
+  models.site = { ...split("assets/campus-site", glb, ".bin"), raw: glb.length };
+  manifests();
+  expect(contents).toThrow();
+});
+
+test("reconstructs split WebPs byte-for-byte and rejects stale or misplaced manifest entries", () => {
+  const { root, put, images, manifests, contents } = fixture();
+  for (const name of originals) {
+    const key = "/" + name;
+    const image = images[key]!;
+    const first = image.files[0]!.slice(1);
+    put(client + first, "different");
+    expect(contents).toThrow("Incorrect part name or digest");
+    put(client + first, largeImage.subarray(0, 98_000));
+    image.files.reverse();
+    manifests();
+    expect(contents).toThrow("Incorrect part size");
+    image.files.reverse();
+    manifests();
+    put(source + name, Buffer.alloc(largeImage.length));
+    expect(contents).toThrow("Split image changed");
+    put(source + name, largeImage);
+    delete images[key];
+    manifests();
+    expect(contents).toThrow("Unexpected image manifest");
+    images[key] = image;
+    manifests();
+    put(client + name, largeImage);
+    expect(contents).toThrow("Client size limit");
+    unlinkSync(join(root, client + name));
+    put(client + first + ".gz", "unexpected");
+    expect(contents).toThrow("Unexpected client file");
+    unlinkSync(join(root, client + first + ".gz"));
+  }
+  images["/assets/small.webp"] = images["/assets/photo.webp"]!;
+  manifests();
+  expect(contents).toThrow("Unexpected image manifest");
+});
+
+test("enforces decimal size limits on model slices and all other client files", () => {
+  const { root, put, contents, models, manifests, split } = fixture();
+  const raw = Buffer.alloc(120_000);
+  glb.copy(raw);
+  raw.writeUInt32LE(raw.length, 8);
+  raw.writeUInt32LE(raw.length - 44, 36);
+  for (let i = 44; i < raw.length; i += 32)
+    createHash("sha256").update(String(i)).digest().copy(raw, i);
+  unlinkSync(join(root, client + modelPath("campus-site")));
+  models.site = {
+    ...split("assets/campus-site", Bun.zstdCompressSync(raw), ".bin"),
+    raw: raw.length,
+  };
+  manifests();
+  expect(models.site.files).toHaveLength(2);
+  const file = client + models.site.files[0]!.slice(1);
+  const bytes = readFileSync(join(root, file));
+  expect(bytes.length).toBe(98_000);
+  put(client + "assets/small.webp", Buffer.alloc(99_999));
+  put(source + "assets/small.webp", Buffer.alloc(99_999));
+  expect(contents).not.toThrow();
+  put(file, Buffer.alloc(98_001));
+  expect(contents).toThrow("Client size limit");
+  put(file, bytes);
+  for (const name of [
+    "robots.txt",
+    "issues.html",
+    "issues.html.gz",
+    "issues.html.br",
+    "assets/small.webp",
+    "assets/game-01234567.js.br",
+    "assets/game-01234567.js",
+    "favicon.svg.gz",
+  ]) {
+    const original = readFileSync(join(root, client + name));
+    put(client + name, Buffer.alloc(100_000));
+    expect(contents).toThrow("Client size limit");
+    put(client + name, original);
+  }
+});
+
+test("allows only the precompressed OSM download and requires valid JSON maps", () => {
+  const { root, put, contents } = fixture();
+  unlinkSync(join(root, client + osm + ".gz"));
+  expect(contents).toThrow("Missing client file");
+  for (const bad of [
+    Buffer.from("raw"),
+    gzipSync("invalid json"),
+    gzipSync(Buffer.alloc(1024 * 1024 + 1, 32)),
+  ]) {
+    put(client + osm + ".gz", bad);
+    expect(contents).toThrow();
+  }
+  put(client + osm + ".gz", gzipSync("{}"));
+  put(client + localMap, "invalid json");
+  expect(contents).toThrow();
+  put(client + localMap, "{}");
+  put(
+    client + "campus.html",
+    '<script src="/assets/game-01234567.js"></script><a href="/assets/osm-siming.json.gz">Map</a>',
+  );
+  expect(contents).toThrow("Broken asset reference");
 });

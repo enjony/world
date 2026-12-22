@@ -1,5 +1,6 @@
 // Run against the built client. Deliberately withhold one transfer while
 // exercising real controls. No game internals or developer globals required.
+import { detailFile } from "./release-parts.mjs";
 import { chromium, expect } from "@playwright/test";
 const origin = process.argv[2] || "http://127.0.0.1:5298/";
 const browser = await chromium.launch({ channel: "chrome" });
@@ -17,9 +18,9 @@ try {
       const world = page.locator("#world");
       const release = Promise.withResolvers();
       let requests = 0;
-      await page.route("**/assets/siming-v3.bin", async (route) => {
+      await page.route(detailFile, async (route) => {
         requests++;
-        if (scenario === "failure" && requests <= 2) return route.abort();
+        if (scenario === "failure" && requests <= 3) return route.abort();
         await release.promise;
         await route.continue();
       });
@@ -97,7 +98,7 @@ try {
           await expect(page.locator("#hillIndex")).toContainText("/ 7");
           await page.locator("#slopeGo").click();
           await expect(menu).toBeHidden();
-          expect(requests).toBe(3);
+          expect(requests).toBe(4);
         }
       }
       expect(saves).toEqual([]);

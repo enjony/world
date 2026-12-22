@@ -585,6 +585,15 @@ p {
   background: #10304a;
   box-shadow: 0 16px 46px #11395c3d;
 }
+#status button,
+#mapHint button {
+  color: var(--gold);
+  font-weight: 600;
+  min-height: 36px;
+  padding: 0 8px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 #status strong {
   font-size: 26px;
   letter-spacing: 0.2em;

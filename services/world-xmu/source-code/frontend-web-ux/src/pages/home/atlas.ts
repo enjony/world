@@ -98,7 +98,12 @@ const shoreParking: [number, number, number, number] = [
   0.16,
 ];
 
-export function travelTo(g: Game, point: Point, id: number) {
+export type PrepareArrival = (target: Point & { yaw: number }, arrive: () => void) => void;
+
+// The clickable pin and the safe street-level approach can be different.
+// Load for the same point the player will actually use, including the
+// parking area when arriving at the dock by car.
+export function travelTarget(g: Game, point: Point, id: number) {
   const approach = g.driving && stops[id] === waterSportsCenter ? shoreParking : approaches[id];
   const [x, z, yaw, pitch] = approach ?? [
     point.x,
@@ -106,10 +111,15 @@ export function travelTo(g: Game, point: Point, id: number) {
     point === g.car ? g.car.yaw : g.view,
     undefined,
   ];
+  return { x, z, yaw, pitch };
+}
+
+export function travelTo(g: Game, point: Point, id: number) {
+  const { x, z, yaw, pitch } = travelTarget(g, point, id);
   if (!g.teleport({ x, z }, yaw, pitch)) return;
   if (point === g.car) return "已回到车旁";
   if (distance({ x, z }, g.subject) > 0.1) return "已移至附近的安全位置";
-  return approach ? "已抵达 · " + stops[id]!.name : "已移至所选位置";
+  return approaches[id] ? "已抵达 · " + stops[id]!.name : "已移至所选位置";
 }
 
 function drawBase(c: CanvasRenderingContext2D, areas: Game["areas"]) {
@@ -124,17 +134,25 @@ function drawBase(c: CanvasRenderingContext2D, areas: Game["areas"]) {
     c.fill("evenodd");
   }
   area(map.land, "#638862");
-  // Draw elevation bands just once on the cached atlas.
-  for (let j = 0; j < grid.rows; j += 2)
-    for (let i = 0; i < grid.cols; i += 2) {
-      const x = grid.x + i * grid.step,
-        z = grid.z + j * grid.step;
-      const y = terrainHeight(x, z);
-      if (y < 5) continue;
-      const band = Math.min(8, Math.floor(y / 10));
-      c.fillStyle = "rgba(22,65,49," + 0.07 * band + ")";
-      c.fillRect(x, z, 8, 8);
+  // Merge adjacent cells of the same elevation band. The map is drawn
+  // once at integer coordinates so contiguous rectangles share exact edges.
+  const bandColors = Array.from({ length: 9 }, (_, i) => "rgba(22,65,49," + 0.07 * i + ")");
+  for (let j = 0; j < grid.rows; j += 2) {
+    const z = grid.z + j * grid.step;
+    let start = grid.x,
+      band = 0;
+    for (let i = 0; i < grid.cols + 2; i += 2) {
+      const x = grid.x + i * grid.step;
+      const next = i < grid.cols ? Math.min(8, Math.floor(terrainHeight(x, z) / 10)) : 0;
+      if (next === band) continue;
+      if (band > 0) {
+        c.fillStyle = bandColors[band]!;
+        c.fillRect(start, z, x - start, 2 * grid.step);
+      }
+      start = x;
+      band = next;
     }
+  }
   for (const p of map.sand) area(p, "#d9bd7d");
   for (const [id, p] of map.fields) area(p, isYanwuCourt(id) ? "#45978d" : "#82ae61");
   for (const site of areas) if (site.color) area(site.outline, site.color, site.holes);

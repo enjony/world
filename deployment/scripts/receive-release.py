@@ -29,20 +29,26 @@ SCRIPT = "activate-release.sh"
 MANIFEST = "SHA256SUMS"
 REUSE = "REUSE"
 CLIENT = "release/dist/client/"
+OSM = "assets/osm-siming.json"
+LOCAL_MAP = "assets/siming-20261221.json"
 REQUIRED = {
     "release/package.json", "release/version.json",
     *("deploy/" + key for key in [*CONFIG, SCRIPT]),
     *("release/source-code/backend-service/" + name + ".ts"
       for name in ("app", "index", "landmarks", "save", "store", "version", "issue-types", "issues")),
     *(CLIENT + key for key in ("index.html", "404.html", "campus.html", "issues.html", "robots.txt",
-                               "sitemap.xml", "assets/campus-site.glb", "assets/watersports.glb")),
+                               "sitemap.xml", "favicon.svg", OSM + ".gz", LOCAL_MAP)),
 }
+MODEL_NAMES = {"campus-site", "campus-overview", "siming-gate", "siming-detail",
+               "hero", "egret", "campus-white", "watersports", "transit", "luxun", "chen-jiageng"}
+MODEL = re.compile(r"assets/([\w-]+)-([a-f0-9]{16})\.bin", re.ASCII)
+IMAGE = re.compile(r"assets/(?:materials/)?([\w-]+)-([a-f0-9]{16})\.part", re.ASCII)
 STATIC = re.compile(
+    r"(?:(?:index|campus|issues|404)\.html|favicon\.svg)\.(?:gz|br)|"
     r"apple-touch-icon\.png|favicon(?:-192\.png|\.svg|\.ico)|"
-    r"assets/(?:arts-inscription-OFL\.txt|projections\.json|osm-siming\.json|siming-\d{8}\.json|"
+    r"assets/(?:arts-inscription-OFL\.txt|projections\.json|"
     r"(?:materials/)?[\w-]+\.(?:ttf|webp)|"
-    r"(?:[\w-]+\.glb|(?:campus-site|hero|siming)-v\d+\.bin|[\w-]+-[\w-]{8}\.(?:css|js))"
-    r"(?:\.gz|\.br)?)", re.ASCII
+    r"[\w-]+-[\w-]{8}\.(?:css|js)(?:\.gz|\.br)?)", re.ASCII
 )
 MIB = 1024 * 1024
 BLOCK = 512
@@ -60,7 +66,17 @@ def allowed(name):
     if not name.startswith(CLIENT):
         return False
     relative = name[len(CLIENT):]
-    return relative == VERIFY or STATIC.fullmatch(relative) is not None
+    model = MODEL.fullmatch(relative)
+    if model:
+        return model[1] in MODEL_NAMES
+    return (relative == VERIFY or STATIC.fullmatch(relative) is not None
+            or IMAGE.fullmatch(relative) is not None)
+
+
+def size_limit(name):
+    if not name.startswith(CLIENT):
+        return MIB
+    return 98_000 if name.endswith((".bin", ".part")) else 99_999
 
 
 def copy_hash(source, size, target=None):
@@ -86,12 +102,35 @@ def snapshot(path, checksum, destination):
     destination.seek(0)
 
 
-def validate(stage, names, revision, epoch):
+def invalid_number(value):
+    # Python's JSON decoder accepts NaN and infinities by default.
+    raise ValueError("Invalid map number: " + value)
+
+
+def validate(stage, digests, revision, epoch):
+    names = digests.keys()
     require(REQUIRED <= names, "Incomplete release")
+    models = set()
     for name in names:
         base = re.sub(r"\.(br|gz)$", "", name)
-        if base.endswith((".js", ".css", ".glb", ".bin")):
+        if base.endswith((".js", ".css", ".html", ".svg")):
             require({base, base + ".br", base + ".gz"} <= names, "Missing encoding: " + base)
+        if name.endswith((".bin", ".part")):
+            model = name.endswith(".bin")
+            part = (MODEL if model else IMAGE).fullmatch(name[len(CLIENT):])
+            require(part and digests[name].startswith(part[2]), "Incorrect part digest: " + name)
+            if model:
+                models.add(part[1])
+    require(MODEL_NAMES <= models,
+            "Missing packed models: " + ", ".join(sorted(MODEL_NAMES - models)))
+    # Only this download uses gzip_static always. Bound the expansion even
+    # when the archive and its declared checksums are internally consistent.
+    with gzip.open(stage / CLIENT / (OSM + ".gz"), "rb") as stream:
+        osm = stream.read(MIB + 1)
+    require(len(osm) <= MIB, "Map size limit")
+    json.loads(osm.decode("utf-8"), parse_constant=invalid_number)
+    json.loads((stage / CLIENT / LOCAL_MAP).read_text(encoding="utf-8"),
+               parse_constant=invalid_number)
     release = stage / "release"
     version = json.loads((release / "version.json").read_bytes())
     require(version == {
@@ -106,8 +145,9 @@ def validate(stage, names, revision, epoch):
     for page in ("index.html", "campus.html", "issues.html"):
         text = (stage / CLIENT / page).read_text(encoding="utf-8")
         require(re.search(r'<script\s[^>]*src="/assets/[^"]+\.js"', text), "Missing client script")
-        for ref in re.findall(r'(?:src|href)="/(assets/[^"?#]+)', text):
-            require(CLIENT + ref in names, "Missing asset: " + ref)
+        for ref in re.findall(r"""(?:src|href)=["']/(assets/[^"'?#]+)""", text):
+            asset = ref + ".gz" if ref == OSM else ref
+            require(CLIENT + asset in names and ref != OSM + ".gz", "Missing asset: " + ref)
         if page == "issues.html":
             require('<link rel="canonical" href="https://world-issues.leikunx.com/"' in text,
                     "Wrong issues board origin")
@@ -149,7 +189,7 @@ def restore_assets(stage, old, digests, total, checks):
             info = os.fstat(fd)
             total += info.st_size
             require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1
-                    and 0 < info.st_size <= 192 * MIB and total <= 768 * MIB,
+                    and 0 < info.st_size <= size_limit(name) and total <= 768 * MIB,
                     "Unsafe reused asset: " + name)
             digest = copy_hash(source, info.st_size, output)
             require(not source.read(1) and manifest({name: digest}) in checks,
@@ -186,8 +226,7 @@ def unpack(archive, stage, revision, old=None):
                 epoch = member.mtime
             require(epoch == member.mtime and epoch >= 0, "Inconsistent timestamps")
             total += member.size
-            limit = 192 * MIB if name.startswith(CLIENT + "assets/") else MIB
-            require(0 < member.size <= limit and total <= 768 * MIB, "Release size limit")
+            require(0 < member.size <= size_limit(name) and total <= 768 * MIB, "Release size limit")
             path = stage / name
             path.parent.mkdir(parents=True, exist_ok=True)
             with path.open("xb") as output:
@@ -203,7 +242,7 @@ def unpack(archive, stage, revision, old=None):
         # Installed checksums describe a standalone release, independent of
         # whether a full or incremental archive supplied it.
         (stage / MANIFEST).write_bytes(manifest(digests))
-    validate(stage, digests.keys(), revision, epoch)
+    validate(stage, digests, revision, epoch)
     return digests
 
 

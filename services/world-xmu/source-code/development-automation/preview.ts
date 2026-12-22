@@ -13,10 +13,50 @@ try {
       {
         name: "preview-static-pages",
         configurePreviewServer(server) {
-          server.middlewares.use((req, _res, next) => {
+          server.middlewares.use(async (req, res, next) => {
             const url = new URL(req.url ?? "/", "http://localhost");
-            if (url.pathname === "/") req.url = "/index.html" + url.search;
-            if (url.pathname === "/campus") req.url = "/campus.html" + url.search;
+            if (url.pathname === "/") url.pathname = "/index.html";
+            if (url.pathname === "/campus") url.pathname = "/campus.html";
+            if (
+              url.pathname === "/assets/osm-siming.json" &&
+              (req.method === "GET" || req.method === "HEAD")
+            ) {
+              const file = Bun.file(resolve(output, "client/assets/osm-siming.json.gz"));
+              const data = Bun.gunzipSync(await file.bytes());
+              res.writeHead(200, {
+                "Content-Type": "application/json",
+                "Content-Length": data.length,
+              });
+              res.end(req.method === "HEAD" ? undefined : data);
+              return;
+            }
+            // Keep already compressed binary slices intact.
+            if (/^\/assets\/(materials\/)?[\w-]+\.(bin|part)$/.test(url.pathname)) {
+              delete req.headers["accept-encoding"];
+              res.setHeader("Content-Type", "application/octet-stream");
+            }
+            // Serve the workstation-built sidecars that Nginx selects in production.
+            if (
+              /^\/(?:index\.html|campus\.html|issues\.html|favicon\.svg|assets\/[\w-]+\.(?:js|css))$/.test(
+                url.pathname,
+              )
+            ) {
+              const accepted = (req.headers["accept-encoding"] ?? "")
+                .toLowerCase()
+                .split(",")
+                .map((value) => value.trim())
+                .filter((value) => !/;\s*q=0(?:\.0*)?$/.test(value))
+                .map((value) => value.split(";")[0]!.trim());
+              const suffix = accepted.includes("br")
+                ? ".br"
+                : accepted.includes("gzip")
+                  ? ".gz"
+                  : "";
+              res.setHeader("Vary", "Accept-Encoding");
+              // Avoid Vite's automatic gzip on an explicit q=0 as well.
+              delete req.headers["accept-encoding"];
+              req.url = url.pathname + suffix + url.search;
+            }
             next();
           });
           return () => {

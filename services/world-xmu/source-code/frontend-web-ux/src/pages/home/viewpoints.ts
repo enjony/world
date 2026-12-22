@@ -1,5 +1,6 @@
 import { branch } from "./zengcuoan-plan";
 import { fieldLevel } from "./heightmap";
+import type { PrepareArrival } from "./atlas";
 import type { Game, Point } from "./game";
 import { diningStops } from "./dining-tour";
 import { stationVisits, stationTour } from "./station-tour";
@@ -159,6 +160,7 @@ export function viewpoints(
   game: Game,
   followPoint: (p: Point & { name: string }, walked: boolean) => void,
   requestStations: () => void,
+  prepareArrival: PrepareArrival,
 ) {
   let index = -1;
   const bar = el("viewfinder");
@@ -333,7 +335,17 @@ export function viewpoints(
     try {
       const { birdView } = await import("./bird-view");
       if (visit !== now || (!menu.open && site === undefined)) return;
-      bird ??= birdView(camera, sun, scene, game, sunlight, close, followPoint, requestStations);
+      bird ??= birdView(
+        camera,
+        sun,
+        scene,
+        game,
+        sunlight,
+        close,
+        followPoint,
+        requestStations,
+        prepareArrival,
+      );
       menu.close();
       el("hud").hidden = true;
       bar.hidden = false;
@@ -342,6 +354,7 @@ export function viewpoints(
       changeLight(0);
       bird.open(site, category);
     } catch (e) {
+      if (site !== undefined) throw e;
       console.warn(e);
       el("mapHint").textContent = "鸟瞰地图载入失败，请重试";
     } finally {
@@ -350,7 +363,7 @@ export function viewpoints(
   }
   birdButton.onclick = () => void flyOver();
   el("sportsTour").onclick = () => void flyOver(undefined, "运动");
-  if (requested === "思明鸟瞰") void flyOver(search.get("site") ?? "");
+  const initial = requested === "思明鸟瞰" ? flyOver(search.get("site") ?? "") : undefined;
   window.addEventListener(
     "keydown",
     (e) => {
@@ -417,7 +430,24 @@ export function viewpoints(
     frame.adjust();
     return true;
   }
-  return { update, capture: frame.capture };
+  function focus() {
+    return bird?.active() ? bird.focus() : camera.position;
+  }
+  // Fixed photographs often face away from a nearby landmark. Use a
+  // conservative sphere around its entire mesh, including the pier arms.
+  // Aerial views already use the selected ground focus for proximity.
+  const frustum = new T.Frustum();
+  const matrix = new T.Matrix4();
+  const bounds = new T.Sphere();
+  function inFrame(x: number, y: number, z: number, radius: number) {
+    if (bird?.active()) return true;
+    matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    frustum.setFromProjectionMatrix(matrix);
+    bounds.center.set(x, y, z);
+    bounds.radius = radius;
+    return frustum.intersectsSphere(bounds);
+  }
+  return { update, capture: frame.capture, initial, focus, inFrame };
 }
 
 function compose(camera: T.PerspectiveCamera, sun: T.DirectionalLight, index: number) {

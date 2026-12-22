@@ -1,4 +1,6 @@
+import { afterPlayable } from "./daylight";
 import { inside } from "./geography";
+import { canWarm, prepareModules, prepareTravel } from "../../shared/warm";
 import { gameTitle } from "../../shared/site";
 import { artsWalk, artsCourt } from "./arts-plan";
 import { dockOrigin, dockHeading } from "./training-dock";
@@ -6,7 +8,15 @@ import { gatePoint, gates } from "./gates";
 import { orbitLimit } from "../../../../backend-service/save";
 import { west, east } from "./relief";
 import { Game, distance, stops, type Point } from "./game";
-import { mapContext, guide, mapSelection, previewTravel, travelTo } from "./atlas";
+import {
+  mapContext,
+  guide,
+  mapSelection,
+  previewTravel,
+  travelTo,
+  travelTarget,
+  type PrepareArrival,
+} from "./atlas";
 import { outfits } from "./outfits";
 const el = (id: string) => document.getElementById(id)!;
 function drawMap(g: Game, full: boolean, compact = false) {
@@ -51,7 +61,10 @@ function drawMap(g: Game, full: boolean, compact = false) {
 }
 
 class Input {
-  constructor(readonly g: Game) {}
+  constructor(
+    readonly g: Game,
+    readonly prepareArrival: PrepareArrival,
+  ) {}
   menu = el("menu") as HTMLDialogElement;
   world = el("world");
   keys = new Set<string>();
@@ -265,14 +278,20 @@ class Input {
     document.querySelectorAll(".held").forEach((node) => node.classList.remove("held"));
   };
   jump(point: Point, id = -1) {
-    const result = travelTo(this.g, point, id);
-    if (!result) {
-      const message = "附近没有安全落点，请重新选择陆地";
-      if (this.menu.open) el("mapHint").textContent = message;
-      else this.notify(message);
-      return;
-    }
-    this.finishTravel(result);
+    const full = this.menu.open;
+    const driving = this.g.driving;
+    this.prepareArrival(travelTarget(this.g, point, id), () => {
+      if (full ? !this.menu.open : el("compact").hidden) return;
+      if (driving !== this.g.driving) return;
+      const result = travelTo(this.g, point, id);
+      if (!result) {
+        const message = "附近没有安全落点，请重新选择陆地";
+        if (this.menu.open) el("mapHint").textContent = message;
+        else this.notify(message);
+        return;
+      }
+      this.finishTravel(result);
+    });
   }
   finishTravel(result: string, goal = -1, destination?: string) {
     this.clearInput();
@@ -325,6 +344,14 @@ class Input {
     };
   }
   bindTravel() {
+    // An open menu pauses the HUD, so its atlas misses the next radar redraw.
+    this.world.addEventListener(
+      "districtready",
+      () => {
+        if (this.menu.open) drawMap(this.g, true);
+      },
+      { once: true },
+    );
     const slopes = el("slopeOpen") as HTMLButtonElement;
     slopes.onclick = async () => {
       slopes.disabled = true;
@@ -359,10 +386,13 @@ class Input {
         this.notify("请先下车，再前往浮桥");
         return;
       }
-      if (this.g.teleport(dockOrigin, dockHeading, 0.35)) {
-        el("endView").click();
-        this.finishTravel("思源谷水上训练基地 · 向前下水，按 F 腾云");
-      }
+      this.prepareArrival({ ...dockOrigin, yaw: dockHeading }, () => {
+        if (el("viewfinder").hidden || el("visitDock").hidden) return;
+        if (this.g.teleport(dockOrigin, dockHeading, 0.35)) {
+          el("endView").click();
+          this.finishTravel("思源谷水上训练基地 · 向前下水，按 F 腾云");
+        }
+      });
     };
     for (const [name, path] of [
       ["lingyun", west],
@@ -434,6 +464,9 @@ class Input {
         "拖动环顾，C 回正。WASD 移动，Shift 加速，M 小地图。F 腾云，再按 F 开伞。WASD 或方向键调整落点，松手自动降落，落地前可按 F 复飞。B 骑摩托，空中切换飞翼和喷气背包。空格上升，Q 下降，V 切换人称。入水自动上艇。E 上下车，空格刹车。";
     this.refreshOptions();
     this.menu.showModal();
+    afterPlayable(() => {
+      if (this.menu.open) prepareTravel(this.menu);
+    });
     this.menu.scrollTop = 0;
   };
   moveStick = (e: PointerEvent) => {
@@ -472,6 +505,22 @@ class Input {
     el("appearance").onclick = outfit;
     el("hour").onclick = sky;
     for (const id of ["tour", "mapButton", "pause"]) el(id).onclick = this.openMap;
+    // The HUD can become visible under a stationary pointer before the
+    // first playable frame. Keep actual clicks available throughout.
+    afterPlayable(() => {
+      for (const [button, group] of [
+        ["birdOpen", "bird"],
+        ["sportsTour", "bird"],
+        ["bike", "moto"],
+        ["flight", "flight"],
+      ] as const) {
+        const prepare = () => {
+          if (canWarm()) prepareModules(group, "low");
+        };
+        el(button).addEventListener("pointerenter", prepare);
+        el(button).addEventListener("focus", prepare);
+      }
+    });
     el("close").onclick = el("resume").onclick = () => this.menu.close();
     el("reset").onclick = () => {
       this.waypoint = undefined;
@@ -699,8 +748,8 @@ class Input {
     };
   }
 }
-export function controls(game: Game) {
-  const input = new Input(game);
+export function controls(game: Game, prepareArrival: PrepareArrival) {
+  const input = new Input(game, prepareArrival);
   return {
     advance: input.listen(),
     arrived: input.finishTravel.bind(input),

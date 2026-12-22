@@ -123,7 +123,7 @@ function equipment(c: Campus, length: number, pitch: number) {
 }
 // A true open-backed arch: matching inner and outer sweeps keep the lining,
 // portal reveals and stone surround coincident along their seams.
-function portalSkin(c: Campus, west: boolean) {
+function* portalSkin(c: Campus, west: boolean) {
   const height = west ? 9.4 : 6.8,
     width = west ? 13.6 : 16;
   const canvas = document.createElement("canvas");
@@ -151,6 +151,7 @@ function portalSkin(c: Campus, west: boolean) {
       p.fillRect(x, -height, 0.025 + r() * 0.2, height);
     }
     for (let j = 0; j < 90; j++) {
+      if (j % 12 === 0) yield;
       let x = width / 2 - r() * 2.8,
         y = -height + r() * 5.9;
       if (j < 16) {
@@ -200,8 +201,10 @@ function portalSkin(c: Campus, west: boolean) {
         p.stroke();
       }
   }
-  // Rain streaks and aggregate are baked once, in facade space.
+  // Keep the seeded paint order and the canvas between frames. Both
+  // portals together can need more than 120,000 individual marks.
   for (let i = 0; i < canvas.width * 42; i++) {
+    if (i % 4096 === 0) yield;
     p.fillStyle = r() < 0.5 ? "#24180624" : "#ffffec27";
     p.fillRect(r() * width - width / 2, -r() * height, 0.011 + r() * 0.035, 0.011 + r() * 0.024);
   }
@@ -330,7 +333,7 @@ function portal(c: Campus, x: number, z: number, a: number, name: string) {
   c.sign(name, 0, 5.78, 1.603, 5.4, 1.07, "#d6c9b4", "#942c1e");
   c.place();
 }
-function furong(c: Campus) {
+function* furong(c: Campus) {
   const start = -198.4,
     end = 805.4;
   const length = (end - start) / Math.cos(tunnelYaw);
@@ -339,16 +342,17 @@ function furong(c: Campus) {
   c.place(middle, tunnelZ(middle), tunnelYaw);
   const pitch = length / 186;
   shell(c, length, pitch);
+  yield;
   equipment(c, length, pitch);
   c.place(start, tunnelZ(start), tunnelYaw - Math.PI / 2);
-  portalSkin(c, true);
+  yield* portalSkin(c, true);
   c.place(end, tunnelZ(end), tunnelYaw + Math.PI / 2);
-  portalSkin(c, false);
+  yield* portalSkin(c, false);
   c.place();
   c.base = undefined;
 }
-export function passages(c: Campus) {
-  furong(c);
+export function* passages(c: Campus) {
+  yield* furong(c);
   portalBuilding(c);
   c.lot = c.scene.userData.recordLot ? "凌云隧道" : "";
   const path = road(152575078);

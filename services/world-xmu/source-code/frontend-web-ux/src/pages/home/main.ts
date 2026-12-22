@@ -1,5 +1,16 @@
-import { dockRequested, directView } from "./model-transfer";
-import { dockCameraBlocked, dockOrigin, atDockShelter } from "./training-dock";
+import {
+  type Monument,
+  dockBehind,
+  dockRange,
+  needsDeck,
+  monumentRange,
+  monumentSites,
+  nearby,
+} from "./nearby";
+import { canWarm, onWarmChange, prepareModules } from "../../shared/warm";
+import { startTelemetry } from "../../shared/telemetry";
+import { needsDockModel, directView, MissingTransfer, modelBytes } from "./model-transfer";
+import { dockCameraBlocked, dockOrigin } from "./training-dock";
 import { protagonist } from "./hero";
 import { setLight, sunVector } from "./light-study";
 import { streamFinishes } from "./daylight";
@@ -11,9 +22,9 @@ import { nearGate } from "./opening";
 import { audio } from "./sound";
 import { drifting } from "./details";
 import { atmosphere } from "./atmosphere";
-import { connectSaves, localSave } from "./persistence";
+import { connectSaves, type localSave } from "./persistence";
 import * as T from "three";
-import { Game } from "./game";
+import { Game, type Point } from "./game";
 import { streamCampus, needsDistrict } from "./stream-campus";
 import { actors, pedestrians } from "./actors";
 import { controls } from "./hud";
@@ -161,6 +172,14 @@ function follow(
   sun.position.copy(sun.target.position).add(lightOffset);
 }
 const lightOffset = new T.Vector3(14, 43, 49);
+function offerRefresh(target: HTMLElement, reason: string) {
+  const refresh = document.createElement("button");
+  refresh.type = "button";
+  refresh.textContent = "刷新";
+  refresh.onclick = () => location.reload();
+  target.replaceChildren(reason, refresh);
+}
+
 function contextEvents(renderer: T.WebGLRenderer, frame: (now: number) => void) {
   const gl = renderer.getContext();
   function render(now: number) {
@@ -176,26 +195,28 @@ function contextEvents(renderer: T.WebGLRenderer, frame: (now: number) => void) 
   canvas.addEventListener("webglcontextlost", () => {
     renderer.setAnimationLoop(null);
     status.hidden = false;
-    status.textContent = "正在恢复画面…";
+    if (!status.querySelector("button")) status.textContent = "正在恢复画面…";
   });
   canvas.addEventListener("webglcontextrestored", () => {
-    status.hidden = true;
+    status.hidden = !status.querySelector("button");
     renderer.setAnimationLoop(render);
   });
   renderer.setAnimationLoop(render);
 }
-async function start(context: WebGL2RenderingContext, tier: Tier) {
+async function start(
+  context: WebGL2RenderingContext,
+  tier: Tier,
+  record: ReturnType<typeof localSave>,
+) {
   const game = new Game();
   const renderer = createRenderer(context);
   const chase = { air: 0, wing: 0, chute: 0, reveal: 1, roadPitch: 0, location: -1 };
   const camera = new T.PerspectiveCamera(60, 1, 0.19, 2400);
   const scene = new T.Scene();
-  const record = localSave();
   const campus = streamCampus(scene, game, tier === "high", canvas, record.state);
   const { buildings } = campus;
   let waterTraining: Promise<void> | undefined;
-  let retryDock = 0,
-    retryMonuments = 0;
+  let retryDock = 0;
   const loadDock = () => {
     if (!waterTraining) {
       canvas.dataset.watersports = "loading";
@@ -206,30 +227,47 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
         .catch((error) => {
           canvas.dataset.watersports = "error";
           waterTraining = undefined;
-          retryDock = performance.now() + 15000;
+          retryDock = error instanceof MissingTransfer ? Infinity : performance.now() + 15000;
           throw error;
         });
     }
     return waterTraining;
   };
-  const initialDock = dockRequested() ? loadDock().catch(console.warn) : undefined;
+  // A direct visit must never offer a walk on a missing deck. Send a
+  // retired or unavailable model through the same recovery UI as the gate.
+  const initialDock = needsDockModel() ? loadDock() : undefined;
+  const tourLink = directView();
   const saves = connectSaves(
     game,
     async (state) => {
       const { x, z } = state.approachPoint ?? state.player;
+      // Only the initial save is hidden behind a tour. A later import
+      // always needs the saved surface before it replaces the player.
+      const hidden = tourLink && state === record.state && !state.rooftop;
       await Promise.all([
         needsDistrict(state) ? campus.ready() : buildings,
-        state.rooftop && atDockShelter(x, z, 1) && loadDock(),
+        !hidden && needsDeck(x, z, 5) && loadDock(),
       ]);
     },
     record,
   );
+  // Tours hide the player. A slow equipment chunk must not delay a photo.
+  if (!tourLink) {
+    if (record.state?.biking) prepareModules("moto", "auto");
+    if (record.state?.boating) prepareModules("surf", "auto");
+    if (record.state?.flightY !== undefined) prepareModules("flight", "auto");
+  }
+  canvas.addEventListener("equipmenterror", () => {
+    status.hidden = false;
+    offerRefresh(status, "装备加载失败，请刷新重试");
+  });
   const playerModel = protagonist(scene, record.state?.outfit);
   const sky = atmosphere(scene, tier);
   const sun = lighting(scene);
   if (tier === "mobile") sun.shadow.mapSize.set(768, 768);
   const adapt = resolution(renderer, camera, tier);
   const [, student, autosave] = await Promise.all([buildings, playerModel, saves, initialDock]);
+  if (record.state && !tourLink) await student.prepare(game);
   const updateActors = actors(scene, student);
   let skyMode = -1;
   const walk = pedestrians(scene),
@@ -237,9 +275,17 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
 
   const draw = await graphics(scene, camera, sun, renderer, tier);
   const guideModules = () => Promise.all([import("./viewpoints"), import("./scene-guide")]);
-  const initialGuide = directView() || import.meta.env.DEV ? await guideModules() : undefined;
+  const initialGuide = tourLink || import.meta.env.DEV ? await guideModules() : undefined;
   if (import.meta.env.DEV) Object.assign(window, { game });
-  const { advance, arrived, bindGuide, followPoint } = controls(game),
+  let waiting = false;
+  let retryAfter = 0;
+  const hint = document.getElementById("mapHint")!;
+  const menu = document.querySelector<HTMLDialogElement>("#menu")!;
+  let generation = 0;
+  menu.addEventListener("close", () => {
+    generation++;
+  });
+  const { advance, arrived, bindGuide, followPoint } = controls(game, prepareArrival),
     sound = audio();
   let buses: import("./transit").Transit | undefined;
   let loading: Promise<void> | undefined;
@@ -255,7 +301,16 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
       .then(() => initialGuide ?? guideModules())
       .then(([{ viewpoints }, entries]) => {
         bindGuide(entries);
-        photograph = viewpoints(camera, sun, scene, game, followPoint, requestStations);
+        photograph = viewpoints(
+          camera,
+          sun,
+          scene,
+          game,
+          followPoint,
+          requestStations,
+          prepareArrival,
+        );
+        return photograph.initial;
       })
       .catch((error) => {
         tour = undefined;
@@ -263,15 +318,10 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
       }));
   }
   if (initialGuide) await guides();
-  let waiting = false;
-  let retryAfter = 0;
-  const hint = document.getElementById("mapHint")!;
-  const menu = document.querySelector<HTMLDialogElement>("#menu")!;
-  let generation = 0;
-  menu.addEventListener("close", () => {
-    generation++;
-  });
-  function waitFor(job: Promise<void>, action = () => {}) {
+  // Unknown photo links fall through to the restored game.
+  if (tourLink && record.state && document.getElementById("viewfinder")!.hidden)
+    await student.prepare(game);
+  function waitFor(job: Promise<unknown>, action = () => {}) {
     if (waiting) return;
     waiting = true;
     status.textContent = "正在载入目的地…";
@@ -287,16 +337,72 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
       .catch((error) => {
         console.warn(error);
         waiting = false;
+        if (error instanceof MissingTransfer) {
+          retryAfter = Infinity;
+          offerRefresh(status, "校园已更新，请刷新页面");
+          if (menu.open) offerRefresh(hint, "校园已更新，请刷新页面 ");
+          return;
+        }
         retryAfter = performance.now() + 5000;
         status.textContent = "目的地载入失败，请重试";
-        if (menu.open) hint.textContent = status.textContent;
+        if (menu.open) offerRefresh(hint, "目的地载入失败，请重试或");
         setTimeout(() => {
-          if (!waiting) status.hidden = true;
+          if (!waiting && !status.querySelector("button")) status.hidden = true;
         }, 2500);
       });
   }
-  const background = () => void campus.ready().catch(console.warn);
+  function prepareArrival(target: Point & { yaw: number }, arrive: () => void) {
+    if (waiting) return;
+    const missingDock = canvas.dataset.watersports !== "ready";
+    const dock = missingDock && needsDeck(target.x, target.z, 10);
+    // A blocked pin can move up to 80 m onto the floating arm, which
+    // extends another 12 m from shore. Cars cannot land on the deck.
+    const checkLanding =
+      missingDock && !dock && !game.driving && needsDeck(target.x, target.z, 100);
+    const district = canvas.dataset.buildings !== "ready";
+    if (!district && !dock && !checkLanding) return arrive();
+    if (district && nearGate(target)) {
+      const landing = game.teleportLanding(target, target.yaw);
+      if (landing && nearGate(landing)) return arrive();
+    }
+    // Claim any nearby pieces now. A slow district should never serialize
+    // the dock download or put the player onto an invisible deck.
+    const visit = generation;
+    if (menu.open) hint.textContent = "正在载入目的地…";
+    async function ready() {
+      if (dock) return Promise.all([campus.ready(), loadDock()]);
+      if (district) await campus.ready();
+      // Resolve an indirect arrival against the complete collision map.
+      if (checkLanding && visit === generation) {
+        const landing = game.teleportLanding(target, target.yaw);
+        if (landing && needsDeck(landing.x, landing.z, 0)) await loadDock();
+      }
+    }
+    waitFor(ready(), () => {
+      if (visit === generation) arrive();
+    });
+  }
+  let playable = false;
+  let deferred = campus.staged;
+  // On a constrained connection leave a stationary player at the gate.
+  // Start early enough for a moving player, even with data saving enabled.
+  function startDistrict() {
+    deferred = false;
+    void campus.ready().catch(console.warn);
+  }
+  function background(event?: Event) {
+    if (event?.type === "online" && canvas.dataset.buildings === "error") deferred = true;
+    // While an idle transfer is running, movement or a navigation may
+    // still claim it. A visibility or connection change resumes parked parts.
+    if (playable && deferred && canWarm())
+      void campus.warm().catch((error) => {
+        deferred = false;
+        console.warn(error);
+      });
+  }
   if (canvas.dataset.buildings === "gate") {
+    const controller = new AbortController();
+    onWarmChange(background, controller.signal);
     game.canTravel = (point) => {
       if (nearGate(point)) return true;
       if (!waiting && performance.now() >= retryAfter) waitFor(campus.ready());
@@ -306,47 +412,57 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
       "districtready",
       () => {
         game.canTravel = undefined;
+        deferred = false;
+        controller.abort();
       },
       { once: true },
     );
   }
-  if (campus.staged) window.addEventListener("online", background);
   document.addEventListener(
     "click",
     (e) => {
       const target = e.target;
       if (!(target instanceof Element)) return;
       const trigger = target.closest<HTMLElement>(
-        "#birdOpen,#photos,#collegeTour,#sceneTour,#sportsTour,#atlas,#compact,#places button[aria-label],#slopeOpen,#busOpen,#lingyun,#law,#parked",
+        "#birdOpen,#photos,#collegeTour,#sceneTour,#sportsTour,#slopeOpen,#busOpen,#lingyun,#law",
       );
       if (!trigger) return;
       const view = trigger.matches("#birdOpen,#photos,#collegeTour,#sceneTour,#sportsTour");
       if (canvas.dataset.buildings === "ready" && (!view || photograph)) return;
       e.stopImmediatePropagation();
       if (waiting) return;
+      // This is an explicit navigation, even on a metered connection.
+      // Download in parallel but wait for the district before evaluating.
+      if (view) prepareModules("guide", "auto");
+      if (trigger.id === "birdOpen" || trigger.id === "sportsTour") prepareModules("bird", "auto");
+      if (trigger.id === "slopeOpen") prepareModules("slopes", "auto");
+      if (trigger.id === "busOpen") prepareModules("transit", "auto");
       const visit = generation;
       hint.textContent = "正在载入目的地…";
       waitFor(view ? guides() : campus.ready(), () => {
-        if (visit === generation && (menu.open || (trigger.id === "compact" && !trigger.hidden)))
-          trigger.dispatchEvent(new MouseEvent("click", e));
+        if (visit === generation && menu.open) trigger.dispatchEvent(new MouseEvent("click", e));
       });
     },
     true,
   );
-  let forest: ReturnType<typeof import("./aerial-forest").aerialForest> | undefined;
+  let forest: Awaited<ReturnType<typeof import("./aerial-forest").aerialForest>>;
+  const aboveCampus = () =>
+    camera.position.y > 30 &&
+    canvas.dataset.buildings === "ready" &&
+    camera.position.y - terrainHeight(camera.position.x, camera.position.z) > 25;
   let preparing = false;
-  function loadBuses() {
+  function loadBuses(background = false) {
     if (loading) return loading;
     canvas.dataset.transit = "loading";
     return (loading = import("./transit")
-      .then((m) => m.transit(scene, game, tier === "high"))
+      .then((m) => m.transit(scene, game, tier === "high", background))
       .then((t) => {
         buses = t;
         canvas.dataset.transit = "ready";
       })
       .catch((e) => {
         loading = undefined;
-        retryBuses = performance.now() + 30000;
+        retryBuses = e instanceof MissingTransfer ? Infinity : performance.now() + 30000;
         canvas.dataset.transit = "error";
         throw e;
       }));
@@ -362,14 +478,33 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
     );
   };
   let retryForest = 0;
+  const sites = monumentSites();
+  const { warm, pause } = nearby(sites);
+  function monumentStatus(site: Monument, state: "loading" | "ready" | "error") {
+    canvas.setAttribute("data-" + site.name, state);
+    const has = (value: string) =>
+      sites.some((s) => canvas.getAttribute("data-" + s.name) === value);
+    canvas.dataset.monuments = has("loading") ? "loading" : has("error") ? "error" : "ready";
+  }
   let elapsed = 0,
     first = true;
+  let returningFromTour = tourLink && !!record.state;
   let last = performance.now();
   function frame(now: number) {
     const dt = Math.max(0, now - last);
     last = now;
     const t = now / 1000;
     const photo = photograph?.update() ?? false;
+    // Closing a tour (or opening an unknown link) can reveal a saved
+    // walker on the pontoon. A tour jump may have moved them elsewhere.
+    if (!photo && returningFromTour) {
+      const { x, z } = game.subject;
+      if (needsDeck(x, z, 5) && canvas.dataset.watersports !== "ready") {
+        if (!waiting && now >= retryAfter) waitFor(loadDock());
+        return;
+      }
+      returningFromTour = false;
+    }
     const playing = !photo && advance(Math.min(dt / 1000, 0.12), t);
     autosave(t);
     sound(game, !playing);
@@ -377,7 +512,6 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
     adapt(t, dt);
     elapsed += Math.min(dt / 1000, 0.12);
     updateActors(game, elapsed, photo);
-    walk(elapsed, photo, camera, canvas.height);
     petals(elapsed, game);
     if (!photo) {
       if (skyMode !== game.daylight) {
@@ -387,19 +521,20 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
       }
       follow(game, camera, sun, chase, Math.min(dt / 1000, 0.12));
     } else skyMode = -1;
+    // Pick pedestrian detail from this frame’s camera, including immediately after a jump.
+    walk(elapsed, photo, camera, canvas.height);
     if (forest) forest.update(camera);
-    else if (
-      !preparing &&
-      now > retryForest &&
-      camera.position.y > 30 &&
-      canvas.dataset.buildings === "ready" &&
-      camera.position.y - terrainHeight(camera.position.x, camera.position.z) > 25
-    ) {
+    else if (!preparing && now > retryForest && aboveCampus()) {
       preparing = true;
+      const view = photo ? document.getElementById("viewfinder") : null;
       void import("./aerial-forest")
-        .then(({ aerialForest }) => {
-          forest = aerialForest(scene, game, tier === "high");
-          canvas.dataset.grove = String(forest.count);
+        .then(({ aerialForest }) =>
+          aerialForest(scene, game, tier === "high", () => !view?.hidden && aboveCampus()),
+        )
+        .then((result) => {
+          preparing = false;
+          forest = result;
+          if (forest) canvas.dataset.grove = String(forest.count);
         })
         .catch((e) => {
           console.warn(e);
@@ -407,41 +542,99 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
           retryForest = performance.now() + 30000;
         });
     }
-    // Keep the fleet and its model out of the first interactive frame and
-    // out of the gate-only world. The full district owns station collisions.
+    // Station collisions belong to the district. Keep explicit bus map
+    // visits available even when the connection cannot spare background work.
     if (buses) buses.update(camera, Math.min(dt / 1000, 0.12));
-    else if (!loading && elapsed > 5 && now > retryBuses && canvas.dataset.buildings === "ready")
-      void loadBuses().catch(console.warn);
+    else if (
+      playable &&
+      !loading &&
+      elapsed > 5 &&
+      now > retryBuses &&
+      canvas.dataset.buildings === "ready" &&
+      (canvas.dataset.quality !== "high" || canvas.dataset.materials) &&
+      canWarm()
+    )
+      void loadBuses(true).catch(console.warn);
+    scene.userData.fullSigns = photo;
+    // Desktop already updates window and canopy geometry together.
+    if (canvas.dataset.quality !== "high") campus.updateDetail(camera, canvas.height, photo);
     draw(() => sky(elapsed, camera, renderer));
     if (photo) photograph?.capture();
     if (first) {
-      first = markPlayable(background);
+      first = false;
+      requestAnimationFrame(() => {
+        performance.mark("xmu-playable");
+        playable = true;
+        background();
+        streamFinishes();
+        startTelemetry();
+      });
+    }
+    if (!playable) return;
+    if (deferred && (game.speed !== 0 || game.flying)) startDistrict();
+    // An aerial camera can be hundreds of metres from its focus. A broad
+    // overview has no local destination to prepare.
+    if (photo) pause();
+    const focus = photo && photograph ? photograph.focus() : camera.position;
+    if (!focus) return;
+    const walking = !game.driving && !game.boating && !game.biking && !game.flying;
+    const dockDistance =
+      !waterTraining && now >= retryDock
+        ? Math.hypot(focus.x - dockOrigin.x, focus.z - dockOrigin.z)
+        : Infinity;
+    const behind =
+      !photo &&
+      dockDistance < dockRange &&
+      dockDistance > 500 &&
+      walking &&
+      !game.onRoof &&
+      game.speed === 0 &&
+      dockBehind(camera, tier === "high");
+    if (
+      import.meta.env.PROD &&
+      !photo &&
+      canvas.dataset.buildings === "ready" &&
+      (canvas.dataset.quality !== "high" || canvas.dataset.materials)
+    ) {
+      warm(
+        now,
+        focus.x,
+        focus.z,
+        !waterTraining && !retryDock && (behind ? "behind" : true),
+        game.relocations,
+        walking,
+      );
     }
     // Load the independent Blender collection when approaching Siyuan Valley.
     if (
-      !waterTraining &&
-      now >= retryDock &&
-      Math.hypot(camera.position.x - dockOrigin.x, camera.position.z - dockOrigin.z) < 680
+      dockDistance < dockRange &&
+      !behind &&
+      (!photo || photograph!.inFrame(dockOrigin.x, lakeLevel, dockOrigin.z, 70))
     ) {
-      void loadDock().catch(console.warn);
+      void loadDock().catch((error) => {
+        if (error instanceof MissingTransfer) {
+          status.hidden = false;
+          offerRefresh(status, "水上训练基地已更新，请刷新页面");
+        } else console.warn(error);
+      });
     }
-    // The two large sculptures are out of sight on the normal approach and
-    // at the reservoir. Start streaming before reaching either plaza.
-    if (
-      now >= retryMonuments &&
-      (Math.hypot(camera.position.x + 986, camera.position.z + 230) < 240 ||
-        Math.hypot(camera.position.x + 752, camera.position.z + 71) < 240)
-    ) {
-      retryMonuments = Infinity;
-      canvas.dataset.monuments = "loading";
-      void import("./monuments")
-        .then(({ loadMonuments }) => loadMonuments(scene))
-        .then(() => {
-          canvas.dataset.monuments = "ready";
-        })
+    // Each plaza claims only its own transfer. A late response or failure
+    // cannot start a neighbour's model, or prevent a visit to that plaza.
+    for (const site of sites) {
+      if (
+        now < site.retryAt ||
+        Math.hypot(focus.x - site.x, focus.z - site.z) >= monumentRange ||
+        (photo && !photograph!.inFrame(site.x, terrainHeight(site.x, site.z), site.z, 18))
+      )
+        continue;
+      site.retryAt = Infinity;
+      monumentStatus(site, "loading");
+      void Promise.all([import("./monuments"), modelBytes(site.name + ".glb")])
+        .then(([{ loadMonument }, bytes]) => loadMonument(scene, site, bytes))
+        .then(() => monumentStatus(site, "ready"))
         .catch((error) => {
-          canvas.dataset.monuments = "error";
-          retryMonuments = performance.now() + 15000;
+          monumentStatus(site, "error");
+          site.retryAt = error instanceof MissingTransfer ? Infinity : performance.now() + 15000;
           console.warn(error);
         });
     }
@@ -449,27 +642,18 @@ async function start(context: WebGL2RenderingContext, tier: Tier) {
   contextEvents(renderer, frame);
 }
 
-export function boot() {
+export function boot(record: ReturnType<typeof localSave>) {
   canvas = document.querySelector<HTMLCanvasElement>("#world")!;
   status = document.querySelector<HTMLElement>("#status")!;
   const tier = detectTier();
   const gl = canvas.getContext("webgl2", contextOptions(tier));
   if (gl)
-    void start(gl, tier).catch((error) => {
+    void start(gl, tier, record).catch((error) => {
       status.hidden = false;
-      status.textContent = "校园加载失败，请刷新重试";
+      offerRefresh(status, "校园加载失败，请刷新重试");
       console.error(error);
     });
   else status.textContent = "需要 WebGL 2 支持，请启用浏览器硬件加速。";
-}
-
-function markPlayable(background: () => void) {
-  requestAnimationFrame(() => {
-    performance.mark("xmu-playable");
-    background();
-    streamFinishes();
-  });
-  return false;
 }
 
 function createRenderer(context: WebGL2RenderingContext) {

@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 // Compress sequentially so large meshes never have to coexist in memory.
 export async function compressAssets(directory: string) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
-    if (!entry.isFile() || !/\.(js|css|glb|bin)$/.test(entry.name)) continue;
+    if (!entry.isFile() || !/\.(js|css|glb|bin|html|svg)$/.test(entry.name)) continue;
     const file = resolve(directory, entry.name);
     const bytes = await Bun.file(file).bytes();
     const gzip = Bun.gzipSync(bytes, { level: 9 });

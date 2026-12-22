@@ -103,6 +103,7 @@ try {
   const click = (id) => get(id).click();
   await expect(get("places")).toBeEnabled({ timeout: 60000 });
   await expect(get("count")).toContainText("224");
+  await expect(get("viewer")).toHaveAttribute("data-stage", "ready", { timeout: 60000 });
   report.servedWhiteSHA256 = digest(await (await whiteResponse).body());
   expect(report.servedWhiteSHA256).toBe(inputSHA256["public/assets/campus-white.glb"]);
   const box = await get("viewer").boundingBox();
@@ -134,6 +135,7 @@ try {
       report.servedGlbSHA256 = digest(await response.body());
       expect(report.servedGlbSHA256).toBe(version.glbSHA256);
       await expect(get("color")).toHaveAttribute("aria-pressed", "true", { timeout: 60000 });
+      await expect(get("viewer")).toHaveAttribute("data-stage", "ready", { timeout: 60000 });
     }
     if (["overview", "plan", "lake"].includes(id)) await click(id);
     else {

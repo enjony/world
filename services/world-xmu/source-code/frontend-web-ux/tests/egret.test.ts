@@ -1,11 +1,11 @@
 import { test, expect } from "bun:test";
-import { brotliCompressSync } from "node:zlib";
 import { AnimationMixer, SkinnedMesh, Vector3 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { isSaveData } from "../../backend-service/save";
+import { packHero } from "../../development-automation/hero";
 import { Game } from "../src/pages/home/game";
 import { egret, outfits } from "../src/pages/home/outfits";
-import { egretTransfer, packHero, unpackHero } from "../src/pages/home/hero-transfer";
+import { expandModel } from "../src/shared/expand-model";
 
 test("default armor leaves old numbered selections and explicit orange intact", () => {
   const g = new Game();
@@ -27,14 +27,19 @@ test("default armor leaves old numbered selections and explicit orange intact", 
 test("Egret's rig, joint weights, material geometry and every animated pose survive delivery", async () => {
   const read = (file: string) =>
     Bun.file(new URL("../public/assets/" + file + ".glb", import.meta.url)).arrayBuffer();
-  expect(egretTransfer).toBe("hero-v3.bin");
   const source = await read("egret");
   const packed = packHero(source.slice(0));
-  expect(brotliCompressSync(Buffer.from(packed)).byteLength).toBeLessThan(105000);
-  expect(Buffer.from(unpackHero(packed)).equals(Buffer.from(source))).toBe(true);
+  const frame = Bun.zstdCompressSync(new Uint8Array(packed), { level: 19 });
+  expect(frame.byteLength).toBeLessThan(98_000);
+  const decoded = expandModel({
+    buffer: new Uint8Array(frame).buffer,
+    raw: source.byteLength,
+    encoding: "hero",
+  });
+  expect(Buffer.from(decoded).equals(Buffer.from(source))).toBe(true);
   const loader = new GLTFLoader();
   const base = await loader.parseAsync(await read("hero"), "");
-  const suit = await loader.parseAsync(packed, "");
+  const suit = await loader.parseAsync(decoded, "");
   const first = base.scene.getObjectByName("Hero")!.children[0] as SkinnedMesh;
   const parts = suit.scene.getObjectByName("Egret")!.children as SkinnedMesh[];
   expect(parts).toHaveLength(10);

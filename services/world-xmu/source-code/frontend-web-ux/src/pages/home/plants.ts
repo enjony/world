@@ -116,10 +116,11 @@ export function foliageMaterial(bloom: boolean, high: boolean) {
     side: T.DoubleSide,
   });
   if (high) {
-    streamTexture(bloom ? "garden" : "tree", (texture) => {
+    const cancel = streamTexture(bloom ? "garden" : "tree", (texture) => {
       material.map!.dispose();
       material.map = texture;
     });
+    material.addEventListener("dispose", cancel);
   }
   // A crown scatters light through many leaves. Shade its volume, including
   // the undersides, rather than exposing the normals of intersecting planes.

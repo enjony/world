@@ -14,12 +14,17 @@ export function surface(p: Outline, holes: Outline[] = []) {
 export function walls(game: Game, outline: Outline, height: number) {
   game.obstacles.push({ ...span(outline), height, outline });
 }
-export function ground(scene: T.Scene, game: Game, high: boolean, gate = false) {
-  for (const _ of groundSections(scene, game, high, gate)) {
+export function ground(scene: T.Scene, game: Game, roadMap: T.CanvasTexture, gate = false) {
+  for (const _ of groundSections(scene, game, roadMap, gate)) {
     /* drain */
   }
 }
-export function* groundSections(scene: T.Scene, game: Game, high: boolean, gate = false) {
+export function* groundSections(
+  scene: T.Scene,
+  game: Game,
+  roadMap: T.CanvasTexture,
+  gate = false,
+) {
   const add = (p: Outline, y: number, color: string, holes?: Outline[]) => {
     const mesh = new T.Mesh(surface(p, holes), terrainMaterial(color));
     mesh.userData.ground = true;
@@ -56,7 +61,7 @@ export function* groundSections(scene: T.Scene, game: Game, high: boolean, gate 
   plain.position.y = -0.11;
   plain.receiveShadow = plain.userData.ground = true;
   scene.add(plain);
-  yield* gradeTiles(scene, grass, high, gate);
+  yield* gradeTiles(scene, grass, roadMap, gate);
   for (const [id, p] of map.water) {
     const islands = map.waterHoles[id] ?? [];
     if (id !== 177695044 && id !== 152570681) add(p, waterLevels[id]! + 0.032, "#378481", islands);

@@ -1,6 +1,7 @@
 import { NodeIO, VertexLayout, type Node } from "@gltf-transform/core";
 import { EXTMeshGPUInstancing, type InstancedMesh } from "@gltf-transform/extensions";
 import { Box3, Matrix4, Quaternion, Vector3 } from "three";
+import survey from "../../data/survey/terrain/buildings.json" with { type: "json" };
 import { spawn } from "../frontend-web-ux/src/pages/home/geography";
 import {
   packSiming,
@@ -47,12 +48,25 @@ export async function splitCampus(file: string) {
     .registerExtensions([EXTMeshGPUInstancing]);
   const first = await io.read(file);
   const mask = first.getRoot().listNodes().map(visibleAtStart);
+  if (mask.length !== survey.shifts.length) throw Error("Incomplete building survey");
   async function layer(gate: boolean) {
     const doc = gate ? first : await io.read(file);
     const root = doc.getRoot();
     for (const [id, node] of root.listNodes().entries()) {
       if (mask[id] === gate) {
-        node.setExtras({ ...node.getExtras(), surveyGroup: id });
+        // Keep each foundation and elevation schedule with its matching
+        // batch. A gate visit needs no measurements for the rest of campus.
+        const shifts = survey.shifts[id];
+        if (!shifts) throw Error("Missing building survey group " + id);
+        const placements = (survey.placements as Record<number, number[]>)[id];
+        const bases = (survey.bases as Record<number, number[]>)[id];
+        node.setExtras({
+          ...node.getExtras(),
+          surveyGroup: id,
+          shifts,
+          ...(placements && { placements }),
+          ...(bases && { bases }),
+        });
       } else {
         node.getExtension<InstancedMesh>("EXT_mesh_gpu_instancing")!.dispose();
         node.dispose();

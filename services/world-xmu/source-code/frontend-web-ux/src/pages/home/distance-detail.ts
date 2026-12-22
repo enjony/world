@@ -64,18 +64,31 @@ export function distanceDetail() {
     ),
   );
   const palm = frond(8);
-  const batches: {
-    mesh: T.InstancedMesh;
-    full: T.BufferGeometry;
-    far: T.BufferGeometry;
-    cast: boolean;
-    proxy?: T.InstancedMesh;
-    bounds: T.Sphere;
-  }[] = [];
-  const known = new WeakSet<T.InstancedMesh>();
+  const batches = new Map<
+    T.InstancedMesh,
+    {
+      mesh: T.InstancedMesh;
+      full: T.BufferGeometry;
+      far: T.BufferGeometry;
+      cast: boolean;
+      proxy?: T.InstancedMesh;
+      bounds: T.Sphere;
+    }
+  >();
+  const proxies = new WeakSet<T.InstancedMesh>();
+  // Gate batches retire when the district takes over. Their proxies own
+  // instance resources but share geometry and materials with the scene.
+  function release({ target }: T.Event<"dispose", T.InstancedMesh>) {
+    const proxy = batches.get(target)?.proxy;
+    batches.delete(target);
+    target.removeEventListener("dispose", release);
+    proxy?.removeFromParent();
+    proxy?.dispose();
+  }
   function add(mesh: T.InstancedMesh) {
     if (
-      known.has(mesh) ||
+      batches.has(mesh) ||
+      proxies.has(mesh) ||
       !mesh.visible ||
       !mesh.count ||
       mesh.instanceMatrix.usage !== T.StaticDrawUsage
@@ -86,10 +99,11 @@ export function distanceDetail() {
       mesh.userData.kind === "window" ? pane : shape === leaf || shape === fineLeaf ? palm : null;
     const proxy = small ? undefined : distantBatch(mesh, distantShapes.get(shape) ?? shape);
     if (!small && !proxy) return;
-    known.add(mesh);
+    if (proxy) proxies.add(proxy);
+    mesh.addEventListener("dispose", release);
     if (!mesh.boundingSphere) mesh.computeBoundingSphere();
     mesh.updateWorldMatrix(true, false);
-    batches.push({
+    batches.set(mesh, {
       mesh,
       full: shape,
       far: small ?? shape,
@@ -102,18 +116,22 @@ export function distanceDetail() {
     // Project the ~15 cm frame detail using the actual lens, including
     // telephoto and 4K capture. Hysteresis prevents flicker on a boundary.
     const pixels = height * 0.5 * camera.projectionMatrix.elements[5];
-    for (const { mesh, full, far, cast, bounds, proxy } of batches) {
+    for (const { mesh, full, far, cast, bounds, proxy } of batches.values()) {
       if (proxy) {
         if (!mesh.parent) {
           proxy.removeFromParent();
+          if (proxy.visible) {
+            proxy.visible = false;
+            mesh.visible = true;
+          }
           continue;
         }
         const threshold = proxy.visible
           ? Math.max(195, pixels * 0.28)
           : Math.max(220, pixels * 0.34);
         const use = bounds.distanceToPoint(camera.position) > threshold;
+        if (use && proxy.parent !== mesh.parent) mesh.parent.add(proxy);
         if (proxy.visible !== use) {
-          if (use && !proxy.parent) mesh.parent.add(proxy);
           proxy.visible = use;
           mesh.visible = !use;
         }

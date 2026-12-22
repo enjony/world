@@ -165,37 +165,59 @@ function reflection(scene: T.Scene, tier: string) {
   valley.position.y = lakeLevel + 0.018;
   scene.add(valley);
   water(scene, false, target, view);
-  let last = -1;
+  const frustum = new T.Frustum(),
+    clip = new T.Matrix4();
+  const lakeBounds = new T.Box3().setFromObject(lake);
+  const valleyBounds = new T.Box3().setFromObject(valley);
+  const forward = new T.Vector3();
+  const hidden: T.Object3D[] = [];
+  let last = -1,
+    lastLake: T.Mesh | undefined;
   return (t: number, camera: T.PerspectiveCamera, renderer: T.WebGLRenderer) => {
     const { x, y, z } = camera.position;
-    if (camera.position.y > 100) return;
-    const upper = Math.hypot(x + 32, z + 410) < 260;
+    // Match the shader's inclusive radius. A camera jump to the other
+    // lake must refresh the shared mirror even inside the frame interval.
+    const upper = Math.hypot(x + 32, z + 410) <= 260;
+    const current = upper ? valley : lake;
     if (
+      y > 100 ||
       (!upper && Math.hypot(x + 628, z + 254) > 260) ||
-      t - last < (tier === "high" ? 0.032 : tier === "mobile" ? 0.125 : 0.075)
+      (lastLake === current &&
+        t - last < (tier === "high" ? 0.032 : tier === "mobile" ? 0.125 : 0.075))
     )
       return;
-    last = t;
-    mirror.position.set(x, 2 * (upper ? valley.position.y : lake.position.y) - y, z);
-    const forward = camera.getWorldDirection(new T.Vector3());
+    camera.updateMatrixWorld();
+    frustum.setFromProjectionMatrix(
+      clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+    );
+    if (!frustum.intersectsBox(upper ? valleyBounds : lakeBounds)) return;
+    mirror.position.set(x, 2 * current.position.y - y, z);
+    camera.getWorldDirection(forward);
     forward.y *= -1;
     mirror.lookAt(forward.add(mirror.position));
     mirror.projectionMatrix.copy(camera.projectionMatrix);
     mirror.updateMatrixWorld();
     view.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse);
-    valley.visible = lake.visible = false;
-    scene.children.forEach((m) => {
-      if (m.userData.ground) m.visible = false;
-    });
-    renderer.shadowMap.autoUpdate = false;
-    renderer.setRenderTarget(target);
-    renderer.render(scene, mirror);
-    renderer.setRenderTarget(null);
-    renderer.shadowMap.autoUpdate = true;
-    scene.children.forEach((m) => {
-      if (m.userData.ground) m.visible = true;
-    });
-    valley.visible = lake.visible = true;
+    const autoUpdate = renderer.shadowMap.autoUpdate;
+    const previousTarget = renderer.getRenderTarget();
+    for (const mesh of scene.children) {
+      if (mesh.visible && (mesh === valley || mesh === lake || mesh.userData.ground)) {
+        mesh.visible = false;
+        hidden.push(mesh);
+      }
+    }
+    try {
+      renderer.shadowMap.autoUpdate = false;
+      renderer.setRenderTarget(target);
+      renderer.render(scene, mirror);
+      last = t;
+      lastLake = current;
+    } finally {
+      for (const mesh of hidden) mesh.visible = true;
+      hidden.length = 0;
+      renderer.shadowMap.autoUpdate = autoUpdate;
+      renderer.setRenderTarget(previousTarget);
+    }
   };
 }
 export function atmosphere(scene: T.Scene, tier: string) {

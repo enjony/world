@@ -160,6 +160,27 @@ canvas:active {
   width: max-content;
   max-width: 86%;
 }
+#stream {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 6px;
+  color: #55716d;
+  font-size: 12px;
+}
+#stream::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+#retry {
+  height: auto;
+  padding: 3px 6px;
+  color: var(--accent);
+  text-decoration: underline;
+}
 section {
   bottom: 54px;
   left: var(--edge);
@@ -171,6 +192,10 @@ section {
 }
 strong {
   font-size: 16px;
+}
+#count {
+  display: block;
+  text-wrap: balance;
 }
 #name {
   padding-right: 30px;

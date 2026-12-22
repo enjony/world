@@ -1,5 +1,7 @@
 import { distantShapes } from "./detail-shapes";
 import { footingLevel } from "./foundation";
+import { signMaterial } from "./signs";
+import { staticBounds, appendBatch, batchBounds, type Batches } from "./static-batches";
 import { terrainHeight } from "./relief";
 import { masonry } from "./atmosphere";
 import { flowers, canopy, foliageMaterial, leaf, fineLeaf, leafMaterial } from "./plants";
@@ -17,8 +19,22 @@ export const disk = new T.CylinderGeometry(1, 1, 1, 48);
 export const roof = new T.CylinderGeometry(0.32, 1, 1, 4)
   .rotateY(Math.PI / 4)
   .scale(Math.SQRT2, 1, Math.SQRT2);
-let brush: Promise<FontFace> | undefined;
+
+// The entrance and its replacement draw the same two kinds of billboard.
+// Share the painted maps and their eventual photo upgrades for this visit.
+export type FoliageMaterials = Map<T.BufferGeometry, T.MeshLambertMaterial>;
+
 export class Campus {
+  private batches?: Batches;
+  // District foliage may need a final trim before its transform is packed.
+  prepareCanopy?: (matrix: T.Matrix4) => boolean;
+
+  static forWorld(scene: T.Scene, game: Game, high: boolean) {
+    const campus = new Campus(scene, game, high);
+    campus.batches = new Map();
+    return campus;
+  }
+
   constructor(
     readonly scene: T.Scene,
     readonly game: Game,
@@ -34,6 +50,7 @@ export class Campus {
     T.BufferGeometry,
     { matrix: T.Matrix4; color: T.Color; rooftop?: boolean }[]
   >();
+  private readonly colors = new Map<string, T.Color>();
   readonly obj = new T.Object3D();
   rnd() {
     this.seed = (Math.imul(1664525, this.seed) + 1013904223) >>> 0;
@@ -79,10 +96,17 @@ export class Campus {
       return;
     }
     this.obj.updateMatrix();
-    if (!this.bins.has(shape)) this.bins.set(shape, []);
-    this.bins
-      .get(shape)!
-      .push({ matrix: this.obj.matrix.clone(), color: new T.Color(c), rooftop: this.rooftop });
+    if ((shape === canopy || shape === flowers) && this.prepareCanopy?.(this.obj.matrix) === false)
+      return;
+    let color = this.colors.get(c);
+    if (!color) this.colors.set(c, (color = new T.Color(c)));
+    if (this.batches) {
+      appendBatch(this.batches, shape, this.obj.matrix, color, this.rooftop);
+      return;
+    }
+    let items = this.bins.get(shape);
+    if (!items) this.bins.set(shape, (items = []));
+    items.push({ matrix: this.obj.matrix.clone(), color, rooftop: this.rooftop });
   }
   box(
     x: number,
@@ -148,48 +172,15 @@ export class Campus {
     fg: string,
     angle = 0,
   ) {
-    const canvas = document.createElement("canvas");
-    canvas.width = 512;
-    canvas.height = Math.round((512 * h) / w);
-    const ctx = canvas.getContext("2d")!;
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, 512, canvas.height);
-    ctx.fillStyle = fg;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.font =
-      "bold " + Math.floor(canvas.height * 0.77) + 'px "Songti SC", "Noto Serif CJK SC", serif';
-    ctx.fillText(text, 256, canvas.height * 0.53, 488);
-    const map = new T.CanvasTexture(canvas);
-    // Local subset of Ma Shan Zheng (OFL). The schedule records the glyph
-    // positions in Blender without needing to fetch any browser assets.
-    if (
-      this.finishKey === "arts" &&
-      !this.scene.userData.recordLot &&
-      typeof FontFace !== "undefined" &&
-      location.protocol.startsWith("http")
-    ) {
-      brush ??= new FontFace("ArtsInscription", "url(/assets/arts-inscription.ttf)")
-        .load()
-        .then((face) => {
-          document.fonts.add(face);
-          return face;
-        });
-      brush.then(
-        () => {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          ctx.font = Math.floor(canvas.height * 0.91) + "px ArtsInscription";
-          ctx.fillText(text, 256, canvas.height * 0.5, 488);
-          map.needsUpdate = true;
-        },
-        () => {},
-      ); // Keep the system typeface if the font is unavailable.
-    }
-    map.colorSpace = T.SRGBColorSpace;
-    const mesh = new T.Mesh(
-      new T.PlaneGeometry(w, h),
-      new T.MeshBasicMaterial({ map, alphaTest: 0.35 }),
+    const material = signMaterial(
+      text,
+      w,
+      h,
+      bg,
+      fg,
+      this.finishKey === "arts" && !this.scene.userData.recordLot,
     );
+    const mesh = new T.Mesh(new T.PlaneGeometry(w, h), material);
     const at = this.project(x, z);
     mesh.position.set(at.x, y + (this.base ?? terrainHeight(at.x, at.z)), at.z);
     mesh.rotation.y = angle + this.axis;
@@ -293,42 +284,53 @@ export class Campus {
     this.solid(x, z, 0.2, 0.2);
   }
 
-  flush() {
+  flush(shared?: FoliageMaterials) {
     // One instanced draw for each primitive instead of a draw for every window or tree.
+    const batches: Batches = this.batches ?? new Map();
+    if (!this.batches) {
+      for (const [shape, items] of this.bins) {
+        for (const item of items)
+          appendBatch(batches, shape, item.matrix, item.color, item.rooftop);
+      }
+    }
+    if (batches.size === 0) return;
+    // A gate or a courtyard may have no plants at all. Create only the
+    // materials required by its batches, including the painted leaf maps.
     const matte = masonry(),
-      foliage = leafMaterial(),
-      leaves = foliageMaterial(false, this.high),
-      garden = foliageMaterial(true, this.high);
-    for (const [shape, items] of this.bins) {
-      const buckets = new Map<string, typeof items>();
-      for (const item of items) {
-        const e = item.matrix.elements;
-        const key = Math.floor(e[12] / 190) + "," + Math.floor(e[14] / 190);
-        if (!buckets.has(key)) buckets.set(key, []);
-        buckets.get(key)!.push(item);
+      foliage = leafMaterial();
+    for (const [shape, buckets] of batches) {
+      const frond = shape === leaf || shape === fineLeaf;
+      let material: T.Material = frond ? foliage : matte;
+      if (shape === canopy || shape === flowers) {
+        const leaves = shared?.get(shape) ?? foliageMaterial(shape === flowers, this.high);
+        shared?.set(shape, leaves);
+        material = leaves;
+      }
+      if (!shape.boundingBox) shape.computeBoundingBox();
+      const local = shape.boundingBox!.clone();
+      if (frond) {
+        // The vertex shader displaces each tip by at most z² × .009.
+        const wind = 0.009 * Math.max(local.min.z ** 2, local.max.z ** 2);
+        local.min.y -= wind;
+        local.max.y += wind;
       }
       for (const chunk of buckets.values()) {
-        const mesh = new T.InstancedMesh(
-          shape,
-          shape === flowers
-            ? garden
-            : shape === canopy
-              ? leaves
-              : shape === leaf || shape === fineLeaf
-                ? foliage
-                : matte,
-          chunk.length,
-        );
-        chunk.forEach(({ matrix, color, rooftop }, i) => {
-          if (rooftop) (mesh.userData.roofs ??= []).push(i);
-          mesh.setMatrixAt(i, matrix);
-          mesh.setColorAt(i, color);
-        });
+        // Supply the final attributes directly to skip an identity fill per instance.
+        const mesh = new T.InstancedMesh(shape, material, 0);
+        mesh.count = chunk.count;
+        const matrices = chunk.matrices.slice(0, chunk.count * 16);
+        const colors = chunk.colors.slice(0, chunk.count * 3);
+        mesh.instanceMatrix = new T.InstancedBufferAttribute(matrices, 16);
+        mesh.instanceColor = new T.InstancedBufferAttribute(colors, 3);
+        if (chunk.roofs) mesh.userData.roofs = chunk.roofs;
+        const bounds = batchBounds(local, matrices);
+        staticBounds(mesh, bounds);
         if (shape === cube || shape === post) mesh.userData.trim = true;
         mesh.receiveShadow = true;
         mesh.castShadow = shape !== disk;
         this.scene.add(mesh);
       }
     }
+    batches.clear();
   }
 }

@@ -1,4 +1,5 @@
-import { daylight, surroundings } from "./daylight";
+import { whenWarm } from "../../shared/warm";
+import { afterPlayable, daylight, surroundings } from "./daylight";
 import * as T from "three";
 
 // Two 4 x 2 atlases. The first carries relative albedo, the second packs
@@ -108,9 +109,12 @@ export function surfaceMaps(renderer: T.WebGLRenderer) {
       }
     });
   };
+  // An early menu visit can finish the district download before the first
+  // frame. Listen before input starts and wait for both milestones.
+  const start = () => afterPlayable(() => whenWarm(schedule));
   if (canvas.dataset.buildings === "gate")
-    canvas.addEventListener("districtdownload", schedule, { once: true });
-  else requestAnimationFrame(schedule);
+    canvas.addEventListener("districtdownload", start, { once: true });
+  else start();
   return (shader: Shader, type: string) => {
     Object.assign(shader.uniforms, { ...daylight, surfaces, relief, detailWeight });
     const coords = coordinates(type);
@@ -130,27 +134,38 @@ export function surfaceMaps(renderer: T.WebGLRenderer) {
 // Decode off the main thread, then stage uploads in separate frames.
 // The scene remains playable with the original tints on a failed download.
 async function readMaps(renderer: T.WebGLRenderer) {
-  const images = await Promise.all(
-    ["surfaces", "relief"].map(async (name) => {
-      const response = await fetch("/assets/materials/" + name + "-v1.webp", { priority: "low" });
-      if (!response.ok) throw Error("Missing " + name);
-      return createImageBitmap(await response.blob(), {
-        imageOrientation: "flipY",
-        colorSpaceConversion: "none",
-      });
-    }),
-  );
+  const { imageBlob } = await import("../../shared/images");
   const maps: T.Texture[] = [];
-  for (const image of images) {
+  async function upload(blob: Blob) {
+    const image = await createImageBitmap(blob, {
+      imageOrientation: "flipY",
+      colorSpaceConversion: "none",
+    });
     await new Promise(requestAnimationFrame);
     const map = new T.Texture(image);
+    map.addEventListener("dispose", () => image.close());
+    maps.push(map);
     map.flipY = false;
     map.anisotropy = 4;
     map.needsUpdate = true;
     renderer.initTexture(map);
-    maps.push(map);
   }
-  return maps;
+  const controller = new AbortController();
+  try {
+    // Use the same two optional slots for both atlases. The second one can
+    // start downloading while the first is decoded and uploaded to the GPU.
+    const surfaces = await imageBlob("/assets/materials/surfaces-v1.webp");
+    const relief = imageBlob("/assets/materials/relief-v1.webp", controller.signal);
+    // Observe early network failures while the first upload is running.
+    void relief.catch(() => {});
+    await upload(surfaces);
+    await upload(await relief);
+    return maps;
+  } catch (error) {
+    controller.abort();
+    for (const map of maps) map.dispose();
+    throw error;
+  }
 }
 
 function coordinates(type: string) {

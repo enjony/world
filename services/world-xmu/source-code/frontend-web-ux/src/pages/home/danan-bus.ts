@@ -9,14 +9,21 @@ const black = "#17232b",
   glass = "#293e4b",
   rim = "#a8b5bd",
   white = "#f1f3ed";
-const body = new RoundedBoxGeometry(2.46, 2.58, 10.44, 2, 0.19).scale(
-  1 / 2.46,
-  1 / 2.58,
-  1 / 10.44,
-);
-const cap = new RoundedBoxGeometry(2.4, 0.42, 1, 1, 0.12).scale(1 / 2.4, 1 / 0.42, 1);
 const blue = "#46b4e1",
   yellow = "#ffbd24";
+
+// The GLB supplies the coach body in game. The Blender schedule needs
+// one shared profile for each shape across all four parked buses.
+function profiles() {
+  const body = new RoundedBoxGeometry(2.46, 2.58, 10.44, 2, 0.19).scale(
+    1 / 2.46,
+    1 / 2.58,
+    1 / 10.44,
+  );
+  const cap = new RoundedBoxGeometry(2.4, 0.42, 1, 1, 0.12).scale(1 / 2.4, 1 / 0.42, 1);
+  return { body, cap };
+}
+let coach: ReturnType<typeof profiles> | undefined;
 
 function bus(c: Campus, paint: string, route: string) {
   const previousFinish = c.finishKey;
@@ -31,10 +38,14 @@ function bus(c: Campus, paint: string, route: string) {
     side = gold ? paint : white;
   const box = c.box.bind(c);
   c.solid(0, 0, 2.52, 10.42, 3.29);
-  c.add(body, 0, 1.67, 0, 2.46, 2.58, 10.44, side);
-  c.add(body, 0, 2.14, 0, 2.482, 1.6, 10.51, black);
-  c.add(body, 0, 2.95, 0, 2.48, 0.21, 10.46, paint);
-  c.add(cap, 0, 0.51, 0, 2.47, 0.32, 10.49, paint);
+  const shapes = c.scene.userData.recordLot ? (coach ??= profiles()) : undefined;
+  if (shapes) {
+    const { body, cap } = shapes;
+    c.add(body, 0, 1.67, 0, 2.46, 2.58, 10.44, side);
+    c.add(body, 0, 2.14, 0, 2.482, 1.6, 10.51, black);
+    c.add(body, 0, 2.95, 0, 2.48, 0.21, 10.46, paint);
+    c.add(cap, 0, 0.51, 0, 2.47, 0.32, 10.49, paint);
+  }
   // Undercarriage and axle housings close the daylight gap below the skirt.
   box(0, 0.245, 0, 1.96, 0.21, 9.17, "#151c20");
   for (const z of [-2.98, 2.78]) box(0, 0.296, z, 2.27, 0.39, 0.51, "#20272a");
@@ -44,7 +55,7 @@ function bus(c: Campus, paint: string, route: string) {
     [-2.18, 1.76, 2.96],
     [3.5, 1.45, 1.01],
   ] as const) {
-    c.add(cap, 0, 3.135, z, w, 0.25, d, paint);
+    if (shapes) c.add(shapes.cap, 0, 3.135, z, w, 0.25, d, paint);
     for (let i = -3; i <= 3; i++)
       box(0, 3.266, z + i * d * 0.086, w * 0.73, 0.015, 0.045, "#405564");
   }

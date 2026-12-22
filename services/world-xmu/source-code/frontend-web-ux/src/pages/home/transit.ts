@@ -1,6 +1,6 @@
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import url from "./transit.glb?url";
+import { modelBytes } from "./model-transfer";
 import { type Game } from "./game";
 import { terrainHeight } from "./relief";
 import { Fleet, destination, coachPose, type Body } from "./transit-fleet";
@@ -35,8 +35,13 @@ function actors(game: Game): Body[] {
   return bodies;
 }
 
-export async function transit(scene: T.Scene, game: Game, high: boolean) {
-  const kit = await new GLTFLoader().loadAsync(url);
+export async function transit(scene: T.Scene, game: Game, high: boolean, background = false) {
+  const loader = new GLTFLoader();
+  // Only the development server serves the adjacent GLB. Keep Vite from
+  // emitting a second, uncompressed copy in the production bundle.
+  const kit = import.meta.env.PROD
+    ? await loader.parseAsync(await modelBytes("transit.glb", background), "/assets/")
+    : await loader.loadAsync(new URL(/* @vite-ignore */ "./transit.glb", import.meta.url).href);
   const group = new T.Group();
   group.name = "思明公交";
   const { stops, routes } = transitNetwork();

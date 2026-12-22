@@ -1,3 +1,4 @@
+import type { Matrix4 } from "three";
 import { distanceToSegment, inside, reservoir } from "./geography";
 import { damWalk, upperWalk, onLakeWalk, raised } from "./reservoir-loop";
 import { reservoirShore } from "./reservoir-shore";
@@ -281,35 +282,26 @@ export function reservoirGarden(c: Campus) {
 // A crown can overhang the path even with its trunk outside the planting
 // exclusion. Trim foliage from below while preserving the top of each
 // crown. The upper walk behind the boathouse needs its own clearance.
-export function clearLakeCanopy(c: Campus) {
-  for (const geometry of [canopy, flowers]) {
-    const batch = c.bins.get(geometry);
-    if (!batch) continue;
-    c.bins.set(
-      geometry,
-      batch.filter(({ matrix }) => {
-        const e = matrix.elements,
-          x = e[12],
-          z = e[14];
-        if (x < -155 || x > 140 || z < -700 || z > -224) return true;
-        const half = (Math.abs(e[1]) + Math.abs(e[5])) / 2;
-        const top = e[13] + half,
-          bottom = e[13] - half;
-        if (bottom > lakeLevel + 5) return true;
-        const margin = 1.32 + Math.hypot(e[0], e[2], e[4], e[6]) * 0.71;
-        if (!onLakeWalk(x, z, margin)) return true;
-        const elevated = raised.some(
-          (q, j) => j > 0 && distanceToSegment(x, z, raised[j - 1]!, q) < margin,
-        );
-        const min = lakeLevel + (elevated ? 4.82 : 2.58);
-        if (bottom >= min) return true;
-        if (top < min + 0.27) return false;
-        const factor = (top - min) / (2 * half);
-        e[1] *= factor;
-        e[5] *= factor;
-        e[13] = (min + top) / 2;
-        return true;
-      }),
-    );
-  }
+export function trimLakeCanopy(matrix: Matrix4) {
+  const e = matrix.elements,
+    x = e[12],
+    z = e[14];
+  if (x < -155 || x > 140 || z < -700 || z > -224) return true;
+  const half = (Math.abs(e[1]) + Math.abs(e[5])) / 2;
+  const top = e[13] + half,
+    bottom = e[13] - half;
+  if (bottom > lakeLevel + 5) return true;
+  const margin = 1.32 + Math.hypot(e[0], e[2], e[4], e[6]) * 0.71;
+  if (!onLakeWalk(x, z, margin)) return true;
+  const elevated = raised.some(
+    (q, j) => j > 0 && distanceToSegment(x, z, raised[j - 1]!, q) < margin,
+  );
+  const min = lakeLevel + (elevated ? 4.82 : 2.58);
+  if (bottom >= min) return true;
+  if (top < min + 0.27) return false;
+  const factor = (top - min) / (2 * half);
+  e[1] *= factor;
+  e[5] *= factor;
+  e[13] = (min + top) / 2;
+  return true;
 }

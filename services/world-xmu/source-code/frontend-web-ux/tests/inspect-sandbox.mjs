@@ -72,11 +72,14 @@ const plan = [
 for (const { place, angle } of plan)
   if (place) expect(registry[place]?.[angle - 1], place).toHaveLength(8);
 
-const assets = ["campus-white.glb", "siming.glb", "campus-site.glb", "projections.json"];
+const assets = ["siming.glb", "campus-site.glb", "projections.json"];
 const inputs = [
-  ...assets.map((file) => "public/assets/" + file),
+  ...[...assets, "campus-white.glb"].map((file) => "public/assets/" + file),
+  "../development-automation/campus-overview.ts",
   "campus.html",
   "src/campus/main.ts",
+  "src/campus/models.ts",
+  "src/campus/overview.ts",
   "src/campus/scenes.ts",
   "src/campus/style.css",
   "tests/inspect-sandbox.mjs",
@@ -119,6 +122,7 @@ async function capture(browser) {
   // 38 MB site model from its inspector cache before all assets finish loading.
   await page.route("**/assets/*", async (route) => {
     const file = new URL(route.request().url()).pathname.slice(8);
+    if (file === "campus-white.glb") failed("Unexpected white model on the sandbox route");
     if (!assets.includes(file)) return route.continue();
     const response = await route.fetch();
     report.servedSHA256[file] = sha(await response.body());
@@ -129,6 +133,7 @@ async function capture(browser) {
   });
   await page.goto(url, { waitUntil: "domcontentloaded" });
   await expect(get("color")).toHaveAttribute("aria-pressed", "true", { timeout: 90000 });
+  await expect(get("viewer")).toHaveAttribute("data-stage", "ready", { timeout: 90000 });
   await expect(get("places")).toBeEnabled({ timeout: 30000 });
   await expect(get("trees")).toBeVisible();
   await expect(get("cutaway")).toBeVisible();

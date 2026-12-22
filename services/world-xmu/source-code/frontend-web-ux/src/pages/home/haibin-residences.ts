@@ -1,11 +1,28 @@
 import type { Campus } from "./campus";
 import { blockOutline } from "./east-plan";
-import { haibinHomes, homeName, type HaibinHome } from "./haibin-lots";
+import { haibinHomes, haibinLots, homeName, type HaibinHome } from "./haibin-lots";
 import { haibinLinks } from "./haibin-links";
 import { GradedPaving } from "./graded-paving";
 import { footingLevel } from "./foundation";
 import { terrainHeight } from "./relief";
 import type { GuidedScene } from "./scene-guide";
+
+const margins = haibinLots.map(([x, z, a, w, d]) => ({
+  x,
+  z,
+  cos: Math.cos(a),
+  sin: Math.sin(a),
+  u: w / 2 + 3,
+  v: d / 2 + 4.7,
+}));
+export function nearHaibinHome(x: number, z: number) {
+  if (x < -116 || x > 150 || z < 65 || z > 304) return false;
+  return margins.some((m) => {
+    const u = x - m.x,
+      v = z - m.z;
+    return Math.abs(u * m.cos - v * m.sin) < m.u && Math.abs(u * m.sin + v * m.cos) < m.v;
+  });
+}
 
 // One shared kit, no per-building textures or downloads. Floor count and
 // elevations are illustrative, as are the colours of the numbered plaques.

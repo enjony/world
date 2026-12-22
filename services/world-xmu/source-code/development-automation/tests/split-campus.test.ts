@@ -35,7 +35,8 @@ test("gate and district preserve the complete graded GLB, including relocated ro
   const first = await read(unpackSiming(gate));
   const rest = await read(unpackSiming(district));
   const all = gridHeights.slice();
-  const partial = unpack(startingGround().cm);
+  const entrance = startingGround();
+  const partial = unpack(entrance.cm, entrance.predictor);
   let kept = 0;
   try {
     gridHeights.set(partial);

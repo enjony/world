@@ -1,3 +1,4 @@
+import { sceneDraw } from "./draw-scene";
 import * as T from "three";
 
 // Reconstruct view-space geometry from the same depth buffer that produced
@@ -109,13 +110,14 @@ export function screenPass(renderer: T.WebGLRenderer, camera: T.PerspectiveCamer
   const quad = new T.Mesh(new T.PlaneGeometry(2, 2), material);
   quad.frustumCulled = false;
   screen.add(quad);
+  const draw = sceneDraw(renderer, camera);
   function compose(scene: T.Scene) {
     const { width, height } = renderer.domElement;
     aerial.value = T.MathUtils.smoothstep(camera.near, 9, 18);
     target.setSize(width, height);
     pixel.set(1 / width, 1 / height);
     renderer.setRenderTarget(target);
-    renderer.render(scene, camera);
+    draw(scene);
     renderer.setRenderTarget(null);
     renderer.render(screen, ortho);
   }

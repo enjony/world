@@ -1,3 +1,4 @@
+import { paintRoadMarkings } from "./road-markings";
 import { bankGeometry, cutBank } from "./kindergarten-ground";
 import { markedLane } from "./kindergarten-bank";
 import * as T from "three";
@@ -8,7 +9,7 @@ import { paving as roads, isFootpath } from "./paving";
 
 // The road paint shares the cut-and-fill triangles with the grass and sand.
 // Keep a single colour pass and a single set of vertices even at junctions.
-function groundMap(high: boolean) {
+export function groundMap(high: boolean, markDrives = true) {
   const { x, z, cols, rows, step } = grid;
   const canvas = document.createElement("canvas");
   const px = high ? 1 : 0.5;
@@ -64,6 +65,10 @@ function groundMap(high: boolean) {
       }
       ctx.stroke();
     }
+  // The gate and the district use the same map. Waiting for the district
+  // to add the markings would upload the entire 4096 × 2176 canvas twice.
+  if (markDrives && typeof HTMLCanvasElement !== "undefined" && canvas instanceof HTMLCanvasElement)
+    paintRoadMarkings(ctx, high);
   const texture = new T.CanvasTexture(canvas);
   texture.colorSpace = T.SRGBColorSpace;
   texture.flipY = false;
@@ -71,78 +76,147 @@ function groundMap(high: boolean) {
   return texture;
 }
 
-// Extend the edges to the lower surrounding land outside the walkable area.
-// All interior vertices, including edges shared between tiles, come from the
-// same array as terrainHeight. The split runs NE–SW, also at tablet quality.
+const tile = 64;
+
+// The two right triangles of a cell have the same projected area. Their
+// cross products reduce to one height difference per horizontal axis.
+// Accumulate in index order so Float32 rounding matches computeVertexNormals.
+function tileNormals(positions: Float32Array, indices: ArrayLike<number>) {
+  const { step } = grid;
+  const normals = new Float32Array(positions.length);
+  function add(k: number, x: number, z: number) {
+    normals[k] = normals[k]! + x;
+    normals[k + 1] = normals[k + 1]! + step * step;
+    normals[k + 2] = normals[k + 2]! + z;
+  }
+  for (let i = 0; i < indices.length; i += 6) {
+    const se = indices[i + 4]! * 3;
+    if (se === 0) continue; // The tunnel and bank cuts zero both triangles.
+    const nw = indices[i]! * 3;
+    const sw = indices[i + 1]! * 3;
+    const ne = indices[i + 2]! * 3;
+    const north = (positions[nw + 1]! - positions[ne + 1]!) * step;
+    const west = (positions[nw + 1]! - positions[sw + 1]!) * step;
+    const south = (positions[sw + 1]! - positions[se + 1]!) * step;
+    const east = (positions[ne + 1]! - positions[se + 1]!) * step;
+    add(nw, north, west);
+    add(sw, north, west);
+    add(ne, north, west);
+    add(sw, south, east);
+    add(se, south, east);
+    add(ne, south, east);
+  }
+  return new T.BufferAttribute(normals, 3);
+}
+
+// The NE–SW diagonal matches the triangles sampled by terrainHeight.
+function tileIndex(dx: number, dz: number) {
+  const indices = new Uint16Array(6 * dx * dz);
+  let offset = 0;
+  for (let r = 0; r < dz; r++)
+    for (let c = 0; c < dx; c++) {
+      const nw = r * (dx + 1) + c;
+      const sw = nw + dx + 1;
+      indices[offset++] = nw;
+      indices[offset++] = sw;
+      indices[offset++] = nw + 1;
+      indices[offset++] = sw;
+      indices[offset++] = sw + 1;
+      indices[offset++] = nw + 1;
+    }
+  return new T.BufferAttribute(indices, 1);
+}
+
+// Tiles with the same dimensions share an index buffer. Only tiles with
+// holes need their own copy. Keep the shared buffers local to this scene.
+export function* terrainTiles(gate: boolean) {
+  const templates = new Map<string, T.BufferAttribute>();
+  for (let j = 0; j < grid.rows; j += tile)
+    for (let i = 0; i < grid.cols; i += tile) {
+      if (gate && (i < 320 || i >= 448 || j < 128 || j >= 256)) continue;
+      const dx = Math.min(tile, grid.cols - i),
+        dz = Math.min(tile, grid.rows - j);
+      const key = dx + "x" + dz;
+      if (!templates.has(key)) templates.set(key, tileIndex(dx, dz));
+      yield gradeTile(i, j, dx, dz, templates.get(key)!);
+    }
+}
+
+// Write world coordinates directly, without transforming a flat plane
+// before replacing every vertex attribute.
+function gradeTile(i: number, j: number, dx: number, dz: number, template: T.BufferAttribute) {
+  const { x, z, cols, rows, step } = grid;
+  const stride = cols + 1;
+  const count = (dx + 1) * (dz + 1);
+  const positions = new Float32Array(3 * count);
+  const uv = new Float32Array(2 * count);
+  let k = 0;
+  for (let r = 0; r <= dz; r++) {
+    const pz = z + (j + r) * step;
+    const row = (j + r) * stride + i;
+    for (let c = 0; c <= dx; c++, k++) {
+      const px = x + (i + c) * step;
+      const height = gridHeights[row + c]!;
+      // Maritime cells lie below the sea. Keep the vector shoreline below
+      // the grid so a shallow edge never exposes the open ocean on land.
+      const offshore = height === 0 && pz > -860 && px < 110 && belowCoast(px, pz);
+      const rim = i + c === 0 || j + r === 0 || i + c === cols || j + r === rows;
+      positions[k * 3] = px;
+      positions[k * 3 + 1] = offshore ? -0.55 : rim ? -0.12 : height - 0.034;
+      positions[k * 3 + 2] = pz;
+      uv[k * 2] = (i + c) / cols;
+      uv[k * 2 + 1] = (j + r) / rows;
+    }
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute("position", new T.BufferAttribute(positions, 3));
+  g.setAttribute("uv", new T.BufferAttribute(uv, 2));
+  g.setIndex(template);
+  for (const edge of [-200, 804]) {
+    const c = (edge - x) / step - i;
+    if (c < 0 || c >= dx) continue;
+    for (let r = 0; r < dz; r++) {
+      if (Math.abs(z + (j + r + 0.5) * step - tunnelZ(edge)) > 6) continue;
+      const start = 6 * (r * dx + c);
+      if (g.index === template) g.setIndex(template.clone());
+      g.index!.array.fill(0, start, start + 6);
+    }
+  }
+  cutBank(g, x + i * step, z + j * step, dx, dz);
+  g.setAttribute("normal", tileNormals(positions, g.index!.array));
+  g.normalizeNormals();
+  // Match shading across cells of neighbouring tiles.
+  const normal = g.getAttribute("normal");
+  const n = new T.Vector3();
+  for (let r = 0; r <= dz; r++)
+    for (let c = 0; c <= dx; c += r === 0 || r === dz ? 1 : dx) {
+      if (i + c === 0 || j + r === 0 || i + c === cols || j + r === rows) continue;
+      const v = (r + j) * stride + i + c;
+      n.set(
+        gridHeights[v - 1]! - gridHeights[v + 1]!,
+        2 * step,
+        gridHeights[v - stride]! - gridHeights[v + stride]!,
+      ).normalize();
+      normal.setXYZ(r * (dx + 1) + c, n.x, n.y, n.z);
+    }
+  return g;
+}
+
 export function* gradeTiles(
   scene: T.Scene,
   grass: T.MeshLambertMaterial,
-  high: boolean,
+  roadMap: T.CanvasTexture,
   gate: boolean,
 ) {
-  const { x, z, cols, rows, step } = grid;
-  const w = cols * step,
-    d = rows * step;
   grass.color.set(0xffffff);
-  grass.map = groundMap(high);
-  const stride = cols + 1;
-  const tile = 64;
-  for (let j = 0; j < rows; j += tile)
-    for (let i = 0; i < cols; i += tile) {
-      if (gate && (i < 320 || i >= 448 || j < 128 || j >= 256)) continue;
-      const dx = Math.min(tile, cols - i),
-        dz = Math.min(tile, rows - j);
-      const g = new T.PlaneGeometry(dx * step, dz * step, dx, dz)
-        .rotateX(-Math.PI / 2)
-        .translate(x + (i + dx / 2) * step, 0, z + (j + dz / 2) * step);
-      const pos = g.getAttribute("position"),
-        uv = g.getAttribute("uv");
-      for (let r = 0; r <= dz; r++)
-        for (let c = 0; c <= dx; c++) {
-          const k = r * (dx + 1) + c;
-          const v = (r + j) * stride + c + i;
-          const px = pos.getX(k),
-            pz = pos.getZ(k);
-          // Maritime cells lie below the sea. Keep the vector shoreline below
-          // the grid so a shallow edge never exposes the open ocean on land.
-          const offshore = gridHeights[v] === 0 && pz > -860 && px < 110 && belowCoast(px, pz);
-          const rim = i + c === 0 || j + r === 0 || i + c === cols || j + r === rows;
-          pos.setY(k, offshore ? -0.55 : rim ? -0.12 : gridHeights[v]! - 0.034);
-          uv.setXY(k, (px - x) / w, (pz - z) / d);
-        }
-      const index = g.index!;
-      for (const edge of [-200, 804]) {
-        const c = (edge - x) / step - i;
-        if (c < 0 || c >= dx) continue;
-        for (let r = 0; r < dz; r++) {
-          if (Math.abs(z + (j + r + 0.5) * step - tunnelZ(edge)) > 6) continue;
-          const offset = 6 * (r * dx + c);
-          for (let n = 0; n < 6; n++) index.setX(offset + n, 0);
-        }
-      }
-      cutBank(g, x + i * step, z + j * step, dx, dz);
-      g.computeVertexNormals();
-      // Match shading across cells of neighbouring tiles.
-      const normal = g.getAttribute("normal");
-      const n = new T.Vector3();
-      for (let r = 0; r <= dz; r++)
-        for (let c = 0; c <= dx; c++) {
-          if (c !== 0 && r !== 0 && c !== dx && r !== dz) continue;
-          const v = (r + j) * stride + i + c;
-          if (i + c === 0 || j + r === 0 || i + c === cols || j + r === rows) continue;
-          n.set(
-            gridHeights[v - 1]! - gridHeights[v + 1]!,
-            2 * step,
-            gridHeights[v - stride]! - gridHeights[v + stride]!,
-          ).normalize();
-          normal.setXYZ(r * (dx + 1) + c, n.x, n.y, n.z);
-        }
-      const hill = new T.Mesh(g, grass);
-      hill.receiveShadow = true;
-      hill.userData.ground = true;
-      scene.add(hill);
-      yield;
-    }
+  grass.map = roadMap;
+  for (const geometry of terrainTiles(gate)) {
+    const hill = new T.Mesh(geometry, grass);
+    hill.receiveShadow = true;
+    hill.userData.ground = true;
+    scene.add(hill);
+    yield;
+  }
   if (gate) return;
   const bank = new T.Mesh(bankGeometry(), grass);
   bank.receiveShadow = bank.userData.ground = true;

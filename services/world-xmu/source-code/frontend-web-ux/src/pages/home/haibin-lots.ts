@@ -56,26 +56,8 @@ export const haibinLots: Block[] = haibinHomes.map(([, ...frame]) => frame);
 export function homeName(n: number) {
   return n > 100 ? "博士后公寓" + (n - 100) : "海滨" + String(n).padStart(2, "0");
 }
-export const haibinNames = new Map(haibinHomes.map((home) => [homeName(home[0]), home]));
 
 export function homeEntrance([n, x, z, a, , d]: HaibinHome) {
   const setback = d / 2 + (n === 14 ? 1.35 : 3.7);
   return [x - Math.sin(a) * setback, z - Math.cos(a) * setback];
-}
-
-const margins = haibinLots.map(([x, z, a, w, d]) => ({
-  x,
-  z,
-  cos: Math.cos(a),
-  sin: Math.sin(a),
-  u: w / 2 + 3,
-  v: d / 2 + 4.7,
-}));
-export function nearHaibinHome(x: number, z: number) {
-  if (x < -116 || x > 150 || z < 65 || z > 304) return false;
-  return margins.some((m) => {
-    const u = x - m.x,
-      v = z - m.z;
-    return Math.abs(u * m.cos - v * m.sin) < m.u && Math.abs(u * m.sin + v * m.cos) < m.v;
-  });
 }

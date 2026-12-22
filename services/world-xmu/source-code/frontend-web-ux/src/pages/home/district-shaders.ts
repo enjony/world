@@ -1,4 +1,5 @@
 import * as T from "three";
+import { prepareSign } from "./signs";
 
 // Prime only the materials in the player's view. The renderer still handles
 // other shader variants when the camera moves or a different mesh uses them.
@@ -10,6 +11,7 @@ export function prepareDistrict(
 ) {
   return (district: T.Scene) => {
     if (renderer.getContext().isContextLost()) return;
+    camera.updateMatrixWorld();
     const clip = new T.Frustum().setFromProjectionMatrix(
       new T.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
     );
@@ -22,7 +24,7 @@ export function prepareDistrict(
         mesh.children.length ||
         materials.has(mesh.material) ||
         !mesh.layers.test(camera.layers) ||
-        (mesh.frustumCulled && !clip.intersectsObject(mesh))
+        (mesh.frustumCulled && !mesh.intersectsFrustum(clip))
       )
         return;
       materials.add(mesh.material);
@@ -40,6 +42,40 @@ export function prepareDistrict(
       renderer.compile(visible, camera, scene);
     } finally {
       if (previous !== target) renderer.setRenderTarget(previous);
+    }
+    return visible;
+  };
+}
+
+// Use the same visible materials for linking and painting. Yield after mesh
+// registration and again before uploading textures so the gate can still draw.
+export function stageDistrict(
+  scene: T.Scene,
+  camera: T.PerspectiveCamera,
+  renderer: T.WebGLRenderer,
+  target: T.WebGLRenderTarget | null = null,
+) {
+  const compile = prepareDistrict(scene, camera, renderer, target);
+  return async (district: T.Scene) => {
+    await new Promise(requestAnimationFrame);
+    const visible = compile(district);
+    if (!visible) return;
+    await new Promise(requestAnimationFrame);
+    if (renderer.getContext().isContextLost()) return;
+    const uploaded = new Set<T.Texture>();
+    let last = performance.now();
+    for (const mesh of visible.children) {
+      if (!(mesh instanceof T.Mesh)) continue;
+      prepareSign(mesh, camera, renderer.domElement.height);
+      const texture = mesh.material.map;
+      if (!(texture instanceof T.CanvasTexture) || uploaded.has(texture)) continue;
+      uploaded.add(texture);
+      renderer.initTexture(texture);
+      if (performance.now() - last > 4) {
+        await new Promise(requestAnimationFrame);
+        if (renderer.getContext().isContextLost()) return;
+        last = performance.now();
+      }
     }
   };
 }

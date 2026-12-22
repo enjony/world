@@ -2,7 +2,7 @@ import { crossesRoad } from "./paving";
 import { deckCenter, yanwuApproaches, yanwuRamp } from "./yanwu-ramps";
 import { baichengPortals } from "./baicheng-portals";
 import { baichengRamp, baichengApproaches, openRampRail } from "./baicheng-ramps";
-import { CoastalAsphalt, roadFinish } from "./road-surfaces";
+import { CoastalAsphalt } from "./road-surfaces";
 import { hallForecourt } from "./fengyu-plan";
 import { haiyunSports } from "./haiyun-sports";
 import { golfRange } from "./golf";
@@ -20,15 +20,14 @@ import { inMappedYard } from "./mapped-lots";
 import { plantNursery } from "./nursery";
 import { zengcuoanTeaching } from "./zengcuoan-teaching";
 import { nearTeaching } from "./zengcuoan-plan";
-import { haibinResidences } from "./haibin-residences";
+import { haibinResidences, nearHaibinHome } from "./haibin-residences";
 import { onHaibinPath } from "./haibin-links";
-import { nearHaibinHome } from "./haibin-lots";
 import { dananKindergarten } from "./danan-kindergarten";
 import { nanguang } from "./nanguang";
 import { buildStairs } from "./hillside-steps";
 import { buildDuskDetails } from "./dusk-details";
 import { onLakeWalk } from "./reservoir-loop";
-import { clearLakeCanopy, reservoirGarden } from "./reservoir-garden";
+import { reservoirGarden, trimLakeCanopy } from "./reservoir-garden";
 import { streetDetails } from "./street-details";
 import { buildNatureDetails } from "./nature-details";
 import { buildCollegeDetails } from "./college-details";
@@ -52,10 +51,11 @@ import { canopy } from "./plants";
 import { hills } from "./horizon";
 import * as T from "three";
 import { buildings, nanputuo } from "./architecture";
-import { Campus, post, round, ridge, disk } from "./campus";
+import { Campus, post, round, ridge, disk, type FoliageMaterials } from "./campus";
 import { entrances } from "./entrances";
 import { coastalDeck, map, span, distanceToSegment, type Outline } from "./geography";
 import type { Game } from "./game";
+import { groundMap } from "./grades";
 import { groundSections, segments } from "./terrain";
 
 function bridge(c: Campus, w: number, points: Outline, deck: number, id: number) {
@@ -213,9 +213,15 @@ export function buildWorld(scene: T.Scene, game: Game, high = false) {
     /* drain */
   }
 }
-export function* worldSections(scene: T.Scene, game: Game, high: boolean) {
-  const c = new Campus(scene, game, high);
-  if (!scene.userData.recordLot)
+export function* worldSections(
+  scene: T.Scene,
+  game: Game,
+  high: boolean,
+  roadMap = groundMap(high, !scene.userData.recordLot),
+  foliage?: FoliageMaterials,
+) {
+  const c = Campus.forWorld(scene, game, high);
+  if (!scene.userData.recordLot) {
     c.clearPlanting = (x, z) =>
       onCourt(x, z) ||
       onLakeWalk(x, z) ||
@@ -225,12 +231,13 @@ export function* worldSections(scene: T.Scene, game: Game, high: boolean) {
       nearTeaching(x, z) ||
       inMappedYard(x, z) ||
       onHaibinPath(x, z);
-  yield* groundSections(scene, game, high);
+    c.prepareCanopy = trimLakeCanopy;
+  }
+  yield* groundSections(scene, game, roadMap);
   const asphalt =
     scene.userData.recordLot || typeof HTMLCanvasElement === "undefined"
       ? undefined
       : new CoastalAsphalt();
-  if (asphalt) roadFinish(scene, high);
   buildings(c);
   yield;
   sportsHalls(c);
@@ -270,17 +277,17 @@ export function* worldSections(scene: T.Scene, game: Game, high: boolean) {
   c.lot = "";
   avenues(c);
   yield;
-  valley(c);
+  yield* valley(c);
   yield;
   c.lot = "海韵园";
-  eastCampus(c);
+  yield* eastCampus(c);
   yield;
   haiyunNeighbors(c);
   softwarePark(c);
   perimeter(c);
   yield;
   c.lot = "芙蓉隧道";
-  passages(c);
+  yield* passages(c);
   yield;
   c.lot = "";
   panorama(c);
@@ -305,7 +312,7 @@ export function* worldSections(scene: T.Scene, game: Game, high: boolean) {
     buildStairs(c);
     nanguang(c);
     buildDuskDetails(c);
-    clearLakeCanopy(c);
+    c.prepareCanopy = undefined;
     yield;
     kindergarten(c);
     yield;
@@ -327,7 +334,7 @@ export function* worldSections(scene: T.Scene, game: Game, high: boolean) {
     yield;
     bottlingPlant(c);
   }
-  c.flush();
+  c.flush(foliage);
 }
 
 function landscaping(c: Campus) {

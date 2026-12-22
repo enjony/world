@@ -10,7 +10,7 @@ export function randomSequence(seed: number) {
 // Render clumps at different heights into an impostor atlas. Encode the
 // projected leaf normals in RG and canopy exposure in B. Only the illumination
 // is evaluated each frame, so the leeward side changes as the viewer orbits.
-export function crowns() {
+export function* crowns() {
   const cells = 3,
     side = 160,
     width = side * cells;
@@ -23,6 +23,7 @@ export function crowns() {
     const count = 7 + (n % 5);
     const lean = rng() * 6.28;
     for (let k = 0; k <= count; k++) {
+      yield;
       const a = k * 2.39996 + lean;
       const length = k === 0 ? 0 : 22 + 22 * rng();
       const u = Math.sin(a) * length,

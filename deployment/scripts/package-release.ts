@@ -3,7 +3,8 @@ import { execFileSync } from "node:child_process";
 import { lstatSync, mkdtempSync, readFileSync, realpathSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { brotliDecompressSync, gunzipSync } from "node:zlib";
+import { brotliDecompressSync, gunzipSync, zstdDecompressSync } from "node:zlib";
+import { unpackGeometry } from "../../services/world-xmu/source-code/frontend-web-ux/src/shared/geometry-transfer";
 import { root } from "./inventory";
 import { requireLocalBuild } from "./local-build";
 import { writeArchive, type Contents } from "./release-archive";
@@ -16,7 +17,24 @@ const deploy = [
   "deployment/scripts/reload-certificate.sh",
 ];
 const verification = "a535fc15ff8fc233661c047ea66cac62.txt";
-const packed = /\.(js|css|glb|bin)$/;
+const packed = /\.(js|css|html|svg)$/;
+const osm = "assets/osm-siming.json";
+const localMap = "assets/siming-20261221.json";
+const modelNames = [
+  "campus-overview",
+  "siming-gate",
+  "siming-detail",
+  "hero",
+  "egret",
+  "campus-white",
+  "watersports",
+  "transit",
+  "luxun",
+  "chen-jiageng",
+];
+const clientLimit = 99_999;
+const partBytes = 98_000;
+const modelLimit = 192 * 1024 * 1024;
 const revisionPattern = /^[0-9a-f]{40}$/;
 
 function read(base: string, name: string) {
@@ -43,15 +61,119 @@ function staticNames(base: string, prefix = "", names = new Set<string>()) {
   return names;
 }
 
+type Parts = { bytes: number; files: string[] };
+type Model = Parts & { raw: number };
+
+// The build manifests stay outside the public tree. Only their verified,
+// content-addressed files may enter the release, including in a delta.
+function collectParts(service: string, names: Set<string>, originals: Set<string>) {
+  const client = join(service, "dist/client");
+  const source = join(service, "source-code/frontend-web-ux/public");
+  const parts = new Map<string, Buffer>();
+  function assemble(stem: string, extension: ".bin" | ".part", entry: Parts) {
+    assert(
+      entry &&
+        Number.isSafeInteger(entry.bytes) &&
+        entry.bytes > 0 &&
+        entry.bytes <= modelLimit &&
+        Array.isArray(entry.files) &&
+        entry.files.length === Math.ceil(entry.bytes / partBytes),
+      "Invalid parts manifest: " + stem,
+    );
+    const chunks: Buffer[] = [];
+    let total = 0;
+    for (const path of entry.files) {
+      assert(
+        typeof path === "string" && path.startsWith("/") && names.has(path.slice(1)),
+        "Missing part for " + stem,
+      );
+      const file = path.slice(1);
+      const data = read(client, file);
+      const id = new Bun.CryptoHasher("sha256").update(data).digest("hex").slice(0, 16);
+      assert(file === stem + "-" + id + extension, "Incorrect part name or digest: " + file);
+      // The client writes concurrent responses directly at 98,000-byte offsets.
+      assert(
+        data.length === Math.min(partBytes, entry.bytes - total),
+        "Incorrect part size: " + file,
+      );
+      total += data.length;
+      parts.set(file, data);
+      chunks.push(data);
+    }
+    return Buffer.concat(chunks, total);
+  }
+
+  const models: { paths: Record<string, Model>; site: Model } = JSON.parse(
+    read(service, "dist/models.json").toString(),
+  );
+  assert.deepEqual(
+    Object.keys(models.paths).sort(),
+    modelNames.map((name) => "/assets/" + name + ".bin").sort(),
+    "Unexpected model manifest",
+  );
+  for (const name of ["campus-site", ...modelNames]) {
+    const stem = "assets/" + name;
+    const entry = name === "campus-site" ? models.site : models.paths["/" + stem + ".bin"]!;
+    assert(
+      entry &&
+        Number.isSafeInteger(entry.raw) &&
+        entry.raw >= 24 &&
+        entry.raw <= modelLimit &&
+        entry.raw % 4 === 0,
+      "Invalid model size: " + name,
+    );
+    const compressed = assemble(stem, ".bin", entry);
+    const bytes = zstdDecompressSync(compressed, { maxOutputLength: entry.raw });
+    assert(
+      bytes.length === entry.raw &&
+        bytes.readUInt32LE(0) === 0x46546c67 &&
+        bytes.readUInt32LE(4) === 2 &&
+        bytes.readUInt32LE(8) === bytes.length &&
+        bytes.toString("ascii", 16, 20) === "JSON" &&
+        bytes.readUInt32LE(12) + 20 <= bytes.length,
+      "Invalid GLB: " + name,
+    );
+    // The bus kit lives outside public/. Check the exact bytes the browser
+    // restores, including the reversible geometry transform.
+    if (name === "transit") {
+      const original = read(service, "source-code/frontend-web-ux/src/pages/home/transit.glb");
+      const restored = unpackGeometry(Uint8Array.from(bytes).buffer);
+      assert(original.equals(new Uint8Array(restored)), "Transit model changed");
+    }
+  }
+
+  const images: Record<string, Parts> = JSON.parse(read(service, "dist/images.json").toString());
+  const split = [...originals].filter(
+    (name) =>
+      /^assets\/(materials\/)?[\w-]+\.webp$/.test(name) &&
+      (name.startsWith("assets/materials/") || lstatSync(join(source, name)).size > clientLimit),
+  );
+  assert.deepEqual(
+    Object.keys(images).sort(),
+    split.map((name) => "/" + name).sort(),
+    "Unexpected image manifest",
+  );
+  for (const name of split) {
+    const bytes = assemble(name.slice(0, -5), ".part", images["/" + name]!);
+    assert(bytes.equals(read(source, name)), "Split image changed: " + name);
+    originals.delete(name);
+  }
+  return parts;
+}
+
 function addClient(contents: Contents, service: string) {
   const client = join(service, "dist/client");
   const source = join(service, "source-code/frontend-web-ux/public");
   const publicNames = staticNames(source);
   const names = staticNames(client);
-  // Vite imports the bus kit by URL, so it has a content hash and no public/ copy.
-  const kits = [...names].filter((name) => /^assets\/transit-[A-Za-z0-9_-]{8}\.glb$/.test(name));
-  assert(kits.length === 1, "Expected one versioned transit model");
-  const transit = kits[0]!;
+  for (const file of names) {
+    const size = lstatSync(join(client, file)).size;
+    assert(
+      size > 0 && size <= (/\.(bin|part)$/.test(file) ? partBytes : clientLimit),
+      "Client size limit: " + file,
+    );
+  }
+  const parts = collectParts(service, names, publicNames);
   const pages = [
     "index.html",
     "campus.html",
@@ -60,8 +182,9 @@ function addClient(contents: Contents, service: string) {
     "robots.txt",
     "sitemap.xml",
   ];
-  for (const name of [...pages, ...publicNames, "assets/campus-site.glb", "assets/watersports.glb"])
-    assert(names.has(name), "Missing client file: " + name);
+  for (const name of [...pages, ...publicNames, "favicon.svg", osm + ".gz", localMap]) {
+    if (!name.endsWith(".glb")) assert(names.has(name), "Missing client file: " + name);
+  }
   const html = read(client, "index.html").toString();
   assert(
     html.includes('<link rel="canonical" href="https://world-xmu.leikunx.com/"'),
@@ -79,25 +202,38 @@ function addClient(contents: Contents, service: string) {
       /<script\s[^>]*src="\/assets\/[^"]+\.js"/.test(document),
       "Missing client script: " + page,
     );
-    for (const ref of document.matchAll(/(?:src|href)="\/(assets\/[^"?#]+)/g)) {
-      assert(names.has(ref[1]!), "Broken asset reference in " + page + ": " + ref[1]);
+    for (const ref of document.matchAll(/(?:src|href)=["']\/(assets\/[^"'?#]+)/g)) {
+      const file = ref[1] === osm ? osm + ".gz" : ref[1]!;
+      assert(
+        names.has(file) && ref[1] !== osm + ".gz",
+        "Broken asset reference in " + page + ": " + ref[1],
+      );
     }
   }
   for (const file of names) {
+    const path = "release/dist/client/" + file;
+    const part = parts.get(file);
+    if (part) {
+      contents.set(path, () => part);
+      continue;
+    }
+    if (file === osm + ".gz" || file === localMap) {
+      const bytes = read(client, file);
+      const json = file === localMap ? bytes : gunzipSync(bytes, { maxOutputLength: 1024 * 1024 });
+      JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(json));
+      contents.set(path, () => bytes);
+      continue;
+    }
     const name = file.replace(/\.(br|gz)$/, "");
     const allowed =
       pages.includes(name) ||
-      name === transit ||
       (publicNames.has(name) &&
         (/^(apple-touch-icon\.png|favicon(-192\.png|\.svg|\.ico))$/.test(name) ||
           name === verification ||
-          /^assets\/(materials\/)?[A-Za-z0-9_-]+\.(glb|ttf|webp)$/.test(name) ||
+          /^assets\/(materials\/)?[A-Za-z0-9_-]+\.(ttf|webp)$/.test(name) ||
           name === "assets/arts-inscription-OFL.txt" ||
           name === "assets/projections.json")) ||
-      /^assets\/[A-Za-z0-9_-]+-[A-Za-z0-9_-]{8}\.(css|js)$/.test(name) ||
-      /^assets\/(osm-siming\.json|siming-\d{8}\.json|campus-overview\.glb|(campus-site|hero|siming)-v\d+\.bin)$/.test(
-        name,
-      );
+      /^assets\/[A-Za-z0-9_-]+-[A-Za-z0-9_-]{8}\.(css|js)$/.test(name);
     assert(
       allowed && names.has(name) && (name === file || packed.test(name)),
       "Unexpected client file: " + file,
@@ -107,8 +243,9 @@ function addClient(contents: Contents, service: string) {
         names.has(name + ".br") && names.has(name + ".gz"),
         "Missing compressed file for " + name,
       );
-    contents.set("release/dist/client/" + file, () => {
+    contents.set(path, () => {
       const bytes = read(client, file);
+      assert(bytes.length > 0 && bytes.length <= clientLimit, "Client size limit: " + file);
       if (name !== file) {
         const original = read(client, name);
         const expand = file.endsWith(".gz") ? gunzipSync : brotliDecompressSync;
@@ -117,24 +254,9 @@ function addClient(contents: Contents, service: string) {
           "Mismatched compression: " + file,
         );
       } else {
-        if (file === transit)
-          assert(
-            bytes.equals(read(service, "source-code/frontend-web-ux/src/pages/home/transit.glb")),
-            "Transit model changed: " + file,
-          );
         if (publicNames.has(file))
           assert(bytes.equals(read(source, file)), "Public asset changed: " + file);
         if (file === verification) assert(bytes.length === 40, "Invalid verification file");
-        if (file.endsWith(".glb"))
-          assert(
-            bytes.length >= 24 &&
-              bytes.readUInt32LE(0) === 0x46546c67 &&
-              bytes.readUInt32LE(4) === 2 &&
-              bytes.readUInt32LE(8) === bytes.length &&
-              bytes.toString("ascii", 16, 20) === "JSON" &&
-              bytes.readUInt32LE(12) + 20 <= bytes.length,
-            "Invalid GLB: " + file,
-          );
       }
       return bytes;
     });

@@ -3,10 +3,9 @@ import { runInNewContext } from "node:vm";
 import { siteOrigin } from "../src/shared/site";
 
 const source = new Bun.Transpiler({ loader: "ts" }).transformSync(
-  (await Bun.file(new URL("../src/shared/telemetry.ts", import.meta.url)).text()).replace(
-    'import { siteOrigin } from "./site";',
-    "",
-  ),
+  (await Bun.file(new URL("../src/shared/telemetry.ts", import.meta.url)).text())
+    .replace('import { siteOrigin } from "./site";', "")
+    .replace("export function", "function"),
 );
 
 function documentScripts(url: string, doNotTrack = "0") {
@@ -26,7 +25,8 @@ function documentScripts(url: string, doNotTrack = "0") {
     },
   };
   runInNewContext(source, context);
-  runInNewContext(source, context);
+  expect(scripts).toHaveLength(0);
+  runInNewContext("startTelemetry();startTelemetry()", context);
   return scripts;
 }
 

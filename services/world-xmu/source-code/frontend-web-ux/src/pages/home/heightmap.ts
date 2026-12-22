@@ -1,6 +1,7 @@
 import { levelHaiyunSports } from "./haiyun-sports-grade";
 import { levelGallery } from "./golf-grade";
 import survey from "./initial-survey";
+import { groundDeltas, type SurveyGrid } from "./ground-transfer";
 
 export const grid = survey.grid;
 export const waterLevels: Readonly<Record<number, number>> = survey.water;
@@ -13,36 +14,23 @@ export const fieldLevel = survey.stand;
 // One centimetre-quantized grid serves physics and both graphics tiers. The
 // offline exporter differences adjacent columns and then adjacent rows.
 // Decode in integer space to avoid any accumulation of floating-point error.
-export function unpack(cm: string) {
-  const bytes = atob(cm);
+export function unpack(cm: string, predictor?: string | null) {
+  const height = groundDeltas({ grid, cm, predictor });
   const stride = grid.cols + 1;
-  const height = new Int32Array(stride * (grid.rows + 1));
-  let offset = 0;
-  function read() {
-    let n = 0,
-      shift = 0;
-    for (;;) {
-      const byte = bytes.charCodeAt(offset++);
-      if (!Number.isFinite(byte) || shift > 28) throw Error("地形数据损坏");
-      n |= (byte & 127) << shift;
-      if (!(byte & 128)) return n;
-      shift += 7;
+  for (let k = stride; k < height.length; k++) height[k] = height[k]! + height[k - stride]!;
+  // Each column difference is consumed exactly once. Reuse its four bytes
+  // for the final height and keep the running sum in integer centimetres.
+  const result = new Float32Array(height.buffer);
+  for (let row = 0; row < height.length; row += stride) {
+    let sum = 0;
+    for (let k = row; k < row + stride; k++) {
+      sum += height[k]!;
+      result[k] = sum / 100;
     }
   }
-  let i = 0;
-  while (offset < bytes.length) {
-    const code = read();
-    if (!code) i += read() + 1;
-    else height[i++] = (code >>> 1) ^ -(code & 1);
-  }
-  if (i !== height.length) throw Error("地形网格尺寸不符");
-  for (let k = 0; k < height.length; k++) {
-    height[k] = height[k]! + (k < stride ? 0 : height[k - stride]!);
-  }
-  for (let k = 0; k < height.length; k++) if (k % stride) height[k] = height[k]! + height[k - 1]!;
-  return Float32Array.from(height, (cm) => cm / 100);
+  return result;
 }
-export const gridHeights = unpack(survey.cm);
+export const gridHeights = unpack(survey.cm, (survey as SurveyGrid).predictor);
 
 export let completeGrid = !import.meta.env?.PROD;
 function levelFields() {
@@ -52,8 +40,10 @@ function levelFields() {
 if (completeGrid) levelFields();
 export async function loadGround() {
   if (completeGrid) return;
-  const full = await import("../../../../../data/survey/terrain/ground.json");
-  gridHeights.set(unpack(full.default.cm));
+  const { default: full }: { default: SurveyGrid } = await import(
+    "../../../../../data/survey/terrain/ground.json"
+  );
+  gridHeights.set(unpack(full.cm, full.predictor));
   levelFields();
   completeGrid = true;
 }

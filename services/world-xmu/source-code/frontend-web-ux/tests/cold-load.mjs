@@ -1,4 +1,5 @@
 // Run against an already built release with Chrome. Use a new profile for every sample.
+import { watchStartup } from "./critical-requests.mjs";
 import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
 const origin = process.argv[2] || "http://127.0.0.1:5298/";
@@ -17,6 +18,7 @@ for (let trial = 0; trial < trials; trial++) {
     });
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Network.enable");
+    const checkStartup = await watchStartup(cdp, "mobile");
     await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
     await cdp.send("Network.emulateNetworkConditions", {
       offline: false,
@@ -36,6 +38,7 @@ for (let trial = 0; trial < trials; trial++) {
     });
     await page.goto(origin, { waitUntil: "commit" });
     await page.waitForFunction(() => performance.getEntriesByName("xmu-playable").length > 0);
+    await checkStartup(page);
     const { ready, initial, early } = await page.evaluate(() => {
       const ready = performance.getEntriesByName("xmu-playable")[0].startTime;
       const initial = [
@@ -133,7 +136,7 @@ for (const result of results) {
   );
   assert.ok(
     !result.early.some((path) =>
-      /\/(?:siming-v3\.bin|scenery-|ground-|slope-map-|viewpoints-|watersports\.glb|transit-)/.test(
+      /\/(?:siming-v3\.bin|siming-detail-[a-f0-9]{16}\.bin|scenery-|ground-|slope-map-|viewpoints-|watersports(?:-[a-f0-9]{16}\.bin|\.glb)|transit-)/.test(
         path,
       ),
     ),

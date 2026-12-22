@@ -9,12 +9,13 @@ import { terrainHeight } from "../src/pages/home/relief";
 import { campusPlaces, searchPlaces, walkStart } from "../src/pages/home/campus-index";
 import { gradeBuildings } from "../src/pages/home/building-grades";
 import { roofMap } from "../src/pages/home/blender-buildings";
-import { haibinHomes, homeName, nearHaibinHome } from "../src/pages/home/haibin-lots";
+import { haibinHomes, homeName } from "../src/pages/home/haibin-lots";
 import { haibinLinks, onHaibinPath } from "../src/pages/home/haibin-links";
 import {
   haibinApartment,
   haibinResidences,
   haibinScene,
+  nearHaibinHome,
 } from "../src/pages/home/haibin-residences";
 import { walkFromScene } from "../src/pages/home/scene-guide";
 import { surfaceRoads } from "../src/pages/home/paving";

@@ -5,6 +5,7 @@
     "": {
       "name": "world-xmu",
       "dependencies": {
+        "fzstd": "0.1.1",
         "three": "0.187.0",
       },
       "devDependencies": {
@@ -158,6 +159,8 @@
     "fflate": ["fflate@0.8.4", "", {}, "sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ=="],
 
     "fsevents": ["fsevents@2.3.3", "", { "os": "darwin" }, "sha1-ysZAd4XQNnWipeGlMFxpezR9kNY="],
+
+    "fzstd": ["fzstd@0.1.1", "https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/fzstd/-/fzstd-0.1.1.tgz", {}, "sha1-o9op8v/0UHDKkAc/hm2X4MVqSlI="],
 
     "ktx-parse": ["ktx-parse@1.1.0", "https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/ktx-parse/-/ktx-parse-1.1.0.tgz", {}, "sha1-EHfId3bdq/wy/AH2RPatj4iQq/g="],
 

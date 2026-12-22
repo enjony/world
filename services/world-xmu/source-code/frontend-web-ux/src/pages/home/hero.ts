@@ -1,14 +1,10 @@
-import { egret, outfits } from "./outfits";
-import { heroFile, modelBytes } from "./model-transfer";
+import { egret, outfits, wearsArmor } from "./outfits";
+import { heroFile, MissingTransfer, modelBytes } from "./model-transfer";
 import { slopeAlong } from "./relief";
-import { cockpit } from "./cockpit";
-import { flightKit } from "./flight-kit";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { Game } from "./game";
 import { contact } from "./details";
-import { moto } from "./moto";
-import { surf } from "./surf";
 
 const sets: Record<string, number>[] = [
   {},
@@ -200,48 +196,120 @@ function addSuit(scene: T.Group, armor: boolean, skeleton?: T.Skeleton) {
   return { suit, skeleton: skeleton!, arms, cloth };
 }
 
+// A walk or drive needs none of these meshes, canvases or animations.
+// Mount each set once, including in a restored view. A late response may
+// finish after the player has already dismounted or entered a photo.
+function equipment<T>(
+  scene: T.Scene,
+  root: T.Group,
+  build: (parent: T.Group) => Promise<T>,
+  unavailable: () => void,
+) {
+  const group = on(root);
+  group.visible = false;
+  let job: Promise<void> | undefined;
+  let update: T | undefined;
+  function prepare() {
+    return (job ??= build(group).then((run) => {
+      scene.userData.lightAddedMeshes?.(group);
+      update = run;
+    }));
+  }
+  let failed = false;
+  function use(needed: boolean) {
+    if (failed) {
+      // A delayed failure can arrive after a dismount. Only interrupt a
+      // player who still needs the equipment, otherwise allow a fresh try.
+      failed = false;
+      if (needed) unavailable();
+      else job = undefined;
+    }
+    if (needed && !job)
+      void prepare().catch(() => {
+        failed = true;
+      });
+    group.visible = needed && !!update;
+    return group.visible ? update : undefined;
+  }
+  return { prepare, use };
+}
+
 export async function protagonist(scene: T.Scene, outfit: number = egret) {
-  const preferred = outfit === egret;
+  const preferred = wearsArmor(outfit);
   let armor = preferred;
+  let retryAfter = 0;
+  function retrySuit(error: unknown) {
+    // A retired hash cannot recover until the page receives a fresh catalog.
+    retryAfter = error instanceof MissingTransfer ? Infinity : performance.now() + 15000;
+  }
   const asset = await loadSuit(preferred).catch((error) => {
-    if (!preferred) throw error;
-    // Stay playable if a cache still serves an older release.
-    armor = false;
-    return loadSuit(false);
+    retrySuit(error);
+    // Keep playing with the other rig without changing the saved preference.
+    armor = !preferred;
+    return loadSuit(armor);
   });
   const root = new T.Group();
   scene.add(root);
   const hero = asset.scene;
   hero.rotation.y = Math.PI;
   root.add(hero);
-  const bike = on(root),
-    boat = on(root),
-    shadow = on(root);
-  const instruments = cockpit(bike);
+  const shadow = on(root);
+  const world = document.querySelector("canvas#world") as HTMLCanvasElement;
+  const unavailable = () => world.dispatchEvent(new Event("equipmenterror"));
   const rig = harness(hero, root);
-  const effects = flightKit(root, rig.straps);
-  const ride = moto(bike),
-    skim = surf(boat);
+  const bike = equipment(
+    scene,
+    root,
+    async (group) => {
+      const { moto } = await import("./moto");
+      return moto(group);
+    },
+    unavailable,
+  );
+  const boat = equipment(
+    scene,
+    root,
+    async (group) => {
+      const { surf } = await import("./surf");
+      return surf(group);
+    },
+    unavailable,
+  );
+  const flight = equipment(
+    scene,
+    root,
+    async (group) => {
+      const { flightKit } = await import("./flight-kit");
+      return flightKit(group, rig.straps);
+    },
+    unavailable,
+  );
+  async function prepare(game: Game) {
+    await Promise.all([
+      game.biking && bike.prepare(),
+      game.boating && boat.prepare(),
+      game.flying && flight.prepare(),
+    ]);
+  }
   contact(shadow, 1.23, 0.92);
   let active = addSuit(hero, armor);
   const suits = new Map([[armor, active]]);
-  let loading = false,
-    retryAfter = armor === preferred ? 0 : performance.now() + 15000;
+  let loading = false;
+  if (armor !== preferred) world.dataset.outfit = outfits[armor ? egret : 0];
   // Only download the other mesh on demand. Never replace an active rig
   // from a late request if the user cycled back while it was loading.
   function requestSuit(next: boolean) {
     if (loading || performance.now() < retryAfter) return;
     loading = true;
     void loadSuit(next)
-      .then(({ scene }) => {
-        const part = addSuit(scene, next, active.skeleton);
+      .then(({ scene: model }) => {
+        const part = addSuit(model, next, active.skeleton);
         part.suit.visible = false;
+        scene.userData.lightAddedMeshes?.(part.suit);
         active.suit.parent!.add(part.suit);
         suits.set(next, part);
       })
-      .catch(() => {
-        retryAfter = performance.now() + 15000;
-      })
+      .catch(retrySuit)
       .finally(() => {
         loading = false;
       });
@@ -255,9 +323,9 @@ export async function protagonist(scene: T.Scene, outfit: number = egret) {
   let current: T.AnimationAction | undefined;
   let old = -1,
     prev = 0;
-  const world = document.querySelector("canvas#world") as HTMLCanvasElement;
   world.dataset.hero = "Lanyu";
-  return (g: Game, t: number, photo: boolean) => {
+  let showEffects = false;
+  function update(g: Game, t: number, photo: boolean) {
     const dt = Math.min(0.12, t - prev);
     prev = t;
     root.visible = !photo && !g.driving;
@@ -265,10 +333,15 @@ export async function protagonist(scene: T.Scene, outfit: number = egret) {
       if (!photo && world.dataset.canopy !== "closed") world.dataset.canopy = "closed";
       return;
     }
-    const wings = g.biking;
+    const ride = bike.use(g.biking);
+    const skim = boat.use(g.boating);
+    const wings = !!ride;
+    // Keep ticking after touchdown so the canopy packs and the boost fades.
+    showEffects ||= g.flying || !!g.canopy || (g.boosted && (g.biking || g.boating));
+    const effects = flight.use(showEffects);
     const pose = g.falling
       ? "Drop"
-      : g.boating
+      : skim
         ? "Surf"
         : wings
           ? "Bike"
@@ -295,7 +368,7 @@ export async function protagonist(scene: T.Scene, outfit: number = egret) {
     mixer.update(dt);
     let changed = false;
     if (g.outfit !== old) {
-      const next = g.outfit === egret;
+      const next = wearsArmor(g.outfit);
       const part = suits.get(next);
       if (!part) requestSuit(next);
       else {
@@ -320,16 +393,13 @@ export async function protagonist(scene: T.Scene, outfit: number = egret) {
       for (const update of active.arms) update(seatedView);
       cockpitVisible = seatedView;
     }
-    instruments(g);
     shadow.visible = !(g.flying || g.boating || wings || g.firstPerson);
     for (const [i, tail] of plumes.entries()) {
       tail.visible = g.flying && !g.falling && !wings && !g.firstPerson;
       tail.scale.y = (0.52 + g.speed * 0.034) * (1 + 0.085 * Math.sin(t * 34 + i * 1.52));
     }
-    bike.visible = wings;
-    boat.visible = g.boating;
-    if (wings) ride(t, g.speed, g.flying && !g.falling, g.boosted);
-    if (boat.visible) skim(g.speed, t);
+    ride?.(t, g);
+    skim?.(g.speed, t);
     root.position.set(
       g.player.x,
       g.height +
@@ -357,7 +427,7 @@ export async function protagonist(scene: T.Scene, outfit: number = egret) {
     root.position.z += -Math.cos(yaw) * shift + Math.sin(yaw) * side;
     root.position.y += 0.96 * (1 - Math.cos(tilt) * Math.cos(bank));
     rig.pose(g, dt);
-    effects(g, t, dt);
+    effects?.(g, t, dt);
     const phase = !g.canopy
       ? "closed"
       : !g.falling
@@ -366,5 +436,6 @@ export async function protagonist(scene: T.Scene, outfit: number = egret) {
           ? "opening"
           : "landing";
     if (world.dataset.canopy !== phase) world.dataset.canopy = phase;
-  };
+  }
+  return Object.assign(update, { prepare });
 }

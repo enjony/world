@@ -1,3 +1,4 @@
+import { printDeltas } from "./ground";
 import survey from "../../data/survey/terrain/ground.json" with { type: "json" };
 import { map } from "../frontend-web-ux/src/pages/home/geography";
 import { grid, gridHeights, steppedPaths } from "../frontend-web-ux/src/pages/home/heightmap";
@@ -34,37 +35,16 @@ export function startingGround() {
     }
   for (const gate of gates) retain(gate.x, gate.z, 4);
 
-  // Inverse of heightmap.unpack, including zero runs across row boundaries.
-  const bytes: number[] = [];
-  function write(n: number) {
-    while (n >= 128) {
-      bytes.push((n & 127) | 128);
-      n >>>= 7;
-    }
-    bytes.push(n);
-  }
-  let zeros = 0;
-  function flush() {
-    if (zeros) {
-      bytes.push(0);
-      write(zeros - 1);
-      zeros = 0;
-    }
-  }
-  for (let k = 0; k < cm.length; k++) {
+  // Difference in reverse so the original upper and left neighbours
+  // are still available. Only the selected region has nonzero deltas.
+  for (let k = cm.length - 1; k >= 0; k--) {
     const left = k % stride !== 0;
     const above = k >= stride;
-    const delta =
+    cm[k] =
       cm[k]! -
       (left ? cm[k - 1]! : 0) -
       (above ? cm[k - stride]! : 0) +
       (left && above ? cm[k - stride - 1]! : 0);
-    if (!delta) zeros++;
-    else {
-      flush();
-      write((delta << 1) ^ (delta >> 31));
-    }
   }
-  flush();
-  return { ...survey, cm: Buffer.from(bytes).toString("base64") };
+  return { ...survey, cm: printDeltas(cm, stride), predictor: null };
 }

@@ -1,3 +1,6 @@
+import { backgroundLoader } from "../../shared/background-model";
+import { staticBounds } from "./static-batches";
+import { windowDetail } from "./window-detail";
 import { gradeBuildings } from "./building-grades";
 import { roofSurfaces } from "./roof-surfaces";
 import mooring from "./mooring.json" with { type: "json" };
@@ -7,7 +10,7 @@ import { masonry } from "./atmosphere";
 import { enamel } from "./details";
 import { gateFinish } from "./gate-stone";
 import { campusFile, dockFile, modelBytes } from "./model-transfer";
-import { simingTransfer, unpackSiming } from "./siming-transfer";
+import { simingTransfer } from "./siming-transfer";
 import { lakeLevel } from "./geography";
 
 export async function loadWaterTraining(world: T.Scene, campus: ReturnType<typeof loadBuildings>) {
@@ -33,22 +36,17 @@ export async function loadBuildings(
   world: T.Scene,
   file = campusFile,
   roofs = roofMap(),
-  stream?: HTMLCanvasElement,
+  stream = false,
 ) {
-  const bytes = await modelBytes(file);
-  // Optional detail can now share bandwidth with neither the entry nor the district.
-  stream?.dispatchEvent(new Event("districtdownload"));
+  const bytes = await modelBytes(file, stream);
   const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-  const packed = file.endsWith(".bin");
-  const { scene } = await new GLTFLoader().parseAsync(
-    packed ? unpackSiming(bytes) : bytes,
-    "/assets/",
-  );
+  const loader = stream ? backgroundLoader() : new GLTFLoader();
+  const { scene } = await loader.parseAsync(bytes, "/assets/");
   if (stream) await nextFrame();
-  gradeBuildings(scene, packed);
+  gradeBuildings(scene, file.endsWith(".bin"));
   // Runtime additions share draw batches with paths and plants. Only opt in
   // the roof pieces so foliage and pavement never catch a parachute.
-  // The v2 layer is the permanent gate GLB. Temporary gate vegetation
+  // The first layer is the permanent gate GLB. Temporary gate vegetation
   // and the full runtime structures are replaced/indexed with the district.
   if (file !== simingTransfer)
     world.traverse((child) => {
@@ -68,10 +66,11 @@ export async function loadBuildings(
       await nextFrame();
       start = performance.now();
     }
+    if (!child.count) {
+      child.visible = false;
+      continue;
+    }
     roofs.index(child);
-    // Three would otherwise calculate every instance bound on the first
-    // full-campus frame. Spread that work over the same slices as the roofs.
-    if (stream) child.computeBoundingSphere();
     const finish = child.userData.finish || "";
     const custom = world.userData.tunnelFinishes?.[finish];
     if (custom) {
@@ -119,6 +118,7 @@ export async function loadBuildings(
 // also consider overhanging cornices, tall roofs, arcades and sloped canopies.
 export function roofMap() {
   const surfaces = roofSurfaces();
+  const windows = windowDetail();
   const grid = new Map<number, number>();
   const key = (u: number, v: number) => u * 8192 + v;
   const bounds = new T.Box3();
@@ -134,12 +134,16 @@ export function roofMap() {
       finish !== "bus-glass" &&
       !finish?.endsWith("-portal") &&
       !finish?.endsWith("-trim");
+    // Only the complete, world-space Blender batches can use this box for
+    // rendering. Runtime meshes supply just their roof instance indices.
+    const batch = selected ? undefined : new T.Box3();
     const geo = mesh.geometry;
     if (!geo.boundingBox) geo.computeBoundingBox();
     for (let k = 0; k < (selected?.length ?? mesh.count); k++) {
       const i = selected?.[k] ?? k;
       mesh.getMatrixAt(i, mat);
       bounds.copy(geo.boundingBox!).applyMatrix4(mat);
+      batch?.union(bounds);
       const { min, max } = bounds;
       if (structure) surfaces.add(mesh, i, bounds);
       const post = kind === "post" && max.y > 2 && max.y - min.y > 0.4;
@@ -152,10 +156,16 @@ export function roofMap() {
           if ((grid.get(cell) ?? 0) < max.y) grid.set(cell, max.y);
         }
     }
+    if (batch && mesh.count) {
+      staticBounds(mesh, batch);
+      if (kind === "window") windows.add(mesh, batch);
+    }
+    return batch;
   }
   return {
     index,
     surfaces,
+    updateDetail: windows.update,
     height: (x: number, z: number) => grid.get(key(Math.floor(x / 2), Math.floor(z / 2))) ?? 0,
   };
 }

@@ -361,8 +361,13 @@ export class Game {
     this.driving = driving;
     return false;
   }
+  // Preview a click by the gate without changing the current vehicle or
+  // position. A blocked pin can resolve to ground outside the loaded area.
+  teleportLanding(point: Point, yaw: number) {
+    return this.landing(point, yaw);
+  }
   teleport(point: Point, yaw = this.subject.yaw, pitch?: number) {
-    const landing = this.landing(point, yaw);
+    const landing = this.teleportLanding(point, yaw);
     if (!landing) return false;
     this.cancelFlight();
     this.biking = this.boosted = false;
@@ -772,6 +777,8 @@ export class Game {
     this.driving = false;
     this.speed = this.steer = this.stride = this.wheel = 0;
     this.recenter();
+    // Invalidate the previous approach on the first frame back at the gate.
+    this.relocations++;
   }
 
   snapshot(): SaveData {

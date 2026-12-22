@@ -19,9 +19,12 @@
     "build:dev": "bun run check && bun run build && bun run test && bun source-code/development-automation/verify-build.ts",
     "test:desktop": "node source-code/frontend-web-ux/tests/desktop-load.mjs",
     "test:streaming": "node source-code/frontend-web-ux/tests/streaming.mjs",
-    "test:cold": "node source-code/frontend-web-ux/tests/cold-load.mjs"
+    "test:cold": "node source-code/frontend-web-ux/tests/cold-load.mjs",
+    "test:release": "node source-code/frontend-web-ux/tests/release-loading.mjs",
+    "test:campus:cold": "node source-code/frontend-web-ux/tests/campus-cold.mjs"
   },
   "dependencies": {
+    "fzstd": "0.1.1",
     "three": "0.187.0"
   },
   "devDependencies": {

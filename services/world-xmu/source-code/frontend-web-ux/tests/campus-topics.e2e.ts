@@ -144,6 +144,8 @@ test("东区临海专题可独立切换围墙图层，并直达穿楼通道", as
   const perimeter = page.locator("#perimeter");
   const viewer = page.locator("#viewer");
   await expect(page.locator("#color")).toHaveAttribute("aria-pressed", "true", { timeout: 60000 });
+  // Compare the same terrain on all three captures, even on a cold first visit.
+  await expect(viewer).toHaveAttribute("data-stage", "ready", { timeout: 60000 });
   await expect(viewer).toHaveAttribute("data-perimeter-batches", /^[1-9]\d*$/);
   await expect(perimeter).toBeVisible();
   await expect(perimeter).toHaveAttribute("aria-pressed", "true");

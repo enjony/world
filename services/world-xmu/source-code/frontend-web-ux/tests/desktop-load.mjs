@@ -1,4 +1,5 @@
 // New browser and empty HTTP cache for each desktop sample. OS shader caches can survive a relaunch.
+import { watchStartup } from "./critical-requests.mjs";
 import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
 
@@ -18,6 +19,7 @@ for (const channel of channels.length ? channels : ["chrome", "msedge"]) {
     });
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Network.enable");
+    const checkStartup = await watchStartup(cdp, "desktop");
     await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
     await cdp.send("Network.emulateNetworkConditions", {
       offline: false,
@@ -27,6 +29,7 @@ for (const channel of channels.length ? channels : ["chrome", "msedge"]) {
     });
     await page.goto(origin, { waitUntil: "commit" });
     await page.waitForFunction(() => performance.getEntriesByName("xmu-playable").length > 0);
+    await checkStartup(page);
     await page.keyboard.press("e");
     await page.locator("#vehicle").waitFor();
     await page.keyboard.down("w");

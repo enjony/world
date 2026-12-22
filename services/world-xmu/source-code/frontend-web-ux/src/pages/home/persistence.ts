@@ -49,8 +49,10 @@ export async function connectSaves(
   }
   let { raw, revision } = record;
   if (record.state) {
+    // A missing surface is a startup failure. Let the player refresh before
+    // showing a different location or enabling any writes to the save.
+    await prepare(record.state);
     try {
-      await prepare(record.state);
       game.restore(record.state);
       status.textContent = "已读取本机进度 · 自动保存已开启";
     } catch {

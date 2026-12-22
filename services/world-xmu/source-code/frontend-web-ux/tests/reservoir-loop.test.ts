@@ -1,5 +1,10 @@
 import { expect, test } from "bun:test";
-import { directView, dockRequested, viewpointName } from "../src/pages/home/model-transfer";
+import {
+  directView,
+  dockRequested,
+  needsDockModel,
+  viewpointName,
+} from "../src/pages/home/model-transfer";
 import { Game, distance } from "../src/pages/home/game";
 import {
   distanceToSegment,
@@ -178,11 +183,14 @@ test("direct links from the map and legacy camera names open the same four dock 
     const search = new URLSearchParams({ place, angle: "3" });
     expect(directView(search)).toBe(true);
     expect(dockRequested(search)).toBe(true);
+    expect(needsDockModel(search)).toBe(true);
     expect(viewpointName(search)).toBe("情人谷水上训练基地");
   }
   const paired = new URLSearchParams({ place: "思源谷 · 水上训练基地" });
   expect(viewpointName(paired)).toBe("思源谷 · 水上训练基地");
   expect(dockRequested(paired)).toBe(false);
+  expect(needsDockModel(paired)).toBe(true);
+  expect(needsDockModel(new URLSearchParams({ place: "思明鸟瞰" }))).toBe(false);
   expect(directView(paired)).toBe(true);
   expect(directView(new URLSearchParams())).toBe(false);
 });

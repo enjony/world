@@ -1,9 +1,8 @@
 import { standHeight, standPoint } from "./shangxian";
-import siming from "./siming.json" with { type: "json" };
+import siming from "./map-survey";
 import { baichengCoast, coastalOutlines } from "./baicheng-coast";
 import { shoreline } from "./shoreline";
 import { dockHeight } from "./training-dock";
-import layout from "../../../../../data/osm/white-layout.json" with { type: "json" };
 export type Pair = [number, number];
 export type Outline = Pair[];
 type Survey = {
@@ -130,7 +129,6 @@ function campusRoad(id: number, points: Outline): Outline {
 }
 export const map = {
   ...siming,
-  ...layout,
   ...coastalOutlines(siming.land as Outline, siming.sand as Outline[]),
   roads: (siming.roads as Survey["roads"]).map(([id, w, b, points]) => [
     id,

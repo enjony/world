@@ -16,19 +16,17 @@ import { haibinLinks } from "./haibin-links";
 import { dananYard } from "./danan-kindergarten";
 import { crowns, randomSequence } from "./crown-atlas";
 
-function paint(width: number, height: number, read = false) {
+function paint(width: number, height: number) {
   const c = document.createElement("canvas");
   c.width = width;
   c.height = height;
-  return c.getContext("2d", { willReadFrequently: read })!;
+  return c.getContext("2d", { willReadFrequently: true })!;
 }
 
-type Grove = { x: number; z: number; y: number; r: number; tint: number; variant: number };
-
-function planting(game: Game, high: boolean) {
+function* siteMaps(game: Game) {
   const w = grid.cols * grid.step,
     d = grid.rows * grid.step;
-  const ctx = paint(w / 2, d / 2, true);
+  const ctx = paint(w / 2, d / 2);
   ctx.scale(0.5, 0.5);
   ctx.translate(-grid.x, -grid.z);
   ctx.lineJoin = ctx.lineCap = "round";
@@ -103,7 +101,9 @@ function planting(game: Game, high: boolean) {
   path(reservoirLink);
   ctx.lineWidth = 15;
   ctx.stroke();
-  for (const b of game.obstacles) {
+  for (let i = 0; i < game.obstacles.length; i++) {
+    if (i % 256 === 0) yield;
+    const b = game.obstacles[i]!;
     if (b.height < 1.8 || Math.max(b.w, b.d) < 1.9) continue;
     if (b.outline) clear(b.outline, b.height > 8 ? 5 : 3.2);
     else ctx.fillRect(b.x - b.w * 0.5 - 2, b.z - b.d * 0.5 - 2, b.w + 4, b.d + 4);
@@ -146,41 +146,9 @@ function planting(game: Game, high: boolean) {
     ctx.fillRect(-dx / 2, -dz / 2, dx, dz);
     ctx.restore();
   }
+  yield;
   const data = ctx.getImageData(0, 0, w / 2, d / 2).data;
-  const trees: Grove[] = [];
-  const r = randomSequence(10197);
-  const gap = high ? 6.15 : 8.3;
-  for (let j = -1250; j < 760; j += gap)
-    for (let i = -2140; i < 1670; i += gap) {
-      const x = i + (r() - 0.5) * gap * 0.96,
-        z = j + (r() - 0.5) * gap * 0.96;
-      const k = Math.floor((x - grid.x) / 2) + Math.floor((z - grid.z) / 2) * (w / 2);
-      if (data[k * 4]! < 135) continue;
-      const y = terrainHeight(x, z);
-      if (y < 1.4) continue;
-      // The reservoir hills and north ridge are wooded. Low towns have
-      // smaller groves, leaving daylight between buildings.
-      const wooded = y > 31 || z < -747 || (x > 110 && x < 648 && z < -60);
-      const variation =
-        Math.sin(z * 0.048 + x * 0.033) * 0.14 +
-        Math.cos(x * 0.026 - z * 0.053) * 0.18 +
-        Math.sin(x * 0.111 + z * 0.104) * 0.12;
-      const density = wooded
-        ? 0.948 + variation * 0.32
-        : (x < -1300 || x > 1240 ? 0.26 : z > 60 ? 0.43 : 0.62) + variation;
-      if (r() > density) continue;
-      const radius = (wooded ? 5.12 : 3.2) + r() * (wooded ? 5.18 : 4.1);
-      const size = radius * (high ? 1 : 1.13);
-      trees.push({
-        x,
-        z,
-        y: y + size * (0.94 + r() * 0.48),
-        r: size,
-        tint: r() * 0.68 + 0.13 + variation * 0.33 + (wooded ? 0 : 0.07),
-        variant: Math.floor(r() * 9),
-      });
-    }
-
+  yield;
   // Red holds ground occlusion. Green is a smooth shoreline depth proxy,
   // deliberately independent of the measured road and lake heights.
   ctx.fillStyle = "#fff";
@@ -189,7 +157,9 @@ function planting(game: Game, high: boolean) {
   // Project broad structures onto the site. This low frequency shade
   // holds up on mobile and in the distance beyond the shadow cascades.
   ctx.fillStyle = "#9cffff";
-  for (const b of game.obstacles) {
+  for (let i = 0; i < game.obstacles.length; i++) {
+    if (i % 256 === 0) yield;
+    const b = game.obstacles[i]!;
     if (b.height < 5 || Math.min(b.w, b.d) < 9) continue;
     const points =
       b.outline ??
@@ -216,7 +186,9 @@ function planting(game: Game, high: boolean) {
       prev = next;
     }
   }
-  for (const b of game.obstacles) {
+  for (let i = 0; i < game.obstacles.length; i++) {
+    if (i % 256 === 0) yield;
+    const b = game.obstacles[i]!;
     if (b.height < 3 || Math.min(b.w, b.d) < 5) continue;
     if (b.outline) {
       path(b.outline);
@@ -244,15 +216,30 @@ function planting(game: Game, high: boolean) {
       }
     }
   }
+  const { width, height } = ctx.canvas;
+  yield;
+  const rgba = ctx.getImageData(0, 0, width, height).data;
+  return { data, rgba, width, height };
+}
+
+type SiteMaps = {
+  data: Uint8ClampedArray;
+  rgba: Uint8ClampedArray;
+  width: number;
+  height: number;
+};
+
+// Keep the generator's seed stream and rasterise the shadows at the original
+// double precision before rounding the positions for the GPU. Packing each
+// accepted tree here avoids tens of thousands of temporary objects.
+export function* planting({ data, rgba, width, height }: SiteMaps, high: boolean) {
   // Rasterise canopy shadows into the red channel. A single compound
   // path with tens of thousands of circles can stall WebKit's GPU process
   // at texture upload. Keep shoreline depth in green intact.
-  const { width, height } = ctx.canvas;
-  const rgba = ctx.getImageData(0, 0, width, height).data;
-  for (const t of trees) {
-    const x = (t.x - t.r * 0.24 - grid.x) * 0.5 - 0.5;
-    const z = (t.z - t.r * 0.55 - grid.z) * 0.5 - 0.5;
-    const outer = t.r * 0.5 + 1;
+  function shadow(tx: number, tz: number, radius: number) {
+    const x = (tx - radius * 0.24 - grid.x) * 0.5 - 0.5;
+    const z = (tz - radius * 0.55 - grid.z) * 0.5 - 0.5;
+    const outer = radius * 0.5 + 1;
     for (let j = Math.max(0, Math.ceil(z - outer)); j <= Math.min(height - 1, z + outer); j++) {
       const dz = (j - z) ** 2;
       for (let i = Math.max(0, Math.ceil(x - outer)); i <= Math.min(width - 1, x + outer); i++) {
@@ -263,24 +250,95 @@ function planting(game: Game, high: boolean) {
       }
     }
   }
+  const r = randomSequence(10197);
+  const gap = high ? 6.15 : 8.3;
+  const west = -2140,
+    east = 1670,
+    north = -1250,
+    south = 760;
+  const capacity = Math.ceil((east - west) / gap) * Math.ceil((south - north) / gap);
+  const centres = new Float32Array(capacity * 4);
+  const traits = new Float32Array(capacity * 2);
+  let count = 0;
+  for (let j = north; j < south; j += gap) {
+    yield;
+    for (let i = west; i < east; i += gap) {
+      const x = i + (r() - 0.5) * gap * 0.96,
+        z = j + (r() - 0.5) * gap * 0.96;
+      const k = Math.floor((x - grid.x) / 2) + Math.floor((z - grid.z) / 2) * width;
+      if (data[k * 4]! < 135) continue;
+      const y = terrainHeight(x, z);
+      if (y < 1.4) continue;
+      // The reservoir hills and north ridge are wooded. Low towns have
+      // smaller groves, leaving daylight between buildings.
+      const wooded = y > 31 || z < -747 || (x > 110 && x < 648 && z < -60);
+      const variation =
+        Math.sin(z * 0.048 + x * 0.033) * 0.14 +
+        Math.cos(x * 0.026 - z * 0.053) * 0.18 +
+        Math.sin(x * 0.111 + z * 0.104) * 0.12;
+      const density = wooded
+        ? 0.948 + variation * 0.32
+        : (x < -1300 || x > 1240 ? 0.26 : z > 60 ? 0.43 : 0.62) + variation;
+      if (r() > density) continue;
+      const radius = (wooded ? 5.12 : 3.2) + r() * (wooded ? 5.18 : 4.1);
+      const size = radius * (high ? 1 : 1.13);
+      centres[4 * count] = x;
+      centres[4 * count + 1] = y + size * (0.94 + r() * 0.48);
+      centres[4 * count + 2] = z;
+      centres[4 * count + 3] = size;
+      traits[2 * count] = r() * 0.68 + 0.13 + variation * 0.33 + (wooded ? 0 : 0.07);
+      traits[2 * count + 1] = Math.floor(r() * 9);
+      count++;
+      shadow(x, z, size);
+    }
+  }
   const image = new T.DataTexture(new Uint8Array(rgba.buffer), width, height);
   image.magFilter = T.LinearFilter;
   image.minFilter = T.LinearMipmapLinearFilter;
   image.generateMipmaps = true;
   image.needsUpdate = true;
   image.flipY = false;
-  overviewShade.siteMap.value = image;
-  return trees;
+  const atlas = yield* crowns();
+  return {
+    image,
+    atlas,
+    count,
+    centres: centres.slice(0, 4 * count),
+    traits: traits.slice(0, 2 * count),
+  };
 }
 
-export function aerialForest(scene: T.Scene, game: Game, high: boolean) {
-  const trees = planting(game, high);
-  const centres = new Float32Array(trees.length * 4),
-    traits = new Float32Array(trees.length * 2);
-  for (const [index, t] of trees.entries()) {
-    centres.set([t.x, t.y, t.z, t.r], index * 4);
-    traits.set([t.tint, t.variant], index * 2);
+function* prepare(game: Game, high: boolean) {
+  const maps = yield* siteMaps(game);
+  return yield* planting(maps, high);
+}
+
+function yieldForInput() {
+  const tasks = (window as Window & { scheduler?: { yield?(): Promise<void> } }).scheduler;
+  return tasks?.yield?.() ?? new Promise<void>((resolve) => setTimeout(resolve, 0));
+}
+
+export async function aerialForest(
+  scene: T.Scene,
+  game: Game,
+  high: boolean,
+  wanted: () => boolean,
+) {
+  // Nothing touches the scene or shared uniforms while the player can still
+  // leave mid-build. Yield to input without waiting an entire frame per row.
+  if (!wanted()) return;
+  const work = prepare(game, high);
+  let start = performance.now();
+  let step = work.next();
+  while (!step.done) {
+    if (performance.now() - start >= 5) {
+      await yieldForInput();
+      if (!wanted()) return;
+      start = performance.now();
+    }
+    step = work.next();
   }
+  const { centres, traits, count, image, atlas } = step.value;
   const g = new T.InstancedBufferGeometry();
   g.setAttribute(
     "position",
@@ -289,9 +347,9 @@ export function aerialForest(scene: T.Scene, game: Game, high: boolean) {
   g.setIndex([0, 1, 2, 0, 2, 3]);
   g.setAttribute("site", new T.InstancedBufferAttribute(centres, 4));
   g.setAttribute("traits", new T.InstancedBufferAttribute(traits, 2));
-  g.instanceCount = trees.length;
+  g.instanceCount = count;
   const m = new T.ShaderMaterial({
-    uniforms: { ...studyLight, weight: overviewShade.siteWeight, atlas: { value: crowns() } },
+    uniforms: { ...studyLight, weight: overviewShade.siteWeight, atlas: { value: atlas } },
     vertexShader: `
       attribute vec4 site;
       attribute vec2 traits;
@@ -341,9 +399,10 @@ export function aerialForest(scene: T.Scene, game: Game, high: boolean) {
   const mesh = new T.Mesh(g, m);
   mesh.frustumCulled = false;
   mesh.name = "思明 · 山林与庭院树冠";
+  overviewShade.siteMap.value = image;
   scene.add(mesh);
   return {
-    count: trees.length,
+    count,
     update(camera: T.Camera) {
       const { x, y, z } = camera.position;
       const height = y - terrainHeight(x, z);

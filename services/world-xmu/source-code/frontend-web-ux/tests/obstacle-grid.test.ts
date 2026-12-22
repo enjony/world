@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { Game, type Obstacle } from "../src/pages/home/game";
+import { map, span } from "../src/pages/home/geography";
 import { nearbyObstacles } from "../src/pages/home/obstacle-grid";
 
 test("padded cells retain every possible contact, including negative coordinates and large spans", () => {
@@ -34,4 +35,56 @@ test("the district replaces the gate, late furniture extends it, and moving buse
   game.obstacles.push({ ...post, height: 1 });
   expect(probe()).toBe(true);
   expect(game.solid(-32.15, -64.2, 0.34, 1)).toBe(false);
+});
+
+test("one cell includes exactly the same possible collisions after the original box checks", () => {
+  const obstacles: Obstacle[] = [];
+  const nearby = (x: number, z: number, r: number) => nearbyObstacles(obstacles, x, z, r);
+  // Both touching edges and negative cell coordinates are inclusive.
+  expect(nearby(-32, 32, 8)).toHaveLength(0);
+  obstacles.push({ x: -41, z: 41, w: 2, d: 2, height: 1 });
+  expect(nearby(-32, 32, 8)).toContain(obstacles[0]!);
+  for (const [, height, outline] of map.buildings)
+    obstacles.push({ ...span(outline), height, outline });
+  for (const [, outline] of map.water) obstacles.push({ ...span(outline), height: 0.01, outline });
+  for (const [i, { x, z, w, d }] of obstacles.entries()) {
+    const r = [0, 0.16, 0.86, 1.05, 6, 8, 13][i % 7]!;
+    for (const [a, b] of [
+      [x, z],
+      [x - w / 2 - r, z + d / 2 + r],
+      [x + w / 2 + r, z - d / 2 - r],
+    ] as const) {
+      const touches = (o: Obstacle) =>
+        Math.abs(a - o.x) <= o.w / 2 + r && Math.abs(b - o.z) <= o.d / 2 + r;
+      expect(nearby(a, b, r).filter(touches)).toEqual(obstacles.filter(touches));
+    }
+  }
+  expect(nearby(-745.8, -510, 1.05).length).toBeLessThan(obstacles.length / 5);
+});
+
+test("landing previews follow the staged district, late furniture and current bus positions", () => {
+  const game = new Game(),
+    staged = new Game();
+  const gate = { x: -745, z: -510, w: 2, d: 2, height: 2 };
+  const target = { x: gate.x, z: gate.z, yaw: 0.75 };
+  const preview = () => game.teleportLanding(target, target.yaw);
+  const initial = game.snapshot();
+  game.obstacles.push(gate);
+  expect(preview()).not.toEqual(target);
+  staged.obstacles.push({ ...gate, x: -645 });
+  expect(staged.solid(-645, -510, 1)).toBe(true);
+  game.obstacles = staged.obstacles;
+  expect(game.solid(-645, -510, 1)).toBe(true);
+  expect(preview()).toEqual(target);
+  let busX = target.x;
+  game.busAt = (x, z, r) => Math.hypot(x - busX, z - target.z) < 1 + r;
+  expect(preview()).not.toEqual(target);
+  busX += 20;
+  expect(preview()).toEqual(target);
+  game.obstacles.push(gate);
+  expect(preview()).not.toEqual(target);
+  game.obstacles = [];
+  expect(preview()).toEqual(target);
+  expect(game.snapshot()).toEqual(initial);
+  expect(game.relocations).toBe(0);
 });
