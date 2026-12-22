@@ -2,6 +2,8 @@
 
 默认使用 [Sculta 和本地 MCP](../../../.agents/skills/create-new-world-service/references/sculta.md)。在本服务运行 `bun run models` 从 [源模型](../models/campus.sculta) 输出浏览器用构件，并用 `bun test source-code/sculta` 复核。运行 `bun run test:mcp` 验证真实 stdio 会话，无需改动客户端配置。建模器只在开发机离线使用。
 
+[十五栋建筑](landmarks.md)单独维护地图白模和精细模型。白模由 Sculta 生成，精细外观由 Blender 按楼翼参数和逐栋参考重建。两套都输出米制 GLB。网页只接收经过校验和拆分的模型数据，无需运行建模器。
+
 ## 参照与尺度
 
 [官方地图](https://map.xmu.edu.cn/#/home?campus=377509) 是斜视插画。校区选择器从思明 377507 切至漳州 377509。2026 年 12 月 22 日复核，放大两次从 17 到 19 级，再放大三次没有更高层级。地名辅以公开校区边界数据和[校区风光](https://zzxq.xmu.edu.cn/xqgk/xyfg.htm)。[照片索引](../data/survey/photographs.json) 按相册顺序编号，原图版权归原作者，拍摄时间未统一标明。公开页面用于本地观察，未随游戏打包原图。

@@ -1,3 +1,4 @@
+import type { Site } from "./landmark-sites";
 import { promenades } from "./promenades";
 import { verges } from "./verge";
 import { outskirts } from "./outskirts";
@@ -30,7 +31,14 @@ export function buildWalk(
   const horizon = outskirts(kit, material, land, ground);
   scene.add(paths.root, grass.mesh, court.root, greenery.root, groundPlane.root, far, horizon);
   return {
-    update(eye: T.Vector3, camera: T.Camera, plan: boolean, time: number, layer: string) {
+    update(
+      eye: T.Vector3,
+      camera: T.Camera,
+      plan: boolean,
+      time: number,
+      layer: string,
+      site?: Site,
+    ) {
       paths.root.visible =
         court.root.visible =
         groundPlane.root.visible =
@@ -43,7 +51,7 @@ export function buildWalk(
       else grass.mesh.visible = false;
       if (plan) return;
       paths.update(eye, small);
-      court.update(eye, time, false);
+      court.update(eye, time, false, site);
       groundPlane.update(eye, !beauty, camera);
       if (greenery.root.visible) greenery.update(eye, camera, false);
     },

@@ -1,5 +1,5 @@
 import { lakeTrail, trailStart } from "./lake-trail";
-import { circuit, origin, places, placeFor, type Place } from "./places";
+import { circuit, origin, places, placeFor, towerForecourt, type Place } from "./places";
 import { distance, type Point } from "./survey";
 import { Navigation } from "./navigation";
 import type { Eye } from "./world";
@@ -16,8 +16,12 @@ const pond = placeFor("lotus")!;
 // Hold a natural portrait of the lake at the overlook. Walking back to
 // the path gently opens the lens again without a fixed camera cut.
 function walkingFov(p: Point) {
-  const reach = Math.max(0, Math.min(1, (distance(p, pond) - 1.3) / 8));
-  return distance(origin, p) < 3 ? 52.8 : 35 + 23 * reach * reach * (3 - 2 * reach);
+  if (distance(origin, p) < 3) return 52.8;
+  // Fit the full height of the biochemistry tower from its small forecourt.
+  const tower = clamp((distance(p, towerForecourt) - 1.3) / 9, 0, 1);
+  if (tower < 1) return 70 - 12 * tower * tower * (3 - 2 * tower);
+  const reach = clamp((distance(p, pond) - 1.3) / 8, 0, 1);
+  return 35 + 23 * reach * reach * (3 - 2 * reach);
 }
 type Event = (text: string, success?: boolean) => void;
 export function clock(seconds: number) {

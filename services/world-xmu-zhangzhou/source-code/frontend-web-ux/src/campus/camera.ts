@@ -1,3 +1,4 @@
+import type { Site } from "../landmark-sites";
 import { angle, clamp } from "../journey";
 import { rad, wings, local, type Point } from "../survey";
 
@@ -77,6 +78,37 @@ export class CampusCamera {
     if (yaw !== undefined) f.yaw = yaw;
     if (pitch !== undefined) f.pitch = pitch;
     f.scale = Math.min(this.viewWidth, this.viewHeight * 1.25) / span;
+    this.limit();
+  }
+  // A selected entrance may be at the end of a hundred-metre courtyard.
+  // Frame the whole assembly in the space between the card and the tools.
+  focusSite(site: Site, yaw: number, pitch: number) {
+    this.focus(site.main, site.main.h * 0.5, 100, yaw, pitch);
+    const points = site.parts.flatMap((p) => {
+      const fringe = site.id === "activity" && p === site.main ? 18 : 2;
+      const width = p.w * 0.5 + fringe,
+        depth = p.d * 0.5 + fringe;
+      const high = p.h + p.rise + (p.id === "activity-3" ? 14 : 4);
+      return [-width, width].flatMap((x) =>
+        [-depth, depth].flatMap((z) => [0, high].map((y) => this.project(local(p, x, z), y))),
+      );
+    });
+    if (site.id === "library" || site.id === "music") {
+      const apron = site.id === "library" ? [39, 36] : [29, -33];
+      for (const sign of [-1, 1])
+        points.push(this.project(local(site.main, sign * apron[0]!, apron[1]!)));
+    }
+    const xs = points.map((p) => p.x),
+      ys = points.map((p) => p.y);
+    const minX = Math.min(...xs),
+      maxX = Math.max(...xs),
+      minY = Math.min(...ys),
+      maxY = Math.max(...ys);
+    const center = this.plane((minX + maxX) * 0.5, (minY + maxY) * 0.5, this.frame.y);
+    this.frame.x = center.x;
+    this.frame.z = center.z;
+    this.frame.scale *=
+      0.82 * Math.min(this.viewWidth / (maxX - minX), this.viewHeight / (maxY - minY));
     this.limit();
   }
   private limit() {

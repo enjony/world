@@ -1,3 +1,6 @@
+import { groundSite, type Site } from "./landmark-sites";
+import { LandmarkStream } from "./landmark-stream";
+import { hideOwners } from "./instance-filter";
 import { nearSports } from "./sports-sites";
 import { plantings } from "./plantings";
 import { canPrefetch, resources } from "./resources";
@@ -42,6 +45,10 @@ export async function createWorld(
   const eye = new T.Vector3(),
     focus = new T.Vector3();
   const light = daylight(renderer, scene, small);
+  const landmarks = new LandmarkStream(light.uniforms, small);
+  let lastSite: Site | undefined;
+  let activeSite: Site | undefined;
+  const inspect = new URLSearchParams(location.search).has("inspect");
   let sheet: T.Mesh | undefined;
   let pending: Promise<void> | undefined;
   function prepareMap() {
@@ -105,7 +112,7 @@ export async function createWorld(
     if (canPrefetch() && walk && !refining) {
       refining = true;
       void light
-        .refine()
+        .refine(invalidate)
         .then((updated) => {
           if (updated) invalidate();
         })
@@ -200,10 +207,18 @@ export async function createWorld(
     resolution(false);
     perspective.aspect = w / h;
   }
-  function draw(frame: View, time: number, dusk: number, layer = "scene", moving = false) {
-    resolution(moving);
+  function draw(
+    frame: View,
+    time: number,
+    dusk: number,
+    layer = "scene",
+    moving = false,
+    rate: 30 | 60 = 30,
+  ) {
+    resolution(moving && rate === 30);
     let camera: T.Camera;
     const plan = isMap(frame);
+    if (!plan && !moving) light.settle();
     if (plan) {
       const { x, z } = ground(frame.u, frame.v);
       const w = width / (px * frame.scale * 2),
@@ -233,6 +248,20 @@ export async function createWorld(
               ? 4
               : 0;
     const diagnostic = layer === "survey" || layer === "panels";
+    // The survey drawing uses the original per-panel lookup. Leave it
+    // untouched, including during an in-flight close-up download.
+    lastSite =
+      !plan && ["scene", "unfiltered", "clay", "contact"].includes(layer)
+        ? groundSite(frame, lastSite)
+        : undefined;
+    const fine = landmarks.show(scene, lastSite, invalidate);
+    const visible = fine ? lastSite : undefined;
+    if (visible !== activeSite) {
+      hideOwners(buildings.root.children, new Set(visible?.owners));
+      activeSite = visible;
+      light.refresh();
+    }
+    if (inspect) canvas.dataset.detail = visible?.id ?? "";
     light.update(eye, time, plan ? 0 : dusk, plan);
     scene.overrideMaterial = layer === "clay" ? clay : null;
     if (plan) {
@@ -246,7 +275,7 @@ export async function createWorld(
     buildings.update(focus, small, plan);
     renderer.setClearColor(diagnostic ? 0 : 0xeae5db);
     if (sheet) sheet.visible = plan && !diagnostic;
-    if (walk) walk.update(eye, camera, plan, time, layer);
+    if (walk) walk.update(eye, camera, plan, time, layer, activeSite);
     const byGallery = !plan && nearArcade(eye);
     if (gallery) gallery.visible = byGallery;
     else if (byGallery && !loadingGallery && time > galleryRetry) {
@@ -286,6 +315,7 @@ export async function createWorld(
     renderer,
     resolution,
     structures: buildings.root,
+    landmarks,
     perspective,
     resize,
     draw,

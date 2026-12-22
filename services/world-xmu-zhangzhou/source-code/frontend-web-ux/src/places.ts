@@ -20,6 +20,8 @@ function pin(
 ): Place {
   return { id, name, district, x, z, yaw, pitch, note };
 }
+// This viewing point faces a tall façade between two lines of trees.
+export const towerForecourt = { x: 4.8, z: -444.3 };
 export const places = [
   pin(
     "gate",

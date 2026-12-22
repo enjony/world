@@ -2,6 +2,10 @@
 
 从正大门出发，沿镜池两侧走到图书馆，沿湖寻找荷花。用[建筑白模](http://127.0.0.1:5300/sky-view)查楼位，在[全景沙盘](http://127.0.0.1:5300/sky-view?mode=sandbox)选地点、指路、开始主轴折返跑，或从[湖畔寻桥](http://127.0.0.1:5300/?tour=bridges)体验步行和骑行。模型参考[厦门大学漳州校区地图](https://map.xmu.edu.cn/#/home?campus=377509)和[校园风光](https://zzxq.xmu.edu.cn/xqgk/xyfg.htm)。游览范围、尺寸、材料和背面形制含推断。仅用于漫游，不能用于导航。
 
+## 近看十五栋建筑
+
+在[图书馆](http://127.0.0.1:5300/sky-view?mode=sandbox&building=library)和[水上音乐广场](http://127.0.0.1:5300/sky-view?mode=sandbox&building=music)切换「建筑白模」和「全景沙盘」，可从同一角度核对屋顶、立面和院落。使用「精细建筑 · 15 栋」下的选项跳转，再选机位并点「前往这里」进入漫游。按 V 切换视角，M 返回沙盘。[建筑清单与重建步骤](landmarks.md)列出每一栋的入口、参考依据、Sculta 白模、Blender 精细模型与 Cycles 出图方式。
+
 ## 本机运行
 
 进入 `services/world-xmu-zhangzhou`，使用 Bun 1.4.2 和支持 WebGL 2 的浏览器。

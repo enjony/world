@@ -258,6 +258,11 @@
   letter-spacing: 0.05em;
   color: #5e706b;
 }
+#selected small .detail:not(:empty) {
+  color: var(--pine);
+  font-weight: 650;
+  padding-left: 9px;
+}
 #selected h2 {
   font:
     700 18px/1.36 "PingFang SC",

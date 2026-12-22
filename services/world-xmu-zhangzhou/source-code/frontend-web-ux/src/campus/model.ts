@@ -1,3 +1,7 @@
+import { aerialSite, siteOf, type Site } from "../landmark-sites";
+import type { LandmarkStream } from "../landmark-stream";
+import { hideOwners } from "../instance-filter";
+import { readMassing } from "../massing";
 import * as T from "three";
 import {
   across,
@@ -102,7 +106,9 @@ function structures(source: T.Group) {
     }
     const m = part.instanceMatrix.array,
       rgb = part.instanceColor!.array;
-    for (let i = 0; i < part.count; i++) {
+    // The player may already have hidden a district. Copy all instances,
+    // including the ones outside the active walking draw range.
+    for (let i = 0; i < info.count; i++) {
       const w = info.getY(i),
         h = info.getZ(i),
         d = info.getW(i);
@@ -130,6 +136,7 @@ function structures(source: T.Group) {
     mesh.matrixAutoUpdate = false;
     mesh.castShadow = true;
     mesh.receiveShadow = true;
+    mesh.computeBoundingSphere();
     solids.push(mesh);
   }
   const outline = new T.LineSegments(
@@ -140,16 +147,36 @@ function structures(source: T.Group) {
   const edges = new Map<T.BufferGeometry, T.BufferAttribute>();
   const matrix = new T.Matrix4(),
     point = new T.Vector3();
-  function highlight(id: number) {
-    if (selected.value === id) return;
+  let lastSurface: T.Mesh | undefined;
+  function highlight(id: number, surface?: T.Mesh) {
+    if (selected.value === id && surface === lastSurface) return;
+    lastSurface = surface;
     selected.value = id;
-    outline.visible = id > 0;
-    if (!id) return;
+    outline.visible = id > 0 && !surface?.name.startsWith("landmark-");
+    if (!outline.visible) return;
     const coords: number[] = [];
+    if (surface) {
+      const ids = surface.geometry.getAttribute("wing");
+      const pos = surface.geometry.getAttribute("position");
+      const face: number[] = [];
+      for (let i = 0; i < ids.count; i++) {
+        if (ids.getX(i) === id) face.push(pos.getX(i), pos.getY(i), pos.getZ(i));
+      }
+      if (face.length) {
+        const subset = new T.BufferGeometry().setAttribute(
+          "position",
+          new T.Float32BufferAttribute(face, 3),
+        );
+        const lines = new T.EdgesGeometry(subset, 28);
+        coords.push(...lines.getAttribute("position").array);
+        subset.dispose();
+        lines.dispose();
+      }
+    }
     for (const mesh of solids) {
       const g = mesh.geometry;
       const ids = g.getAttribute("wing");
-      for (let i = 0; i < ids.count; i++) {
+      for (let i = 0; i < mesh.count; i++) {
         if (ids.getX(i) !== id) continue;
         let lines = edges.get(g);
         if (!lines) {
@@ -168,7 +195,7 @@ function structures(source: T.Group) {
     outline.geometry.setAttribute("position", new T.Float32BufferAttribute(coords, 3));
   }
   outline.visible = false;
-  return { solids, highlight, outline, white };
+  return { solids, highlight, outline, white, selected };
 }
 
 function canopy(trees: Plant[]) {
@@ -204,7 +231,43 @@ function canopy(trees: Plant[]) {
   return crowns;
 }
 
-export function campusModel(land: Land, trees: Plant[], buildings: T.Group, small: boolean) {
+function massing(geometry: T.BufferGeometry, selected: { value: number }) {
+  const material = new T.MeshLambertMaterial({ color: 0xfdfaf2 });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.selected = selected;
+    shader.vertexShader =
+      "attribute float wing; uniform float selected; varying float activeWing;\n" +
+      shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        `
+      #include <begin_vertex>
+      activeWing=wing==selected?1.:0.;
+    `,
+      );
+    shader.fragmentShader =
+      "varying float activeWing;\n" +
+      shader.fragmentShader.replace(
+        "#include <color_fragment>",
+        `
+      #include <color_fragment>
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.44,.08),activeWing*.62);
+    `,
+      );
+  };
+  const mesh = new T.Mesh(geometry, material);
+  mesh.name = "massing";
+  mesh.castShadow = mesh.receiveShadow = true;
+  return mesh;
+}
+export function campusModel(
+  land: Land,
+  trees: Plant[],
+  buildings: T.Group,
+  small: boolean,
+  landmarks: LandmarkStream,
+  invalidate: () => void,
+  mass?: T.BufferGeometry,
+) {
   const scene = new T.Scene();
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 1, 9500);
   const sun = new T.DirectionalLight(0xfff6e5, 2.35);
@@ -226,14 +289,44 @@ export function campusModel(land: Land, trees: Plant[], buildings: T.Group, smal
   // comparisons in iOS WebGL can shadow even the highest roofs.
   sun.castShadow = !small;
   const ground = terrain(land);
-  const { solids, highlight, white, outline } = structures(buildings);
+  const { solids, highlight, white, outline, selected: current } = structures(buildings);
+  let blocks = mass ? massing(mass, current) : undefined;
+  if (blocks) scene.add(blocks);
+  let loading = false,
+    retry = 0;
+  let displayed: T.Mesh | undefined;
+  let desired: Site | undefined;
+  const whiteOwners = new Set(siteOf.keys());
+  function loadWhite() {
+    if (loading || performance.now() < retry) return;
+    loading = true;
+    void readMassing()
+      .then((geometry) => {
+        blocks = massing(geometry, current);
+        blocks.visible = false;
+        scene.add(blocks);
+        if (white.value) invalidate();
+      })
+      .catch(() => {
+        retry = performance.now() + 15000;
+      })
+      .finally(() => {
+        loading = false;
+      });
+  }
   const sky = new T.HemisphereLight(0xf2f7ff, 0xf9eedf, 1.52);
   scene.add(sun, sun.target, sky, ground, ...solids, outline);
   let forest: ReturnType<typeof canopy> | undefined;
   let previous = "";
   const ray = new T.Raycaster();
   const cursor = new T.Vector2();
-  function draw(renderer: T.WebGLRenderer, view: CampusCamera, layers: Layers, selected: number) {
+  function draw(
+    renderer: T.WebGLRenderer,
+    view: CampusCamera,
+    layers: Layers,
+    selected: number,
+    moving: boolean,
+  ) {
     const { x, y, z, scale, yaw, pitch } = view.frame;
     const h = Math.cos(pitch) * 4500;
     camera.position.set(x - Math.sin(yaw) * h, y + Math.sin(pitch) * 4500, z + Math.cos(yaw) * h);
@@ -244,7 +337,27 @@ export function campusModel(land: Land, trees: Plant[], buildings: T.Group, smal
     camera.bottom = (view.cy - innerHeight) / scale;
     camera.updateProjectionMatrix();
     white.value = Number(!layers.color);
-    highlight(selected);
+    if (!layers.color && !blocks) loadWhite();
+    if (blocks) blocks.visible = !layers.color;
+    // Don't download the buildings passed over during a long pan. Keep a
+    // loaded model in view throughout a rotation and update on release.
+    if (!layers.color) desired = undefined;
+    else if (!moving) desired = aerialSite(view.frame, selected, innerWidth);
+    const fine = landmarks.show(scene, desired, invalidate, selected);
+    const mesh = layers.color ? fine : blocks;
+    if (mesh !== displayed) {
+      hideOwners(
+        solids,
+        mesh === blocks && blocks ? whiteOwners : new Set(fine ? desired?.owners : []),
+      );
+      displayed = mesh;
+    }
+    highlight(
+      selected,
+      siteOf.has(selected) && (mesh === blocks || desired?.owners.includes(selected))
+        ? mesh
+        : undefined,
+    );
     const show = layers.color && layers.trees;
     if (show && !forest) {
       forest = canopy(trees);
@@ -261,18 +374,21 @@ export function campusModel(land: Land, trees: Plant[], buildings: T.Group, smal
       forest.instanceMatrix.needsUpdate = true;
       forest.userData.cut = layers.cut;
     }
-    const lightKey = String(show) + layers.cut;
+    const lightKey = String(show) + layers.cut + (mesh?.name ?? "");
     renderer.shadowMap.needsUpdate = previous !== lightKey;
     previous = lightKey;
     renderer.setClearColor(0xeae9df);
     renderer.render(scene, camera);
+    return fine ? desired!.id : (mesh?.name ?? "");
   }
   function pick(x: number, y: number) {
     ray.setFromCamera(cursor.set((2 * x) / innerWidth - 1, 1 - (2 * y) / innerHeight), camera);
-    const hit = ray.intersectObjects(solids, false)[0];
+    const hit = ray.intersectObjects<T.Mesh>(displayed ? [...solids, displayed] : solids, false)[0];
     const floor = ray.intersectObject(ground, false)[0];
     if (hit && hit.distance < (floor?.distance ?? Infinity)) {
-      const id = (hit.object as T.Mesh).geometry.getAttribute("wing").getX(hit.instanceId!);
+      // Instance IDs address the old batches. A refined mesh uses the
+      // owning wing of the hit triangle, including open courtyards and arches.
+      const id = hit.object.geometry.getAttribute("wing").getX(hit.instanceId ?? hit.face!.a);
       return { id, point: hit.point };
     }
     return { id: 0, point: floor?.point };

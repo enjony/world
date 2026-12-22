@@ -39,7 +39,8 @@ test("every landmark, gate and model entrance can be reached, faced and walked f
       expect(j.eye.yaw, tag).toBeCloseTo(v.yaw, 5);
       expect(j.eye.pitch, tag).toBeCloseTo(v.pitch, 5);
       if (p.wing && v.label !== "地标机位") {
-        expect(j.eye.yaw, tag).toBeCloseTo(Math.atan2(p.x - v.x, v.z - p.z), 5);
+        const target = v.aim ?? p;
+        expect(j.eye.yaw, tag).toBeCloseTo(Math.atan2(target.x - v.x, v.z - target.z), 5);
         expect(land.water(v.x, v.z), tag).toBe(false);
       }
       for (let i = 0; i < 25; i++) j.tick({ ...neutral(), forward: 1 });

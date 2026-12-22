@@ -155,6 +155,11 @@ export async function whiteboxes(write = false) {
     out = resolve(root, "dist/landmarks/white");
   if (write) await mkdir(out, { recursive: true });
   const records = [];
+  // One triangle list for all forty surveyed wings. Keep the transformed
+  // world coordinates and the picking ID at each vertex. No authoring
+  // dependencies or individual GLBs are needed in the whitebox viewer.
+  const triangles: number[] = [],
+    owners: number[] = [];
   for (const b of selected) {
     const program = source(b),
       path = resolve(root, "models/landmarks/white/" + b.id + ".sculta");
@@ -226,6 +231,22 @@ export async function whiteboxes(write = false) {
         );
         assert(Math.abs(peak - part.h - part.rise) < 0.002, part.id + " roof height " + peak);
       }
+      for (const n of nodes) {
+        const name = n.getName();
+        const wing = name.slice(0, name.lastIndexOf("_")).replaceAll("_", "-");
+        assert(b.wings.includes(wing), name);
+        const owner = wings.findIndex((w) => w.id === wing) + 1;
+        assert(owner > 0 && owner < 256);
+        const points = vertices.get(n)!;
+        const primitives = n.getMesh()!.listPrimitives();
+        assert.equal(primitives.length, 1);
+        const indices = primitives[0]!.getIndices()!;
+        for (let i = 0; i < indices.getCount(); i++) {
+          const { x, y, z } = points[indices.getScalar(i)]!;
+          triangles.push(x, y, z);
+          owners.push(owner);
+        }
+      }
       if (write) {
         await Bun.write(path, program);
         await Bun.write(resolve(out, b.id + ".glb"), bytes);
@@ -242,6 +263,17 @@ export async function whiteboxes(write = false) {
     }
   }
   if (write) await Bun.write(resolve(out, "footprints.json"), JSON.stringify(selected, null, 2));
+  const mass = Buffer.concat([
+    Buffer.from(Float32Array.from(triangles).buffer),
+    Buffer.from(owners),
+  ]);
+  const asset = resolve(root, "source-code/frontend-web-ux/src/assets/massing.bin");
+  if (write) await Bun.write(asset, mass);
+  else
+    assert(
+      mass.equals(await Bun.file(asset).bytes()),
+      "Run bun run models:white to update campus massing",
+    );
   return records;
 }
 if (import.meta.main) console.table(await whiteboxes(true));

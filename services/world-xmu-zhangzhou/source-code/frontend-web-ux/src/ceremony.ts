@@ -1,3 +1,4 @@
+import { siteOf, type Site } from "./landmark-sites";
 import * as T from "three";
 import { monument } from "./monument";
 import { smooth } from "./land";
@@ -206,7 +207,9 @@ function campusSigns() {
   bronze.position.set(0, 2.71, 118.833);
   const library = lettering("图 书 馆", 3.98, "#ffdfa2");
   library.position.set(0, 7.56, 3.986);
-  signs.add(bronze, library, medallion());
+  const book = medallion();
+  const labels = new Map<Site, T.Mesh[]>();
+  signs.add(bronze, library, book);
   const numeral = texture(192, 192, (c) => {
     c.fillStyle = "#faf9ee";
     c.fillRect(0, 0, 192, 192);
@@ -237,21 +240,44 @@ function campusSigns() {
     const sign = lettering(w.name, Math.min(6.7, w.w * 0.61), "#842a1a");
     sign.position.set(p.x, w.kind === "entry" ? 5.5 : w.h - 0.9, p.z);
     sign.rotation.y = w.yaw;
+    const site = siteOf.get(wings.indexOf(w) + 1);
+    if (site) {
+      const group = labels.get(site) ?? [];
+      group.push(sign);
+      labels.set(site, group);
+    }
     signs.add(sign);
   }
-  return signs;
+  let last: Site | undefined;
+  return {
+    signs,
+    show(site?: Site) {
+      if (site === last) return;
+      if (last) for (const m of labels.get(last) ?? []) m.visible = true;
+      if (site) for (const m of labels.get(site) ?? []) m.visible = false;
+      // The close-up portico includes a solid bronze relief. Put the name
+      // on its metal lip and suppress the distant kit's flat medallion.
+      const fine = site?.id === "library";
+      book.visible = !fine;
+      library.position.set(0, fine ? 9.72 : 7.56, fine ? 0.47 : 3.986);
+      library.scale.setScalar(fine ? 0.84 : 1);
+      library.material.color.setHex(fine ? 0x5b361c : 0xffffff);
+      last = site;
+    },
+  };
 }
 export function ceremony() {
   const left = boom(-1),
     right = boom(1);
   const banner = banners();
   const statue = monument();
-  const signs = campusSigns();
+  const { signs, show } = campusSigns();
   const root = new T.Group();
   root.add(left, right, banner.flag, statue, signs);
   return {
     root,
-    update(eye: T.Vector3, t: number, plan: boolean) {
+    update(eye: T.Vector3, t: number, plan: boolean, site?: Site) {
+      show(site);
       const d = plan ? 32 : Math.hypot(eye.x, eye.z - gateZ);
       const lift = 1.51 * smooth((22 - d) / 14);
       left.rotation.z = lift;
