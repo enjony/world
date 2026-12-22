@@ -82,7 +82,7 @@ test("one static issue board exposes the public list and details, without game s
   expect(board).toContain("add_header Vary $xmu_vary;");
   expect(board).toContain("add_header Content-Encoding $xmu_encoding;");
   expect(board).toContain("location = /issues.html { return 308 /$is_args$args; }");
-  expect(board).toContain("location ~ ^/api/issues(/[1-9][0-9]*)?$");
+  expect(board).toContain("location ~ ^/api/issues(/[1-9][0-9]*(/images/[1-6](/thumb)?)?)?$");
   expect(board).toContain("if ($request_method !~ ^(GET|HEAD)$) { return 405; }");
   expect(board).not.toContain("/api/save");
   expect(board).not.toContain("location ^~ /api/");
@@ -92,6 +92,11 @@ test("one static issue board exposes the public list and details, without game s
   expect(read).toContain("limit_req zone=xmu_issue_read burst=24 nodelay;");
   const write = source.split("location = /api/submit_issue {")[1]!.split("}")[0]!;
   expect(write).toContain("limit_req zone=xmu_issue_create burst=3 nodelay;");
+  expect(write).toContain("client_max_body_size 5m;");
+  expect(source.match(/client_max_body_size 5m;/g)).toHaveLength(1);
+  expect(source).toContain(
+    "~^(GET|HEAD):/api/issues(/[1-9][0-9]*(/images/[1-6](/thumb)?)?)?$ $binary_remote_addr;",
+  );
   for (const scope of [write, read, board]) {
     expect(scope).toContain('proxy_set_header Cookie "";');
     expect(scope).toContain('proxy_set_header Authorization "";');

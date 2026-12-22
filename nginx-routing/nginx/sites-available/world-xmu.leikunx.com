@@ -39,7 +39,7 @@ map "$request_method:$uri" $xmu_issue_writer {
 }
 map "$request_method:$uri" $xmu_issue_reader {
     default "";
-    ~^(GET|HEAD):/api/issues(/[1-9][0-9]*)?$ $binary_remote_addr;
+    ~^(GET|HEAD):/api/issues(/[1-9][0-9]*(/images/[1-6](/thumb)?)?)?$ $binary_remote_addr;
 }
 limit_req_zone $xmu_issue_writer zone=xmu_issue_create:1m rate=6r/m;
 limit_req_zone $xmu_issue_reader zone=xmu_issue_read:1m rate=8r/s;
@@ -96,6 +96,7 @@ server {
 
     location = /a535fc15ff8fc233661c047ea66cac62.txt { root /var/www/world-xmu; }
     location = /api/submit_issue {
+        client_max_body_size 5m;
         proxy_pass http://127.0.0.1:3022;
         limit_req zone=xmu_issue_create burst=3 nodelay;
         limit_req_status 429;
@@ -260,7 +261,7 @@ server {
         try_files /issues.html$xmu_suffix /issues.html =404;
     }
     location = /issues.html { return 308 /$is_args$args; }
-    location ~ ^/api/issues(/[1-9][0-9]*)?$ {
+    location ~ ^/api/issues(/[1-9][0-9]*(/images/[1-6](/thumb)?)?)?$ {
         if ($request_method !~ ^(GET|HEAD)$) { return 405; }
         limit_req zone=xmu_issue_read burst=24 nodelay;
         limit_req_status 429;

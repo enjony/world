@@ -1,0 +1,80 @@
+dialog.issueGallery {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  margin: 0;
+  padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  border: 0;
+  border-radius: 0;
+  max-width: none;
+  max-height: none;
+  background: #07161ef7;
+  color: #f8fcff;
+  overflow: hidden;
+  pointer-events: auto;
+  touch-action: auto;
+}
+dialog.issueGallery[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.galleryFrame {
+  display: grid;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
+}
+.galleryFrame img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  margin: auto;
+  object-fit: contain;
+  cursor: zoom-in;
+}
+.galleryFrame.zoomed {
+  touch-action: pan-x pan-y pinch-zoom;
+}
+.galleryFrame.zoomed img {
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  cursor: zoom-out;
+}
+.galleryBar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 2vw, 15px);
+  padding-block: 8px 0;
+}
+.galleryBar button {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 10px;
+  border-radius: 14px;
+  background: #ffffff17;
+  color: white;
+  font-size: 26px;
+  line-height: 1;
+  touch-action: manipulation;
+}
+.galleryBar button:hover {
+  background: #ffffff32;
+}
+.galleryBar button:nth-last-child(2) {
+  font-size: 14px;
+  padding-inline: 14px;
+}
+.galleryBar span {
+  text-align: center;
+  min-width: 48px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}

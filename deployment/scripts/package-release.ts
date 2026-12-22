@@ -9,7 +9,17 @@ import { root } from "./inventory";
 import { requireLocalBuild } from "./local-build";
 import { writeArchive, type Contents } from "./release-archive";
 
-const backend = ["app", "index", "store", "version", "landmarks", "save", "issue-types", "issues"];
+const backend = [
+  "app",
+  "index",
+  "store",
+  "version",
+  "landmarks",
+  "save",
+  "issue-types",
+  "issue-images",
+  "issues",
+];
 const deploy = [
   "nginx-routing/nginx/sites-available/world-xmu.leikunx.com",
   "nginx-routing/systemd/world-xmu.service",

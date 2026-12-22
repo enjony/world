@@ -33,7 +33,14 @@ async function saves(request: Request, store: Store) {
   if (!valid) return reply({ error: "Load your game before saving" }, 401);
   if (request.headers.get("content-type")?.split(";")[0] !== "application/json")
     return reply({ error: "Expected JSON" }, 415);
-  const body = await request.json().catch(() => null);
+  const raw = await request.text();
+  if (Buffer.byteLength(raw) > 8192) return reply({ error: "Save too large" }, 413);
+  let body;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return reply({ error: "Invalid game data" }, 400);
+  }
   if (!body || !Number.isSafeInteger(body.revision) || body.revision < 0 || !isSaveData(body.state))
     return reply({ error: "Invalid game data" }, 400);
   if (!store.save(valid, body.revision, body.state))

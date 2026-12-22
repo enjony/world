@@ -1,5 +1,6 @@
 #feedback {
-  width: min(468px, calc(100vw - 24px));
+  width: min(486px, calc(100vw - 24px));
+  overscroll-behavior: contain;
   max-width: none;
   margin: auto;
   max-height: min(
@@ -150,6 +151,109 @@
   opacity: 1;
   font-size: 14px;
 }
+.feedbackExtra {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+}
+#issueAdd,
+.feedbackAuthor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid #a5d3e542;
+  font-size: 14px;
+  white-space: nowrap;
+}
+#issueAdd {
+  justify-content: center;
+  color: #aff5e8;
+  background: #63d7ce12;
+  border-color: #8de7df57;
+}
+#issueAdd:not(:disabled):hover {
+  background: #63d7ce24;
+}
+#feedback #issueAdd svg {
+  width: 19px;
+  height: 19px;
+}
+#issueImageCount {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: #c0e9ee;
+}
+.feedbackAuthor {
+  background: #041f3073;
+  color: #e0f2fb;
+  gap: 10px;
+  cursor: text;
+}
+.feedbackAuthor:focus-within {
+  border-color: #60d7e3;
+}
+#issueName {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  padding: 0;
+  background: transparent;
+  line-height: 1.5;
+  font: inherit;
+  font-size: 16px;
+  color: #fff;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#feedback #issueName:focus-visible {
+  outline: none;
+}
+#issueName::placeholder {
+  font-size: 14px;
+  color: #90afbf;
+  opacity: 1;
+}
+#issuePreviews {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  padding-top: 12px;
+  gap: 9px;
+}
+#issuePreviews div {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1;
+}
+#issuePreviews img,
+#issuePreviews button:first-child {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #051d2c;
+}
+#issuePreviews img {
+  border: 1px solid #ffffff40;
+}
+#issuePreviews button:last-child {
+  position: absolute;
+  right: -6px;
+  top: -6px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  background: #102b3ce8;
+  border: 1px solid #cbe7f675;
+  border-radius: 50%;
+  font-size: 20px;
+  line-height: 1;
+}
 .feedbackScene {
   cursor: pointer;
   gap: 8px;
@@ -293,6 +397,24 @@
     padding: 9px 11px;
   }
 }
+@media (max-height: 600px) and (max-width: 449px) {
+  #feedback {
+    padding: 12px 14px;
+  }
+  #feedback #issueMessage {
+    min-height: 72px;
+    height: 82px;
+  }
+  #feedback #issueHelp {
+    line-height: 1.4;
+    font-size: 12px;
+    margin-top: 7px;
+  }
+  .feedbackActions {
+    margin-top: 7px;
+    padding-top: 7px;
+  }
+}
 @media (max-height: 570px) and (min-width: 500px) {
   #feedback {
     --form-gap: 8px;
@@ -350,33 +472,91 @@
     margin: 4px auto 8px;
   }
 }
-/* Safari's horizontal tab bar can leave under 300px even with the keyboard closed. */
-@media (max-height: 339px) and (min-width: 560px) {
+@media (max-width: 380px) {
+  #issueAdd,
+  .feedbackAuthor {
+    padding-inline: 8px;
+    gap: 6px;
+  }
+  .feedbackExtra {
+    gap: 7px;
+  }
+  #feedback #issueAdd svg {
+    width: 16px;
+  }
+  #issuePreviews {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 340px) {
+  #issueName::placeholder {
+    font-size: 12px;
+  }
+  #issueAdd,
+  .feedbackAuthor {
+    padding-inline: 6px;
+  }
+  #feedback .feedbackActions {
+    gap: 6px;
+  }
+  #issueSubmit {
+    padding-inline: 13px;
+  }
+}
+/* Keep both optional fields and actions reachable in phone landscape. */
+@media (max-height: 420px) and (min-width: 540px) {
   #feedback {
-    width: min(690px, calc(100vw - var(--left) - var(--right)));
+    width: min(720px, calc(100vw - var(--left) - var(--right)));
+    padding: 8px 15px;
   }
   #feedback:not([data-typing]) #issueForm {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 4px 14px;
+    grid-template-columns: minmax(0, 1fr) minmax(214px, 0.65fr);
+    gap: 5px 14px;
     align-items: center;
   }
-  #feedback:not([data-typing]) :is(fieldset, .feedbackLabel, #issueMessage) {
-    grid-column: 1 / -1;
+  #feedback:not([data-typing]) #issueForm > * {
+    padding-top: 0;
     margin: 0;
+  }
+  #feedback fieldset,
+  #issuePreviews {
+    grid-column: 1 / -1;
+  }
+  #feedback:not([data-typing]) .feedbackExtra {
+    grid-area: 2/2/4;
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .feedbackExtra :is(#issueAdd, .feedbackAuthor) {
+    min-height: 40px;
+  }
+  #feedback #issuePreviews:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    padding-block: 6px;
+  }
+  #issuePreviews div {
+    width: 52px;
   }
   #feedback :is(.feedbackScene, p) {
     grid-column: 1;
-    margin: 0;
   }
-  #issueForm .feedbackActions {
+  #feedback:not([data-typing]) #issueForm .feedbackActions {
     grid-area: 4 / 2 / 6;
-    margin: 0;
+    border: none;
+    gap: 6px;
     padding: 0;
-    border: 0;
+  }
+  #feedback:not([data-typing]) #issueForm:has(#issuePreviews:not([hidden])) .feedbackActions {
+    grid-row: 5 / 7;
   }
   #issueSubmit {
-    padding-inline: 20px;
+    padding-inline: 14px;
+  }
+  #feedback #issueHelp {
+    font-size: 12px;
+    line-height: 1.4;
   }
 }
 #feedback[data-typing] {
@@ -479,4 +659,18 @@
   min-height: 26px;
   padding-block: 2px;
   border-radius: 7px;
+}
+
+#feedback[data-typing] #issuePreviews,
+#feedback[data-typing]:not([data-author]) .feedbackExtra,
+#feedback[data-typing][data-author] :is(#issueAdd, #issueMessage, .feedbackLabel) {
+  display: none;
+}
+#feedback[data-typing][data-author] .feedbackExtra {
+  display: block;
+  grid-area: 1 / 1;
+  margin: 0;
+}
+#feedback[data-typing="line"][data-author] .feedbackAuthor {
+  min-height: 26px;
 }

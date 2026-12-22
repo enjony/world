@@ -2,12 +2,16 @@
 import {
   categories,
   messageLimit,
+  nameLimit,
+  imageLimit,
+  nameError,
   reportError,
   sceneLimit,
   type Category,
   type Issue,
   type Report,
 } from "../../../../backend-service/issue-types";
+import { bindPhotos } from "./feedback-images";
 import "./feedback.css";
 
 const board =
@@ -55,6 +59,36 @@ function formBody() {
           placeholder="例如，从天桥下到沙滩时，走到最后一级台阶会卡住。"
           aria-describedby="issueHelp issueError"
         />
+        <div className="feedbackExtra">
+          <input id="issueImages" type="file" accept="image/*" multiple hidden />
+          <button
+            type="button"
+            id="issueAdd"
+            aria-label="添加图片（选填，最多 6 张）"
+            aria-describedby="issueHelp"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M3 17l5-5 4 4 3-3 6 6M18 2v6m-3-3h6" />
+              <circle cx="9" cy="8.5" r="1.2" />
+            </svg>
+            图片
+            <span id="issueImageCount" aria-live="polite">
+              0 / {imageLimit}
+            </span>
+          </button>
+          <label className="feedbackAuthor">
+            署名
+            <input
+              id="issueName"
+              type="text"
+              placeholder="昵称（选填）"
+              autocomplete="off"
+              maxlength={nameLimit}
+              aria-describedby="issueHelp issueError"
+            />
+          </label>
+        </div>
+        <div id="issuePreviews" hidden />
         <label className="feedbackScene">
           <input id="issueAttach" type="checkbox" checked />
           附上游戏地点
@@ -66,7 +100,7 @@ function formBody() {
         <p id="issueHelp">
           反馈将公开
           <span>
-            ，请勿填写<span>姓名、学号等</span>个人信息
+            ，图片与署名选填<span>，请遮挡隐私</span>
           </span>
           。
         </p>
@@ -111,6 +145,7 @@ export function bindFeedback(dialog: HTMLDialogElement) {
   const form = find<HTMLFormElement>("issueForm"),
     field = find<HTMLTextAreaElement>("issueMessage"),
     submit = find<HTMLButtonElement>("issueSubmit"),
+    author = find<HTMLInputElement>("issueName"),
     attach = find<HTMLInputElement>("issueAttach"),
     error = find("issueError"),
     done = find("issueDone"),
@@ -126,6 +161,7 @@ export function bindFeedback(dialog: HTMLDialogElement) {
   const update = () => {
     error.hidden = true;
     field.removeAttribute("aria-invalid");
+    author.removeAttribute("aria-invalid");
     find("issueCount").textContent = field.value.length + " / " + messageLimit;
   };
   const showError = (message: string) => {
@@ -133,6 +169,7 @@ export function bindFeedback(dialog: HTMLDialogElement) {
     error.hidden = false;
     error.scrollIntoView({ block: "nearest" });
   };
+  const photos = bindPhotos(form, submit, showError);
   // Landscape iOS Safari can leave less than 100 CSS pixels above the keyboard.
   // The layout viewport and dvh still include most of the covered screen.
   const viewport = window.visualViewport;
@@ -144,11 +181,16 @@ export function bindFeedback(dialog: HTMLDialogElement) {
       viewport.scale <= 1.01 &&
       viewport.height < 260 &&
       viewport.width >= 450 &&
-      (document.activeElement === field || dialog.hasAttribute("data-typing")) &&
+      (document.activeElement === field ||
+        document.activeElement === author ||
+        dialog.hasAttribute("data-typing")) &&
       (innerHeight - viewport.height > 70 || innerHeight < 260);
     if (!compact) {
       dialog.removeAttribute("data-typing");
+      dialog.removeAttribute("data-author");
     } else {
+      if (document.activeElement === field || document.activeElement === author)
+        dialog.toggleAttribute("data-author", document.activeElement === author);
       dialog.dataset.typing = viewport.height < 86 ? "line" : "editor";
       dialog.style.setProperty("--editor-top", viewport.offsetTop + "px");
       dialog.style.setProperty("--editor-height", Math.floor(viewport.height) + "px");
@@ -158,12 +200,14 @@ export function bindFeedback(dialog: HTMLDialogElement) {
   const stopEditing = () => {
     dialog.scrollTop = 0;
     dialog.removeAttribute("data-typing");
+    dialog.removeAttribute("data-author");
     dialog.style.removeProperty("--editor-top");
     dialog.style.removeProperty("--editor-height");
   };
-  field.onfocus = fitEditor;
+  field.onfocus = author.onfocus = fitEditor;
   find("issueFold").onclick = () => {
     field.blur();
+    author.blur();
     stopEditing();
   };
   form.oninput = update;
@@ -188,6 +232,7 @@ export function bindFeedback(dialog: HTMLDialogElement) {
       done.hidden = true;
       form.hidden = false;
       form.reset();
+      photos.clear();
       retry = undefined;
       update();
     }
@@ -201,30 +246,37 @@ export function bindFeedback(dialog: HTMLDialogElement) {
       message: field.value.trim(),
       scene: attach.checked ? (label.textContent ?? "") : "",
     };
+    if (author.value.trim()) report.name = author.value.trim();
     const invalid = reportError(report);
     if (invalid) {
-      field.setAttribute("aria-invalid", "true");
-      field.focus();
+      const target = invalid === nameError(report.name ?? "") ? author : field;
+      target.setAttribute("aria-invalid", "true");
+      target.focus();
       showError(invalid);
       return;
     }
-    const key = JSON.stringify(report);
+    const key = JSON.stringify([report, photos.key]);
     if (retry?.key !== key) retry = { key, receipt: crypto.randomUUID() };
     const fields = find("issueTypes").closest("fieldset")!;
-    submit.disabled = attach.disabled = field.readOnly = fields.disabled = true;
+    photos.busy = attach.disabled = field.readOnly = author.readOnly = fields.disabled = true;
     error.hidden = true;
     submit.textContent = "提交中…";
     const controller = new AbortController(),
-      timer = setTimeout(() => controller.abort(), 12000);
+      timer = setTimeout(() => controller.abort(), photos.count ? 60000 : 12000);
     try {
+      const values = { ...report, receipt: retry.receipt };
       const response = await fetch("/api/submit_issue", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...report, receipt: retry.receipt }),
+        headers: photos.count ? undefined : { "Content-Type": "application/json" },
+        body: photos.count ? photos.formData(values) : JSON.stringify(values),
         credentials: "omit",
         referrerPolicy: "no-referrer",
         signal: controller.signal,
       });
+      if (response.status === 413) {
+        showError("图片过大，请减少数量后重试。");
+        return;
+      }
       if (response.status === 429) {
         showError("提交较频繁，请稍后再试。已为你保留内容。");
         return;
@@ -240,6 +292,7 @@ export function bindFeedback(dialog: HTMLDialogElement) {
       const link = find<HTMLAnchorElement>("issueView");
       link.href = board + "?issue=" + json.issue.id;
       link.textContent = "查看反馈 #" + json.issue.id + " ↗";
+      photos.clear();
       form.hidden = true;
       stopEditing();
       done.hidden = false;
@@ -251,14 +304,14 @@ export function bindFeedback(dialog: HTMLDialogElement) {
       showError("暂时无法确认提交结果，请检查网络后重试。内容已保留。");
     } finally {
       clearTimeout(timer);
-      submit.disabled = attach.disabled = field.readOnly = fields.disabled = false;
+      photos.busy = attach.disabled = field.readOnly = author.readOnly = fields.disabled = false;
       submit.textContent = "提交反馈";
     }
   };
   return () => {
     viewport?.addEventListener("resize", fitEditor);
     viewport?.addEventListener("scroll", fitEditor);
-    if (!field.value && !submit.disabled) scene();
+    if (!field.value && !photos.count && !submit.disabled) scene();
     if (!done.hidden) find("issueThanks").focus();
     dialog.scrollTop = 0;
   };

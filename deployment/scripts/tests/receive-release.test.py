@@ -113,6 +113,7 @@ class Parsing(unittest.TestCase):
         files = payload()
         board = rx.CLIENT + "issues.html"
         for entry in (board, "release/source-code/backend-service/issues.ts",
+                      "release/source-code/backend-service/issue-images.ts",
                       "release/source-code/backend-service/issue-types.ts"):
             broken = files.copy()
             del broken[entry]

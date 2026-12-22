@@ -86,6 +86,7 @@ function fixture() {
     "version",
     "landmarks",
     "issue-types",
+    "issue-images",
     "issues",
   ])
     put(runtime + key + ".ts", "export {}");
@@ -189,8 +190,8 @@ test("release output is deterministic, checksummed and contains only the static 
   const files = await new Bun.Archive(bytes).files();
   const sums = await files.get("SHA256SUMS")!.text();
   files.delete("SHA256SUMS");
-  expect(files.size).toBe(44 + modelNames.length);
-  for (const module of ["issues", "issue-types"])
+  expect(files.size).toBe(45 + modelNames.length);
+  for (const module of ["issues", "issue-types", "issue-images"])
     expect(files.has("release/source-code/backend-service/" + module + ".ts")).toBe(true);
   for (const encoding of ["", ".br", ".gz"])
     expect(files.has("release/dist/client/issues.html" + encoding)).toBe(true);
@@ -202,7 +203,7 @@ test("release output is deterministic, checksummed and contains only the static 
     expect(files.has("release/dist/client/" + original)).toBe(false);
   for (const path of files.keys())
     expect(path).not.toMatch(/\.glb$|\.(?:part|bin)\.(?:gz|br)$|\/(?:models|images)\.json$/);
-  expect([...files.keys()].filter((path) => path.endsWith(".ts"))).toHaveLength(8);
+  expect([...files.keys()].filter((path) => path.endsWith(".ts"))).toHaveLength(9);
   expect(files.has("release/source-code/backend-service/pages.ts")).toBe(false);
   expect(await files.get("release/version.json")!.json()).toEqual({
     version: commit.slice(0, 12),
@@ -312,9 +313,14 @@ test("fails closed on missing, malformed, changed or mismatched assets and a dev
   expect(contents).toThrow("Expected a static entry");
 });
 
-test("requires the production issue board with a working script and both API modules", () => {
+test("requires the production issue board with a working script and all feedback API modules", () => {
   const { root, contents, put, putPacked } = fixture();
-  for (const path of [client + "issues.html", runtime + "issues.ts", runtime + "issue-types.ts"]) {
+  for (const path of [
+    client + "issues.html",
+    runtime + "issues.ts",
+    runtime + "issue-types.ts",
+    runtime + "issue-images.ts",
+  ]) {
     const data = readFileSync(join(root, path));
     unlinkSync(join(root, path));
     expect(contents).toThrow();

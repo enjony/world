@@ -1,3 +1,4 @@
+import { viewImages } from "../../shared/issue-gallery";
 import {
   categories,
   statuses,
@@ -69,7 +70,32 @@ function card(issue: Issue, summary: boolean) {
   meta.append(number, text("span", categories[issue.category], "category"), badge);
   const message = text("p", issue.message, "message");
   message.dir = "auto";
+  item.append(meta, message);
+  if (issue.imageCount) {
+    const photos = text("div", "", "reportPhotos");
+    const urls = Array.from(
+      { length: issue.imageCount },
+      (_, i) => "/api/issues/" + issue.id + "/images/" + (i + 1),
+    );
+    for (const [i, url] of urls.entries()) {
+      const photo = document.createElement("button");
+      photo.type = "button";
+      photo.setAttribute("aria-label", "查看反馈 #" + issue.id + " 的第 " + (i + 1) + " 张图片");
+      const img = document.createElement("img");
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.alt = "图片 " + (i + 1);
+      img.src = url + "/thumb";
+      photo.append(img);
+      photo.onclick = () => viewImages(urls, i);
+      photos.append(photo);
+    }
+    item.append(photos);
+  }
   const foot = text("div", "", "itemInfo");
+  const credit = text("span", issue.name || "匿名玩家", "contributor");
+  credit.dir = "auto";
+  foot.append(credit);
   if (issue.scene) foot.append(text("span", issue.scene, "place"));
   foot.append(when);
   if (summary) {
@@ -88,7 +114,7 @@ function card(issue: Issue, summary: boolean) {
   } else if (issue.updatedAt !== issue.createdAt) {
     foot.append(text("span", "更新于 " + fmt.format(issue.updatedAt * 1000)));
   }
-  item.append(meta, message, foot);
+  item.append(foot);
   return item;
 }
 

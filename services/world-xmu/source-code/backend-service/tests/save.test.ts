@@ -31,6 +31,9 @@ test("saved game is durable, browser-specific, validated, and revision checked",
       400,
     );
     expect((await call("", { state, revision: 0 })).status).toBe(401);
+    expect((await call(cookie, { state, revision: 0, padding: "z".repeat(8192) })).status).toBe(
+      413,
+    );
     expect((await call(cookie, { state, revision: 0 })).status).toBe(200);
     expect((await call(cookie, { state, revision: 0 })).status).toBe(409);
     expect((await call(cookie, { state, revision: 1 })).status).toBe(200);
