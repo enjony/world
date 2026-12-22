@@ -67,75 +67,92 @@ test("the on-demand map can zoom, cycle, park on a footpath visit and return to 
   expect(files.some((f) => f.includes("/api/save"))).toBe(false);
 });
 
-for (const reverse of [false, true]) {
-  test(
-    "all short grades can be traversed " +
-      (reverse ? "downhill" : "uphill") +
-      " with the rendered scene's obstacles",
-    async ({ page }) => {
-      test.setTimeout(90000);
-      await page.goto("/");
-      await expect(page.locator("#hud")).toBeVisible();
-      const routes = hills.map((s) => {
-        const points = uphill(s).points.slice();
-        if (reverse) points.reverse();
-        return { part: s.part, walkOnly: s.walkOnly, points };
-      });
-      const stats = await page.evaluate(
-        ({ routes, reverse }) => {
-          const g = window.game;
-          let total = 0,
-            worst = 0;
-          for (const mode of ["walk", "bike", "car"]) {
-            const car = mode === "car";
-            for (const { part, walkOnly, points } of routes) {
-              if (car && walkOnly) continue;
-              g.reset();
-              if (car) g.interact();
-              const [foot, b] = points;
-              const yaw = Math.atan2(b!.x - foot!.x, foot!.z - b!.z);
-              if (!g.teleport(foot!, yaw)) throw Error("Unsafe arrival on " + part);
-              if (mode === "bike") g.toggleBike();
-              const start = g.height;
-              if (car !== g.driving || g.biking !== (mode === "bike"))
-                throw Error("Wrong travel mode");
-              const radius = car ? 2.9 : 0.24;
-              for (const p of points.slice(1)) {
-                for (let i = 0; i < 600; i++) {
-                  const dx = p.x - g.subject.x,
-                    dz = p.z - g.subject.z;
-                  if (Math.hypot(dx, dz) <= radius) break;
-                  const y = g.height;
-                  if (car) {
-                    const a = Math.atan2(dx, -dz) - g.subject.yaw;
-                    g.tick(
-                      1 / 60,
-                      Math.max(-1, Math.min(1, Math.atan2(Math.sin(a), Math.cos(a)) * 4)),
-                      g.speed < 5 ? 1 : 0,
-                      false,
-                      false,
-                    );
-                  } else {
-                    g.view = 0;
-                    g.tick(1 / 60, dx, -dz, false, false);
-                  }
-                  worst = Math.max(worst, Math.abs(g.height - y));
-                  if (g.boating || g.underground) throw Error("Wrong surface at " + part);
-                }
-                if (Math.hypot(p.x - g.subject.x, p.z - g.subject.z) > radius)
-                  throw Error(mode + " blocked on part " + part + " near " + p.s);
-              }
-              if ((g.height - start) * (reverse ? -1 : 1) <= 0)
-                throw Error("Wrong slope direction " + part);
-              total++;
-            }
+for (const touch of [false, true])
+  test.describe(touch ? "touch" : "desktop", () => {
+    test.use(
+      touch
+        ? {
+            isMobile: true,
+            hasTouch: true,
+            viewport: { width: 390, height: 844 },
+            deviceScaleFactor: 3,
           }
-          return { total, worst };
+        : {},
+    );
+    for (const reverse of [false, true]) {
+      test(
+        "all short grades can be traversed " +
+          (reverse ? "downhill" : "uphill") +
+          " with the rendered scene's obstacles",
+        async ({ page }) => {
+          test.setTimeout(90000);
+          await page.goto("/");
+          await expect(page.locator("#hud")).toBeVisible();
+          await expect(page.locator("#world")).toHaveAttribute(
+            "data-quality",
+            touch ? "mobile" : "high",
+          );
+          const routes = hills.map((s) => {
+            const points = uphill(s).points.slice();
+            if (reverse) points.reverse();
+            return { part: s.part, walkOnly: s.walkOnly, points };
+          });
+          const stats = await page.evaluate(
+            ({ routes, reverse }) => {
+              const g = window.game;
+              let total = 0,
+                worst = 0;
+              for (const mode of ["walk", "bike", "car"]) {
+                const car = mode === "car";
+                for (const { part, walkOnly, points } of routes) {
+                  if (car && walkOnly) continue;
+                  g.reset();
+                  if (car) g.interact();
+                  const [foot, b] = points;
+                  const yaw = Math.atan2(b!.x - foot!.x, foot!.z - b!.z);
+                  if (!g.teleport(foot!, yaw)) throw Error("Unsafe arrival on " + part);
+                  if (mode === "bike") g.toggleBike();
+                  const start = g.height;
+                  if (car !== g.driving || g.biking !== (mode === "bike"))
+                    throw Error("Wrong travel mode");
+                  const radius = car ? 2.9 : 0.24;
+                  for (const p of points.slice(1)) {
+                    for (let i = 0; i < 600; i++) {
+                      const dx = p.x - g.subject.x,
+                        dz = p.z - g.subject.z;
+                      if (Math.hypot(dx, dz) <= radius) break;
+                      const y = g.height;
+                      if (car) {
+                        const a = Math.atan2(dx, -dz) - g.subject.yaw;
+                        g.tick(
+                          1 / 60,
+                          Math.max(-1, Math.min(1, Math.atan2(Math.sin(a), Math.cos(a)) * 4)),
+                          g.speed < 5 ? 1 : 0,
+                          false,
+                          false,
+                        );
+                      } else {
+                        g.view = 0;
+                        g.tick(1 / 60, dx, -dz, false, false);
+                      }
+                      worst = Math.max(worst, Math.abs(g.height - y));
+                      if (g.boating || g.underground) throw Error("Wrong surface at " + part);
+                    }
+                    if (Math.hypot(p.x - g.subject.x, p.z - g.subject.z) > radius)
+                      throw Error(mode + " blocked on part " + part + " near " + p.s);
+                  }
+                  if ((g.height - start) * (reverse ? -1 : 1) <= 0)
+                    throw Error("Wrong slope direction " + part);
+                  total++;
+                }
+              }
+              return { total, worst };
+            },
+            { routes, reverse },
+          );
+          expect(stats.total).toBe(2 * hills.length + hills.filter((s) => !s.walkOnly).length);
+          expect(stats.worst).toBeLessThan(0.05);
         },
-        { routes, reverse },
       );
-      expect(stats.total).toBe(2 * hills.length + hills.filter((s) => !s.walkOnly).length);
-      expect(stats.worst).toBeLessThan(0.05);
-    },
-  );
-}
+    }
+  });

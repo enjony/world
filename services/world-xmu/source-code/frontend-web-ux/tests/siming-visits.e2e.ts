@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { campusPlaces, walkStart } from "../src/pages/home/campus-index";
 
 const sites = [
+  ["厦大华侨之家", "b393354", "华侨之家", "huaqiao", 3, "华侨之家"],
   ["思源谷攀岩场", "climbing", "攀岩基地", "climbing", 3, "攀岩基地"],
   ["建南矿泉水厂", "b390058", "建南矿泉水公司", "jiannan-water", 3, "建南矿泉水公司"],
   ["思源谷花圃", "b390053", "厦大花圃", "nursery", 4, "厦大花圃"],

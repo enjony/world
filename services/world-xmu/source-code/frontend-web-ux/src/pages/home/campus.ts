@@ -205,8 +205,8 @@ export class Campus {
     const s = scale * (0.85 + this.rnd() * 0.38),
       h = (palm ? 6 : 3.3) * s;
     if (this.clearPlanting?.(root.x, root.z)) {
-      // Preserve the planting sequence for unrelated districts.
-      if (palm) for (let k = 0; k < 12; k++) this.rnd();
+      // Each of the twelve fronds draws both an angle and a length.
+      if (palm) for (let k = 0; k < 24; k++) this.rnd();
       this.base = base;
       this.lot = lot;
       return;

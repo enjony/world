@@ -1,5 +1,6 @@
 import { factoryScene, factoryRoofs, bottlingPlant } from "../src/pages/home/jiannan-water";
 import { climbingScene, wallRoofs, climbingWall } from "../src/pages/home/climbing";
+import { huaqiaoScene, huaqiaoRoofs, huaqiaoHome } from "../src/pages/home/huaqiao";
 import { expect, test } from "bun:test";
 import { InstancedMesh, MeshBasicMaterial, Scene } from "three";
 import { isSaveData } from "../../backend-service/save";
@@ -14,6 +15,20 @@ import { wallRuns } from "../src/pages/home/perimeter";
 import { surfaceRoads } from "../src/pages/home/paving";
 import { climbYard, inMappedYard, nurseryYard } from "../src/pages/home/mapped-lots";
 import { nurseryScene, nurseryRoofs, plantNursery } from "../src/pages/home/nursery";
+
+test("clearing a lot keeps the same size and frond samples for the next tree", () => {
+  for (const palm of [false, true]) {
+    const draw = (clear: boolean) => {
+      const c = new Campus(new Scene(), new Game());
+      c.clearPlanting = () => clear;
+      c.tree(-369, -292, palm);
+      c.clearPlanting = undefined;
+      c.tree(-361, -283);
+      return [c.seed, c.game.obstacles.at(-1)];
+    };
+    expect(draw(true)).toEqual(draw(false));
+  }
+});
 
 // Exercise the actual campus instancer and triangle-based roof index, not
 // an assumed height from the guide. Keep save tests in both graphics tiers.
@@ -102,6 +117,7 @@ function checkSite(
 
 checkSite("b390058", factoryScene, bottlingPlant, factoryRoofs);
 checkSite("climbing", climbingScene, climbingWall, wallRoofs);
+checkSite("b393354", huaqiaoScene, huaqiaoHome, huaqiaoRoofs);
 checkSite("b390053", nurseryScene, plantNursery, nurseryRoofs);
 test("the climbing mat is level with a clear sloped approach inside the perimeter", () => {
   const [x, z, yaw] = wallRoofs[0];

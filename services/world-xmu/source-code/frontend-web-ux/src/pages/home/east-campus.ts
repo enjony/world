@@ -8,6 +8,7 @@ import { haiyunLife } from "./haiyun-life";
 import { Campus, post, roof, disk } from "./campus";
 import { canopy, flowers } from "./plants";
 import { terrainHeight } from "./relief";
+import { crossesRoad } from "./paving";
 import { inGateApproach } from "./gate-clearance";
 import { distanceToSegment } from "./geography";
 import { perimeterLines } from "./perimeter-lines";
@@ -431,6 +432,9 @@ function teachingGrounds(c: Campus) {
   c.place();
 }
 export function eastCampus(c: Campus) {
+  // Start from the existing Siming layout in each graphics tier. Clearing a
+  // courtyard by the lake must not move trees in the apartment district.
+  if (!c.scene.userData.recordLot) c.seed = c.high ? 220311655 : 3250543579;
   teachingGrounds(c);
   residencePlan.forEach((b, i) => residence(c, b, i + 1));
   staffPlan.forEach((b, i) => staff(c, b, i));
@@ -463,7 +467,7 @@ export function eastCampus(c: Campus) {
     const onWall = perimeterLines.some(({ points }) =>
       points.some((p, j) => j > 0 && distanceToSegment(x, z, points[j - 1]!, p) < 2.6),
     );
-    if (onDrive || onWall || inGateApproach({ x, z }, 1.7)) {
+    if (onDrive || onWall || crossesRoad(x, z, 0, 1.4) || inGateApproach({ x, z }, 1.7)) {
       // Campus.tree consumes one size sample plus two for each palm frond.
       for (let k = 0; k < (palm ? 25 : 1); k++) c.rnd();
     } else c.tree(x, z, palm, 1.36);

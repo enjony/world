@@ -12,6 +12,7 @@ import { street } from "./opening";
 import { kindergarten } from "./kindergarten";
 import { bottlingPlant } from "./jiannan-water";
 import { climbingWall } from "./climbing";
+import { huaqiaoHome } from "./huaqiao";
 import { inMappedYard } from "./mapped-lots";
 import { plantNursery } from "./nursery";
 import { zengcuoanTeaching } from "./zengcuoan-teaching";
@@ -311,6 +312,8 @@ export function* worldSections(scene: T.Scene, game: Game, high: boolean) {
     zengcuoanTeaching(c);
     yield;
     plantNursery(c);
+    yield;
+    huaqiaoHome(c);
     yield;
     climbingWall(c);
     yield;
