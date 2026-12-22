@@ -12,24 +12,26 @@
     <link rel="canonical" href="%ORIGIN%/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/game-controls.css" />
+    <link rel="stylesheet" href="/src/campus/style.css" />
   </head>
   <body>
     <canvas id="scene" aria-label="厦门大学漳州校区三维场景" tabindex="0"></canvas>
     <main id="game" hidden>
       <header id="where">
-        <span>厦门大学 · 漳州校区</span>
-        <h1 id="location">正大门</h1>
+        <button id="mapButton" data-action="map" title="打开校园地图 (M)" aria-label="校园地图">
+          <canvas id="radar" width="272" height="272" aria-hidden="true"></canvas>
+          <b aria-hidden="true">N</b><i data-icon="arrow"></i>
+        </button>
+        <div id="place">
+          <h1 id="location">正大门</h1>
+          <div id="campus-name">厦门大学 · 漳州校区</div>
+          <button id="collection" data-action="discover" aria-label="查看纪念章">
+            <span>探索进度</span><b>0 / 15</b>
+          </button>
+        </div>
       </header>
       <nav id="tools" aria-label="漫游工具">
-        <button
-          class="glass"
-          data-action="map"
-          data-icon="map"
-          title="校园地图 (M)"
-          aria-label="校园地图"
-        >
-          <span>地图</span>
-        </button>
         <button
           class="glass"
           data-action="photo"
@@ -39,16 +41,24 @@
         ></button>
         <button
           class="glass"
-          data-action="dusk"
-          data-icon="sun"
-          title="切换时间 (T)"
-          aria-label="切换时间"
+          data-action="audio"
+          data-icon="muted"
+          title="游戏音效"
+          aria-label="游戏音效"
+          aria-pressed="false"
+        ></button>
+        <button
+          class="glass"
+          data-action="straight"
+          data-icon="locate"
+          title="视角回正 (C)"
+          aria-label="视角回正"
         ></button>
         <button
           class="glass"
           data-action="help"
-          data-icon="more"
-          title="操作与设置"
+          data-icon="pause"
+          title="暂停 · 操作与设置 (H)"
           aria-label="操作与设置"
         ></button>
       </nav>
@@ -64,18 +74,29 @@
       </div>
       <div id="aim"></div>
       <div id="stick" role="group" aria-label="移动摇杆" tabindex="0"><div></div></div>
-      <div id="touch">
-        <button data-hold="up" aria-label="上升" data-icon="up"></button>
-        <button data-hold="down" aria-label="下降" data-icon="down"></button>
-        <button data-hold="sprint" aria-label="加速" data-icon="fast"></button>
-      </div>
       <div id="tip" class="glass"></div>
-      <div id="travel" class="glass">
-        <button data-action="ride" data-icon="bike"><span>骑行</span><kbd>B</kbd></button>
-        <button data-action="fly" data-icon="bird"><span>飞行</span><kbd>F</kbd></button>
+      <div id="shortcuts" class="glass desk" aria-label="键盘快捷操作">
+        <span><kbd>W A S D</kbd> 移动</span><span><kbd>Shift</kbd> 加速</span>
+        <button data-action="straight"><kbd>C</kbd> 回正</button>
+        <button data-action="photo"><kbd>P</kbd> 拍照</button>
+        <button data-action="map"><kbd>M</kbd> 地图</button>
       </div>
-      <button id="collection" data-action="map" data-icon="stamp" aria-label="查看纪念章">
-        <span></span>
+      <nav id="travel" aria-label="出行操作">
+        <button data-action="ride" data-icon="bike" title="骑行或下车 (B)">
+          <kbd>B</kbd><span>骑行</span>
+        </button>
+        <button data-action="fly" data-icon="bird" title="飞行或降落 (F)">
+          <kbd>F</kbd><span>飞行</span>
+        </button>
+        <button data-hold="up" aria-label="上升" data-icon="up">上升</button>
+        <button data-hold="down" aria-label="下降" data-icon="down">下降</button>
+        <button data-action="dusk" title="切换时间 (T)" aria-label="切换时间">
+          <i data-icon="sun"></i><kbd>T</kbd><span>傍晚</span>
+        </button>
+        <button data-hold="sprint" aria-label="加速" data-icon="fast">冲刺</button>
+      </nav>
+      <button id="nearby" class="glass" data-action="nearby" title="地图上查看附近地标" hidden>
+        <i data-icon="arrow"></i><span></span>
       </button>
     </main>
     <section id="atlas" hidden aria-label="校园沙盘">
@@ -83,75 +104,286 @@
         <path />
         <path />
       </svg>
-      <div id="marks"></div>
-      <div id="index">
-        <div class="atlas-head">
-          <button class="circle" data-action="back" aria-label="返回漫游" data-icon="back"></button>
-          <div>
-            <small>厦大漫游</small>
-            <h2>漳州校区</h2>
-          </div>
+      <div id="marks" role="group" aria-label="校园地标"></div>
+      <header id="campus-head">
+        <div id="brand">
+          <svg
+            viewBox="0 0 40 38"
+            width="39"
+            height="37"
+            fill="none"
+            stroke="currentColor"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+            stroke-width="1.9"
+            aria-hidden="true"
+          >
+            <path
+              d="M2 15c7-1 12-5 18-12 6 7 11 11 18 12l-3 3H5Z M4 32h32M2 35h36 M7 18v14m8-14v14m10-14v14m8-14v14M17 12h6"
+            />
+          </svg>
+          <div><strong>厦门大学</strong><small>漳州校区 · 校园全景</small></div>
+        </div>
+        <nav aria-label="模型">
+          <button data-action="color" id="color" aria-pressed="false">全景沙盘</button
+          ><button data-action="white" id="white" aria-pressed="true">建筑白模</button>
+        </nav>
+        <div id="sky-tools" role="group" aria-label="鸟瞰工具">
           <button
-            class="circle"
-            data-action="list"
-            aria-controls="directory"
-            aria-expanded="false"
-            aria-label="地标目录"
-            data-icon="list"
+            data-action="copy"
+            aria-label="复制当前视角链接"
+            title="复制当前视角链接"
+            data-icon="share"
           ></button>
+          <button
+            data-action="skyPhoto"
+            data-icon="camera"
+            aria-label="拍摄鸟瞰图"
+            title="拍摄鸟瞰图 (P)"
+          ></button>
+          <button
+            data-action="skyHelp"
+            data-icon="help"
+            title="鸟瞰操作指南 (H)"
+            aria-label="鸟瞰操作指南"
+            aria-haspopup="dialog"
+          ></button>
+          <button data-action="back" title="返回漫游 (M)">
+            返回游戏 <span aria-hidden="true">↗</span>
+          </button>
         </div>
-        <div id="directory">
-          <div class="totals"><strong>校园地标</strong><span id="count"></span></div>
-          <input
-            id="search"
-            type="search"
-            placeholder="搜索地点"
-            aria-label="搜索地点"
-            autocomplete="off"
-          />
-          <div id="places"></div>
-          <div class="activities">
-            <button class="race" data-action="race" data-icon="flag">
-              <span>主轴折返跑</span><b>开始计时</b>
-            </button>
-            <button class="race" data-action="trail" aria-label="湖畔寻桥" data-icon="bike">
-              <span>湖畔寻桥</span><b>步行或骑行</b>
-            </button>
-          </div>
-        </div>
+      </header>
+      <div id="views" class="campus-panel" role="group" aria-label="快捷视角">
+        <button data-action="overview" id="overview">全校鸟瞰</button>
+        <button data-action="plan" id="plan">垂直俯视</button>
+        <button data-action="lake" id="lake">湖畔荷塘</button>
       </div>
-      <aside id="selected" hidden>
+      <div id="pickers">
+        <button
+          class="campus-panel"
+          id="browse"
+          data-action="list"
+          data-icon="search"
+          aria-label="地标目录"
+          title="实景索引 ( / )"
+          aria-controls="directory"
+          aria-haspopup="dialog"
+          aria-expanded="false"
+        >
+          实景索引
+        </button>
+        <select class="campus-panel" id="featured" aria-label="重点建筑">
+          <option value="">重点建筑</option>
+        </select>
+        <select class="campus-panel" id="topics" aria-label="专题定位">
+          <option value="">专题定位</option>
+        </select>
+        <button
+          class="campus-panel"
+          id="gateBrowse"
+          data-action="gates"
+          aria-haspopup="dialog"
+          aria-controls="directory"
+          aria-expanded="false"
+          data-icon="gate"
+        >
+          校门索引
+        </button>
+      </div>
+      <dialog id="directory" aria-labelledby="directoryTitle">
+        <header>
+          <h2 id="directoryTitle">实景索引</h2>
+          <span id="count"></span>
+          <button
+            data-action="closeList"
+            data-icon="close"
+            aria-label="关闭索引"
+            autofocus
+          ></button>
+        </header>
+        <input
+          type="search"
+          id="search"
+          aria-label="搜索地点"
+          placeholder="搜索地点、别名或楼翼编号"
+          autocomplete="off"
+          enterkeyhint="search"
+        />
+        <div class="filters">
+          <select id="area" aria-label="场景区域">
+            <option value="">全部区域</option>
+          </select>
+          <select id="category" aria-label="场景类别">
+            <option value="">全部类别</option>
+          </select>
+          <button data-action="resetSearch">清空筛选</button>
+        </div>
+        <p id="results" role="status"></p>
+        <div id="places"></div>
+        <div class="activities">
+          <button class="race" data-action="race" data-icon="flag">
+            <span>主轴折返跑</span><b>开始计时</b>
+          </button>
+          <button class="race" data-action="trail" aria-label="湖畔寻桥" data-icon="bike">
+            <span>湖畔寻桥</span><b>步行或骑行</b>
+          </button>
+        </div>
+      </dialog>
+      <nav id="layers" aria-label="图层和方向">
+        <button
+          class="campus-panel"
+          id="north"
+          data-action="north"
+          aria-label="朝北"
+          title="朝北（按校区模型估算）"
+        >
+          <svg viewBox="0 0 36 44" width="34" height="38" aria-hidden="true">
+            <path d="M15 11V3l6 8V3" stroke="currentColor" fill="none" stroke-width="1.75" />
+            <path d="M18 14 7 38l11-6z" fill="#d25232" />
+            <path d="M18 14 29 38l-11-6z" fill="currentColor" />
+          </svg>
+        </button>
+        <button
+          class="campus-panel"
+          data-action="trees"
+          id="trees"
+          data-icon="tree"
+          aria-pressed="true"
+        >
+          植被
+        </button>
+        <button
+          class="campus-panel"
+          data-action="cut"
+          id="cutaway"
+          data-icon="terrain"
+          aria-pressed="false"
+        >
+          剖开山体
+        </button>
+        <button
+          class="campus-panel"
+          data-action="labels"
+          id="labels"
+          data-icon="pin"
+          aria-pressed="true"
+        >
+          区域标注
+        </button>
+      </nav>
+      <aside class="campus-panel" id="summary">
+        <strong></strong>
+        <p>点选建筑看详情，也可在路面选落点</p>
+        <button data-action="drawing" data-icon="map" title="按需载入约 2.3 MB 的固定视角校图">
+          精细鸟瞰
+        </button>
+      </aside>
+      <aside class="campus-panel" id="selected" aria-live="polite" hidden>
         <button data-action="clear" data-icon="close" aria-label="取消选择"></button>
         <small></small>
         <h2></h2>
+        <button id="more-info" data-action="moreInfo" aria-expanded="false">详情</button>
         <p></p>
-        <div>
-          <button data-action="guide" data-icon="arrow"><span>指路</span></button
-          ><button data-action="visit" data-icon="walk">前往这里</button>
+        <dl id="model-info">
+          <dt>楼翼编号</dt>
+          <dd id="wing-id"></dd>
+          <dt>模型高度</dt>
+          <dd id="estimate"></dd>
+          <dt>轮廓参考</dt>
+          <dd>
+            <a
+              href="https://map.xmu.edu.cn/#/home?campus=377509"
+              rel="noopener noreferrer"
+              target="_blank"
+              >校方地图 ↗</a
+            >
+          </dd>
+        </dl>
+        <div id="stops">
+          <div id="topic-steps" hidden>
+            <button data-action="previous" aria-label="上一站">‹</button
+            ><span><span id="topic-name"></span><span id="stop-count"></span></span
+            ><button data-action="next" aria-label="下一站">›</button>
+          </div>
+          <select id="angles" aria-label="漫游机位" hidden></select>
+        </div>
+        <div class="visit-actions">
+          <button data-action="focus">聚焦建筑</button>
+          <button data-action="guide"><span>指路</span></button>
+          <button data-action="visit" title="从当前机位进入漫游">前往这里</button>
         </div>
       </aside>
       <div id="zoom">
-        <button class="circle" data-action="zoomIn" aria-label="放大" data-icon="plus"></button>
-        <button class="circle" data-action="zoomOut" aria-label="缩小" data-icon="minus"></button>
         <button
-          class="circle"
+          class="campus-panel"
           data-action="center"
           aria-label="我的位置"
+          title="我的位置"
           data-icon="locate"
         ></button>
-        <button class="circle" data-action="overview" aria-label="全校" data-icon="expand"></button>
+        <div class="campus-panel">
+          <button data-action="zoomIn" aria-label="放大" title="放大 (+)" data-icon="plus"></button>
+          <button
+            data-action="zoomOut"
+            aria-label="缩小"
+            title="缩小 (−)"
+            data-icon="minus"
+          ></button>
+        </div>
       </div>
-      <div id="credit">
-        三维复建 · 仅供漫游　<a
+      <button class="campus-panel" data-action="exitDrawing" id="sheet-note" hidden>
+        精细鸟瞰 · 返回自由旋转
+      </button>
+      <footer id="credit">
+        <div id="drag-mode" role="group" aria-label="拖动地图">
+          <button
+            data-action="orbit"
+            data-icon="orbit"
+            aria-pressed="true"
+            title="拖动画面旋转视角"
+          >
+            旋转
+          </button>
+          <button data-action="pan" data-icon="move" aria-pressed="false" title="拖动画面平移地图">
+            平移
+          </button>
+        </div>
+        <span id="gestures">拖动旋转　右键平移　滚轮缩放</span>
+        <a
           href="https://map.xmu.edu.cn/#/home?campus=377509"
           rel="noopener noreferrer"
           target="_blank"
-          >校区地图参考 ↗</a
+          >校方地图 ↗</a
         >
-      </div>
+        <span id="scale"></span>
+      </footer>
     </section>
     <div id="toast" role="status" hidden></div>
     <div id="transfer" role="status" class="glass" hidden></div>
+    <dialog id="sky-help" aria-labelledby="sky-title">
+      <button
+        class="circle close"
+        data-action="dismiss"
+        data-icon="close"
+        aria-label="关闭鸟瞰指南"
+      ></button>
+      <small>厦门大学 · 漳州校区</small>
+      <h2 id="sky-title">鸟瞰操作指南</h2>
+      <dl>
+        <dt>移动</dt>
+        <dd>左下角可切换旋转与平移。手机双指拖动或捏合。电脑右键拖动平移，滚轮缩放。</dd>
+        <dt>定位</dt>
+        <dd>在索引中搜索，或直接点建筑和标注。点指南针朝北，点「全校鸟瞰」复位。</dd>
+        <dt>漫游</dt>
+        <dd>选好机位后点「前往这里」。点「返回游戏」可继续上次漫游。</dd>
+        <dt>分享</dt>
+        <dd>用链接保存当前视角和图层。拍照可获得无标注的校园图。</dd>
+      </dl>
+      <p class="desk">
+        W A S D 或方向键平移，＋ / − 缩放，N 朝北，C 定位，Home 复位，/ 搜索，P 拍照，M 返回。
+      </p>
+      <p class="fine">浏览白模和沙盘不会改变漫游进度。地形、朝向和楼高为模型估算。</p>
+    </dialog>
     <dialog id="help">
       <button
         class="circle close"
@@ -173,7 +405,7 @@
       </dl>
       <dl class="mobile">
         <dt>移动</dt>
-        <dd>拖左侧摇杆，按住双箭头加速</dd>
+        <dd>拖左侧摇杆，按住「冲刺」加速</dd>
         <dt>视角</dt>
         <dd>在画面右侧滑动，双指缩放地图</dd>
         <dt>出行</dt>
@@ -185,6 +417,10 @@
       <p class="fine">
         进度仅保存在本机。校园依据校方地图与公开实景资料复建，部分外观和距离为估算。
       </p>
+      <nav id="mapLinks" aria-label="校园俯瞰">
+        <a href="/sky-view?mode=whitebox">建筑白模 ↗</a>
+        <a href="/sky-view?mode=sandbox">全景沙盘 ↗</a>
+      </nav>
       <label class="frame-rate">
         漫游帧率
         <select id="frame-rate">
@@ -193,7 +429,7 @@
         </select>
       </label>
       <div class="settings">
-        <button data-action="audio" data-icon="speaker"><span>开启声音</span></button>
+        <button data-action="toggleSound" data-icon="speaker"><span>开启声音</span></button>
         <button data-action="home" data-icon="gate">回到校门</button>
       </div>
     </dialog>

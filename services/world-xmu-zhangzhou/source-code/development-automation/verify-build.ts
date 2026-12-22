@@ -57,8 +57,10 @@ for (const item of list) {
   ok(!records.has(key), "Duplicate source " + key);
   records.add(key);
   const file = await readFile(resolve(original, item.source));
-  const bytes = item.preview ? await previewTexture(file) : file;
-  const name = item.preview ? item.source.replace(".webp", "-lite.webp") : item.source;
+  const bytes = item.preview ? await previewTexture(file, item.preview, item.source) : file;
+  const name = item.preview
+    ? item.source.replace(".webp", "-" + item.preview + ".webp")
+    : item.source;
   deepStrictEqual(
     item.parts,
     split(bytes, name).map((p) => p.url),
@@ -83,10 +85,16 @@ deepStrictEqual([...sources], [], "Sources missing from client");
 const html = (await read("index.html")).toString();
 ok(html.includes("厦大漫游 · 漳州校区") && html.includes('href="' + site + '/"'));
 ok(!html.includes("%ORIGIN%") && !html.includes("/src/") && !html.includes("inspect.html"));
-ok((await read("sitemap.xml")).includes(site + "/"));
+const sitemap = await read("sitemap.xml");
+for (const path of ["/", "/sky-view", "/sky-view?mode=sandbox"])
+  ok(sitemap.includes(site + path + "</loc>"));
 ok((await read("robots.txt")).includes(site + "/sitemap.xml"));
-for (const [, link] of html.matchAll(/(?:src|href)="\/([^"]+)"/g))
+const viewerLinks = new Set(["sky-view?mode=whitebox", "sky-view?mode=sandbox"]);
+for (const [, attr, link] of html.matchAll(/(src|href)="\/([^"]+)"/g)) {
+  if (attr === "href" && viewerLinks.delete(link!)) continue;
   ok(found.has(link!), "Missing HTML resource " + link);
+}
+strictEqual(viewerLinks.size, 0, "Both sky views must be linked from the game");
 console.log(
   "Zhangzhou",
   files.length,

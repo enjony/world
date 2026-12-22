@@ -71,6 +71,7 @@ test("walk through the gate, skirt the pond, climb the fan steps, run back and r
   await enter(page);
   await capture(page, "opening");
   await page.keyboard.press("m");
+  await button(page, "list").click();
   await button(page, "race").click();
   await expect(page.locator("#timing")).toContainText("1/4");
   await expect(page.locator("#waypoint")).toContainText("镜池东侧");
@@ -95,6 +96,7 @@ test("walk through the gate, skirt the pond, climb the fan steps, run back and r
   await expect(page.locator("#toast")).toContainText("个人最佳");
   await capture(page, "finished");
   await page.keyboard.press("m");
+  await button(page, "list").click();
   await expect(button(page, "race")).toContainText("最佳");
   await button(page, "race").click();
   await expect(page.locator("#timing")).toContainText("1/4");
@@ -105,6 +107,7 @@ test("walk through the gate, skirt the pond, climb the fan steps, run back and r
   await page.reload();
   await expect(page.locator("#game")).toBeVisible();
   await page.keyboard.press("m");
+  await button(page, "list").click();
   await expect(button(page, "race")).toContainText("最佳");
 });
 
@@ -162,6 +165,7 @@ test("map-only start, destination guidance, visit and walk-only stamp", async ({
   await enter(page, "/campus.html?mode=sandbox&inspect&prefetch=0");
   await expect(page.locator("#atlas")).toBeVisible();
   await capture(page, "map");
+  await button(page, "list").click();
   await page.locator("#search").fill("荷塘");
   const match = page.locator("#places button:visible");
   await expect(match).toHaveCount(1);
@@ -174,6 +178,7 @@ test("map-only start, destination guidance, visit and walk-only stamp", async ({
   });
   await expect(page.locator("#atlas")).toBeVisible();
   await capture(page, "walking-route");
+  await button(page, "list").click();
   await page.locator("#places button").filter({ hasText: "湖畔荷塘" }).click();
   await expect(button(page, "guide")).toContainText("停止指路");
   await button(page, "visit").click();
@@ -195,7 +200,7 @@ test.describe("touchscreen", () => {
   test("start the six-bridge walk from the directory, cross, resume, and quit", async ({
     page,
   }) => {
-    await enter(page, "/campus?inspect&prefetch=0&mode=sandbox&place=gate");
+    await enter(page, "/sky-view?inspect&prefetch=0&mode=sandbox&place=gate");
     await button(page, "list").tap();
     const activities = page.locator(".activities");
     await expect(activities).toBeInViewport({ ratio: 0.95 });
@@ -257,10 +262,15 @@ test.describe("touchscreen", () => {
         });
       });
     });
-    await enter(page, "/campus?inspect&prefetch=0");
+    await enter(page, "/sky-view?inspect&prefetch=0");
     const player = page.locator("#player"),
       marks = page.locator("#marks");
-    const y = async () => (await player.boundingBox())!.y;
+    // The campus is framed differently after rotating the phone. Check the
+    // actual pinch ratio about the midpoint, independent of the initial pose.
+    const y = async () => {
+      const box = (await player.boundingBox())!;
+      return box.y + box.height / 2;
+    };
     const start = await y();
     const device = await page.context().newCDPSession(page);
     const pinch = (type: "touchStart" | "touchMove" | "touchEnd", xs: number[]) =>
@@ -272,7 +282,7 @@ test.describe("touchscreen", () => {
     await pinch("touchMove", [90, 300]);
     await pinch("touchMove", [65, 325]);
     await pinch("touchEnd", []);
-    await expect.poll(y).toBeGreaterThan(start + 55);
+    await expect.poll(y).toBeCloseTo(445 + ((start - 445) * 260) / 150, 0);
     await expect(page.locator("#selected")).toBeHidden();
     for (const [width, height] of [
       [852, 393],
@@ -315,7 +325,7 @@ test.describe("touchscreen", () => {
     const after = await pose(page);
     expect(after[2]).toBeLessThan(174.1);
     expect(after[3]).toBeGreaterThan(0.21);
-    await page.locator("#tools [data-action=map]").tap();
+    await page.locator("#mapButton").tap();
     await expect(page.locator("#atlas")).toBeVisible();
     await button(page, "list").tap();
     await expect(button(page, "list")).toHaveAttribute("aria-expanded", "true");

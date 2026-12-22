@@ -32,20 +32,13 @@ export async function createApp(root?: string, versionFile?: string) {
           ? { service, ...release }
           : undefined;
     if (api) return Response.json(api, { headers: { "Cache-Control": "no-store" } });
+    const index = ["/", "/sky-view", "/campus", "/campus.html"].includes(path);
     if (
       root &&
-      ([
-        "/",
-        "/campus",
-        "/campus.html",
-        "/index.html",
-        "/favicon.svg",
-        "/robots.txt",
-        "/sitemap.xml",
-      ].includes(path) ||
+      (index ||
+        ["/index.html", "/favicon.svg", "/robots.txt", "/sitemap.xml"].includes(path) ||
         /^\/assets\/[\w.-]+\.(?:js|css|webp|bin|glb|svg|png|woff2)$/.test(path))
     ) {
-      const index = ["/", "/campus", "/campus.html"].includes(path);
       const file = resolve(root, index ? "index.html" : path.slice(1));
       const original = Bun.file(file);
       if (await original.exists()) {

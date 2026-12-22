@@ -73,7 +73,7 @@ try {
   // Retry only this local navigation, never a failed Safari assertion.
   for (let attempt = 1; ; attempt++) {
     try {
-      await run(["simctl", "openurl", device, service.url.href + "?place=gate&prefetch=0"]);
+      await run(["simctl", "openurl", device, service.url.href + "sky-view"]);
       break;
     } catch (error) {
       if (attempt >= 3 || !/NSPOSIXErrorDomain, code=60\b/.test(String(error))) throw error;

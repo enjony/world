@@ -23,8 +23,8 @@ export const options: InlineConfig = {
       transformIndexHtml: (html) => html.replaceAll("%ORIGIN%", site),
       configureServer(server) {
         server.middlewares.use((req, _res, next) => {
-          if (req.url && /^\/campus(?:\.html)?(?:\?|$)/.test(req.url))
-            req.url = req.url.replace(/^\/campus(?:\.html)?/, "/index.html");
+          if (req.url)
+            req.url = req.url.replace(/^\/(?:sky-view|campus(?:\.html)?)(?=\?|$)/, "/index.html");
           next();
         });
       },

@@ -1,5 +1,6 @@
+import { first } from "./first-textures";
 import { finishesCode } from "./surfaces";
-import { readImage, resources, type Source } from "./resources";
+import { canPrefetch, readImage, resources, type Source } from "./resources";
 import { attributes, faces } from "./finishes";
 import * as T from "three";
 import sunset from "./assets/evening.webp?url&chunks";
@@ -58,27 +59,40 @@ export function daylight(renderer: T.WebGLRenderer, scene: T.Scene, small: boole
     leafMap: leaf,
   };
   type Surface = keyof typeof walk;
-  const pending = new Map<Surface, Promise<void>>();
-  async function paint(key: Surface, source: Source, extra = false) {
-    const map = uniforms[key].value;
-    const image = await readImage(source, extra);
-    if (map.image) map.dispose();
-    map.image = image;
-    map.needsUpdate = true;
-    if (extra) lastAngle = -100;
+  // A survey may open during a texture upgrade. Never replace a sharper
+  // surface with a late preview, or stall a foreground load behind idle work.
+  const pending = new Map<Source, Promise<void>>();
+  const quality = new Map<Surface, number>();
+  let progressive = false;
+  function paint(key: Surface, source: Source, level: number, extra = false) {
+    if ((quality.get(key) ?? 0) >= level) return;
+    const existing = pending.get(source);
+    if (existing) {
+      if (!extra) void resources.read(source).catch(() => {});
+      return existing;
+    }
+    const task = readImage(source, extra)
+      .then((image) => {
+        if ((quality.get(key) ?? 0) >= level) return;
+        const map = uniforms[key].value;
+        if (map.image) map.dispose();
+        map.image = image;
+        map.needsUpdate = true;
+        quality.set(key, level);
+        lastAngle = -100;
+      })
+      .finally(() => pending.delete(source));
+    pending.set(source, task);
+    return task;
   }
   function prepare(plan: boolean) {
+    if (!plan) progressive = import.meta.env.PROD && canPrefetch();
+    const quick = !plan && progressive;
+    const sources = quick ? first : walk;
     return Promise.all(
-      (Object.keys(plan ? base : walk) as Surface[]).map((key) => {
-        if (!pending.has(key)) {
-          const task = paint(key, walk[key]).catch((error) => {
-            pending.delete(key);
-            throw error;
-          });
-          pending.set(key, task);
-        }
-        return pending.get(key)!;
-      }),
+      (Object.keys(plan ? base : sources) as Surface[]).map((key) =>
+        paint(key, sources[key], quick ? 1 : 2),
+      ),
     );
   }
   let evening: Promise<void> | undefined;
@@ -94,15 +108,13 @@ export function daylight(renderer: T.WebGLRenderer, scene: T.Scene, small: boole
         evening = undefined;
       })); // Keep the analytic horizon if the optional sky is unavailable.
   }
-  function warmWalk() {
-    for (const src of Object.values(walk)) void resources.read(src, true).catch(() => {});
-  }
   async function refine() {
-    if (small) return;
-    const { detail } = await import("./fine-textures");
-    for (const [key, src] of Object.entries(detail)) {
-      await paint(key as Surface, src, true).catch(() => {});
+    if (small && !progressive) return false;
+    const sources = small ? walk : { leafMap: leaf, ...(await import("./fine-textures")).detail };
+    for (const key of Object.keys(sources) as Surface[]) {
+      await paint(key, sources[key], small ? 2 : 3, true)?.catch(() => {});
     }
+    return true;
   }
   const skyMaterial = new T.ShaderMaterial({
     uniforms,
@@ -163,7 +175,6 @@ export function daylight(renderer: T.WebGLRenderer, scene: T.Scene, small: boole
     dome,
     prepare,
     prepareEvening,
-    warmWalk,
     refine,
     refresh() {
       lastAngle = -100;

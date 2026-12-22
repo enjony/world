@@ -1,4 +1,14 @@
 const icons: Record<string, string> = {
+  help: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0zM9 9a3 3 0 1 1 5 2c-1 1-2 1-2 3m0 3v.2",
+  orbit: "M19 7a9 9 0 1 0 2 9M20 2v6h-6M12 8v8m-3-4h6",
+  move: "M12 2v20M2 12h20M8 6l4-4 4 4m-8 12 4 4 4-4M6 8l-4 4 4 4m12-8 4 4-4 4",
+  pause: "M8 5v14M16 5v14",
+  muted: "M3 9h4l5-5v16l-5-5H3zM16 10l5 5m-5 0 5-5",
+  search: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0zm-2 5 6 6",
+  tree: "m12 2 6 8h-3l5 7H4l5-7H6zM12 17v5",
+  terrain: "M8 6 2 19h7zm8 0 6 13h-7zM12 3v4m0 4v3m0 4v3",
+  pin: "M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0zm-5 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0z",
+  share: "M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2m3 4a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2",
   map: "M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15M15 6v15",
   camera: "M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0z",
   sun: "M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0zM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5",
@@ -28,7 +38,7 @@ const icons: Record<string, string> = {
 export function icon(name: string) {
   return (
     '<svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="' +
-    (name === "more" ? 3.7 : 1.7) +
+    (name === "pause" ? 3.5 : 1.7) +
     '" stroke-linecap="round" stroke-linejoin="round"><path d="' +
     icons[name] +
     '"/></svg>'

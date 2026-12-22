@@ -11,7 +11,7 @@ import type { Light } from "./daylight";
 import type { Land } from "./land";
 import type { Plant } from "./plantings";
 
-export async function buildWalk(
+export function buildWalk(
   scene: T.Scene,
   land: Land,
   trees: Plant[],
@@ -19,14 +19,14 @@ export async function buildWalk(
   small: boolean,
   kit: Kit,
   material: T.Material,
+  relief: ArrayBuffer,
 ) {
-  const regional = surroundings(land, uniforms);
   const court = ceremony();
   const paths = promenades().build(kit, material);
   const grass = verges(land, uniforms, small);
   const greenery = gardens(trees, uniforms, small);
   const groundPlane = terrain(land, uniforms, small, trees);
-  const { far, ground } = await regional;
+  const { far, ground } = surroundings(land, uniforms, relief);
   const horizon = outskirts(kit, material, land, ground);
   scene.add(paths.root, grass.mesh, court.root, greenery.root, groundPlane.root, far, horizon);
   return {

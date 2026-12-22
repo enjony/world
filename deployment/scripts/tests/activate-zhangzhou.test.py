@@ -76,7 +76,17 @@ curl() {
       else
         cp "$current/dist/client/index.html" "$out"
       fi ;;
-    "$web/white.html"|"$web/sky-view"|"$web/sky-view?mode=sandbox"|"$web/sky-view?mode=whitebox") cp "$current/dist/client/white.html" "$out" ;;
+    "http://$host/sky-view?mode=sandbox") status="308$web/sky-view?mode=sandbox" ;;
+    "$web/white.html"|"$web/sky-view"|"$web/sky-view?mode=sandbox"|"$web/sky-view?mode=whitebox")
+      if [[ $broken == sky && $url == "$web/sky-view?mode=sandbox" ]]; then
+        status=404
+      elif [[ $expected_page == map ]]; then
+        cp "$current/dist/client/white.html" "$out"
+      elif grep -Fq 'href="/sky-view?' "$current/dist/client/index.html"; then
+        cp "$current/dist/client/index.html" "$out"
+      else
+        status=404
+      fi ;;
     "$web/api/health"|http://127.0.0.1:$expected_port/api/health)
       if [[ $broken == campus ]]; then
         echo '{"service":"world-xmu-zhangzhou","campus":377507,"status":"ok"}' > "$out"
@@ -155,7 +165,8 @@ class Activation(unittest.TestCase):
                        "buildTime": "2026-12-22T00:00:00Z"}
             (base / (rev + ".api")).write_text(json.dumps(dict(version, service=self.name)))
             (target / "version.json").write_text(json.dumps(dict(version, timestampSource="git-commit")))
-            (target / "dist/client/index.html").write_text("home " + rev)
+            link = '<a href="/sky-view?mode=sandbox">Sky</a>' if not city and rev == SECOND else ""
+            (target / "dist/client/index.html").write_text("home " + rev + link)
             if city:
                 (target / "dist/client/white.html").write_text("white " + rev)
             (controls / self.host).write_text(f"server_name {self.host};\n# {rev}")
@@ -222,7 +233,7 @@ class Activation(unittest.TestCase):
 
     def test_upgrade_failure_restores_working_release(self):
         self.run_script(FIRST, "none")
-        for fault in ("restart", "reload", "version", "redirect"):
+        for fault in ("restart", "reload", "version", "redirect", "sky"):
             with self.subTest(fault=fault):
                 self.assertIn("ROLLBACK_OK " + FIRST, self.run_script(SECOND, FIRST, fault, fail=True))
                 self.assert_state(FIRST)

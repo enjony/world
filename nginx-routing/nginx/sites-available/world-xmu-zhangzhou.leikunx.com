@@ -75,6 +75,7 @@ server {
     location = / { try_files /index.html =404; }
     location = /index.html { return 308 /$is_args$args; }
     location = /campus.html { return 308 /campus$is_args$args; }
+    location = /sky-view { try_files /index.html =404; }
     location = /campus { try_files /index.html =404; }
     location ~ ^/(favicon\.svg|favicon\.ico|favicon-192\.png|apple-touch-icon\.png|robots\.txt|sitemap\.xml)$ {
         try_files $uri =404;

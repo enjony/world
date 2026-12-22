@@ -1,7 +1,7 @@
 import { nearSports } from "./sports-sites";
 import { plantings } from "./plantings";
-import { canPrefetch } from "./resources";
-import { resources } from "./resources";
+import { canPrefetch, resources } from "./resources";
+import relief from "./assets/relief.bin?url&chunks";
 import * as T from "three";
 import { architecture } from "./architecture";
 import { daylight, solids } from "./daylight";
@@ -23,6 +23,7 @@ export async function createWorld(
   seed = 517,
   antialias = !small,
   invalidate: () => void = () => {},
+  startWalking = false,
 ) {
   const loading = Promise.all([
     readKit(),
@@ -58,28 +59,39 @@ export async function createWorld(
         throw error;
       }));
   }
-  const [kit, land] = await loading;
-  const structure = solids(light.uniforms);
-  const buildings = architecture().build(kit, structure);
-  scene.add(buildings.root);
-  const trees = plantings(land, seed);
-  let walk: Awaited<ReturnType<(typeof import("./walk"))["buildWalk"]>> | undefined;
+  // Load the requested walking route in parallel with the shared kit.
+  // Neither campus entrance needs the walking modules or their textures.
+  function walkAssets() {
+    return Promise.all([
+      import("./walk"),
+      small ? undefined : import("./contact"),
+      resources.read(relief),
+      light.prepare(false),
+    ]);
+  }
+  const shared = loading.then(([kit, land]) => {
+    const structure = solids(light.uniforms);
+    const buildings = architecture().build(kit, structure);
+    scene.add(buildings.root);
+    return { kit, land, structure, buildings, trees: plantings(land, seed) };
+  });
+  const [{ kit, land, structure, buildings, trees }, initial] = await Promise.all([
+    shared,
+    startWalking ? walkAssets() : undefined,
+  ]);
+  let walk: ReturnType<(typeof import("./walk"))["buildWalk"]> | undefined;
   let windows: ReturnType<(typeof import("./contact"))["reflectionPass"]> | undefined;
   let contact: ReturnType<(typeof import("./contact"))["contactPass"]> | undefined;
   let starting: Promise<void> | undefined;
   function prepareWalk() {
-    return (starting ??= Promise.all([
-      import("./walk"),
-      light.prepare(false),
-      small ? undefined : import("./contact"),
-    ])
-      .then(async ([{ buildWalk }, , effects]) => {
+    return (starting ??= (initial ? Promise.resolve(initial) : walkAssets())
+      .then(([{ buildWalk }, effects, terrain]) => {
         if (effects) {
           contact = effects.contactPass(renderer);
           if (renderer.extensions.has("EXT_color_buffer_float"))
             windows = effects.reflectionPass(renderer, light.uniforms);
         }
-        walk = await buildWalk(scene, land, trees, light.uniforms, small, kit, structure);
+        walk = buildWalk(scene, land, trees, light.uniforms, small, kit, structure, terrain);
         light.refresh();
         invalidate();
       })
@@ -89,14 +101,14 @@ export async function createWorld(
       }));
   }
   let refining = false;
-  function nearby(map: boolean) {
-    if (!canPrefetch()) return;
-    if (map && !walk) light.warmWalk();
-    else if (!map && walk && !refining && !small) {
+  function nearby() {
+    if (canPrefetch() && walk && !refining) {
       refining = true;
       void light
         .refine()
-        .then(invalidate)
+        .then((updated) => {
+          if (updated) invalidate();
+        })
         .catch(() => {
           refining = false;
         });
@@ -272,6 +284,8 @@ export async function createWorld(
   return {
     scene,
     renderer,
+    resolution,
+    structures: buildings.root,
     perspective,
     resize,
     draw,

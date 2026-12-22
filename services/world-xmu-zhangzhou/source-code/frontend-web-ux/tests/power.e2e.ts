@@ -100,6 +100,7 @@ test("visibility pauses flight and clears held input without a catch-up jump", a
 test("a resting stopwatch advances without repeated draws", async ({ page }) => {
   await open(page);
   await page.keyboard.press("m");
+  await page.locator("#browse").click();
   await page.locator('[data-action="race"]').click();
   await expect(page.locator("#timing")).toContainText("1/4");
   await page.keyboard.down("w");

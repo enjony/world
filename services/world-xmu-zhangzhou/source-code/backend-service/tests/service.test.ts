@@ -48,7 +48,15 @@ test("game, campus routes, sidecars and immutable caching agree with the local b
   await Bun.write(temp + name + ".gz", gzipSync(original));
   await Bun.write(temp + name + ".br", brotliCompressSync(original));
   const app = await createApp(temp);
-  for (const path of ["/", "/index.html", "/campus", "/campus.html?mode=sandbox"]) {
+  for (const path of [
+    "/",
+    "/index.html",
+    "/sky-view",
+    "/sky-view?mode=whitebox",
+    "/sky-view?mode=sandbox",
+    "/campus",
+    "/campus.html?mode=sandbox",
+  ]) {
     const response = await app(request(path));
     expect(response.headers.get("cache-control")).toBe("no-cache");
     expect(await response.text()).toBe("Zhangzhou");
@@ -73,6 +81,7 @@ test("game, campus routes, sidecars and immutable caching agree with the local b
   }
   for (const path of [
     "/missing",
+    "/sky-viewer",
     "/assets/nothing.bin",
     name + ".gz",
     "/version.json",

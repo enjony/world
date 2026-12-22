@@ -144,6 +144,13 @@ check_site() {
       fetch "https://$host/$view" "$work/sky" && cmp "$work/sky" "$releases/$1/dist/client/white.html" || return 1
     done
     fetch "https://$host/white.html" "$work/white" && cmp "$work/white" "$releases/$1/dist/client/white.html" || return 1
+  # Earlier Zhangzhou releases still need to pass these checks on rollback.
+  elif [[ $name == world-xmu-zhangzhou ]] && grep -Fq 'href="/sky-view?' "$home"; then
+    local route
+    for route in /sky-view '/sky-view?mode=whitebox' '/sky-view?mode=sandbox'; do
+      fetch "https://$host$route" "$work/sky" && cmp "$work/sky" "$home" || return 1
+    done
+    fetch "http://$host/sky-view?mode=sandbox" "$work/redirect" "308https://$host/sky-view?mode=sandbox" || return 1
   fi
   fetch "http://$host/$atlas?$query" "$work/redirect" "308https://$host/$atlas?$query" || return 1
   fetch "https://$host/index.html?$query" "$work/redirect" "308https://$host/?$query" || return 1

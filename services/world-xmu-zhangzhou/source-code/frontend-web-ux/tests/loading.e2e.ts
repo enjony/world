@@ -31,7 +31,7 @@ const evening = /^\/assets\/evening-/;
 const fine =
   /^\/assets\/(fine-textures-|heavens-hd-|(?:paving|meadow|palm|bark|granite|tar|tiles)-\d+-)/;
 
-test("cold walk never requests the atlas, repeat visit reuses hashed assets, M loads the map once", async ({
+test("cold walk never requests the atlas, repeat visit reuses hashed assets, M loads the interactive model once and the drawing stays optional", async ({
   page,
 }) => {
   await page.goto("/?prefetch=0");
@@ -68,6 +68,11 @@ test("cold walk never requests the atlas, repeat visit reuses hashed assets, M l
   expect(reused.length).toBeGreaterThanOrEqual(cold.length - 1);
   await page.keyboard.press("m");
   await expect(page.locator("#atlas")).toBeVisible();
+  const firstMap = await requests(page);
+  expect(firstMap.some((r) => aerial.test(r.path))).toBe(false);
+  expect(firstMap.filter((r) => r.path.startsWith("/assets/model-"))).toHaveLength(1);
+  await page.locator("[data-action=drawing]").click();
+  await expect(page.locator("#scene")).toHaveAttribute("data-model", "drawing");
   const first = (await requests(page)).filter((r) => aerial.test(r.path));
   expect(first.some((r) => /finishes-0-/.test(r.path))).toBe(true);
   expect(first.some((r) => /cover-0-/.test(r.path))).toBe(true);
@@ -76,19 +81,26 @@ test("cold walk never requests the atlas, repeat visit reuses hashed assets, M l
   await expect(page.locator("#game")).toBeVisible();
   await page.keyboard.press("m");
   await expect(page.locator("#atlas")).toBeVisible();
-  expect((await requests(page)).filter((r) => aerial.test(r.path))).toHaveLength(first.length);
+  await page.locator("[data-action=drawing]").click();
+  await expect(page.locator("#scene")).toHaveAttribute("data-model", "drawing");
+  const repeated = await requests(page);
+  expect(repeated.filter((r) => aerial.test(r.path))).toHaveLength(first.length);
+  expect(repeated.filter((r) => r.path.startsWith("/assets/model-"))).toHaveLength(1);
 });
 
-test("direct map requests only the shared kit and survey until explicit travel", async ({
+test("direct map requests only the shared kit, terrain and interactive model until explicit travel", async ({
   page,
 }) => {
-  await page.goto("/campus?prefetch=0");
+  await page.goto("/sky-view?prefetch=0");
   await ready(page);
   await expect(page.locator("#atlas")).toBeVisible();
   const map = await requests(page);
-  expect(map.some((r) => aerial.test(r.path))).toBe(true);
+  expect(map.some((r) => aerial.test(r.path))).toBe(false);
+  expect(map.some((r) => r.path.startsWith("/assets/land-"))).toBe(true);
+  expect(map.some((r) => r.path.startsWith("/assets/model-"))).toBe(true);
   expect(map.some((r) => walking.test(r.path) || fine.test(r.path))).toBe(false);
   expect(map.every((r) => r.raw < 100000)).toBe(true);
+  await page.locator("#browse").click();
   await page.locator("#places button").filter({ hasText: "湖畔荷塘" }).click();
   await page.locator('[data-action="visit"]').click();
   await expect(page.locator("#game")).toBeVisible();
@@ -183,8 +195,14 @@ test("phone, slow connections and data saver do not speculate", async ({ browser
         opening.some((r) => fine.test(r.path) || aerial.test(r.path)),
         flag,
       ).toBe(false);
-      await page.locator("#tools [data-action=map]").click();
+      await page.locator("#mapButton").click();
       await expect(page.locator("#atlas")).toBeVisible();
+      expect(
+        (await requests(page)).some((r) => aerial.test(r.path) || fine.test(r.path)),
+        flag,
+      ).toBe(false);
+      await page.locator("[data-action=drawing]").click();
+      await expect(page.locator("#scene")).toHaveAttribute("data-model", "drawing");
       expect(
         (await requests(page)).some((r) => aerial.test(r.path)),
         flag,
@@ -215,20 +233,23 @@ test("a failed survey leaves the walk usable and a retry reuses the completed ch
   await page.goto("/?prefetch=0");
   await ready(page);
   await page.keyboard.press("m");
+  await expect(page.locator("#atlas")).toBeVisible();
+  await page.locator("[data-action=drawing]").click();
   try {
-    await expect(page.locator("#transfer")).toHaveText("正在载入校园地图");
-    await expect(page.locator("#game")).toHaveAttribute("aria-busy", "true");
-    await page.keyboard.press("m");
+    await expect(page.locator("#transfer")).toContainText("正在载入精细鸟瞰");
+    await expect(page.locator("#scene")).toHaveAttribute("data-model", "sandbox");
   } finally {
     fail();
   }
   await expect(page.locator("#transfer")).toBeHidden();
-  await expect(page.locator("#toast")).toContainText("地图暂时无法载入");
+  await expect(page.locator("#toast")).toContainText("精细鸟瞰暂时无法载入");
+  await page.keyboard.press("m");
   await expect(page.locator("#game")).toBeVisible();
   await page.getByRole("button", { name: "骑行" }).click();
   await expect(page.locator('[data-action="ride"]')).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("m");
-  await expect(page.locator("#atlas")).toBeVisible();
+  await page.locator("[data-action=drawing]").click();
+  await expect(page.locator("#scene")).toHaveAttribute("data-model", "drawing");
   expect(attempts).toBe(2);
   expect(paths.length - new Set(paths).size).toBe(1);
 });
@@ -308,4 +329,52 @@ test("a bridge walk link opens at the boardwalk and fetches only the nearby scen
   await page.reload();
   await ready(page);
   await expect(page.locator("#timing")).toBeHidden();
+});
+
+test("a mobile walk starts with real previews and upgrades once after input is available", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "connection", {
+      configurable: true,
+      value: Object.assign(new EventTarget(), {
+        saveData: false,
+        effectiveType: "4g",
+        downlink: 12,
+      }),
+    });
+  });
+  const paths: string[] = [];
+  page.on("request", (req) => {
+    const path = new URL(req.url()).pathname;
+    if (path.startsWith("/assets/")) paths.push(path);
+  });
+  await page.goto("/?quality=mobile&inspect");
+  await ready(page);
+  const mark = await page.evaluate(
+    () => performance.getEntriesByName("zhangzhou-interactive")[0]!.startTime,
+  );
+  const first = (await requests(page)).filter((r) => r.path.includes("-first-"));
+  expect(first).toHaveLength(10);
+  expect(first.reduce((sum, r) => sum + r.raw, 0)).toBeLessThan(110000);
+  expect(first.some((r) => r.path.startsWith("/assets/heavens-first-") && r.raw > 15000)).toBe(
+    true,
+  );
+  expect(first.every((r) => r.start < mark)).toBe(true);
+  await page.keyboard.down("w");
+  await expect
+    .poll(() => page.locator("#scene").evaluate((c) => JSON.parse(c.dataset.pose!)[2]))
+    .toBeLessThan(175);
+  await page.keyboard.up("w");
+  const regular = async () =>
+    (await requests(page)).filter((r) => r.path.endsWith(".webp") && !r.path.includes("-first-"));
+  await expect.poll(async () => (await regular()).length, { timeout: 12000 }).toBe(10);
+  expect((await regular()).every((r) => r.start > mark)).toBe(true);
+  expect(paths.some((p) => fine.test(p) || aerial.test(p))).toBe(false);
+  expect(new Set(paths).size).toBe(paths.length);
+  await page.keyboard.press("m");
+  await expect(page.locator("#atlas")).toBeVisible();
+  await page.keyboard.press("m");
+  await expect(page.locator("#game")).toBeVisible();
+  expect(new Set(paths).size).toBe(paths.length);
 });

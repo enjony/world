@@ -31,14 +31,14 @@ Open [the game](http://127.0.0.1:5298/) or [the campus viewer](http://127.0.0.1:
 
 ### Xiamen University Zhangzhou
 
-[Walk through the gate](https://world-xmu-zhangzhou.leikunx.com/), [explore the atlas](https://world-xmu-zhangzhou.leikunx.com/campus) or [follow the six-bridge trail](https://world-xmu-zhangzhou.leikunx.com/?tour=bridges) on the [Zhangzhou campus](services/world-xmu-zhangzhou/not-code/README.md). The game defaults to 30 fps while moving. To switch to 60 fps, press **H** and choose the higher frame rate in settings. Both modes stop rendering when the view settles.
+[Walk through the gate](https://world-xmu-zhangzhou.leikunx.com/), [inspect the whitebox](https://world-xmu-zhangzhou.leikunx.com/sky-view), [explore the sandbox](https://world-xmu-zhangzhou.leikunx.com/sky-view?mode=sandbox) or [follow the six-bridge trail](https://world-xmu-zhangzhou.leikunx.com/?tour=bridges) on the [Zhangzhou campus](services/world-xmu-zhangzhou/not-code/README.md). The game defaults to 30 fps while moving. To switch to 60 fps, press **H** and choose the higher frame rate in settings. Both modes stop rendering when the view settles.
 
 ```sh
 bun install --cwd services/world-xmu-zhangzhou --frozen-lockfile
 bun run --cwd services/world-xmu-zhangzhou dev
 ```
 
-Open the [first-person walk](http://127.0.0.1:5300/), the [lotus pond](http://127.0.0.1:5300/?place=lotus) or the [3D map](http://127.0.0.1:5300/campus). The [routing inventory](nginx-routing/production.json) routes `world-xmu-zhangzhou.leikunx.com`, with static files served by Nginx and API requests forwarded to port 3024.
+Open the [first-person walk](http://127.0.0.1:5300/), the [lotus pond](http://127.0.0.1:5300/?place=lotus) or the [3D map](http://127.0.0.1:5300/sky-view). The map defaults to [whitebox](http://127.0.0.1:5300/sky-view?mode=whitebox). Switching to [sandbox](http://127.0.0.1:5300/sky-view?mode=sandbox) keeps your viewpoint and selection. The [routing inventory](nginx-routing/production.json) routes `world-xmu-zhangzhou.leikunx.com`, with static files served by Nginx and API requests forwarded to port 3024.
 
 ### Suzhou and Changsha
 

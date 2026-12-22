@@ -12,6 +12,10 @@ await Bun.write(
   resolve(client, "sitemap.xml"),
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>' +
     site +
-    "/</loc></url></urlset>",
+    "/</loc></url><url><loc>" +
+    site +
+    "/sky-view</loc></url><url><loc>" +
+    site +
+    "/sky-view?mode=sandbox</loc></url></urlset>",
 );
 await compressAssets(resolve(client, "assets"));

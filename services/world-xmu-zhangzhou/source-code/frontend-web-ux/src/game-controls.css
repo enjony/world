@@ -1,0 +1,444 @@
+/* Keep the landscape clear between the four groups of game controls. */
+#game {
+  --hud: #0b2c42d9;
+  --edge: clamp(18px, 2.25vw, 34px);
+  --left: max(var(--edge), env(safe-area-inset-left));
+  --right: max(var(--edge), env(safe-area-inset-right));
+  --top: max(var(--edge), env(safe-area-inset-top));
+  --bottom: max(var(--edge), env(safe-area-inset-bottom));
+  --radius: clamp(98px, 9.5vw, 136px);
+  --tool: 46px;
+  --spacing: 10px;
+  --gold: #ffd05d;
+}
+#game .glass,
+#game #collection,
+#travel button,
+#mapButton {
+  color: white;
+  background: var(--hud);
+  box-shadow:
+    0 3px 16px #06192526,
+    inset 0 0 0 1px #fff6;
+  font-weight: 650;
+  border-radius: 30px;
+}
+#where,
+#tools,
+#travel,
+#shortcuts,
+#nearby,
+#stick {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing);
+}
+#where,
+#tools {
+  top: var(--top);
+}
+#where,
+#shortcuts,
+#stick {
+  left: var(--left);
+}
+#tools,
+#travel,
+#nearby {
+  right: var(--right);
+}
+#where {
+  color: #fff;
+  gap: 15px;
+  text-shadow:
+    0 1px 7px #062636c9,
+    0 2px 17px #082b4aa8;
+}
+#mapButton {
+  width: var(--radius);
+  height: var(--radius);
+  flex: none;
+  border-radius: 50%;
+  border: 3px solid #fffc;
+  background: #63836b;
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+#radar {
+  width: 100%;
+  height: 100%;
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+#mapButton b {
+  position: absolute;
+  top: 3px;
+  font-size: 12px;
+  line-height: 1.1;
+  text-shadow: 0 1px 4px #0a384b;
+}
+#mapButton i {
+  position: absolute;
+  color: #fff;
+  transform: rotate(var(--bearing, 0deg));
+  filter: drop-shadow(0 1px 2px #152c40aa);
+}
+#mapButton svg {
+  width: 25px;
+  height: 25px;
+  fill: #fff;
+  stroke: #183d57;
+  stroke-width: 1.25;
+}
+#location {
+  font:
+    760 clamp(21px, 1.95vw, 30px) / 1.25 system-ui,
+    sans-serif;
+  letter-spacing: 0.04em;
+  max-width: 26vw;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#campus-name {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  margin: 4px 0 8px;
+  font-weight: 650;
+}
+#game #collection {
+  padding: 5px 11px;
+  gap: 7px;
+  font-size: 12px;
+  box-shadow: none;
+}
+#collection b {
+  color: var(--gold);
+  white-space: nowrap;
+}
+#tools button,
+.circle {
+  width: var(--tool, 44px);
+  height: var(--tool, 44px);
+  border-radius: 50%;
+}
+#tools button svg {
+  width: 23px;
+  height: 23px;
+}
+#tools button[aria-pressed="true"],
+#travel button[aria-pressed="true"] {
+  background: #eff8f7;
+  color: #0f4654;
+}
+#shortcuts {
+  bottom: var(--bottom);
+  height: 43px;
+  padding: 0 16px;
+  gap: 12px;
+  pointer-events: auto;
+}
+#game #shortcuts {
+  font-size: 12px;
+  border-radius: 16px;
+  box-shadow: 0 3px 15px #0920331c;
+}
+#shortcuts > * {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+#shortcuts button {
+  height: 100%;
+}
+kbd {
+  border: 1px solid #ffffff7a;
+  background: #ffffff21;
+  border-radius: 5px;
+  padding: 0 5px;
+  font:
+    600 11px/19px system-ui,
+    sans-serif;
+  letter-spacing: 0.05em;
+}
+#travel {
+  bottom: calc(var(--bottom) + 60px);
+  gap: 12px;
+}
+#travel button {
+  height: 48px;
+  padding: 0 17px;
+  gap: 6px;
+  font-size: 14px;
+  touch-action: none;
+}
+#travel [data-action="fly"],
+#travel [data-hold="up"],
+#travel [data-hold="down"] {
+  background: #d8f8ff;
+  color: #113449;
+}
+#travel [data-action="dusk"],
+#travel [data-hold="sprint"] {
+  background: var(--gold);
+  color: #173347;
+}
+#travel [data-action="dusk"][aria-pressed="true"] {
+  background: #ffe7af;
+}
+#travel button[aria-pressed="true"]:not([data-action="dusk"]) {
+  background: #137064;
+  color: white;
+}
+#travel button[data-hold] {
+  display: none;
+}
+#travel kbd {
+  border: 1px solid currentColor;
+  opacity: 0.76;
+}
+#game #nearby {
+  bottom: var(--bottom);
+  padding: 10px 16px;
+  border-radius: 16px;
+  box-shadow: none;
+  font-size: 14px;
+  color: var(--gold);
+  gap: 7px;
+}
+#nearby svg {
+  fill: currentColor;
+  width: 16px;
+  height: 16px;
+}
+#stick {
+  display: none;
+}
+#mapLinks {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+#mapLinks a {
+  display: block;
+  flex: 1;
+  background: #e5f0ea;
+  color: #13534b;
+  border-radius: 11px;
+  padding: 11px;
+  text-align: center;
+  font-weight: 650;
+}
+#mapLinks a:hover {
+  background: #ccdfd8;
+}
+@media (hover: hover) {
+  #tools button:hover,
+  #travel button:hover,
+  #mapButton:hover,
+  #game #collection:hover,
+  #game #nearby:hover {
+    background: #fff;
+    color: #113449;
+    box-shadow: 0 4px 16px #0e263e3b;
+  }
+  #shortcuts button:hover {
+    color: var(--gold);
+  }
+}
+@media (max-width: 1050px) {
+  #shortcuts button[data-action="photo"],
+  #shortcuts button[data-action="straight"] {
+    display: none;
+  }
+}
+@media (max-width: 850px), (max-height: 510px), (pointer: coarse) {
+  #game {
+    --edge: 14px;
+    --radius: 76px;
+    --spacing: 5px;
+    --tool: 39px;
+  }
+  #where {
+    gap: 9px;
+  }
+  #mapButton {
+    border-width: 2px;
+  }
+  #mapButton b {
+    font-size: 9px;
+    top: 2px;
+  }
+  #mapButton svg {
+    width: 20px;
+    height: 20px;
+  }
+  #location {
+    font-size: 16px;
+    max-width: min(29vw, 166px);
+  }
+  #campus-name {
+    font-size: 9px;
+    letter-spacing: 0;
+    margin: 2px 0 4px;
+  }
+  #game #collection {
+    font-size: 10px;
+    gap: 4px;
+    padding: 4px 7px;
+  }
+  #tools button svg {
+    width: 20px;
+    height: 20px;
+  }
+  #game #nearby {
+    font-size: 12px;
+    bottom: var(--bottom);
+    padding: 5px 13px;
+  }
+  #travel {
+    gap: 8px;
+    bottom: calc(var(--bottom) + 40px);
+  }
+  #travel button {
+    padding: 0 12px;
+    height: 44px;
+    font-size: 13px;
+    gap: 4px;
+  }
+  #travel button svg {
+    width: 17px;
+    height: 17px;
+  }
+  #game.guiding #waypoint {
+    top: calc(var(--top) + 86px);
+  }
+  #game.guiding #timing {
+    top: calc(var(--top) + 128px);
+  }
+  #tip {
+    font-size: 12px;
+  }
+}
+@media (max-width: 660px) {
+  #game #nearby {
+    left: 50%;
+    right: auto;
+    translate: -50% 0;
+    white-space: nowrap;
+  }
+  #game #shortcuts {
+    display: none;
+  }
+  #place {
+    max-width: calc(
+      100vw - 2 * var(--edge) - var(--radius) - 4 * var(--tool) - 3 * var(--spacing) - 12px
+    );
+  }
+  #campus-name,
+  #location {
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #campus-name {
+    font-size: 8px;
+  }
+  #game #collection {
+    padding: 4px 5px;
+  }
+}
+@media (max-width: 373px) {
+  #game {
+    --edge: 10px;
+    --radius: 62px;
+    --spacing: 4px;
+    --tool: 35px;
+  }
+  #where {
+    gap: 6px;
+  }
+  #location {
+    font-size: 14px;
+  }
+  #collection span {
+    display: none;
+  }
+  #game #collection {
+    font-size: 11px;
+    padding: 3px 9px;
+  }
+}
+@media (pointer: coarse) {
+  #stick {
+    display: flex;
+    justify-content: center;
+    width: clamp(97px, 29vw, 114px);
+    aspect-ratio: 1;
+    bottom: calc(var(--bottom) + 31px);
+    touch-action: none;
+    border: 2px solid #ffffff9c;
+    border-radius: 50%;
+    background: #0c344638;
+  }
+  #stick div {
+    width: 45%;
+    aspect-ratio: 1;
+    border: 2px solid #fffe;
+    border-radius: 50%;
+    background: #f8f7ecdf;
+    box-shadow: 0 2px 11px #0e273d45;
+    pointer-events: none;
+  }
+  #travel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(72px, auto));
+    bottom: calc(var(--bottom) + 31px);
+  }
+  #travel button {
+    padding: 0 10px;
+  }
+  #travel button[data-hold="sprint"],
+  .air #travel button[data-hold="down"],
+  .air #travel button[data-hold="up"] {
+    display: flex;
+  }
+  #travel button[data-hold]:active {
+    background: #fefcf0;
+    color: #ab3d21;
+  }
+  .air #travel [data-action="dusk"] {
+    display: none;
+  }
+}
+@media (max-height: 510px) and (min-width: 661px) {
+  #game {
+    --edge: 18px;
+  }
+  #game.guiding #waypoint {
+    top: var(--top);
+  }
+  #game.guiding #timing {
+    top: calc(var(--top) + 46px);
+  }
+  #game #nearby {
+    left: 50%;
+    right: auto;
+    translate: -50% 0;
+    bottom: calc(var(--bottom) + 7px);
+    white-space: nowrap;
+  }
+  #stick,
+  #travel {
+    bottom: calc(var(--bottom) + 14px);
+  }
+  #game #tip {
+    bottom: calc(var(--bottom) + 48px);
+  }
+}

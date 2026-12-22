@@ -1,4 +1,5 @@
-import { Atlas, el } from "./atlas";
+import type { Atlas } from "./atlas";
+import { el } from "./elements";
 import { clamp, Journey } from "./journey";
 
 const shortcut: Record<string, string> = {
@@ -26,7 +27,15 @@ const motion = new Set([
   "KeyQ",
 ]);
 const dialog = () => document.querySelector("dialog[open]");
-type Pointer = { x: number; y: number; startX: number; startY: number; dragged: boolean };
+type Pointer = {
+  x: number;
+  y: number;
+  startX: number;
+  startY: number;
+  dragged: boolean;
+  pan: boolean;
+  pin?: HTMLButtonElement;
+};
 export function controls(
   canvas: HTMLCanvasElement,
   j: Journey,
@@ -61,6 +70,8 @@ export function controls(
     if (document.activeElement instanceof HTMLButtonElement) document.activeElement.blur();
   }
   window.addEventListener("blur", clear);
+  window.addEventListener("pagehide", clear);
+  window.matchMedia("(orientation: portrait)").addEventListener("change", clear);
   document.addEventListener("visibilitychange", clear);
   document.addEventListener("pointerlockchange", () => {
     document.body.classList.toggle("locked", !!document.pointerLockElement);
@@ -71,13 +82,55 @@ export function controls(
   });
   document.addEventListener("pointerdown", wake);
   document.addEventListener("keydown", (e) => {
-    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.isComposing || e.keyCode === 229) return;
     if (e.repeat && (e.key === " " || e.key === "Enter") && e.target instanceof HTMLButtonElement) {
       e.preventDefault();
       return;
     }
     if (dialog()) return;
-    if (e.target instanceof HTMLInputElement && e.key !== "Escape") return;
+    if (
+      e.target instanceof HTMLInputElement ||
+      e.target instanceof HTMLSelectElement ||
+      e.target instanceof HTMLTextAreaElement ||
+      (e.target instanceof HTMLElement && e.target.isContentEditable)
+    )
+      return;
+    if (map.active) {
+      const arrows: Record<string, [number, number]> = {
+        KeyW: [0, 42],
+        KeyS: [0, -42],
+        KeyA: [42, 0],
+        KeyD: [-42, 0],
+        ArrowUp: [0, 42],
+        ArrowDown: [0, -42],
+        ArrowLeft: [42, 0],
+        ArrowRight: [-42, 0],
+      };
+      const move = arrows[e.code];
+      if (move) {
+        e.preventDefault();
+        map.pan(...move);
+        return;
+      }
+      const ops: Record<string, string> = {
+        KeyC: "center",
+        KeyH: "skyHelp",
+        KeyP: "skyPhoto",
+        Home: "overview",
+        KeyN: "north",
+        Slash: "list",
+        Equal: "zoomIn",
+        NumpadAdd: "zoomIn",
+        Minus: "zoomOut",
+        NumpadSubtract: "zoomOut",
+      };
+      const op = e.code === "Escape" && map.selected ? "clear" : ops[e.code];
+      if (op) {
+        e.preventDefault();
+        if (!e.repeat || op.startsWith("zoom")) action(op);
+        return;
+      }
+    }
     if (e.code === "Escape" && document.pointerLockElement) {
       unlock();
       return;
@@ -144,17 +197,33 @@ export function controls(
       button.onlostpointercapture =
         () => holds.delete(name);
   });
-  canvas.oncontextmenu = (e) => e.preventDefault();
-  canvas.onpointerdown = (e) => {
-    if (document.pointerLockElement || dialog() || e.button !== 0) return;
+  // Route a drag or pinch that starts over a map label through the same
+  // capture as the canvas. Only an undragged, single-pointer tap opens it.
+  const marks = el("#marks");
+  marks.oncontextmenu = canvas.oncontextmenu = (e) => e.preventDefault();
+  marks.onpointerdown = canvas.onpointerdown = (e) => {
+    if (
+      document.pointerLockElement ||
+      dialog() ||
+      (e.button !== 0 && !(map.active && e.button === 2))
+    )
+      return;
+    const pin =
+      e.target instanceof Element
+        ? (e.target.closest<HTMLButtonElement>("#marks button") ?? undefined)
+        : undefined;
+    if (pin) e.preventDefault();
     canvas.focus({ preventScroll: true });
     canvas.setPointerCapture(e.pointerId);
+    if (map.active && fingers.size) for (const p of fingers.values()) p.dragged = true;
     fingers.set(e.pointerId, {
+      pin,
       x: e.clientX,
       y: e.clientY,
       startX: e.clientX,
       startY: e.clientY,
-      dragged: false,
+      dragged: map.active && fingers.size > 0,
+      pan: map.active && (e.button === 2 || e.shiftKey),
     });
   };
   canvas.onpointermove = (e) => {
@@ -173,7 +242,10 @@ export function controls(
           Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
         map.zoom(clamp(factor, 0.68, 1.5), (a.x + b.x) / 2, (a.y + b.y) / 2);
         map.pan(dx / 2, dy / 2);
-      } else map.pan(dx, dy);
+      } else if (fingers.size === 1 && a.dragged) {
+        if (a.pan || e.shiftKey) map.pan(dx, dy);
+        else map.drag(dx, dy);
+      }
     } else if (fingers.size === 1) {
       const k = e.pointerType === "touch" ? 2.8 / Math.min(innerWidth, innerHeight) : 0.004;
       j.look(dx * k, -dy * k);
@@ -185,9 +257,16 @@ export function controls(
   canvas.onpointerup = (e) => {
     const a = fingers.get(e.pointerId);
     fingers.delete(e.pointerId);
-    if (!a || a.dragged || dialog()) return;
+    if (
+      !a ||
+      a.dragged ||
+      a.pan ||
+      dialog() ||
+      Math.hypot(e.clientX - a.startX, e.clientY - a.startY) > 4
+    )
+      return;
     if (map.active) {
-      if (el("#index").classList.contains("open")) map.directory(false);
+      if (a.pin) a.pin.click();
       else if (!map.pick(e.clientX, e.clientY)) action("badSpot");
     } else if (e.pointerType === "mouse" && canvas.requestPointerLock) {
       try {
@@ -206,15 +285,14 @@ export function controls(
       requestFrame();
     }
   });
-  canvas.addEventListener(
-    "wheel",
-    (e) => {
-      if (!map.active) return;
-      e.preventDefault();
-      map.zoom(Math.exp(clamp(-e.deltaY * 0.002, -0.7, 0.7)), e.clientX, e.clientY);
-    },
-    { passive: false },
-  );
+  function wheel(e: WheelEvent) {
+    if (!map.active || dialog()) return;
+    e.preventDefault();
+    const step = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
+    map.zoom(Math.exp(clamp(-e.deltaY * step * 0.002, -0.7, 0.7)), e.clientX, e.clientY);
+  }
+  canvas.addEventListener("wheel", wheel, { passive: false });
+  marks.addEventListener("wheel", wheel, { passive: false });
   const is = (a: string, b: string) => Number(keys.has(a) || keys.has(b));
   return {
     reset,

@@ -154,7 +154,7 @@ curl -qfsS 'https://world-issues.leikunx.com/api/issues?limit=1' -o /dev/null
 check_world_cpu
 ```
 
-Expect service `world-xmu-zhangzhou`, status `ok` and campus `377509`. Verify HTTPS [home](https://world-xmu-zhangzhou.leikunx.com/) and [campus](https://world-xmu-zhangzhou.leikunx.com/campus). Check query-preserving 308 redirects from HTTP to HTTPS, `/index.html` to `/` and `/campus.html` to `/campus`. In an isolated profile, move, open the atlas with M, reload a saved position and check idle and hidden-tab behavior. Compare cold and repeat requests for cache reuse. With `?prefetch=0`, confirm optional resources load on demand. Recheck Siming and the board after the change.
+Expect service `world-xmu-zhangzhou`, status `ok` and campus `377509`. Verify HTTPS [home](https://world-xmu-zhangzhou.leikunx.com/), [default](https://world-xmu-zhangzhou.leikunx.com/sky-view), [whitebox](https://world-xmu-zhangzhou.leikunx.com/sky-view?mode=whitebox), [sandbox](https://world-xmu-zhangzhou.leikunx.com/sky-view?mode=sandbox) and the [campus alias](https://world-xmu-zhangzhou.leikunx.com/campus). In a fresh browser the default and explicit whitebox must render the same white buildings. Check the colored roofs in sandbox, all four control groups, a landmark link and camera continuity across a mode switch. Browsing the map must leave the walking save unchanged. Check query-preserving 308 redirects from HTTP to HTTPS, `/index.html` to `/` and `/campus.html` to `/campus`. In an isolated profile, move, open the atlas with M, reload a saved position and check idle and hidden-tab behavior. Compare cold and repeat requests for cache reuse. With `?prefetch=0`, confirm optional resources load on demand. Recheck Siming and the board after the change.
 
 ## Recover
 

@@ -1,7 +1,10 @@
+import { radar } from "./radar";
+import { byPlace } from "./campus/catalog";
 import { FrameLoop } from "./frame-loop";
 import { trailStart } from "./lake-trail";
 import { nearSports } from "./sports-sites";
-import { act, Atlas, el } from "./atlas";
+import { Atlas, cleanMapURL } from "./atlas";
+import { act, el } from "./elements";
 import { angle, clock, Journey, saveKey, stepTime } from "./journey";
 import { controls } from "./input";
 import { Navigation } from "./navigation";
@@ -13,6 +16,8 @@ import { sounds } from "./sound";
 
 const canvas = el<HTMLCanvasElement>("#scene");
 const query = new URLSearchParams(location.search);
+const directMap =
+  /^\/(sky-view|campus(?:\.html)?)$/.test(location.pathname) || query.get("mode") === "sandbox";
 const observe = query.has("inspect");
 const touch = matchMedia(mobileQuery).matches;
 const small = query.get("quality") === "mobile" || (query.get("quality") !== "high" && touch);
@@ -21,6 +26,7 @@ const game = el("#game"),
   tip = el("#tip"),
   toast = el("#toast");
 const help = el<HTMLDialogElement>("#help"),
+  skyHelp = el<HTMLDialogElement>("#sky-help"),
   postcard = el<HTMLDialogElement>("#postcard");
 function failed(error: unknown) {
   console.error(error);
@@ -59,10 +65,15 @@ async function start() {
     dirty = true;
     if (ready) loop.wake();
   }
-  const world = await createWorld(canvas, small, undefined, undefined, invalidate);
+  const [world, initialMap] = await Promise.all([
+    createWorld(canvas, small, undefined, undefined, invalidate, !directMap),
+    directMap ? import("./campus/model") : undefined,
+  ]);
   const nav = new Navigation(world.land, world.trees);
   const j = new Journey(nav, tell);
   const map = new Atlas(j, loop.wake);
+  let showRadar: ReturnType<typeof radar> | undefined;
+  let closest = origin;
   let walking = false;
   let restored = false,
     toastTimer: ReturnType<typeof setTimeout> | undefined,
@@ -91,7 +102,7 @@ async function start() {
     changed = true;
   }
   function save() {
-    if (!local) return;
+    if (!local || map.active) return;
     const value = j.serialize();
     if (value === lastStamp) return;
     try {
@@ -107,17 +118,20 @@ async function start() {
   } catch {
     local = false;
   }
+  // A direct preview can coexist with a game in another tab. Returning
+  // without moving must not overwrite that tab's newer position.
+  if (directMap) lastStamp = j.serialize();
   function updateAddress(path = location.pathname) {
     history.replaceState(null, "", path + (query.size ? "?" + query : "") + location.hash);
   }
   const direct = placeFor(query.get("place"));
-  if (direct) j.moveTo(direct);
-  else if (query.get("tour") === "bridges") {
+  if (!directMap && direct) j.moveTo(direct);
+  else if (!directMap && query.get("tour") === "bridges") {
     if (j.trail === undefined) j.beginTrail();
     query.delete("tour");
     updateAddress();
   }
-  if (query.get("time") === "dusk") j.dusk = true;
+  if (!directMap && query.get("time") === "dusk") j.dusk = true;
   lighting = Number(j.dusk);
   const input = controls(
     canvas,
@@ -134,7 +148,7 @@ async function start() {
   );
   function resize() {
     world.resize(innerWidth, innerHeight, Math.min(2, devicePixelRatio));
-    if (map.active) map.resize();
+    if (map.active) map.resize(true);
     invalidate();
     changed = true;
   }
@@ -149,7 +163,10 @@ async function start() {
   window.addEventListener("pagehide", pause);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) pause();
-    else invalidate();
+    else {
+      invalidate();
+      if (ready && walking && !map.active) prefetch();
+    }
   });
   let bike: ReturnType<(typeof import("./bicycle"))["bicycle"]> | undefined;
   let preparingBike: Promise<void> | undefined;
@@ -175,9 +192,8 @@ async function start() {
     }
     if (observe) canvas.dataset.bicycle = String(!!bike?.root.visible);
     if (map.active) {
-      if (map.dirty) {
-        map.paint();
-        world.draw(map.frame, 0, 0);
+      if (map.dirty || postcard) {
+        map.paint(world, postcard);
       }
       return;
     }
@@ -195,7 +211,9 @@ async function start() {
   function prefetch() {
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
-        const load = () => world.nearby(map.active);
+        const load = () => {
+          if (!map.active) world.nearby();
+        };
         if ("requestIdleCallback" in window) window.requestIdleCallback(load, { timeout: 2000 });
         else setTimeout(load, 300);
       }),
@@ -210,6 +228,7 @@ async function start() {
       nearArcade(target) ? world.prepareGallery() : undefined,
       nearSports(target) ? world.prepareSports() : undefined,
     ]);
+    showRadar ??= radar(el<HTMLCanvasElement>("#radar"), world.land);
     walking = true;
   }
   // Avoid flashing a loading notice on cached returns. Keep the previous
@@ -238,15 +257,44 @@ async function start() {
       invalidate();
     }
   }
-  async function showMap() {
+  async function showMap(from = "map") {
     try {
-      await switchScene("正在载入校园地图", world.prepareMap);
+      save();
+      await switchScene("正在载入校园地图", () => map.prepare(world, small));
+      // M opens a transient map. Reloading the game still resumes the walk.
+      cleanMapURL(query);
+      updateAddress("/");
+      clearTimeout(toastTimer);
+      toast.hidden = true;
       map.enter();
+      if (from === "nearby") map.select(byPlace(closest.id));
       draw();
-      prefetch();
+      if (from === "discover") map.directory(true);
     } catch {
       tell("地图暂时无法载入，请稍后重试");
     }
+  }
+  let drawingRequest = 0;
+  function openDrawing() {
+    const current = ++drawingRequest;
+    const revision = map.revision;
+    const requested = () => current === drawingRequest && revision === map.revision && map.active;
+    const notice = el("#transfer");
+    notice.textContent = "正在载入精细鸟瞰，仍可操作沙盘";
+    notice.hidden = false;
+    void world
+      .prepareMap()
+      .then(
+        () => {
+          if (requested()) map.drawing();
+        },
+        () => {
+          if (requested()) tell("精细鸟瞰暂时无法载入，点击可重试");
+        },
+      )
+      .finally(() => {
+        if (current === drawingRequest) notice.hidden = true;
+      });
   }
   function back() {
     input.reset();
@@ -255,21 +303,30 @@ async function start() {
     world.refresh();
     changed = true;
     prev = 0;
-    // Return to a resumable walk. A stale sandbox or arrival parameter
-    // must not force the old map/landmark when a visitor reloads mid-trip.
-    if (
-      /^\/campus/.test(location.pathname) ||
-      query.get("mode") === "sandbox" ||
-      query.has("place")
-    ) {
-      if (query.get("mode") === "sandbox") query.delete("mode");
-      query.delete("place");
-      updateAddress("/");
-    }
+    cleanMapURL(query);
+    updateAddress("/");
     canvas.focus({ preventScroll: true });
   }
   function action(key: string, prepared = false) {
     if (opening) return;
+    if (map.active) {
+      drawingRequest++;
+      el("#transfer").hidden = true;
+      if (key === "drawing") return openDrawing();
+      if (key === "copy") {
+        map.sync();
+        const link = map.shareLink();
+        // M keeps the game URL in the address bar. Provide the actual
+        // campus link even when clipboard access is unavailable.
+        const manual = () => {
+          window.prompt("复制当前视角链接", link);
+        };
+        if (!navigator.clipboard) manual();
+        else
+          void navigator.clipboard.writeText(link).then(() => tell("已复制当前视角链接"), manual);
+        return;
+      }
+    }
     if (
       map.active &&
       !prepared &&
@@ -277,7 +334,7 @@ async function start() {
         key === "trail" ||
         (!walking && ["map", "back", "race", "guide"].includes(key)))
     ) {
-      const next = map.selected;
+      const next = map.destination;
       const target =
         key === "visit" && next
           ? next
@@ -288,50 +345,36 @@ async function start() {
               : j.eye;
       void switchScene("正在载入漫游场景", () => enterWalk(target)).then(
         () => {
-          if (key !== "visit" || map.selected === next) action(key, true);
+          if (key !== "visit" || map.destination === next) action(key, true);
         },
         () => tell("漫游资源暂时未加载，请重试"),
       );
       return;
     }
     switch (key) {
+      default:
+        if (map.active) map.command(key);
+        break;
       case "retry":
         location.reload();
         break;
       case "dismiss":
+        skyHelp.close();
         postcard.close();
         help.close();
         break;
+      case "discover":
+      case "nearby":
       case "map":
         if (map.active) back();
-        else void showMap();
+        else void showMap(key);
         break;
       case "back":
         back();
         break;
-      case "list":
-        map.directory();
-        break;
-      case "clear":
-        map.select();
-        break;
-      case "zoomIn":
-        map.zoom(1.55);
-        break;
-      case "zoomOut":
-        map.zoom(1 / 1.55);
-        break;
-      case "overview":
-        map.select();
-        map.fit(true);
-        break;
-      case "center":
-        map.select();
-        map.center();
-        break;
       case "guide": {
-        const p = map.selected;
-        if (!p || !("id" in p)) break;
+        const p = map.selected?.place;
+        if (!p) break;
         j.quit();
         j.goal = j.goal === p ? undefined : p;
         back();
@@ -339,7 +382,7 @@ async function start() {
         break;
       }
       case "visit": {
-        if (map.selected && j.moveTo(map.selected)) {
+        if (map.selected && map.destination && j.moveTo(map.destination)) {
           back();
           tell(map.selected.name + " · 走几步收集纪念章");
           save();
@@ -362,6 +405,10 @@ async function start() {
         j.quit();
         save();
         break;
+      case "skyHelp":
+        input.reset();
+        skyHelp.showModal();
+        break;
       case "help":
         input.reset();
         help.showModal();
@@ -371,6 +418,7 @@ async function start() {
         help.close();
         save();
         break;
+      case "toggleSound":
       case "audio":
         j.sound = !j.sound;
         if (j.sound) {
@@ -385,7 +433,7 @@ async function start() {
         save();
         break;
       case "straight":
-        j.eye.pitch = 0.045;
+        j.look(0, 0.045 - j.eye.pitch);
         break;
       case "drag":
         tell("按住鼠标拖动即可环顾");
@@ -397,13 +445,17 @@ async function start() {
       case "fly":
         j.fly();
         break;
+      case "skyPhoto":
       case "photo": {
         input.reset();
         draw(true);
         const url = canvas.toDataURL("image/jpeg", 0.95);
         el<HTMLImageElement>("#postcard img").src = url;
         el<HTMLAnchorElement>("#download").href = url;
-        el("#postcard span").textContent = vicinity(j.eye) + " · 漳州校区";
+        el("#postcard span").textContent = map.active
+          ? "漳州校区 · " +
+            (map.selected?.name ?? (canvas.dataset.model === "whitebox" ? "建筑白模" : "全景沙盘"))
+          : vicinity(j.eye) + " · 漳州校区";
         postcard.showModal();
         break;
       }
@@ -411,7 +463,7 @@ async function start() {
     changed = true;
     invalidate();
   }
-  for (const d of [help, postcard]) {
+  for (const d of [help, skyHelp, postcard]) {
     d.addEventListener("close", () => {
       prev = balance = 0;
       invalidate();
@@ -431,7 +483,8 @@ async function start() {
   let guide: import("./routes").Directions | undefined;
   let directions: Promise<void> | undefined;
   let priorMode = "",
-    priorLight = -1;
+    priorLight = -1,
+    priorSound = -1;
   function hud(now: number) {
     // A read-only pose for route replay. The observer drives the same mouse,
     // touch and keyboard inputs as a visitor and cannot set a position.
@@ -477,7 +530,9 @@ async function start() {
       directions = undefined;
       guide = undefined;
     }
-    if (!changed && now - hudTime < 160 && j.inMotion) return;
+    // The atlas has its own controls. Leave the hidden walking HUD alone
+    // during map gestures, but keep route planning and the trace above live.
+    if (map.active || (!changed && now - hudTime < 160 && j.inMotion)) return;
     hudTime = now;
     changed = false;
     if (priorMode !== j.mode) {
@@ -493,18 +548,54 @@ async function start() {
     }
     if (priorLight !== Number(j.dusk)) {
       priorLight = Number(j.dusk);
-      act("dusk").innerHTML = icon(j.dusk ? "moon" : "sun");
+      act("dusk").querySelector("i")!.innerHTML = icon(j.dusk ? "sun" : "moon");
+      act("dusk").querySelector("span")!.textContent = j.dusk ? "日间" : "傍晚";
       act("dusk").setAttribute("aria-pressed", String(j.dusk));
     }
-    el("#location").textContent = j.inAir
-      ? "空中 · " + Math.round(j.altitude) + " m"
-      : vicinity(j.eye);
-    el("#collection span").textContent = j.stamps.size + " / " + places.length;
-    el("#collection").setAttribute(
-      "aria-label",
-      "查看纪念章 " + j.stamps.size + " / " + places.length,
-    );
-    el('[data-action="audio"] span').textContent = j.sound ? "关闭声音" : "开启声音";
+    const where = el("#location");
+    const name = j.inAir ? "空中 · " + Math.round(j.altitude) + " m" : vicinity(j.eye);
+    if (where.textContent !== name) where.textContent = name;
+    const count = j.stamps.size + " / " + places.length;
+    const collection = el("#collection");
+    if (collection.getAttribute("aria-label") !== "查看纪念章 " + count) {
+      el("#collection b").textContent = count;
+      collection.setAttribute("aria-label", "查看纪念章 " + count);
+    }
+    if (priorSound !== Number(j.sound)) {
+      priorSound = Number(j.sound);
+      act("audio").setAttribute("aria-pressed", String(j.sound));
+      act("audio").innerHTML = icon(j.sound ? "speaker" : "muted");
+      el('[data-action="toggleSound"] span').textContent = j.sound ? "关闭声音" : "开启声音";
+    }
+    if (walking) {
+      showRadar?.(j);
+      const nearby = act("nearby");
+      nearby.hidden = !!next;
+      if (!next) {
+        let best = Infinity;
+        for (const p of places) {
+          const metres = distance(p, j.eye);
+          if (
+            metres < best &&
+            (metres > 12 || j.stamps.size === places.length) &&
+            (!j.stamps.has(p.id) || j.stamps.size === places.length)
+          ) {
+            best = metres;
+            closest = p;
+          }
+        }
+        if (!Number.isFinite(best)) nearby.hidden = true;
+        else {
+          const label = closest.name + " · " + Math.round(best) + " m";
+          const text = nearby.querySelector("span")!;
+          if (text.textContent !== label) text.textContent = label;
+          nearby.querySelector("i")!.style.transform =
+            "rotate(" +
+            angle(Math.atan2(closest.x - j.eye.x, j.eye.z - closest.z) - j.eye.yaw) +
+            "rad)";
+        }
+      }
+    }
     el("#timing").hidden = !j.race && j.trail === undefined;
     const quit = act("quit");
     const exitText = j.trail !== undefined ? "结束寻桥" : "退出计时";
@@ -521,11 +612,9 @@ async function start() {
       j.mode === "walk" && now - startTime < (restored ? 3200 : 9000) && !j.next && j.travelled < 2;
     tip.style.opacity = welcome && !map.active && toast.hidden ? "1" : "0";
   }
-  tip.textContent = touch
-    ? "左侧摇杆移动　滑动画面环顾"
-    : "W A S D 移动　·　拖动环顾　·　Shift 加速";
+  tip.textContent = touch ? "左侧摇杆移动　滑动画面环顾" : "拖动环顾　·　单击画面锁定鼠标";
   function tick(now: number): boolean {
-    if (opening || help.open || postcard.open) {
+    if (opening || help.open || skyHelp.open || postcard.open) {
       prev = balance = 0;
       if (changed) hud(now);
       return false;
@@ -567,9 +656,9 @@ async function start() {
     if (!active) prev = balance = 0;
     return active || !!guide?.pending || (map.active && map.dirty);
   }
-  if (/^\/campus(?:\.html)?$/.test(location.pathname) || query.get("mode") === "sandbox") {
-    await world.prepareMap();
-    map.enter();
+  if (directMap) {
+    await map.prepare(world, small, initialMap);
+    map.enter(query);
   } else {
     await enterWalk();
     game.hidden = false;
@@ -579,8 +668,10 @@ async function start() {
   hud(startTime);
   el("#loading").hidden = true;
   performance.mark("zhangzhou-interactive");
+  if (map.active) performance.mark("campus-interactive");
   document.body.dataset.ready = "true";
-  prefetch();
+  if (!map.active) prefetch();
+  else if (query.get("drawing") === "1") openDrawing();
   ready = true;
   setTimeout(
     () => {

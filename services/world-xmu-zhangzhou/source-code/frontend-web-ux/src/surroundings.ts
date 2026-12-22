@@ -2,11 +2,9 @@ import * as T from "three";
 import type { Land } from "./land";
 import { skyCode, type Light } from "./daylight";
 import { regionalMesh } from "./relief";
-import { resources } from "./resources";
-import model from "./assets/relief.bin?url&chunks";
 
-export async function surroundings(land: Land, light: Light) {
-  const grid = regionalMesh(land, await resources.read(model));
+export function surroundings(land: Land, light: Light, relief: ArrayBuffer) {
+  const grid = regionalMesh(land, relief);
   const geometry = new T.BufferGeometry();
   geometry.setAttribute("position", new T.BufferAttribute(grid.positions, 3));
   geometry.setIndex(new T.BufferAttribute(grid.indices, 1));
