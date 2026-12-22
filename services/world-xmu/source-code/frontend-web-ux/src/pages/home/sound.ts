@@ -81,7 +81,13 @@ export function audio() {
   document.addEventListener("visibilitychange", () => {
     if (on && ctx) void (document.hidden ? ctx.suspend() : ctx.resume());
   });
-  return (g: Game, paused: boolean) => {
+  const tick = (g: Game, paused: boolean) => {
     if (on) update?.(g, paused);
   };
+  function cue(notes: number[]) {
+    if (!on || !ctx || document.hidden) return;
+    const c = ctx;
+    notes.forEach((frequency, i) => tone(c, frequency, 0.052, c.currentTime + i * 0.076, 0.29));
+  }
+  return Object.assign(tick, { cue });
 }

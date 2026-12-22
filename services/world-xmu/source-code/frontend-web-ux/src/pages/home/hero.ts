@@ -284,7 +284,7 @@ export async function protagonist(scene: T.Scene, outfit: number = egret) {
     },
     unavailable,
   );
-  async function prepare(game: Game) {
+  async function prepare(game: Pick<Game, "biking" | "boating" | "flying">) {
     await Promise.all([
       game.biking && bike.prepare(),
       game.boating && boat.prepare(),

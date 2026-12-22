@@ -39,6 +39,9 @@ export async function connectSaves(
   game: Game,
   prepare: (save: SaveData) => Promise<void>,
   record = localSave(),
+  // Temporary outings own a separate position. Even a pagehide during
+  // a timed run must save the traveller left behind in free roam.
+  snapshot = () => game.snapshot(),
 ) {
   const button = document.querySelector<HTMLButtonElement>("#save")!;
   const legacy = document.querySelector<HTMLButtonElement>("#importSave")!;
@@ -94,7 +97,7 @@ export async function connectSaves(
     }
   }
   button.disabled = legacy.disabled = false;
-  button.onclick = () => write(game.snapshot(), true);
+  button.onclick = () => write(snapshot(), true);
   // Older saves are scoped to an HttpOnly /api cookie. Only an explicit
   // import reads that API. Never send local progress back to the server.
   legacy.onclick = async () => {
@@ -115,6 +118,10 @@ export async function connectSaves(
         throw Error("invalid");
       await prepare(state);
       if (conflict) return;
+      if (!document.querySelector("#menu[open]") || document.querySelector("#trialPanel[open]")) {
+        status.textContent = "导入已取消，本机进度保持不变。";
+        return;
+      }
       if (!(await confirmImport())) {
         status.textContent = "已取消导入，本机进度保持不变。";
         return;
@@ -137,7 +144,7 @@ export async function connectSaves(
     )
       stop();
   });
-  const save = () => write(game.snapshot());
+  const save = () => write(snapshot());
   window.addEventListener("pagehide", save);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) save();

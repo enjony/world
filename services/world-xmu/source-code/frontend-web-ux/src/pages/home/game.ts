@@ -152,6 +152,7 @@ export class Game {
     rebuilt?: boolean;
   }[] = [];
   kerbHeight?: (x: number, z: number) => number | undefined;
+  coachBlocksCar?: (x: number, z: number, yaw: number) => boolean;
   busAt?: (x: number, z: number, r: number, height: number) => boolean;
   // During streaming the player may turn, climb and retreat even if the
   // next road is not loaded yet. No restriction after the district swap.
@@ -307,6 +308,9 @@ export class Game {
       if (this.driving || Math.abs(z - tunnelZ(x)) > 3.55) return true;
     }
     if (!this.driving) return this.collides(x, z, 0.34, 0, !relocating) || this.touchesCar(x, z);
+    // The fleet uses a box, which extends a few centimetres past the
+    // collision discs. Leave its rear clear so a stopped bus can pull away.
+    if (this.coachBlocksCar?.(x, z, yaw)) return true;
     // Cover the front, center, and rear with overlapping collision discs.
     for (const offset of [-1.18, 0, 1.18]) {
       if (this.solid(x + Math.sin(yaw) * offset, z - Math.cos(yaw) * offset, 1.05)) return true;
@@ -979,6 +983,55 @@ export class Game {
     this.relocations++;
   }
 
+  private onOuting = false;
+
+  // A temporary event borrows the controls and the world, never the tour.
+  // Keep even a mid-glide landing target. Restoring a disk save would have
+  // to validate it against traffic that has moved since the event started.
+  suspendTrip() {
+    const trip = {
+      player: this.player,
+      car: this.car,
+      driving: this.driving,
+      biking: this.biking,
+      boosted: this.boosted,
+      boatY: this.boatY,
+      fallSpeed: this.fallSpeed,
+      resumeWing: this.resumeWing,
+      flightTilt: this.flightTilt,
+      glideRight: this.glideRight,
+      glideForward: this.glideForward,
+      flightY: this.flightY,
+      launchTarget: this.launchTarget,
+      launchSpeed: this.launchSpeed,
+      approachPoint: this.approachPoint,
+      inflation: this.inflation,
+      takeoff: this.takeoff,
+      firstPerson: this.firstPerson,
+      roofY: this.roofY,
+      stride: this.stride,
+      wheel: this.wheel,
+      view: this.view,
+      pitch: this.pitch,
+      manualView: this.manualView,
+      arrivalView: this.arrivalView,
+      visited: this.visited,
+      onOverpass: this.onOverpass,
+      bridge: this.bridge,
+      daylight: this.daylight,
+      outfit: this.outfit,
+    };
+    this.onOuting = true;
+    this.reset();
+    return () => {
+      // Ground vehicles wait with the brake on. A moving vehicle would drive
+      // straight through the place where the player expects to return.
+      this.reset();
+      Object.assign(this, trip);
+      this.onOuting = false;
+    };
+  }
+
   snapshot(): SaveData {
     const target = Math.min(flightCeiling, this.launchTarget);
     return {
@@ -1450,6 +1503,7 @@ export class Game {
     return this.discover();
   }
   private discover() {
+    if (this.onOuting) return -1;
     const i = this.nearest();
     if (
       stops[i] &&

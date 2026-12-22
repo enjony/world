@@ -1113,6 +1113,35 @@ body.mobile #actions.travel #enter:not([hidden]) {
   border: 1px solid #acd9e55c;
   white-space: nowrap;
 }
+#trialOpen {
+  color: #0d3542;
+  background: #8df3d0;
+  border-color: transparent;
+}
+#trialOpen:hover {
+  background: #c4ffdc;
+}
+@media (max-width: 740px) {
+  #menu .title {
+    flex-wrap: wrap;
+  }
+  .sceneShortcuts {
+    order: 1;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+  .sceneShortcuts button {
+    padding: 8px 0;
+    font-size: 12px;
+  }
+}
+@media (max-width: 360px) {
+  .sceneShortcuts {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
 .sceneShortcuts button:hover,
 #sceneGuide button:hover {
   background: #ffffff29;

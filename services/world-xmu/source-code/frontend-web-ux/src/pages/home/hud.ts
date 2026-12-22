@@ -60,7 +60,8 @@ function drawMap(g: Game, full: boolean, compact = false) {
   }
 }
 
-class Input {
+export class Input {
+  trials?: import("./trials").Trials;
   constructor(
     readonly g: Game,
     readonly prepareArrival: PrepareArrival,
@@ -215,6 +216,11 @@ class Input {
         action.querySelector("span")!.textContent = label;
         action.title = label + " (F)";
       }
+    }
+    if (this.trials?.active) {
+      el("speed").textContent =
+        (this.g.speed < 0 ? "R " : "") + Math.round(Math.abs(this.g.speed) * 3.6);
+      return;
     }
     if (
       this.arrival &&
@@ -427,6 +433,7 @@ class Input {
     el("parked").onclick = () => this.jump(this.g.car);
   }
   openMap = () => {
+    if (this.trials?.active) return this.trials.pause();
     this.releaseMouse();
     this.clearInput();
     el("compact").hidden = true;
@@ -477,8 +484,17 @@ class Input {
     if (this.pointer !== e.pointerId) return;
     const b = this.stick.getBoundingClientRect(),
       r = b.width * 0.36;
-    const dx = (e.clientX - b.left - b.width / 2) / r,
-      dy = (e.clientY - b.top - b.height / 2) / r;
+    let dx = (e.clientX - b.left - b.width / 2) / r;
+    const dy = (e.clientY - b.top - b.height / 2) / r;
+    // Safari rounds the centre of a 111px stick to a whole point. Even
+    // half a point of drift can carry a runner out of a 100m lane.
+    if (
+      this.trials?.active &&
+      !this.g.driving &&
+      !this.g.flying &&
+      Math.abs(dx) < 0.04 * Math.abs(dy)
+    )
+      dx = 0;
     const mag = Math.max(1, Math.hypot(dx, dy));
     this.h = dx / mag;
     this.v = -dy / mag;
@@ -593,16 +609,32 @@ class Input {
       if (!el("viewfinder").hidden || e.ctrlKey || e.metaKey || e.altKey) return;
       if (document.querySelector("dialog[open]")) {
         if (
+          !e.repeat &&
+          e.code === "KeyR" &&
+          this.trials?.active &&
+          document.querySelector("#trialPanel[open]")
+        ) {
+          e.preventDefault();
+          this.trials.retry();
+        }
+        if (
           this.menu.open &&
           e.code === "KeyM" &&
           !e.repeat &&
-          !document.querySelector("#slopeMap[open], #busMap[open]")
+          !document.querySelector("#slopeMap[open], #busMap[open], #trialPanel[open]")
         )
           this.menu.close();
         return;
       }
       if (e.code === "Space" || e.code.startsWith("Arrow")) e.preventDefault();
       if (e.repeat) return;
+      if (e.code === "KeyR") {
+        if (this.trials?.active) this.trials.retry();
+        else el("trialOpen").click();
+        return;
+      }
+      if (this.trials?.active && ["KeyM", "KeyE", "KeyB", "KeyF", "KeyN", "KeyT"].includes(e.code))
+        return;
       if (e.code === "KeyB") return bike();
       if (e.code === "KeyT") return outfit();
       if (e.code === "KeyN") return sky();
@@ -629,6 +661,7 @@ class Input {
     window.onblur = document.onvisibilitychange = () => {
       this.releaseMouse();
       this.clearInput();
+      if (this.trials?.active && !document.querySelector("dialog[open]")) this.trials.pause();
     };
   }
   bindStick() {
@@ -743,7 +776,9 @@ class Input {
       while (dt > 1e-8) {
         const step = Math.min(1 / 60, dt);
         const i = this.g.tick(step, x, y, sprint, brake, lift);
-        if (i !== -1)
+        if (this.trials?.active) {
+          if (this.trials.step(step)) break;
+        } else if (i !== -1)
           this.notify(
             this.g.visited.size === stops.length
               ? `全部打卡完成 · ${gameTitle}`
@@ -759,6 +794,7 @@ class Input {
 export function controls(game: Game, prepareArrival: PrepareArrival) {
   const input = new Input(game, prepareArrival);
   return {
+    input,
     advance: input.listen(),
     arrived: input.finishTravel.bind(input),
     bindGuide: input.bindGuide.bind(input),

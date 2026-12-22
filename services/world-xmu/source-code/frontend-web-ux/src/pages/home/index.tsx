@@ -26,6 +26,9 @@ function Menu() {
       <div className="title">
         <h1>{gameTitle}</h1>
         <div className="sceneShortcuts">
+          <button id="trialOpen" aria-haspopup="dialog" title="厦园挑战 (R)">
+            厦园挑战
+          </button>
           <button id="collegeTour">院系导览</button>
           <button id="sceneTour">厦园风景</button>
           <button id="sportsTour">运动场馆</button>
@@ -109,6 +112,12 @@ export function Home() {
         </div>
       </main>
       <Menu />
+      <dialog id="trialPanel" aria-label="厦园挑战">
+        <form method="dialog" className="buttons">
+          <span role="status">正在打开挑战…</span>
+          <button>取消</button>
+        </form>
+      </dialog>
       <dialog id="feedback" aria-label="反馈问题">
         <form method="dialog" className="buttons">
           <span role="status">正在打开反馈…</span>

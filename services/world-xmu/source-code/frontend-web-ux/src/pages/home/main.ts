@@ -243,6 +243,7 @@ async function start(
   // retired or unavailable model through the same recovery UI as the gate.
   const initialDock = needsDockModel() ? loadDock() : undefined;
   const tourLink = directView();
+  let trials: import("./trials").Trials | undefined;
   const saves = connectSaves(
     game,
     async (state) => {
@@ -256,6 +257,7 @@ async function start(
       ]);
     },
     record,
+    () => trials?.home ?? game.snapshot(),
   );
   // Tours hide the player. A slow equipment chunk must not delay a photo.
   if (!tourLink) {
@@ -291,8 +293,50 @@ async function start(
   menu.addEventListener("close", () => {
     generation++;
   });
-  const { advance, arrived, bindGuide, followPoint } = controls(game, prepareArrival),
+  const { input, advance, arrived, bindGuide, followPoint } = controls(game, prepareArrival),
     sound = audio();
+  const panel = document.querySelector<HTMLDialogElement>("#trialPanel")!;
+  async function openTrials(link?: string) {
+    if (
+      waiting ||
+      panel.open ||
+      trials?.active ||
+      !document.getElementById("viewfinder")!.hidden ||
+      document.querySelector("dialog[open]:not(#menu)")
+    )
+      return;
+    input.releaseMouse();
+    input.clearInput();
+    document.getElementById("compact")!.hidden = true;
+    panel.showModal();
+    try {
+      const { Trials } = await import("./trials");
+      if (!panel.open) return;
+      trials ??= new Trials(
+        panel,
+        input,
+        scene,
+        async (course) => {
+          await Promise.all([
+            campus.ready(),
+            student.prepare({
+              biking: course === "flight" || course === "tunnel",
+              boating: false,
+              flying: course === "flight",
+            }),
+          ]);
+        },
+        sound.cue,
+      );
+      input.trials = trials;
+      trials.choose(link);
+    } catch (error) {
+      console.warn(error);
+      panel.close();
+      input.notify("挑战暂时无法打开，请检查网络后重试");
+    }
+  }
+  document.getElementById("trialOpen")!.onclick = () => void openTrials();
   let buses: import("./transit").Transit | undefined;
   let loading: Promise<void> | undefined;
   let retryBuses = 0;
@@ -527,6 +571,7 @@ async function start(
         lightOffset.copy(sunVector).multiplyScalar(67);
       }
       follow(game, camera, sun, chase, Math.min(dt / 1000, 0.12));
+      trials?.draw(t);
     } else skyMode = -1;
     // Pick pedestrian detail from this frame’s camera, including immediately after a jump.
     walk(elapsed, photo, camera, canvas.height);
@@ -575,6 +620,9 @@ async function start(
         background();
         streamFinishes();
         startTelemetry();
+        const requested = new URLSearchParams(location.search).get("challenge");
+        if (requested && !tourLink && !document.querySelector("dialog[open]"))
+          void openTrials(requested);
       });
     }
     if (!playable) return;

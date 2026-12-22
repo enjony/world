@@ -1,0 +1,517 @@
+#trialPanel {
+  --mint: #92f8d5;
+  --muted: #accbd4;
+  width: min(590px, 94vw);
+  padding: 24px;
+  color: #f4faf9;
+  background: linear-gradient(145deg, #113b47, #092333 80%);
+  border: 1px solid #bae5e848;
+  border-radius: 22px;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 22px 75px #071e2b8a;
+}
+#trialPanel::backdrop {
+  background: #051e308a;
+}
+#trialPanel button {
+  touch-action: manipulation;
+}
+#trialPanel button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+}
+#trialPanel h2,
+#trialPanel h3,
+#trialPanel p {
+  margin: 0;
+}
+#trialPanel p {
+  color: #d3e6eb;
+  font-size: 14px;
+  line-height: 1.55;
+}
+#trialPanel h2 {
+  font-size: 22px;
+  letter-spacing: 0.04em;
+}
+.trialTitle,
+.trialActions,
+.trialTargets,
+.trialClock,
+.trialResult {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+#trialClose {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: #e2f8f7;
+  font-size: 26px;
+  line-height: 1;
+  background: #ffffff13;
+}
+.trialTabs {
+  margin: 14px 0 16px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  border-bottom: 1px solid #c3eee43f;
+}
+.trialTabs button {
+  padding: 8px 4px 10px;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+  font-weight: 650;
+}
+.trialTabs button[aria-pressed="true"] {
+  color: var(--mint);
+  border-color: currentColor;
+}
+.trialTabs button:hover {
+  color: #fff;
+}
+.trialFeature {
+  display: grid;
+  grid-template-columns: 0.86fr 1fr;
+  gap: 20px;
+  align-items: center;
+}
+.trialArt {
+  width: 100%;
+  height: 138px;
+  stroke: none;
+  display: block;
+  border-radius: 13px;
+}
+.trialFeature small {
+  color: var(--mint);
+  font-weight: bold;
+  font-size: 13px;
+}
+#trialPanel h3 {
+  font-size: 26px;
+  margin: 3px 0 7px;
+}
+.trialTargets {
+  margin: 18px 0 14px;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 12px 0;
+  border-block: 1px solid #d1f9f32e;
+}
+.trialTargets b {
+  color: white;
+  font-size: 16px;
+  margin-left: 4px;
+}
+.trialTargets span:first-child b {
+  color: var(--gold);
+}
+.trialTargets span:last-child b {
+  color: var(--mint);
+}
+#trialPanel .trialTip {
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #f2fffc;
+  margin: 12px 0 7px;
+}
+#trialPanel .trialRules,
+.trialActions > span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.trialActions {
+  margin-top: 20px;
+}
+.trialActions > span {
+  flex: 1;
+}
+.trialActions > span[role="alert"] {
+  color: #ffc489;
+}
+.trialActions button {
+  background: #ffffff13;
+  min-height: 45px;
+  padding: 7px 17px;
+  font-size: 15px;
+  border-radius: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.trialActions .trialGo {
+  background: var(--mint);
+  color: #052b33;
+  padding-inline: 25px;
+}
+.trialActions button:hover,
+#trialClose:hover {
+  background: #fff3;
+}
+.trialActions .trialGo:hover {
+  background: #cdffed;
+}
+.trialClock,
+.trialResult {
+  margin: 17px 0 12px;
+  padding: 14px 0;
+  border-block: 1px solid #bcfff436;
+}
+.trialClock b,
+#trialTime {
+  color: var(--gold);
+  font-size: clamp(23px, 6vw, 34px);
+  font-weight: 750;
+}
+.trialResult strong {
+  color: #ffdf87;
+  display: block;
+  font-size: 15px;
+}
+.trialResult > div:last-child {
+  display: grid;
+  gap: 5px;
+  text-align: right;
+  color: var(--muted);
+  font-size: 13px;
+}
+#trialRecord {
+  color: var(--mint);
+  font-size: 16px;
+}
+#trialPanel .trialBreakdown {
+  font-size: 13px;
+}
+ol.trialSplits {
+  display: flex;
+  gap: 2px;
+  list-style: none;
+  padding: 0;
+  margin: 18px 0;
+  font-size: 14px;
+  columns: unset;
+  flex-wrap: wrap;
+}
+.trialSplits li {
+  flex: 1;
+  min-width: 48px;
+  padding: 7px 2px;
+  display: grid;
+  gap: 4px;
+  text-align: center;
+  background: #66e0c90e;
+}
+.trialSplits small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.trialSplits span {
+  font-size: 12px;
+  color: var(--mint);
+}
+.trialSplits .slower {
+  color: #ffc67b;
+}
+body[data-trial]
+  :is(#tour, #mapButton, #place, #target, #bike, #flight, #enter, #help, #reportIssue, #notice) {
+  display: none !important;
+}
+body[data-trial] #actions {
+  gap: 10px;
+}
+body[data-trial] #vehicle {
+  padding: 3px 9px;
+  background: #091f30a1;
+  border-radius: 9px;
+}
+#trialHud {
+  font-variant-numeric: tabular-nums;
+}
+.trialMeter {
+  position: absolute;
+  top: var(--top);
+  left: var(--left);
+  padding: 10px 15px;
+  min-width: 196px;
+  background: #062638e8;
+  border-radius: 12px;
+  border-left: 4px solid #6bf6c7;
+  box-shadow: 0 4px 16px #02222c26;
+}
+.trialMeter > div:first-child,
+.trialLine {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+#trialProgress {
+  font-weight: bold;
+  font-size: 14px;
+}
+#trialChrono {
+  font-size: 24px;
+  line-height: 1.1;
+  font-style: italic;
+  color: #fff;
+}
+#trialMarks {
+  display: flex;
+  gap: 3px;
+  margin: 7px 0;
+}
+#trialMarks i {
+  flex: 1;
+  height: 4px;
+  background: #72909e;
+  transform: skew(-14deg);
+}
+#trialMarks i.precise {
+  background: #74f8cf;
+}
+#trialMarks i.passed {
+  background: #ffc86b;
+}
+.trialLine {
+  justify-content: flex-start;
+  gap: 6px;
+  font-size: 14px;
+  color: #a2ffe7;
+  font-weight: 650;
+}
+#trialArrow {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+  stroke: none;
+}
+#trialSplit,
+#trialAdvice {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 14px;
+  background: #062638e0;
+  border-radius: 20px;
+  white-space: nowrap;
+  padding: 8px 17px;
+  color: #f5fbf6;
+  font-weight: 650;
+}
+#trialSplit {
+  top: var(--top);
+  background: #a5ffdb;
+  color: #082d39;
+}
+#trialAdvice {
+  bottom: var(--bottom);
+}
+#trialHud .warning {
+  background: #ffda7c;
+  color: #1c3241;
+}
+@media (max-width: 610px) {
+  #trialPanel {
+    padding: 16px;
+    border-radius: 17px;
+  }
+  .trialFeature {
+    display: block;
+  }
+  .trialArt {
+    height: clamp(72px, 16dvh, 142px);
+    margin: 0 0 13px;
+  }
+  #trialPanel h3 {
+    font-size: 22px;
+    margin-bottom: 4px;
+  }
+  .trialTabs {
+    margin-top: 6px;
+  }
+  .trialTargets {
+    margin: 12px 0;
+    padding: 9px 0;
+  }
+  .trialTargets b {
+    display: block;
+    margin: 3px 0 0;
+    font-size: 15px;
+  }
+  .trialActions {
+    gap: 5px;
+    margin-top: 15px;
+  }
+  .trialActions button,
+  .trialActions .trialGo {
+    font-size: 14px;
+    padding-inline: 11px;
+  }
+  #trialPanel .trialRules {
+    font-size: 12px;
+  }
+}
+@media (max-width: 660px), (max-height: 500px) {
+  .trialMeter {
+    padding: 7px 10px;
+    min-width: 158px;
+  }
+  #trialProgress,
+  #trialGoal {
+    font-size: 12px;
+  }
+  #trialChrono {
+    font-size: 19px;
+  }
+  #trialMarks {
+    margin: 5px 0;
+  }
+  #trialSplit {
+    top: calc(var(--top) + 90px);
+  }
+  #trialAdvice,
+  #trialSplit {
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+}
+@media (max-width: 390px) {
+  .trialMeter {
+    min-width: 143px;
+    padding-inline: 7px;
+  }
+  .trialMeter > div:first-child {
+    gap: 4px;
+  }
+  .trialLine {
+    gap: 2px;
+  }
+  .trialActions button,
+  .trialActions .trialGo {
+    padding-inline: 8px;
+  }
+}
+@media (max-height: 505px) and (min-width: 520px) {
+  #trialPanel {
+    padding: 11px 18px;
+    width: min(680px, 96vw);
+    max-width: 96vw;
+  }
+  #trialPanel h2 {
+    font-size: 18px;
+  }
+  #trialPanel h3 {
+    font-size: 20px;
+    margin: 1px 0;
+  }
+  #trialPanel p,
+  #trialPanel .trialTip {
+    font-size: 12px;
+  }
+  #trialPanel .trialTip {
+    margin: 4px 0;
+  }
+  .trialTitle {
+    min-height: 34px;
+  }
+  #trialClose {
+    height: 34px;
+    width: 34px;
+  }
+  .trialTabs {
+    margin: -34px 45px 10px 102px;
+  }
+  .trialTabs button {
+    font-size: 14px;
+    padding: 6px 3px;
+  }
+  .trialFeature {
+    display: grid;
+    grid-template-columns: 33% 1fr;
+    gap: 14px;
+  }
+  .trialArt {
+    height: 84px;
+    margin: 0;
+  }
+  .trialTargets {
+    margin: 6px 0;
+    padding: 6px 0;
+  }
+  .trialTargets b {
+    display: inline;
+    margin-left: 4px;
+    font-size: 14px;
+  }
+  .trialActions {
+    margin-top: 7px;
+  }
+  .trialActions button {
+    min-height: 39px;
+  }
+  .trialClock,
+  .trialResult,
+  ol.trialSplits {
+    margin: 6px 0;
+    padding: 6px 0;
+  }
+  .trialSplits li {
+    padding: 3px 0;
+  }
+  #trialAdvice {
+    bottom: var(--bottom);
+    font-size: 11px;
+  }
+  #trialSplit {
+    top: var(--top);
+  }
+}
+
+@media (max-height: 630px) and (max-width: 519px) {
+  #trialPanel {
+    padding: 12px 14px;
+  }
+  .trialTabs {
+    margin: 2px 0 9px;
+  }
+  .trialArt {
+    height: 70px;
+    margin-bottom: 8px;
+  }
+  #trialPanel h3 {
+    font-size: 20px;
+    margin: 2px 0;
+  }
+  .trialTargets {
+    margin: 8px 0;
+    padding: 6px 0;
+  }
+  #trialPanel .trialTip {
+    margin: 6px 0 4px;
+  }
+  .trialActions {
+    margin-top: 9px;
+  }
+}
+@media (max-height: 350px) and (min-width: 520px) {
+  .trialFeature {
+    grid-template-columns: 30% 1fr;
+  }
+  .trialArt {
+    height: 70px;
+  }
+  .trialTabs {
+    margin-bottom: 5px;
+  }
+  .trialTargets {
+    margin: 4px 0;
+    padding: 3px 0;
+  }
+  #trialPanel .trialRules br {
+    display: none;
+  }
+}

@@ -2,6 +2,12 @@
 
 Explore the Siming campus and nearby Xiamen waterfront on foot or by car. The 20 stops include Danan, Qunxian and Baicheng gates, Furong Lake, Song’en Tower, Jiannan Hall, Shangxian Field, Yanwu Field, Qunxian Complex, Sanjia Village, Nanputuo Temple, Baicheng Beach, the Shimao towers, Siyuan Valley, the College of Arts, the School of Law, Furong Tunnel, the student apartments, Haiyun Campus and the Water Sports Center. The scene is an original interpretation of the site with approximate elevations, building heights, façades, vegetation, traffic and interiors. It is unsuitable for real-world navigation.
 
+## Try a campus challenge
+
+Press **R** or open **厦园挑战** in the pause menu. Pick [上弦百米](https://world-xmu.leikunx.com/?challenge=track), [大南泊车](https://world-xmu.leikunx.com/?challenge=drive), [芙蓉穿梭](https://world-xmu.leikunx.com/?challenge=tunnel) or [演武追风](https://world-xmu.leikunx.com/?challenge=flight). The clock starts with the first movement. Cross the gates in order, aim for the white marks and leave room for people. In the driving event, stop inside the gold parking box. The arrow points back to a missed gate.
+
+Press **R** to retry, or pause to restart or return to your trip. The two-minute limit uses play time. Each off-centre gate costs 0.35 seconds and contact with a pedestrian adds two seconds. Split times include penalties. The fastest finish for each course stays in this browser. The gates are temporary and the events leave your tour, parked car and stamps intact.
+
 ## Meet people on campus
 
 Walk toward either pavement at Danan Gate. A student who sees you coming will turn and make room. A late turn into a crowd slows you down while a nearby walker braces and steps aside. Try the promenade at Baicheng Beach or the side paths inside Furong Tunnel. People on the road above the tunnel stay on their own level.

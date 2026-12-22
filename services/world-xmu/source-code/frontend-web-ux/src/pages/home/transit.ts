@@ -3,7 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { modelBytes } from "./model-transfer";
 import { type Game } from "./game";
 import { terrainHeight } from "./relief";
-import { Fleet, destination, coachPose, type Body } from "./transit-fleet";
+import { carBody, Fleet, destination, coachPose, type Body } from "./transit-fleet";
 import { transitNetwork, sample, type Kerb } from "./transit-path";
 import { type Outline } from "./geography";
 import { beside, furniture, platformBase } from "./transit-platform";
@@ -11,16 +11,7 @@ import { printSigns, ledKey, panels } from "./transit-signs";
 
 function actors(game: Game): Body[] {
   const car = game.car;
-  const bodies: Body[] = [
-    {
-      ...car,
-      dx: Math.sin(car.yaw),
-      dz: -Math.cos(car.yaw),
-      width: 1.06,
-      half: 2.29,
-      y: terrainHeight(car.x, car.z),
-    },
-  ];
+  const bodies: Body[] = [carBody(car.x, car.z, car.yaw)];
   if (!game.driving && !game.underground && !game.boating && !game.onRoof) {
     const p = game.player;
     bodies.push({
@@ -151,6 +142,7 @@ export async function transit(scene: T.Scene, game: Game, high: boolean, backgro
   scene.add(group);
   for (const p of stops.values()) game.obstacles.push(...furniture(p));
   if (game.crowd) game.crowd.buses = fleet.buses;
+  game.coachBlocksCar = (x, z, yaw) => fleet.blocksCar(x, z, yaw);
   game.busAt = (x, z, r, height) => {
     for (const bus of fleet.buses) {
       const p = bus.pose;

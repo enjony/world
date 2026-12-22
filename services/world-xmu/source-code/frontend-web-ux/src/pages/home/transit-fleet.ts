@@ -1,3 +1,4 @@
+import { terrainHeight } from "./relief";
 import { sample, type Route } from "./transit-path";
 
 // One simulated fleet per service, shared by both directions. Only trips that
@@ -11,6 +12,17 @@ export type Body = {
   half: number;
   width: number;
 };
+export function carBody(x: number, z: number, yaw: number): Body {
+  return {
+    x,
+    z,
+    y: terrainHeight(x, z),
+    dx: Math.sin(yaw),
+    dz: -Math.cos(yaw),
+    width: 1.06,
+    half: 2.29,
+  };
+}
 export type Bus = {
   runs: Route[];
   run: number;
@@ -172,6 +184,15 @@ export class Fleet {
         this.buses.push(bus);
       }
     }
+  }
+  blocksCar(x: number, z: number, yaw: number) {
+    let car: Body | undefined;
+    for (const bus of this.buses) {
+      if (bus.away || Math.abs(bus.pose.x - x) > 9 || Math.abs(bus.pose.z - z) > 9) continue;
+      car ??= carBody(x, z, yaw);
+      if (overlaps(bus.pose, car, 0.06)) return true;
+    }
+    return false;
   }
   get fraction() {
     return this.remaining / period;
