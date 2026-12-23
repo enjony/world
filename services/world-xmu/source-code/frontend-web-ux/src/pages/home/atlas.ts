@@ -55,11 +55,11 @@ export function previewTravel(canvas: HTMLCanvasElement, g: Game) {
         : g.solid(point.x, point.z, g.driving ? 1.05 : 0.34)
           ? "寻找附近安全落点"
           : "传送到这里";
-    hint.textContent = label + " · " + meters + " 米";
-    hint.hidden = false;
-    hint.style.left =
-      Math.max(8, Math.min(innerWidth - hint.offsetWidth - 8, e.clientX - hint.offsetWidth / 2)) +
-      "px";
+    const copy = label + " · " + meters + " 米";
+    if (hint.textContent !== copy) hint.textContent = copy;
+    if (hint.hidden) hint.hidden = false;
+    const width = hint.offsetWidth;
+    hint.style.left = Math.max(8, Math.min(innerWidth - width - 8, e.clientX - width / 2)) + "px";
     hint.style.top = (e.clientY > 58 ? e.clientY - 46 : e.clientY + 15) + "px";
   };
   canvas.onpointerleave = canvas.onpointerdown = () => {
@@ -287,15 +287,14 @@ export function guide(
     label.disabled = !reading && state !== "ready";
     label.title = reading ? "读铭文 (G)" : label.disabled ? "" : "切换跟随路线 (G)";
   }
-  if (reading) {
-    document.getElementById("destination")!.textContent = "陈嘉庚雕像  ·  读铭文";
-    return;
-  }
+  const destination = document.getElementById("destination")!;
   const active = state === "ready" && route?.following;
   if (label.disabled) label.removeAttribute("aria-pressed");
-  else label.setAttribute("aria-pressed", String(!!active));
-  document.getElementById("destination")!.textContent =
-    next && state === "planning"
+  else if (!reading && label.getAttribute("aria-pressed") !== String(!!active))
+    label.setAttribute("aria-pressed", String(!!active));
+  const copy = reading
+    ? "陈嘉庚雕像  ·  读铭文"
+    : next && state === "planning"
       ? next.name + "  ·  正在规划步行路线"
       : next
         ? next.name +
@@ -307,4 +306,5 @@ export function guide(
           "\u00a0m" +
           (state === "ready" ? (active ? "  ·  跟随中" : "  ·  跟随") : "")
         : "✓ 全部打卡完成";
+  if (destination.textContent !== copy) destination.textContent = copy;
 }

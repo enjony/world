@@ -8,6 +8,7 @@ import { dockOrigin, dockHeading } from "./training-dock";
 import { gatePoint, gates } from "./gates";
 import { orbitLimit } from "../../../../backend-service/save";
 import { west, east } from "./relief";
+import { completeGrid } from "./heightmap";
 import { Game, distance, stampRadius, stops, type Point } from "./game";
 import type { WalkingGuide } from "./walking-route";
 import { chenPlaque, chenWalk } from "./chen-plaza";
@@ -22,6 +23,10 @@ import {
 } from "./atlas";
 import { outfits } from "./outfits";
 const el = (id: string) => document.getElementById(id)!;
+function text(id: string, value: string) {
+  const node = el(id);
+  if (node.textContent !== value) node.textContent = value;
+}
 function drawMap(g: Game, full: boolean, route?: WalkingGuide, compact = false) {
   const { ctx, x, z, circle, canvas, radius: r } = mapContext(g, full, compact);
   route?.draw(ctx, x, z, full);
@@ -150,6 +155,8 @@ export class Input {
   noticeTimer = 0;
   lastMode = "";
   mapTime = -1;
+  private radar = "";
+  private radarAreas?: Game["areas"];
   stick = el("stick");
   knob = this.stick.firstElementChild as HTMLElement;
   pointer = -1;
@@ -294,7 +301,7 @@ export class Input {
           : "第一人称";
       if (view.textContent !== label) view.textContent = label;
     }
-    el("enter").hidden = !mode && !this.g.canEnter;
+    el("enter").toggleAttribute("hidden", !mode && !this.g.canEnter);
     // Slice an outstanding search over animation frames. Updating the rest of
     // the map at its normal rate keeps the HUD cheap while following a route.
     if (
@@ -307,12 +314,8 @@ export class Input {
     }
     if (time - this.mapTime < 0.08) return;
     this.mapTime = time;
-    const { x, z } = this.g.subject;
-    const closest = this.g.underground
-      ? stops[16]!
-      : (this.g.areas.find(
-          (area) => inside(area.outline, x, z) && !area.holes?.some((ring) => inside(ring, x, z)),
-        ) ?? stops[this.g.nearest()]!);
+    const speed = (this.g.speed < 0 ? "R " : "") + Math.round(Math.abs(this.g.speed) * 3.6);
+    text("speed", speed);
     if (flying && !falling) {
       const label = this.g.overBridge ? "桥面降落" : this.g.overRoof ? "屋顶降落" : "降落";
       const action = el("flight");
@@ -321,11 +324,13 @@ export class Input {
         action.title = label + " (F)";
       }
     }
-    if (this.trials?.active) {
-      el("speed").textContent =
-        (this.g.speed < 0 ? "R " : "") + Math.round(Math.abs(this.g.speed) * 3.6);
-      return;
-    }
+    if (this.trials?.active) return;
+    const { x, z } = this.g.subject;
+    const closest = this.g.underground
+      ? stops[16]!
+      : (this.g.areas.find(
+          (area) => inside(area.outline, x, z) && !area.holes?.some((ring) => inside(ring, x, z)),
+        ) ?? stops[this.g.nearest()]!);
     if (
       this.arrival &&
       (distance(this.arrival, this.g.subject) > 12 ||
@@ -355,7 +360,8 @@ export class Input {
       Math.abs(roadGrade) >= 3 && Math.abs(this.g.speed) > 0.2
         ? (roadGrade > 0 ? "上坡 " : "下坡 ") + Math.abs(roadGrade) + "%"
         : "";
-    el("english").textContent =
+    text(
+      "english",
       (falling
         ? this.g.approachingBridge
           ? this.g.waitingForBus && this.g.touchdownClearance < 4.6
@@ -380,13 +386,27 @@ export class Input {
                     : local && local !== closest.name
                       ? "步行"
                       : closest.en.toUpperCase())) +
-      (this.g.height > 1 ? "  ·  ↑ " + Math.round(this.g.height) + " m" : "");
-    el("count").textContent = this.g.visited.size + " / " + stops.length;
+        (this.g.height > 1 ? "  ·  ↑ " + Math.round(this.g.height) + " m" : ""),
+    );
+    text("count", this.g.visited.size + " / " + stops.length);
     this.updateRoute();
     const route = this.walk?.guide;
     guide(this.g, this.goal, this.waypoint, route, !!this.walk && !route && !this.walk.failed);
-    el("speed").textContent =
-      (this.g.speed < 0 ? "R " : "") + Math.round(Math.abs(this.g.speed) * 3.6);
+    // The radar shows no moving traffic. Repaint after a route calculation,
+    // a change to the survey or a change in the actual markers.
+    const radar = [
+      x,
+      z,
+      this.g.view,
+      mode,
+      this.g.car.x,
+      this.g.car.z,
+      completeGrid,
+      ...this.g.visited,
+    ].join("/");
+    if (!route && radar === this.radar && this.g.areas === this.radarAreas) return;
+    this.radar = route ? "" : radar;
+    this.radarAreas = this.g.areas;
     drawMap(this.g, false, route);
     if (!el("compact").hidden) drawMap(this.g, true, route, true);
   }
@@ -652,6 +672,13 @@ export class Input {
   private get forward() {
     return this.pressed("KeyW", "ArrowUp", "gas") - this.pressed("KeyS", "ArrowDown") || this.v;
   }
+  get steering() {
+    return !!(
+      this.lateral ||
+      this.forward ||
+      (this.g.flying && this.pressed("Space", "KeyQ", "rise", "sink"))
+    );
+  }
   bindKeys() {
     const bike = () => {
       // A held sprint alone has no direction. Use the same axes as the next step.
@@ -792,12 +819,14 @@ export class Input {
       }
     };
     window.onkeyup = (e) => this.keys.delete(e.code);
-    window.onblur = document.onvisibilitychange = () => {
+    const release = () => {
       this.releaseMouse();
       this.clearInput();
       if (this.trials?.active && !document.querySelector("dialog[open]")) this.trials.pause();
       if (this.ride?.active && !document.querySelector("dialog[open]")) this.ride.pause();
     };
+    window.onblur = document.onvisibilitychange = release;
+    window.addEventListener("pagehide", release);
   }
   bindStick() {
     if (this.mobile)

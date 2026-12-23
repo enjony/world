@@ -78,7 +78,7 @@ export class TimingBoard {
       el("trialMarks").lastElementChild?.classList.add(run.centered ? "precise" : "passed");
       return;
     }
-    if (run.elapsed >= this.until) this.splitBoard.hidden = true;
+    if (run.elapsed >= this.until && !this.splitBoard.hidden) this.splitBoard.hidden = true;
     const subject = game.subject;
     const d = distance(target, subject);
     const yaw = angleDiff(Math.atan2(target.x - subject.x, subject.z - target.z), game.view);
@@ -106,7 +106,7 @@ export class TimingBoard {
     } else if (run.elapsed > maxSeconds - 10)
       tip = "倒计时　" + Math.ceil(maxSeconds - run.elapsed) + " 秒";
     else if (!this.mobile && !tip) tip = "R 重试　·　Esc 暂停";
-    this.advice.hidden = !tip;
+    this.advice.toggleAttribute("hidden", !tip);
     this.advice.classList.toggle("warning", run.missed || run.parking);
     setText(this.advice, tip);
   }

@@ -37,6 +37,8 @@ import { streamCampus, needsDistrict } from "./stream-campus";
 import { actors } from "./actors";
 import { pedestrians } from "./pedestrians";
 import { controls } from "./hud";
+import { playFrames } from "./frame-loop";
+import { standby } from "./standby";
 import { canReadInscription } from "./chen-plaza";
 
 let canvas: HTMLCanvasElement;
@@ -280,28 +282,82 @@ function offerRefresh(target: HTMLElement, reason: string) {
   target.replaceChildren(reason, refresh);
 }
 
-function contextEvents(renderer: T.WebGLRenderer, frame: (now: number) => void) {
+function contextEvents(
+  renderer: T.WebGLRenderer,
+  frame: Parameters<typeof playFrames>[0],
+  filming: () => boolean,
+  pause: () => void,
+) {
   const gl = renderer.getContext();
-  function render(now: number) {
-    if (gl.isContextLost()) return;
+  let away = false;
+  const loop = playFrames((...args) => {
+    if (document.hidden || gl.isContextLost()) {
+      loop.play(false);
+      return false;
+    }
     try {
-      frame(now);
+      return frame(...args);
     } catch (error) {
       // WebKit can lose the context mid-draw before dispatching the event.
       // createShader then returns null. Surface genuine rendering errors.
       if (!gl.isContextLost()) throw error;
+      return false;
     }
+  });
+  function sync() {
+    const paused = !!document.querySelector("dialog[open]") && !filming();
+    loop.play(!away && !document.hidden && !gl.isContextLost() && !paused);
+    if (paused) pause();
   }
+  // All dialogs pause the game except the album's live camera. Its
+  // asynchronous transitions happen inside a single open dialog.
+  new MutationObserver(sync).observe(document.body, {
+    attributes: true,
+    subtree: true,
+    attributeFilter: ["open", "data-page"],
+  });
+  document.addEventListener("visibilitychange", sync);
+  window.addEventListener("pagehide", () => {
+    away = true;
+    loop.play(false);
+  });
+  window.addEventListener("pageshow", () => {
+    away = false;
+    sync();
+  });
+  for (const type of [
+    "keydown",
+    "keyup",
+    "click",
+    "input",
+    "change",
+    "wheel",
+    "pointerdown",
+    "pointerup",
+    "pointercancel",
+  ])
+    window.addEventListener(type, loop.wake, { capture: true, passive: true });
+  window.addEventListener(
+    "pointermove",
+    (event) => {
+      if (event.buttons || document.pointerLockElement === canvas) loop.wake();
+    },
+    true,
+  );
+  // Resizes and asynchronous model, equipment and material changes
+  // update the canvas dimensions or its readiness attributes.
+  new MutationObserver(loop.wake).observe(canvas, { attributes: true });
+  canvas.addEventListener("textureloaded", loop.wake);
   canvas.addEventListener("webglcontextlost", () => {
-    renderer.setAnimationLoop(null);
+    loop.play(false);
     status.hidden = false;
     if (!status.querySelector("button")) status.textContent = "正在恢复画面…";
   });
   canvas.addEventListener("webglcontextrestored", () => {
     status.hidden = !status.querySelector("button");
-    renderer.setAnimationLoop(render);
+    sync();
   });
-  renderer.setAnimationLoop(render);
+  sync();
 }
 async function start(
   context: WebGL2RenderingContext,
@@ -731,13 +787,22 @@ async function start(
   let elapsed = 0,
     first = true;
   let returningFromTour = tourLink && !!record.state;
-  let last = performance.now();
-  function frame(now: number) {
-    const dt = Math.max(0, now - last);
-    last = now;
+  let photo = false;
+  const canRest = standby(camera, game, tier === "high");
+  const active = () =>
+    !!album?.shooting ||
+    (!photo &&
+      !!(
+        trials?.timing ||
+        (rider?.active && !rider.waiting) ||
+        input.steering ||
+        game.inMotion ||
+        input.navigation?.state === "planning"
+      ));
+  function frame(now: number, dt: number, settled: boolean, inputDt: number) {
     const t = now / 1000;
     const filming = album?.shooting;
-    const photo = filming || (photograph?.update() ?? false);
+    photo = filming || (photograph?.update() ?? false);
     // Closing a tour (or opening an unknown link) can reveal a saved
     // walker on the pontoon. A tour jump may have moved them elsewhere.
     if (!photo && returningFromTour) {
@@ -748,17 +813,24 @@ async function start(
       }
       returningFromTour = false;
     }
-    const playing = !photo && advance(Math.min(dt / 1000, 0.12), t);
+    const seconds = Math.min(dt / 1000, 0.12);
+    const playTime = Math.min(inputDt / 1000, seconds);
+    if (!photo && !rider?.active && seconds > playTime) {
+      // Advance pedestrians through the idle part of the interval, before
+      // the first movement input. The traffic solver gets the full interval.
+      for (let rest = seconds - playTime; rest > 1e-8; rest -= 1 / 60)
+        game.crowd?.step(Math.min(rest, 1 / 60), game);
+    }
+    const playing = !photo && advance(playTime, t);
     autosave(t);
     sound(game, !playing);
     if (!playing && !photo) return;
-    adapt(t, dt);
+    adapt(t, settled ? 0 : inputDt);
     input.navigation?.project(scene, !photo && !rider?.active && !trials?.active);
-    const delta = Math.min(dt / 1000, 0.12) * (filming ? album!.rate : 1);
+    const delta = seconds * (filming ? album!.rate : 1);
     elapsed += delta;
     if (filming) album!.compose(elapsed, delta);
     updateActors(game, elapsed, photo);
-    petals(elapsed, game);
     if (!photo) {
       if (skyMode !== game.daylight) {
         skyMode = game.daylight;
@@ -766,16 +838,23 @@ async function start(
         lightOffset.copy(sunVector).multiplyScalar(67);
       }
       if (rider?.active) rider.view.compose(camera);
-      else follow(game, camera, chase, Math.min(dt / 1000, 0.12));
+      else follow(game, camera, chase, seconds);
       const { x, z } = game.subject;
       sun.target.position.set(Math.round(x), Math.round(game.height), Math.round(z));
       sun.position.copy(sun.target.position).add(lightOffset);
       trials?.draw(t);
     } else skyMode = -1;
+    if (buses && !rider?.active && !filming && delta > 0) buses.move(delta);
+    const still =
+      canRest(settled && !active(), photo, canvas.height) || (settled && rider?.waiting);
     // Pick pedestrian detail from this frame’s camera, including immediately after a jump.
-    walk(elapsed, photo, camera, canvas.height);
-    if (forest) forest.update(camera);
-    else if (!preparing && now > retryForest && aboveCampus()) {
+    if (!still) {
+      petals(elapsed, game);
+      walk(elapsed, photo, camera, canvas.height);
+    }
+    if (forest) {
+      if (!still) forest.update(camera);
+    } else if (!preparing && now > retryForest && aboveCampus()) {
       preparing = true;
       const view = photo ? document.getElementById("viewfinder") : null;
       void import("./aerial-forest")
@@ -795,8 +874,9 @@ async function start(
     }
     // Station collisions belong to the district. Keep explicit bus map
     // visits available even when the connection cannot spare background work.
-    if (buses) buses.update(camera, rider?.active || filming ? 0 : delta, rider?.hiddenBus);
-    else if (
+    if (buses) {
+      if (!still) buses.update(camera, rider?.hiddenBus);
+    } else if (
       playable &&
       !loading &&
       elapsed > 5 &&
@@ -806,12 +886,14 @@ async function start(
       canWarm()
     )
       void loadBuses(true).catch(console.warn);
-    scene.userData.fullSigns = photo;
-    // Desktop already updates window and canopy geometry together.
-    if (canvas.dataset.quality !== "high") campus.updateDetail(camera, canvas.height, photo);
-    draw(() => sky(elapsed, camera, renderer));
-    if (filming) album!.capture();
-    else if (photo) photograph?.capture();
+    if (!still) {
+      scene.userData.fullSigns = photo;
+      // Desktop already updates window and canopy geometry together.
+      if (canvas.dataset.quality !== "high") campus.updateDetail(camera, canvas.height, photo);
+      draw(() => sky(elapsed, camera, renderer));
+      if (filming) album!.capture();
+      else if (photo) photograph?.capture();
+    }
     if (first) {
       first = false;
       requestAnimationFrame(() => {
@@ -906,7 +988,18 @@ async function start(
         });
     }
   }
-  contextEvents(renderer, frame);
+  contextEvents(
+    renderer,
+    (...args) => {
+      frame(...args);
+      return active();
+    },
+    () => !!album?.shooting,
+    () => {
+      sound(game, true);
+      autosave(performance.now() / 1000, true);
+    },
+  );
 }
 
 export function boot(record: ReturnType<typeof localSave>) {

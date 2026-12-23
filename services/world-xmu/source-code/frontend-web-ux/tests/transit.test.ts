@@ -14,6 +14,26 @@ import { chenWalk } from "../src/pages/home/atlas";
 const { routes, stops } = network();
 const active = lines.filter((l) => l.service !== "限行绕行");
 
+test("nearby coaches match a full scan across cell boundaries and fleet ticks", () => {
+  const fleet = new Fleet(routes);
+  for (const dt of [0, 0.1, 1.25, 3.52]) {
+    fleet.advance(dt);
+    for (const { pose } of fleet.buses) {
+      for (const d of [-18, 0, 18]) {
+        const x = pose.x + d;
+        const z = pose.z - d;
+        const filter = (buses: readonly (typeof fleet.buses)[number][]) =>
+          buses
+            .filter((b) => !b.away && Math.abs(b.pose.x - x) <= 18 && Math.abs(b.pose.z - z) <= 18)
+            .map((b) => b.index);
+        expect(filter(fleet.nearby(x, z, 18))).toEqual(filter(fleet.buses));
+      }
+    }
+    expect(fleet.nearby(0, 0, 19)).toBe(fleet.buses);
+    expect(fleet.nearby(0, 0, 18).length).toBeLessThan(fleet.buses.length);
+  }
+});
+
 test("每条线路按行车方向停在站牌一侧，限行方案不重复计车", () => {
   expect(new Set(active.map((l) => l.number)).size).toBe(40);
   expect(active).toHaveLength(40);

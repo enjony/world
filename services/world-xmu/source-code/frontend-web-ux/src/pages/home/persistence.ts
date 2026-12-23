@@ -153,8 +153,9 @@ export async function connectSaves(
     relocations = game.relocations,
     driving = game.driving,
     count = game.visited.size;
-  return (time: number) => {
+  return (time: number, pause = false) => {
     if (
+      !pause &&
       time < next &&
       driving === game.driving &&
       count === game.visited.size &&

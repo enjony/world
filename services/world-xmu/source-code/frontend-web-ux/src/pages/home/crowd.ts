@@ -1,4 +1,4 @@
-import type { Bus } from "./transit-fleet";
+import type { Fleet } from "./transit-fleet";
 import { angleDiff, clamp, groundLevel, type Game, type Point } from "./game";
 import { terrainHeight, tunnelFloor, tunnelZ } from "./relief";
 import { contactTime, personalRadius as radius, type Body } from "./crowd-contact";
@@ -191,7 +191,10 @@ export class Crowd {
   private readonly actor = body();
   private readonly parked = body();
   private readonly coach = body();
-  buses?: readonly Bus[];
+  fleet?: Fleet;
+  get buses() {
+    return this.fleet?.buses;
+  }
   private nextIndex = 0;
   private readonly cells = new Map<number, Walker[]>();
   private readonly free: Walker[][] = [];
@@ -305,8 +308,8 @@ export class Crowd {
       target.x = fx * aim - clamp(u * 2.9, -1.1, 1.1);
       target.z = fz * aim - clamp(v * 2.9, -1.1, 1.1);
       for (const q of p.neighbours) separate(p, q);
-      if (this.buses && !p.tunnel && route.place !== "sand") {
-        for (const bus of this.buses) {
+      if (this.fleet && !p.tunnel && route.place !== "sand") {
+        for (const bus of this.fleet.nearby(x, z, 18)) {
           const { pose } = bus;
           if (
             bus.away ||

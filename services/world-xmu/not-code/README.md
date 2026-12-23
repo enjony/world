@@ -119,6 +119,10 @@ The game and campus viewer use the [Xiamen University crest](https://www.xmu.edu
 
 The game and campus viewer choose graphics settings before creating the WebGL context. Computers default to high quality, including narrow desktop windows, touch laptops and browsers that conceal their GPU. Desktop links can request `?quality=balanced` for less demanding rendering. Phones and tablets use the mobile profile even when a link includes `?quality=high`. The game pause menu shows the active profile.
 
+Active play targets up to 60 frames per second. After 650 ms at rest, the game checks the scene about 12 times per second so walkers and buses can still pass. It skips 3D draws when the camera has settled and no moving people or buses are in view. Input, resizing and newly loaded scenery can refresh the view immediately. Traffic keeps its 10 Hz simulation and player movement uses steps of at most 1/60 second. Timed runs, moving passenger views and the album camera stay live.
+
+Opening the full map or another paused dialog stops the game loop. Hiding the tab or leaving the page cancels pending frames and clears held controls. Returning starts a fresh clock, so the player never moves through the time spent away. The separate campus and sky viewers redraw on demand and restore full detail after a gesture.
+
 A fresh visit to Danan Gate starts the character, entrance buildings, local terrain and controls together. Desktop effects load only on the high tier. The first rendered frame sets `xmu-playable`. On a visible page with a suitable connection, the game then loads the surrounding district in groups between frames. Data saving, a slow connection or a hidden tab defers speculative transfers. Moving away from the entrance, restoring a distant save or opening a direct tour requests the destination explicitly.
 
 The motorcycle uses the shared character code for the first ride. Mounting or restoring a ride gives you working wheels, handlebars and folding wings immediately. The dashboard and trim load separately. A timed course waits for this request before the start.

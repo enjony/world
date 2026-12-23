@@ -129,9 +129,50 @@ function following(space: number, speed: number) {
   // Allow for the leader's braking distance; maintain an extra time gap.
   return Math.sqrt(Math.max(0, speed * speed + 2 * brake * (space - 1.8)) + 0.72 ** 2) - 0.72;
 }
+const empty: readonly Bus[] = [];
+const cell = (n: number) => Math.floor(n / 36);
+const reach = 18;
 export class Fleet {
   readonly buses: Bus[] = [];
   private remaining = 0;
+  private indexed = false;
+  private readonly cells = new Map<number, Bus[]>();
+  private readonly free: Bus[][] = [];
+
+  // One fleet pose serves several physics steps. Cover the largest
+  // pedestrian look-ahead in every adjacent cell, preserving bus order.
+  // The caller still tests the precise footprint and road elevation.
+  nearby(x: number, z: number, radius: number): readonly Bus[] {
+    if (radius > reach) return this.buses;
+    if (!this.indexed) {
+      for (const list of this.cells.values()) {
+        list.length = 0;
+        this.free.push(list);
+      }
+      this.cells.clear();
+      for (const bus of this.buses) {
+        if (bus.away) continue;
+        const p = bus.pose;
+        const pad = reach + 0.001;
+        for (let i = cell(p.x - pad); i <= cell(p.x + pad); i++)
+          for (let j = cell(p.z - pad); j <= cell(p.z + pad); j++) {
+            const key = 8192 * i + j;
+            const list = this.cells.get(key);
+            if (list) list.push(bus);
+            else {
+              const first = this.free.pop() ?? [];
+              first.push(bus);
+              this.cells.set(key, first);
+            }
+          }
+      }
+      this.indexed = true;
+    }
+    return this.cells.get(8192 * cell(x) + cell(z)) ?? empty;
+  }
+  invalidatePositions() {
+    this.indexed = false;
+  }
   // Pairwise yielding alone can produce a circular wait between three
   // turning vehicles. Give a single approaching vehicle priority until its
   // tail has cleared each short, busy intersection. Radii include overhang.
@@ -187,7 +228,7 @@ export class Fleet {
   }
   blocksCar(x: number, z: number, yaw: number) {
     let car: Body | undefined;
-    for (const bus of this.buses) {
+    for (const bus of this.nearby(x, z, 9)) {
       if (bus.away || Math.abs(bus.pose.x - x) > 9 || Math.abs(bus.pose.z - z) > 9) continue;
       car ??= carBody(x, z, yaw);
       if (overlaps(bus.pose, car, 0.06)) return true;
@@ -197,11 +238,14 @@ export class Fleet {
   get fraction() {
     return this.remaining / period;
   }
-  advance(dt: number, bodies: Body[] = []) {
+  advance(dt: number, bodies: Body[] | (() => Body[]) = []) {
     this.remaining += dt;
+    if (this.remaining < period) return;
+    const obstacles = typeof bodies === "function" ? bodies() : bodies;
+    this.invalidatePositions();
     while (this.remaining >= period) {
       this.remaining -= period;
-      this.step(bodies);
+      this.step(obstacles);
     }
   }
   private step(bodies: Body[]) {

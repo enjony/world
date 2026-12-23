@@ -155,12 +155,12 @@ export async function transit(
   scene.userData.lightAddedMeshes?.(group);
   scene.add(group);
   for (const p of stops.values()) game.obstacles.push(...furniture(p));
-  if (game.crowd) game.crowd.buses = fleet.buses;
+  if (game.crowd) game.crowd.fleet = fleet;
   game.coachBlocksCar = (x, z, yaw) => fleet.blocksCar(x, z, yaw);
   game.passingBus = (x, y, z, fx, fz, rise, ideal) =>
     passingClearance(fleet.buses, x, y, z, fx, fz, rise, ideal);
   game.busAt = (x, z, r, height) => {
-    for (const bus of fleet.buses) {
+    for (const bus of fleet.nearby(x, z, 7 + r)) {
       const p = bus.pose;
       if (bus.away || Math.abs(p.x - x) > 7 + r || Math.abs(p.z - z) > 7 + r) continue;
       if (coachGap(bus, x, terrainHeight(x, z) + height, z, r, height > 0) < 0) return true;
@@ -171,11 +171,12 @@ export async function transit(
   const range = high ? 650 : 365,
     near = high ? 210 : 110;
   function move(dt: number) {
-    fleet.advance(dt, roadUsers());
+    fleet.advance(dt, roadUsers);
   }
   function skipWait() {
     return {
       bodies: roadUsers,
+      moved: () => fleet.invalidatePositions(),
       advance() {
         // A person in the road when the ticket opens has to be able to
         // finish crossing. The ticket can be canceled, so keep the actual
@@ -185,8 +186,7 @@ export async function transit(
       },
     };
   }
-  function update(camera: T.Camera, dt: number, inside?: Bus) {
-    if (dt > 0) move(dt);
+  function update(camera: T.Camera, inside?: Bus) {
     atStop?.();
     coaches.count = wheels.count = 0;
     const eye = camera.position;

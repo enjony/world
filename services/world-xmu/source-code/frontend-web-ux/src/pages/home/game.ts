@@ -165,6 +165,14 @@ export class Game {
   get flying() {
     return this.flightY !== undefined;
   }
+  get inMotion() {
+    return (
+      this.speed !== 0 ||
+      this.falling ||
+      this.canopy > 0 ||
+      (this.flying && (this.launchSpeed !== undefined || this.launchTarget > this.height))
+    );
+  }
   speed = 0;
   stride = 0;
   steer = 0;

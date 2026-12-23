@@ -114,7 +114,11 @@ test("a blocked berth clears before a coach arrives, without creating a second b
   const blocker = coachPose(leg.route, leg.from.s, 1);
   let n = 0;
   const search = findDeparture(leg, fleet.buses, {
-    bodies: () => (n < 12 ? [blocker] : []),
+    bodies: () => {
+      fleet.nearby(blocker.x, blocker.z, 18);
+      return n < 12 ? [blocker] : [];
+    },
+    moved: () => fleet.invalidatePositions(),
     advance() {
       n++;
       fleet.advance(0.1);
@@ -127,6 +131,7 @@ test("a blocked berth clears before a coach arrives, without creating a second b
   const b = result.value!;
   expect(b.wait).toBeGreaterThan(0);
   expect(b.pose).toEqual(blocker);
+  expect(fleet.nearby(blocker.x, blocker.z, 18)).toContain(b);
   expect(
     fleet.buses.some((other) => other !== b && !other.away && overlaps(other.pose, b.pose)),
   ).toBe(false);

@@ -30,6 +30,9 @@ export class Passenger {
   get active() {
     return !!this.ride;
   }
+  get waiting() {
+    return this.active && this.holding;
+  }
   get hiddenBus() {
     return this.view.inside ? this.ride?.bus : undefined;
   }
@@ -238,8 +241,8 @@ export class Passenger {
     );
     text("rideSpeed", Math.round(r.bus.speed * 3.6) + " km/h");
     byId("rideProgress").style.transform = "scaleX(" + r.progress.toFixed(3) + ")";
-    byId("rideStay").hidden = !this.holding;
-    byId("rideSeat").hidden = this.holding;
+    byId("rideStay").toggleAttribute("hidden", !this.holding);
+    byId("rideSeat").toggleAttribute("hidden", this.holding);
     const button = byId("rideBell");
     const action = r.current ? "下车" : r.requested ? "取消下车" : "下站下车";
     if (button.querySelector("span")!.textContent !== action) {

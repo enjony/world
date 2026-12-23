@@ -47,7 +47,7 @@ export function stoppedAt(leg: Leg, buses: Bus[]) {
 export function* findDeparture(
   leg: Leg,
   buses: Bus[],
-  traffic: { bodies: () => Body[]; advance: () => void },
+  traffic: { bodies: () => Body[]; advance: () => void; moved?: () => void },
 ): Generator<number, Bus | undefined> {
   const { route, from } = leg;
   const eligible = buses.filter((b) => b.runs.includes(route));
@@ -80,6 +80,7 @@ export function* findDeparture(
       next.next = route.calls.indexOf(from) + 1;
       next.calls++;
       next.wait = 5;
+      traffic.moved?.();
       return next;
     }
     if (tick === 900) break;

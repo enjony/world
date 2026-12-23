@@ -51,6 +51,7 @@ export function streamTexture(name: string, apply: (texture: T.Texture) => void)
           map.colorSpace = T.SRGBColorSpace;
           map.needsUpdate = true;
           paint(map);
+          document.getElementById("world")?.dispatchEvent(new Event("textureloaded"));
           paint = undefined;
         })
         // The procedural sky and foliage remain usable on a failed download.

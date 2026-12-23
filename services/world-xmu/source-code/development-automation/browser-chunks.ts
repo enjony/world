@@ -150,10 +150,16 @@ export function moduleGroup(id: string) {
   // Small, immediately usable hull and parachute. The detailed models
   // and effects are still independent, on-demand downloads.
   if (file === "travel-gear.ts") return "gates";
-  // Both the entrance crowd and the graduation portrait use the same
-  // face and limb geometry. The motorcycle chassis also has to be
-  // available on the first playable frame, before the district arrives.
-  if (file === "pedestrian-shapes.ts" || file === "bike-chassis.ts") return "actors";
+  // The entrance uses the whole crowd simulation and its visibility checks.
+  // The graduation portrait reuses the same face and limb geometry.
+  if (
+    /^(pedestrians|pedestrian-(shapes|gait)|crowd(-contact)?|walking-routes|standby)\.ts$/.test(
+      file,
+    )
+  )
+    return "pedestrians";
+  // The motorcycle chassis has to be available before the district arrives.
+  if (file === "bike-chassis.ts") return "actors";
   // The opening minimap uses the shoreline path. Walking and driving also
   // need the stair profiles before the district meshes arrive. Only the
   // car parts belong here. Sports cameras read the full grid on first use.

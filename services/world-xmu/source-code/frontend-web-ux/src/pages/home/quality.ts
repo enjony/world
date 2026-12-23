@@ -56,7 +56,9 @@ export function resolution(renderer: T.WebGLRenderer, camera: T.PerspectiveCamer
       }
       if (mapStill) return;
     }
-    if (dt > 0 && dt < 200) avg += 0.055 * (dt - avg);
+    // A deliberately paced traffic tick gives no information about GPU speed.
+    if (!dt) return;
+    if (dt < 200) avg += 0.055 * (dt - avg);
     if (t < next) return;
     const previous = scale;
     const slow = grade === "high" ? 22 : 29;

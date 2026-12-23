@@ -69,6 +69,9 @@ export class Trials {
   get active() {
     return !!this.run;
   }
+  get timing() {
+    return !!this.run?.elapsed;
+  }
 
   constructor(
     private readonly panel: HTMLDialogElement,
