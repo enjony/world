@@ -68,6 +68,11 @@
       </div>
     </header>
     <div id="perspectives">
+      <button id="commute" title="通勤路线 (R)" aria-controls="trip-menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 8h14l2 5v5H3v-5l2-5Zm1 10v2m12-2v2M4 13h16m-13 2.5h1m8 0h1M9 5h6" /></svg
+        >通勤
+      </button>
       <button id="areas" type="button" title="打开苏州六区地图">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M3 5 9 3l6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16m6-14v16" /></svg
@@ -107,6 +112,7 @@
       </button>
       <button id="fast" aria-label="切换快走" aria-pressed="false">冲刺</button>
     </div>
+    <dialog id="trip-menu" aria-labelledby="trip-heading"></dialog>
     <dialog id="paused" aria-labelledby="pause-title">
       <h2 id="pause-title">漫游暂停</h2>
       <p id="pause-place"></p>
@@ -131,6 +137,10 @@
       <p>
         B 骑摩托，点按 E 上车，F 腾云，再按一次返回步行。驾驶时用 A/D
         或摇杆转向。腾云时拖动画面调整飞行高度，在可步行地点降落。按 Esc 暂停。进度保存在本浏览器。
+      </p>
+      <p>
+        点「通勤」或按 R 选择微软 25 栋、26 栋或中盟。从尹山湖上车，经独墅湖南隧道去上班。沿导航按 W
+        前进或开启巡航，转向可随时接管。停车后下车进楼，按 T 或点提示操作工位。
       </p>
       <a id="white" href="/sky-view">建筑白模 ↗</a>
       <a id="colored" href="/sky-view?mode=sandbox">全景沙盘 ↗</a>

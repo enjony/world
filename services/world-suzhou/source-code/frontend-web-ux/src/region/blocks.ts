@@ -1,5 +1,5 @@
 import { forecourt } from "./courts";
-import { slot } from "./survey";
+import { slot, size } from "./survey";
 import * as T from "three";
 import { sample, type Vec } from "../geography";
 import { Batch, tone } from "../mesh";
@@ -149,9 +149,12 @@ export function drawCell(cell: Cell, landmarks: Landmark[], mode: Mode) {
     if (slot(site.x, site.z) === cell.id) forecourt(ground, site, white, mode.scale === "walk");
   streets(ground, architecture, cell, mode.scale);
   for (const building of cell.buildings) {
-    if (!hiddenBuilding(building, landmarks)) footprint(architecture, cell, building, white);
+    if (hiddenBuilding(building, landmarks)) continue;
+    if (!landmarks.some((site) => site.facade?.(architecture, building, white)))
+      footprint(architecture, cell, building, white);
   }
   const earth = ground.finish("水岸和街道", mode.plain);
+  for (const site of landmarks) site.excavate?.(earth.geometry, origin(cell.id), size);
   earth.castShadow = false;
   group.add(earth);
   if (architecture.count) group.add(architecture.finish("楼宇与桥梁", mode.material));
@@ -161,6 +164,14 @@ export function drawLandmark(l: Landmark, mode: Mode, detail = mode.scale === "w
   const batch = new Batch();
   l.draw(batch, detail);
   const geometry = batch.finish(l.name, mode.material);
+  if (
+    detail &&
+    l.lettering &&
+    l.signs?.length &&
+    typeof document !== "undefined" &&
+    mode.scale !== "whitebox"
+  )
+    geometry.add(l.lettering(l.signs));
   if (mode.scale === "whitebox") {
     const color = new T.Color(0xf3f2ed),
       attribute = geometry.geometry.getAttribute("color");

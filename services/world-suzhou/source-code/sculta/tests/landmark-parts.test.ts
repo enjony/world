@@ -1,3 +1,4 @@
+import { commuteRecipes } from "../region/commute";
 import { components } from "../region/components";
 import { expect, test } from "bun:test";
 import { gateRecipes } from "../region/orient";
@@ -5,7 +6,7 @@ import { solids } from "../region/detail";
 import { resolve } from "node:path";
 import { readdir } from "node:fs/promises";
 
-const recipes: Record<string, () => string> = { ...gateRecipes, ...components };
+const recipes: Record<string, () => string> = { ...gateRecipes, ...components, ...commuteRecipes };
 const folder = resolve(import.meta.dir, "../../../data/survey/landmarks");
 test("every compiled landmark has an editable source", async () => {
   expect((await readdir(folder)).filter((f) => f.endsWith(".json")).sort()).toEqual(

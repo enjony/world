@@ -14,6 +14,7 @@ interface Callbacks {
   active(): boolean;
   notice(message: string): void;
   menu(): void;
+  travel(place: Place, signal: AbortSignal): Promise<void>;
   aerial(): void;
   locationLabel(): void;
 }
@@ -43,6 +44,8 @@ export async function play(
     region: Landscape | undefined,
     dirty = true,
     old: boolean | undefined;
+  type Journey = ReturnType<typeof import("./commute/guide").commute>;
+  let journey: Journey | undefined, fetching: Promise<Journey> | undefined;
   const frames = cityFrames(animate);
   const invalidate = () => {
     dirty = true;
@@ -54,6 +57,7 @@ export async function play(
       return local(x, z) ? grade(x, z) : (region?.grade(x, z, under) ?? 0);
     },
     walkable(x: number, z: number, under?: boolean) {
+      if (journey?.indoors(x, z)) return false;
       return local(x, z) ? !!town && walkable(x, z) : (region?.walkable(x, z, under) ?? false);
     },
   };
@@ -79,6 +83,7 @@ export async function play(
   chart.extra = (ctx, x, z) => {
     if (local(x, z)) paint(ctx, x, z);
     else region?.nearby(ctx, x, z);
+    journey?.route(ctx);
   };
   function install(next: Arrival) {
     if (next.kind === "town") {
@@ -217,6 +222,61 @@ export async function play(
     reset: control.reset,
     invalidate,
   });
+  function enable() {
+    fetching ??= import("./commute/guide")
+      .then((mod) => {
+        journey = mod.commute({
+          canvas,
+          p,
+          scene,
+          active: ui.active,
+          aerial: () => view.aerial,
+          reset: hud.reset,
+          drive: hud.drive,
+          look,
+          move: route.move,
+          invalidate,
+          travel: ui.travel,
+          notice: ui.notice,
+        });
+        invalidate();
+        return journey;
+      })
+      .catch((error) => {
+        fetching = undefined;
+        throw error;
+      });
+    return fetching;
+  }
+  const commute = document.getElementById("commute")!;
+  commute.onclick = () => {
+    if (!ui.active()) return;
+    void enable()
+      .then((j) => j.open())
+      .catch(() => ui.notice("路线加载失败，请稍后再试"));
+  };
+  window.addEventListener("keydown", (e) => {
+    if (e.code === "KeyR" && ui.active() && !e.repeat && !e.metaKey && !e.altKey && !e.ctrlKey) {
+      e.preventDefault();
+      commute.click();
+    }
+  });
+  // The historic town does not request any drive or workstation bundle.
+  // A selected arrival or walking into this neighbourhood enables it.
+  let retryJourney = 0;
+  function nearby() {
+    if (journey || fetching || performance.now() < retryJourney) return;
+    if (
+      (p.x > 4960 && p.x < 5850 && p.z > 6470 && p.z < 7600) ||
+      (p.x > 9250 && p.x < 9810 && p.z > 5300 && p.z < 7100) ||
+      (p.under && p.x > 5724 && p.x < 8454 && p.z > 5916 && p.z < 6603)
+    ) {
+      void enable().catch(() => {
+        retryJourney = performance.now() + 4000;
+        frames.retryAt(retryJourney);
+      });
+    }
+  }
   function resize() {
     const w = canvas.clientWidth || innerWidth,
       h = canvas.clientHeight || innerHeight;
@@ -256,6 +316,7 @@ export async function play(
       scene.fog.density = old ? (above() ? 0.0072 : 0.0096) : 0.00152;
     clock.value = time;
     hud.draw(clock.value, settled);
+    journey?.draw(camera);
     needle.style.transform =
       "rotate(" + ((view.aerial ? view.yaw : -p.yaw) * 180) / Math.PI + "deg)";
     if (old) town!.draw(view.aerial, dirty);
@@ -274,8 +335,10 @@ export async function play(
   }
   function animate(now: number, delta: number): boolean {
     const wasMoving = moving;
-    const held = control.tick(delta, hud.drive);
-    const ride = hud.moving();
+    nearby();
+    const held = control.tick(delta, journey?.tick ?? hud.drive);
+    const ride = hud.moving() || !!journey?.moving();
+    journey?.prompt(now);
     moving = held || ride;
     switchView();
     const current = performance.now();
@@ -295,6 +358,7 @@ export async function play(
   report();
   canvas.dataset.ready = "true";
   performance.mark("suzhou-playable");
+  nearby();
   async function visit(place: Place, signal: AbortSignal) {
     const next = await arrive(place, signal);
     signal.throwIfAborted();
@@ -306,6 +370,7 @@ export async function play(
     if (next.kind === "region") install(next);
     delete p.under;
     Object.assign(p, destination);
+    journey?.off();
     hud.arrive();
     hud.reset();
     switchView();
@@ -316,6 +381,11 @@ export async function play(
     invalidate();
   }
   function toggle() {
+    if (!view.aerial && journey?.blockView()) {
+      ui.notice("请先离开工位或驶出隧道");
+      return;
+    }
+    journey?.pause();
     hud.reset();
     view.aerial = !view.aerial;
     view.yaw = -p.yaw;
@@ -325,12 +395,15 @@ export async function play(
   }
   return {
     start: hud.start,
-    reset: hud.reset,
+    reset: () => {
+      journey?.pause();
+      hud.reset();
+    },
     canSave: hud.canSave,
     regionalGround: (at: Pose) => !!region?.walkable(at.x, at.z, at.under),
     toggle,
     aerial: () => view.aerial,
     visit,
-    label: () => (inTown(p) ? localName(p) : region!.label(p)),
+    label: () => journey?.label() ?? (inTown(p) ? localName(p) : region!.label(p)),
   };
 }

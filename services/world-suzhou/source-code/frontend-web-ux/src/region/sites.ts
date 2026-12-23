@@ -1,3 +1,4 @@
+import { axes } from "./office-axis";
 import { fitted, type Kit, type Decorate } from "./sculta-parts";
 import type { Landmark } from "./landmark";
 
@@ -11,6 +12,30 @@ type Site = [
   extras?: () => Promise<{ default: Kit; decorate?: Decorate }>,
 ];
 const catalogue: Site[] = [
+  [9325, 5466, 405, () => import("../commute/park").then((m) => m.park)],
+  [5370, 7990, 1450, () => import("../commute/residences").then((m) => m.yinshanhu)],
+  [
+    axes["ms-25"].x,
+    axes["ms-25"].z,
+    105,
+    () => import("../commute/campus").then((m) => m.phaseOne),
+    () => import("../../../../data/survey/landmarks/ms-25.json"),
+  ],
+  [
+    axes["ms-26"].x,
+    axes["ms-26"].z,
+    105,
+    () => import("../commute/campus").then((m) => m.phaseTwo),
+    () => import("../../../../data/survey/landmarks/ms-26.json"),
+  ],
+  [
+    axes["zhongmeng"].x,
+    axes["zhongmeng"].z,
+    104,
+    () => import("../commute/zhongmeng").then((m) => m.zhongmeng),
+    () => import("../../../../data/survey/landmarks/zhongmeng.json"),
+  ],
+  [7085, 6248, 1405, () => import("../commute/tunnel").then((m) => m.tunnel)],
   [
     4258.5,
     -431.3,

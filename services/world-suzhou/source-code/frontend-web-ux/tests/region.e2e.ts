@@ -85,7 +85,7 @@ test("six district atlas defers 3D until travel and supports a round trip to the
   await expect(page.locator(".chart-base")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator("#atlas")).not.toBeVisible();
-  await expect(page.locator("#progress b")).toHaveText("7 / 37");
+  await expect(page.locator("#progress b")).toHaveText("7 / 43");
   expect(issues).toEqual([]);
 });
 
@@ -228,7 +228,7 @@ for (const [width, height] of [
       expect(free).toBe(true);
       await page.getByRole("button", { name: "定位至苏州工业园区", exact: true }).click();
       await expect(page.locator("#sky-area")).toHaveValue("park");
-      await expect(page.locator("#stops button:visible")).toHaveCount(6);
+      await expect(page.locator("#stops button:visible")).toHaveCount(10);
       await page.locator("#stops").getByRole("button", { name: "东方之门", exact: true }).click();
       await expect(canvas).toHaveAttribute("data-detail", "blocks", { timeout });
       const close = await canvas.getAttribute("data-camera");
@@ -315,7 +315,7 @@ for (const [width, height] of [
       const p = await pose(page);
       expect(p.x).toBeCloseTo(start.x, 2);
       expect(p.z).toBeCloseTo(start.z, 2);
-      await expect(page.locator("#progress b")).toHaveText("1 / 37");
+      await expect(page.locator("#progress b")).toHaveText("1 / 43");
       await expect(page.locator("#nearby span")).not.toContainText("东方之门");
       await page.keyboard.down("w");
       try {
@@ -339,7 +339,7 @@ for (const [width, height] of [
       expect(landed.x).toBeCloseTo(shore.x, 2);
       expect(landed.z).toBeCloseTo(shore.z, 2);
       expect(landed.yaw).toBeCloseTo(shore.yaw, 3);
-      await expect(page.locator("#progress b")).toHaveText("1 / 37");
+      await expect(page.locator("#progress b")).toHaveText("1 / 43");
       await page.locator("#sky").click();
       await expect(canvas).toHaveAttribute("data-ready", "true", { timeout });
       await expect(side).toHaveValue("quay");
@@ -347,7 +347,7 @@ for (const [width, height] of [
       await walk.click();
       await ready(page);
       expect((await pose(page)).x).toBeCloseTo(lookup("orient")!.x, 2);
-      await expect(page.locator("#progress b")).toHaveText("1 / 37");
+      await expect(page.locator("#progress b")).toHaveText("1 / 43");
       expect(issues).toEqual([]);
     },
   );

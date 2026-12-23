@@ -78,12 +78,14 @@ const key = (x: number, z: number) => Math.floor(z / 64) * 4096 + Math.floor(x /
 const empty: Bucket = { buildings: [], water: [], paths: [], solids: [] };
 
 export class Surface {
+  private tunnels: Landmark[];
   private bins = new Map<number, Bucket>();
   readonly cells: Map<number, Cell>;
   constructor(
     cells: Cell[],
     readonly landmarks: Landmark[],
   ) {
+    this.tunnels = landmarks.filter((l) => l.passage);
     this.cells = new Map(cells.map((c) => [c.id, c]));
     const add = (x: number, z: number, w: number, d: number, place: (b: Bucket) => void) => {
       for (let a = Math.floor((x - w) / 64); a <= Math.floor((x + w) / 64); a++)
@@ -138,6 +140,22 @@ export class Surface {
     return c ? elevation(c, x, z) : 0;
   }
   sample(x: number, z: number, under = false) {
+    // Only an exposed trench can initiate a descent. At the covered lip
+    // advance() retains the under flag until the car reaches the far ramp.
+    // A person on the surface above the tunnel still sees ordinary terrain.
+    for (const tunnel of this.tunnels) {
+      const p = tunnel.passage!(x, z);
+      if (p && (under || !p.covered))
+        return {
+          height: p.height,
+          clear: p.clear,
+          name: tunnel.name,
+          wet: false,
+          pier: false,
+          building: undefined,
+          landmark: p.clear ? undefined : tunnel,
+        };
+    }
     const bin = this.bins.get(key(x, z)) ?? empty;
     const ground = this.ground(x, z);
     let floor = 0,

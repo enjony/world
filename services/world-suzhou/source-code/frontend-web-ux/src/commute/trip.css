@@ -1,0 +1,240 @@
+#trip-menu {
+  width: min(400px, 92vw);
+  padding: 25px;
+}
+#trip-menu h2 {
+  font-size: 25px;
+  margin: 4px 0 8px;
+}
+#trip-menu p {
+  margin-bottom: 14px;
+  color: #435c56;
+  line-height: 1.65;
+  font-size: 14px;
+}
+#trip-menu small {
+  display: block;
+  color: #51665e;
+  font-size: 12px;
+  margin-top: 17px;
+  text-align: center;
+}
+#trip-options {
+  display: grid;
+  gap: 8px;
+}
+#trip-options button,
+#stop-trip {
+  border-radius: 11px;
+  padding: 13px 15px;
+  background: #e5eae0;
+  line-height: 1.48;
+  justify-content: space-between;
+  border: 1px solid #153c3210;
+  font-size: 15px;
+}
+#trip-options span {
+  font-size: 13px;
+  font-weight: 500;
+}
+#trip-options button[data-to="yinshanhu"] {
+  order: 2;
+  background: #174a42;
+  color: white;
+}
+#stop-trip {
+  width: 100%;
+  justify-content: center;
+  margin-top: 14px;
+}
+#directions {
+  position: fixed;
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  top: var(--top);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #092d32ec;
+  border: 1px solid #c4eee848;
+  color: #fff;
+  box-shadow: 0 4px 18px #142b3b39;
+  border-radius: 18px;
+  padding: 10px;
+  max-width: calc(100% - 24px);
+  pointer-events: none;
+}
+#trip-info {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  padding-inline: 5px;
+  line-height: 1.32;
+  font-variant-numeric: tabular-nums;
+}
+#trip-info strong {
+  font-size: 15px;
+  font-weight: 650;
+}
+#trip-info span {
+  color: #cae3dc;
+  font-size: 12px;
+}
+#trip-info :is(strong, span) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#trip-arrow {
+  flex-shrink: 0;
+  width: 33px;
+  text-align: center;
+  font:
+    600 31px/1 -apple-system,
+    sans-serif;
+  color: #66eed1;
+}
+#directions button {
+  pointer-events: auto;
+  border-radius: 12px;
+  padding-inline: 15px;
+  font-size: 14px;
+  font-weight: 650;
+  color: #113533;
+  background: #b5f4de;
+  white-space: nowrap;
+}
+#directions #trip-other {
+  background: #e1f2fe;
+}
+#directions #trip-close {
+  color: white;
+  font-size: 21px;
+  padding: 0;
+  background: #ffffff1b;
+}
+#directions[data-stage="drive"] #trip-info {
+  width: 205px;
+}
+html[data-desk] :is(#rides, #stick, #keys, #nearby, #perspectives) {
+  display: none;
+}
+html[data-desk] #directions {
+  top: auto;
+  bottom: var(--bottom);
+  width: max-content;
+}
+html[data-desk] #notice {
+  bottom: calc(var(--bottom) + 108px);
+}
+@media (max-width: 1150px) {
+  #directions {
+    top: calc(var(--top) + 110px);
+  }
+}
+@media (max-width: 1050px) {
+  #directions {
+    top: calc(var(--top) + 116px);
+    width: max-content;
+  }
+}
+@media (max-width: 720px), (pointer: coarse) {
+  #directions {
+    padding: 6px;
+    gap: 5px;
+    border-radius: 15px;
+    top: calc(var(--top) + 99px);
+  }
+  #trip-arrow {
+    width: 24px;
+    font-size: 24px;
+  }
+  #trip-info {
+    gap: 3px;
+  }
+  #trip-info strong {
+    font-size: 13px;
+  }
+  #trip-info span {
+    font-size: 11px;
+  }
+  #directions button {
+    padding-inline: 12px;
+    font-size: 13px;
+    min-height: 42px;
+  }
+  #directions[data-stage="drive"] #trip-info {
+    width: 174px;
+  }
+}
+@media (max-width: 645px) {
+  #directions[data-stage="working"] {
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 94vw;
+  }
+  #directions[data-stage="working"] #trip-info {
+    width: 100%;
+    text-align: center;
+  }
+  #directions[data-stage="working"] #trip-info strong {
+    display: none;
+  }
+  #directions[data-stage="working"] #trip-info span {
+    font-size: 13px;
+    white-space: normal;
+  }
+}
+@media (max-width: 550px) {
+  #directions {
+    top: calc(var(--top) + var(--radar) + 78px);
+  }
+  #trip-menu {
+    padding: 21px;
+  }
+  #trip-options button {
+    font-size: 14px;
+  }
+}
+@media (max-height: 500px) {
+  #directions {
+    top: var(--top);
+    gap: 4px;
+    padding: 5px;
+  }
+  #trip-info strong {
+    font-size: 12px;
+  }
+  #trip-info span {
+    font-size: 11px;
+  }
+  #directions[data-stage="drive"] #trip-info {
+    width: 150px;
+  }
+  #trip-arrow {
+    width: 19px;
+    font-size: 19px;
+  }
+  #directions button {
+    font-size: 12px;
+    min-height: 39px;
+    padding: 0 9px;
+  }
+}
+@media (max-height: 500px) and (max-width: 1024px) {
+  #directions {
+    top: auto;
+    bottom: var(--bottom);
+  }
+}
+
+/* The general nearest-place hint would point away from this route. */
+html:has(#directions:not([hidden])) #nearby {
+  visibility: hidden;
+}
+@media (max-height: 500px) and (min-width: 501px) and (max-width: 750px) {
+  html:not([data-desk]) #directions {
+    left: calc(50% - 28px);
+    max-width: calc(100% - var(--start) - var(--end) - 264px);
+  }
+}

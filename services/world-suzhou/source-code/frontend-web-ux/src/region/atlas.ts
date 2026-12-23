@@ -1,3 +1,4 @@
+import { mapCentre } from "./office-axis";
 import { clamp, type Place, type Point, type Pose } from "../geography";
 import { allPlaces, custom, inTown, regions, stopAt } from "./stops";
 import { districtAt, type Cell } from "./survey";
@@ -300,7 +301,8 @@ export function drawCity(
           caption.textContent = text;
           placePins();
         };
-        pins.push({ x: site.x, z: site.z, site, el });
+        const { x, z } = mapCentre(site);
+        pins.push({ x, z, site, el });
       } else if ("lead" in d) {
         el.textContent = d.short;
         el.setAttribute("aria-label", "地图区域 " + d.name);

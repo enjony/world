@@ -1,3 +1,4 @@
+import { mapCentre, officeAxis } from "./region/office-axis";
 import { skyView } from "@libraries/city-runtime/sky-view";
 import {
   allPlaces,
@@ -27,8 +28,9 @@ const targets: Record<string, [number, number]> = {
   panmen: [-1482, 2624],
   baodai: [1852, 6260],
 };
+const places = allPlaces.map(mapCentre);
 const areas = regions.map((r, i) => {
-  const start = allPlaces.find((s) => i === 0 || s.district === r.name)!;
+  const start = places.find((s) => i === 0 || s.district === r.name)!;
   const [x, z] = [
     [-2700, 150],
     [12650, 500],
@@ -51,11 +53,43 @@ const areas = regions.map((r, i) => {
   };
 });
 skyView({
-  places: allPlaces,
+  places,
   areas,
   bounds: cityBounds,
-  selection: (search) => selectDestination(search, true),
+  selection: (search) => {
+    const stop = selectDestination(search, true);
+    return places.find((p) => p.id === stop?.id) ?? stop;
+  },
   perspectives: ({ id }) => {
+    const office = officeAxis(id);
+    if (office) {
+      // Look along the local axes used by Sculta. The roof is oriented with
+      // the entrance down, as in the offline projection sheets.
+      const { x, z, angle } = office;
+      const wide = id === "zhongmeng",
+        front = -angle;
+      // The west entrance faces a block across the street. Elevate the
+      // viewpoint there so its parapet clears the lobby.
+      const face = {
+        x,
+        z,
+        tilt: wide ? 0.455 : 0.29,
+        targetHeight: wide ? 16 : 17,
+        distance: wide ? 152 : 111,
+      };
+      const end = { ...face, tilt: 0.41, distance: wide ? 164 : 111 };
+      return [
+        { id: "front", label: "入口", view: { ...face, angle: front } },
+        { id: "back", label: "背面", view: { ...face, angle: front + Math.PI, tilt: 0.46 } },
+        { id: "left", label: "左侧", view: { ...end, angle: front - Math.PI / 2 } },
+        { id: "right", label: "右侧", view: { ...end, angle: front + Math.PI / 2 } },
+        {
+          id: "roof",
+          label: "屋顶",
+          view: { x, z, angle: front, tilt: Math.PI / 2 - 0.0001, distance: wide ? 174 : 130 },
+        },
+      ];
+    }
     if (id !== "orient") return [];
     // Axis perpendicular to the curtain wall. The camera vector in skyView is
     // (sin(angle), cos(angle)) on the projected east/south map plane.
@@ -115,6 +149,15 @@ skyView({
     const region = regions.find((r) => r.id === id);
     if (region)
       return { x: region.center[0], z: region.center[1], angle: 0, distance: region.span * 1.12 };
+    const office = officeAxis(id);
+    if (office)
+      return {
+        x,
+        z,
+        angle: -office.angle + 0.48,
+        distance: id === "zhongmeng" ? 212 : 170,
+        targetHeight: 14,
+      };
     if (id === "museum") return { x: -611.2, z: -1130.4, angle: -0.24, distance: 183 };
     const stop = stops.find((s) => s.id === id);
     if (!stop) return { x, z, angle: 0.38, distance: id === "pin" ? 790 : z < -1050 ? 145 : 99 };

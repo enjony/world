@@ -65,6 +65,34 @@ export function cityMaterial(clock: { value: number }) {
       if(old) color*=mix(.3,1.,smoothstep(.34,.42,p.y));
       color*=mix(.68,1.,smoothstep(0.,3.,p.y));
       diffuseColor.rgb=mix(color,diffuseColor.rgb*(glass?.74:.84),smoothstep(160.,730.,d));
+    } else if(layer>=35.5 && layer<39.5 && abs(wall.y)<.05){
+      // A single adaptive window grid replaces hundreds of thousands of
+      // individual balcony rails beyond the street-level detail radius.
+      bool office=layer>38.5;
+      bool villa=layer>37.5&&!office;
+      float floorHeight=office?3.95:villa?3.35:3.12;
+      vec2 axis=normalize(vec2(wall.z,-wall.x));
+      vec2 tile=vec2(dot(xy,axis)/(office?1.68:villa?2.53:2.28),p.y/floorHeight);
+      vec2 cell=floor(tile),m=fract(tile),aa=clamp(fwidth(tile)*.69,.002,.5);
+      float k=hashCity(cell);
+      float opening=panel(m.x,office?.037:villa?.19:.128,aa.x)*panel(m.y,office?.135:.195,aa.y);
+      float sash=panel(fract(m.x*2.),.042,aa.x*2.);
+      float blind=smoothstep(.74-k*.25,.79-k*.25,m.y);
+      float mirror=smoothstep(.0,.55,normalize(vViewPosition).y*-1.);
+      vec3 win=mix(vec3(.032,.061,.08),vec3(.192,.317,.435),mirror*.72+k*.27);
+      win*=.73+.21*sash;
+      if(k<.35)win=mix(win,diffuseColor.rgb*.63,blind*.57);
+      if(k>.96)win=vec3(.68,.55,.37);
+      vec3 solid=diffuseColor.rgb;
+      float shadow=smoothstep(.87-aa.y,.95+aa.y,m.y);
+      solid*=1.-shadow*.235;
+      float cap=step(.5,mod(cell.x,3.))*smoothstep(.21,.31,m.y);
+      vec3 face=mix(solid,win,opening);
+      if(!villa&&!office){
+        float rail=panel(fract(tile.x*14.),.24,min(.49,aa.x*14.));
+        face=mix(face,vec3(.031,.051,.066),.66*(1.-rail)*(1.-cap)*opening*(1.-smoothstep(.34,.39,m.y)));
+      }
+      diffuseColor.rgb=mix(face,solid*.75,smoothstep(300.,940.,d));
     } else if(layer>39.5) {
       vec2 grid=vec2(1.23,1.72)*xy;
       grid.x+=mod(floor(grid.y),2.)*.5;

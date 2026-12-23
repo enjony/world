@@ -76,11 +76,11 @@ test("all survey layers round-trip with distinct cache URLs, cells and source co
   });
 }, 30000);
 
-test("all 37 arrivals have unique deep links and each district is playable", () => {
-  expect(allPlaces.length).toBe(37);
+test("all 43 arrivals have unique deep links and each district is playable", () => {
+  expect(allPlaces.length).toBe(43);
   expect(new Set(allPlaces.map((p) => p.id)).size).toBe(allPlaces.length);
   expect(places.every(inTown)).toBe(true);
-  expect(models.length).toBe(13);
+  expect(models.length).toBe(19);
   expect(regions.map((r) => r.name)).toEqual([...districtNames]);
   for (const name of districtNames) {
     expect(stops.filter((s) => s.district === name).length).toBeGreaterThanOrEqual(4);

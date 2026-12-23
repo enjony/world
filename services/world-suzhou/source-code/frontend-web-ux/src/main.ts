@@ -30,6 +30,14 @@ function locationLabel() {
   if (side) {
     sky.searchParams.set("place", "orient");
     sky.searchParams.set("side", side);
+  } else {
+    const spot = stopAt(p) ?? ("id" in place ? place : undefined);
+    if (
+      spot &&
+      typeof spot.id === "string" &&
+      ["yinshanhu", "creative-park", "ms-25", "ms-26", "zhongmeng", "dushu-south"].includes(spot.id)
+    )
+      sky.searchParams.set("place", spot.id);
   }
   if (new URLSearchParams(location.search).get("prefetch") === "0")
     sky.searchParams.set("prefetch", "0");
@@ -45,7 +53,13 @@ function label() {
 type Game = Awaited<ReturnType<typeof import("./scene").play>>;
 let game: Game | undefined,
   loading = false;
-const active = () => !atlas.open && !guide.open && !paused.open && !loading && !!game;
+const active = () =>
+  !atlas.open &&
+  !guide.open &&
+  !paused.open &&
+  !ui<HTMLDialogElement>("trip-menu").open &&
+  !loading &&
+  !!game;
 async function start() {
   if (game || loading) return;
   loading = true;
@@ -66,6 +80,7 @@ async function start() {
       active,
       notice,
       menu: showMap,
+      travel,
       aerial: fly,
       locationLabel,
     });

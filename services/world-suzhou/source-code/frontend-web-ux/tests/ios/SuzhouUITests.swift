@@ -9,7 +9,7 @@ final class SuzhouUITests: XCTestCase {
         func openWalk(_ query: String) {
             app.open(URL(string: query, relativeTo: root)!.absoluteURL)
         }
-        openWalk("?place=canal&prefetch=0")
+        openWalk("?place=yinshanhu&prefetch=0")
         let web = app.webViews.firstMatch
         func shot(_ name: String) {
             let item = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
@@ -33,9 +33,44 @@ final class SuzhouUITests: XCTestCase {
             arrive(name)
         }
         XCTAssertTrue(web.waitForExistence(timeout: 20))
-        if app.buttons["Close"].exists && app.staticTexts["View Bookmarks, Share Menu, and Open Tabs"].exists {
+        // Safari's first-launch toolbar tip can appear after the web view.
+        // Wait for the street before dismissing it, or it consumes the first tap.
+        arrive("尹山湖畔")
+        let tip = app.staticTexts["View Bookmarks, Share Menu, and Open Tabs"].firstMatch
+        if tip.waitForExistence(timeout: 3) && app.buttons["Close"].firstMatch.exists {
             app.buttons["Close"].firstMatch.tap()
+            XCTAssertTrue(tip.waitForNonExistence(timeout: 5))
         }
+        // The commute and its task controls must work without a keyboard.
+        button("通勤").tap()
+        let office = web.buttons.matching(NSPredicate(format: "label CONTAINS '微软 25 栋'")).firstMatch
+        XCTAssertTrue(office.waitForExistence(timeout: 15))
+        shot("00a Commute destinations")
+        office.tap()
+        button("上车").tap()
+        button("巡航").tap()
+        let brake = button("暂停巡航")
+        shot("00b Drive from Yinshan Lake")
+        brake.tap()
+        XCTAssertTrue(button("巡航").isHittable)
+        openWalk("?place=zhongmeng&prefetch=0")
+        arrive("微软中盟")
+        button("走向工位").tap()
+        let seat = web.buttons["坐下"].firstMatch
+        XCTAssertTrue(seat.waitForExistence(timeout: 50))
+        shot("00c Enter the office")
+        seat.tap()
+        let start = button("开始工作")
+        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: start)
+        XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 10), .completed)
+        start.tap()
+        shot("00d Workstation")
+        button("集贤街一侧").tap()
+        button("起身").tap()
+        XCTAssertTrue(button("走到车边").isHittable)
+        shot("00e Return to the lobby")
+
+        openWalk("?place=canal&prefetch=0")
         XCTAssertTrue(web.staticTexts["平江历史街区"].firstMatch.waitForExistence(timeout: 20))
         arrive("平江路")
         web.coordinate(withNormalizedOffset: CGVector(dx: 0.44, dy: 0.24)).tap()

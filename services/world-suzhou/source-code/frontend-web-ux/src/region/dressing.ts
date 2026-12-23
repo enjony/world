@@ -48,7 +48,9 @@ export function dressing(surface: Surface, p: Pose, material: T.Material, coarse
   const safe = (x: number, z: number) => {
     if (
       surface.landmarks.some(
-        (l) => Math.hypot(l.x - x, l.z - z) < l.radius * 1.08 || insideCourt(l, x, z),
+        (l) =>
+          (l.keepClear?.(x, z) ?? Math.hypot(l.x - x, l.z - z) < l.radius * 1.08) ||
+          insideCourt(l, x, z),
       )
     )
       return false;

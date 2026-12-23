@@ -71,6 +71,7 @@ export function colonnade(b: Batch, surface: Surface, p: Pose) {
         continue;
       const old = h.kind === 30 || h.kind === 34;
       if (hiddenBuilding(h, surface.landmarks)) continue;
+      if (surface.landmarks.some((l) => l.detailFacade?.(b, h, p.x, p.z))) continue;
       for (const [i, [x, z]] of h.path.entries()) {
         const [u, v] = h.path[(i + 1) % h.path.length]!;
         const w = Math.hypot(u - x, v - z),
