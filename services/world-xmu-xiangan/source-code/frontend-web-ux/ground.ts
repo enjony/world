@@ -99,29 +99,41 @@ export function surface(model) {
     return h;
   };
 
-  // Use the same triangle cells as the foot probe. A diagonal chase ray
-  // may cross both a row and a column even on a very short orbit.
+  // Cast the centre and both shoulders of the chase camera. A centre ray
+  // alone can slip into a recessed window and leave its frame over the player.
   const sight = new T.Raycaster();
+  const shoulder = new T.Vector3();
+  const hits: T.Intersection[] = [];
+  const padding = 0.26;
   function clearance(anchor: T.Vector3, end: T.Vector3) {
-    sight.ray.origin.copy(anchor);
-    sight.ray.direction.subVectors(end, anchor);
-    let limit = sight.ray.direction.length();
+    const { direction, origin } = sight.ray;
+    direction.subVectors(end, anchor);
+    let limit = direction.length();
     if (!limit) return 0;
-    sight.ray.direction.normalize();
-    for (
-      let u = Math.floor(Math.min(anchor.x, end.x) / size);
-      u <= Math.floor(Math.max(anchor.x, end.x) / size);
-      u++
-    )
+    direction.normalize();
+    shoulder.set(direction.z, 0, -direction.x).setLength(padding);
+    // Each offset ray may enter an adjacent cell even on a short orbit.
+    for (let side = -1; side <= 1; side++) {
+      origin.copy(anchor).addScaledVector(shoulder, side);
+      const x = end.x + shoulder.x * side;
+      const z = end.z + shoulder.z * side;
       for (
-        let v = Math.floor(Math.min(anchor.z, end.z) / size);
-        v <= Math.floor(Math.max(anchor.z, end.z) / size);
-        v++
-      ) {
-        sight.far = limit;
-        const hit = sight.intersectObjects(candidatesFor(u, v), false)[0];
-        if (hit) limit = Math.min(limit, Math.max(0, hit.distance - 0.26));
-      }
+        let u = Math.floor(Math.min(origin.x, x) / size);
+        u <= Math.floor(Math.max(origin.x, x) / size);
+        u++
+      )
+        for (
+          let v = Math.floor(Math.min(origin.z, z) / size);
+          v <= Math.floor(Math.max(origin.z, z) / size);
+          v++
+        ) {
+          sight.far = limit + padding;
+          hits.length = 0;
+          const hit = sight.intersectObjects(candidatesFor(u, v), false, hits)[0];
+          if (hit) limit = Math.min(limit, Math.max(0, hit.distance - padding));
+          if (!limit) return 0;
+        }
+    }
     return limit;
   }
   return Object.assign(floor, { clearance });

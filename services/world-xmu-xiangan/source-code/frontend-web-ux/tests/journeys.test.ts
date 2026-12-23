@@ -123,6 +123,32 @@ test("a wall in an adjacent cell shortens the camera arm, a clear reverse pan re
   expect(probe.clearance(start, new Vector3(35, 2, -33))).toBeLessThan(3);
   expect(probe.clearance(start, new Vector3(26, 2, -30))).toBe(4);
 });
+test("the camera stays outside the window recess at Aerospace from either shoulder", () => {
+  // Both foot positions are reachable when approaching from the lake. The first
+  // puts the centre of the camera just inside a gap between the window frames.
+  for (const [x, z] of [
+    [-125.022, -226.324],
+    [-124.952, -226.44],
+  ]) {
+    const pivot = new Vector3(x, ground(x, z)! + 1.54, z);
+    for (const yaw of [3.145, 3.68]) {
+      const back = new Vector3(-Math.sin(yaw), Math.tan(0.118), Math.cos(yaw)).setLength(4.35);
+      expect(raw.clearance(pivot, pivot.clone().add(back))).toBeLessThan(1.32);
+      expect(raw.clearance(pivot, pivot.clone().sub(back))).toBeCloseTo(4.35);
+    }
+  }
+});
+test("a narrow post beside the chase line blocks either side across cell boundaries", () => {
+  for (const side of [-1, 1]) {
+    const post = new Mesh(new BoxGeometry(0.14, 4, 0.2), new MeshBasicMaterial());
+    post.position.set(32 + 0.16 * side, 2, 2);
+    const probe = surface(post);
+    const from = new Vector3(32 - 0.1 * side, 2, 0);
+    expect(probe.clearance(from, from.clone().setZ(4))).toBeCloseTo(1.64);
+    expect(probe.clearance(from, from.clone().setZ(-4))).toBe(4);
+    expect(probe.clearance(from, from)).toBe(0);
+  }
+});
 describe("checkpoint timing", () => {
   test("only ordered visits count, including after a pause", () => {
     const run = new Run(0);
