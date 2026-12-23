@@ -5,6 +5,7 @@ import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { Game } from "./game";
 import { chassis } from "./bike-chassis";
+import { equipment, hull, parachute } from "./travel-gear";
 import { contact } from "./details";
 
 const sets: Record<string, number>[] = [
@@ -235,44 +236,6 @@ function motorcycle(scene: T.Scene, root: T.Group, world: HTMLCanvasElement) {
   return { prepare, use };
 }
 
-// A walk or drive needs none of these meshes, canvases or animations.
-// Mount each set once, including in a restored view. A late response may
-// finish after the player has already dismounted or entered a photo.
-function equipment<T>(
-  scene: T.Scene,
-  root: T.Group,
-  build: (parent: T.Group) => Promise<T>,
-  unavailable: () => void,
-) {
-  const group = on(root);
-  group.visible = false;
-  let job: Promise<void> | undefined;
-  let update: T | undefined;
-  function prepare() {
-    return (job ??= build(group).then((run) => {
-      scene.userData.lightAddedMeshes?.(group);
-      update = run;
-    }));
-  }
-  let failed = false;
-  function use(needed: boolean) {
-    if (failed) {
-      // A delayed failure can arrive after a dismount. Only interrupt a
-      // player who still needs the equipment, otherwise allow a fresh try.
-      failed = false;
-      if (needed) unavailable();
-      else job = undefined;
-    }
-    if (needed && !job)
-      void prepare().catch(() => {
-        failed = true;
-      });
-    group.visible = needed && !!update;
-    return group.visible ? update : undefined;
-  }
-  return { prepare, use };
-}
-
 export async function protagonist(scene: T.Scene, outfit: number = egret) {
   const preferred = wearsArmor(outfit);
   let armor = preferred;
@@ -294,7 +257,6 @@ export async function protagonist(scene: T.Scene, outfit: number = egret) {
   root.add(hero);
   const shadow = on(root);
   const world = document.querySelector("canvas#world") as HTMLCanvasElement;
-  const unavailable = () => world.dispatchEvent(new Event("equipmenterror"));
   const rig = harness(hero, root);
   const bike = motorcycle(scene, root, world);
   const boat = equipment(
@@ -304,7 +266,7 @@ export async function protagonist(scene: T.Scene, outfit: number = egret) {
       const { surf } = await import("./surf");
       return surf(group);
     },
-    unavailable,
+    hull,
   );
   const flight = equipment(
     scene,
@@ -313,20 +275,21 @@ export async function protagonist(scene: T.Scene, outfit: number = egret) {
       const { flightKit } = await import("./flight-kit");
       return flightKit(group, rig.straps);
     },
-    unavailable,
+    (group) => parachute(group, rig.straps),
+    true,
   );
   async function prepare(
     game: Pick<Game, "biking" | "boating" | "flying">,
     mode: "resume" | "trial",
   ) {
-    // A restored motorcycle can roll before the dashboard arrives. Prepare
-    // the entire kit for a timed start, including a first-person cockpit.
-    const ride = game.biking && bike.prepare();
-    await Promise.all([
-      mode === "trial" && ride,
+    // Start detail downloads on a restored ride, but let the player
+    // move immediately. Timed starts can still prepare ahead of the clock.
+    const pending = [
+      game.biking && bike.prepare(),
       game.boating && boat.prepare(),
       game.flying && flight.prepare(),
-    ]);
+    ];
+    if (mode === "trial") await Promise.all(pending);
   }
   contact(shadow, 1.23, 0.92);
   let active = addSuit(hero, armor);
@@ -368,6 +331,8 @@ export async function protagonist(scene: T.Scene, outfit: number = egret) {
     root.visible = !photo && !g.driving && g.passengerY === undefined;
     if (!root.visible) {
       bike.use(false);
+      if (world.dataset.watercraft !== "off") world.dataset.watercraft = "off";
+      if (world.dataset.parachute !== "off") world.dataset.parachute = "off";
       if (!photo && world.dataset.canopy !== "closed") world.dataset.canopy = "closed";
       return;
     }
@@ -376,7 +341,12 @@ export async function protagonist(scene: T.Scene, outfit: number = egret) {
     const wings = !!ride;
     // Keep ticking after touchdown so the canopy packs and the boost fades.
     showEffects ||= g.flying || !!g.canopy || (g.boosted && (g.biking || g.boating));
-    const effects = flight.use(showEffects);
+    const deployed = !!g.canopy && !g.firstPerson;
+    const effects = flight.use(showEffects, deployed);
+    const craft = !skim ? "off" : boat.simple.visible ? "hull" : "ready";
+    const chute = !deployed ? "off" : flight.simple.visible ? "rigged" : "ready";
+    if (world.dataset.watercraft !== craft) world.dataset.watercraft = craft;
+    if (world.dataset.parachute !== chute) world.dataset.parachute = chute;
     const pose = g.falling
       ? "Drop"
       : skim

@@ -713,6 +713,9 @@ export class Game {
     }
     this.takeoff = { ...this.player };
     const floor = Math.max(this.height + 1.8, this.airFloor(this.player.x, this.player.z));
+    // Only an ordinary moving ground launch can carry momentum. A precise
+    // takeoff stays directly over its roof, deck, island or water surface.
+    if (this.onRoof || this.onOverpass || this.boating || this.preciseApproach()) this.speed = 0;
     this.flightY = this.height;
     this.roofY = this.bridge = undefined;
     this.launchSpeed = this.inflation = 0;
@@ -720,7 +723,7 @@ export class Game {
     this.launchTarget = floor + 16;
     this.onOverpass = false;
     this.arrivalView = false;
-    this.speed = this.stride = 0;
+    this.stride = 0;
     this.manualView = 0;
     this.relocations++;
     return this.biking ? "飞翼已展开 · 松开即可悬停" : "喷气背包启动 · 松开即可悬停";
@@ -966,18 +969,66 @@ export class Game {
     return y + dt * Math.min(rate, climb);
   }
 
+  // Below flight clearance the nose still needs the same room as on the
+  // road. Sweep both the pilot and the leading edge, even on a boosted ride.
+  private rollIntoFlight(dt: number, heading: number) {
+    const p = this.player;
+    const dx = Math.sin(heading),
+      dz = -Math.cos(heading);
+    const move = dt * this.speed;
+    const reach = move + (this.biking ? frontAxle : 0);
+    const samples = Math.ceil(reach / 0.3);
+    for (let i = 1; i <= samples; i++) {
+      const d = (reach * i) / samples;
+      const x = p.x + dx * d,
+        z = p.z + dz * d;
+      if (
+        !this.clearLanding(x, z, heading, true, true) ||
+        (this.canTravel && !this.canTravel({ x, z })) ||
+        this.airFloor(x, z) > groundLevel(x, z) + 1.9 ||
+        this.crowd?.people.some(
+          (person) => !person.tunnel && (person.x - x) ** 2 + (person.z - z) ** 2 < 1,
+        )
+      ) {
+        this.speed = 0;
+        return;
+      }
+    }
+    const x = p.x + dx * move,
+      z = p.z + dz * move;
+    // The first centimetres of climb are relative to the road. Carry
+    // its uphill component, without snapping over a step or a ledge.
+    const rise = groundLevel(x, z) - groundLevel(p.x, p.z);
+    if (rise > move * 0.25) {
+      this.speed = 0;
+      return;
+    }
+    if (rise > 0) this.flightY = Math.min(flightCeiling, this.height + rise);
+    p.x = x;
+    p.z = z;
+    // Old saves identify a launch below the flight floor by the position
+    // directly underneath it. Keep that point current until we are clear.
+    this.takeoff = { ...p };
+  }
+
   private fly(dt: number, lateral: number, forward: number, fast: boolean, lift: number) {
     const p = this.player;
+    const strength = Math.min(1, Math.hypot(lateral, forward));
+    const heading = this.view + Math.atan2(lateral, forward);
+    const speed = strength * (fast ? 86 : 26);
     if (this.launchSpeed !== undefined) {
       if (this.manualView <= 0) this.pitch = approach(this.pitch, 0.42, dt * 1.1);
-      const floor = this.airFloor(p.x, p.z);
       this.launchSpeed = Math.min(21, this.launchSpeed + 42 * dt);
       this.flightY = Math.min(flightCeiling, this.height + dt * this.launchSpeed);
+      this.speed = Math.min(this.speed, speed);
+      if (this.speed > 0) {
+        p.yaw += angleDiff(heading, p.yaw) * (1 - Math.exp(-dt * 9));
+        this.rollIntoFlight(dt, heading);
+      }
+      const floor = this.airFloor(p.x, p.z);
       if (this.height >= floor || this.height >= flightCeiling) this.launchSpeed = undefined;
       return -1;
     }
-    const strength = Math.min(1, Math.hypot(lateral, forward));
-    const heading = this.view + Math.atan2(lateral, forward);
     if (strength) p.yaw += angleDiff(heading, p.yaw) * (1 - Math.exp(-dt * 9));
     const y = this.height;
     if (lift) this.launchTarget = 0;
@@ -992,7 +1043,6 @@ export class Game {
         : y;
     let x = p.x,
       z = p.z;
-    const speed = strength * (fast ? 86 : 26);
     const step = speed * dt;
     // Recompute every step so steering, hovering or explicit vertical
     // controls immediately take over. Keep the wall check for taller roofs.

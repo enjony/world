@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import {
+  cameraReach,
   ChaseMotion,
   groundCameraLift,
   ridingTarget,
@@ -16,6 +17,32 @@ const shuttle = (x: number, z = 3) => ({
 const ideal = 5.78;
 const riderLift = (back: number, blocked: (rise: number) => boolean) =>
   groundCameraLift(back, blocked, true, false);
+test("a dismount stays on the clear side of a parked coach before lifting the camera", () => {
+  // The terminal has a parking edge 51 cm behind the rider. The ray is
+  // clear at 50 cm and blocked at the next sample, 74 cm.
+  for (const portrait of [true, false]) {
+    for (const edge of [0.501, 0.51, 0.519, 0.749, 0.99, 1.221, 1.478, 1.701, 2.25]) {
+      const blocked = (back: number) => back >= edge;
+      const back = cameraReach(4.89, "walk", blocked);
+      expect(back).toBeLessThan(edge);
+      expect(back).toBeGreaterThanOrEqual(edge - 0.24 - 1e-6);
+      const lift = groundCameraLift(back, (up) => blocked(back) && up < 1.73, false, portrait);
+      expect(Math.hypot(back, lift)).toBeGreaterThan(1.85);
+    }
+  }
+});
+
+test("the rider keeps nose room and unrestricted views retain their original distance", () => {
+  for (const mode of ["bike", "walk", undefined] as const) {
+    expect(cameraReach(0, mode, () => true)).toBe(0);
+    expect(cameraReach(5.78, mode, () => false)).toBe(5.78);
+  }
+  expect(cameraReach(5.78, "bike", (d) => d > 0.51)).toBeCloseTo(0.48);
+  expect(cameraReach(5.78, "bike", () => true)).toBeCloseTo(0.24);
+  expect(cameraReach(5.78, undefined, (d) => d > 0.51)).toBeCloseTo(0.52);
+  expect(cameraReach(5.78, "walk", () => true)).toBeCloseTo(0.48);
+});
+
 test("dismounting beside a coach keeps the view clear, normal walking retains its pitch", () => {
   for (const portrait of [false, true]) {
     for (const gap of [0.08, 0.24, 0.48, 0.76, 1.12, 1.88, 2.3]) {

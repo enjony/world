@@ -32,6 +32,25 @@ export function ridingTarget(
   return target;
 }
 
+// The camera must be clear before it can rise past a walker's shoulder.
+// Keep the last tested point. If even the first sample hits, the caller
+// checks the shorter fallback after easing the boom.
+export function cameraReach(
+  ideal: number,
+  ground: "bike" | "walk" | undefined,
+  blocked: (back: number) => boolean,
+) {
+  let clear = 0.48;
+  for (let back = 0.5; back < ideal; back += 0.24) {
+    if (blocked(back)) {
+      if (ground === "walk") return clear;
+      return ground === "bike" ? back - 0.26 : Math.max(0.48, back - 0.22);
+    }
+    clear = back;
+  }
+  return ideal;
+}
+
 // Leave the camera on the same bearing. As the boom retracts, lift the
 // eye over the player instead of ending up against the helmet. Check the
 // space above in small steps so we never jump through a thin ceiling.
