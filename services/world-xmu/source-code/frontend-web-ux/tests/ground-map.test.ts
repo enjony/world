@@ -47,6 +47,13 @@ test("gate, district staging and retry share one road painting within a visit", 
     roadMap.addEventListener("dispose", () => disposals++);
     const gate = new T.Scene();
     buildGate(gate, new Game(), false, roadMap);
+    // From the near side of the hill, a view toward the back of Nanqiang 2
+    // must meet masonry under the roof even on a data-saving connection.
+    gate.updateMatrixWorld();
+    for (const y of [10, 15, 20]) {
+      const ray = new T.Raycaster(new T.Vector3(-835, y, -405), new T.Vector3(0, 0, 1), 8, 14);
+      expect(ray.intersectObjects(gate.children).length, "wall at " + y).toBeGreaterThan(0);
+    }
     const tiles = mappedTiles(gate);
     expect(tiles).toHaveLength(4);
     for (const tile of tiles) expect(tile.material.map).toBe(roadMap);

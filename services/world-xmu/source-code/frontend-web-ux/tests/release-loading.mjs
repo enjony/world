@@ -8,7 +8,7 @@ import { landmarkChecks } from "./release-landmarks.mjs";
 import { monumentChecks } from "./release-monuments.mjs";
 import { campusPauseTests } from "./campus-pause.mjs";
 import { priorityChecks } from "./release-priority.mjs";
-import { buildingParts, detailFile, modelParts } from "./release-parts.mjs";
+import { buildingParts, detailFile, gateParts, modelParts } from "./release-parts.mjs";
 import { chromium, expect } from "@playwright/test";
 import assert from "node:assert/strict";
 
@@ -93,9 +93,7 @@ async function atGate(page, requests) {
   await playable(page);
   const world = page.locator("#world");
   assert.equal(await world.getAttribute("data-buildings"), "gate");
-  // The entrance survey replaced 256 baked parts in these gate batches
-  // with terrain-fitted steps and doorways built with the district.
-  assert.equal(await world.getAttribute("data-building-parts"), "16041");
+  assert.equal(await world.getAttribute("data-building-parts"), String(gateParts));
   await page.waitForFunction(() => document.querySelector("#world").dataset.buildings === "gate");
   await expect.poll(() => requests.some((path) => detailFile.test(path))).toBe(true);
   suitRequests(requests, "egret");

@@ -281,6 +281,20 @@ export function teachingHall(c: Campus, s: School, roofBase: number, height: num
         c.box(u, y - 1.04, f + 0.14, 2.34, 0.126, 0.44, ivory);
       }
   }
+  // These two south entrances open onto broad forecourts. Keep the
+  // walker on the local label when backing away to see the façade.
+  // This strip is outside the footprint used to restore legacy saves.
+  const near = s.approach + 0.8;
+  c.game.areas.unshift({
+    name: s.title + "前",
+    en: "Forecourt",
+    outline: [
+      along(s, -w / 2, near),
+      along(s, w / 2, near),
+      along(s, w / 2 - 4, 21),
+      along(s, -w / 2 + 4, 21),
+    ],
+  });
   openWing(c, s);
 }
 

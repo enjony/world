@@ -6,11 +6,19 @@ import { Campus } from "../src/pages/home/campus";
 import { campusPlaces, searchPlaces, walkStart } from "../src/pages/home/campus-index";
 import { arcadeBays, furongHouses, gardenGates } from "../src/pages/home/furong-plan";
 import { Game, distance } from "../src/pages/home/game";
+import { inside } from "../src/pages/home/geography";
 import { furongResidences } from "../src/pages/home/postcard-furong";
 import { zengcuoanTeaching } from "../src/pages/home/zengcuoan-teaching";
 import { haiyunRooms } from "../src/pages/home/teaching-halls";
 import { terrainHeight } from "../src/pages/home/relief";
-import { along, rows, allSchools, apartments, type Front } from "../src/pages/home/public-places";
+import {
+  along,
+  rows,
+  allSchools,
+  schools,
+  apartments,
+  type Front,
+} from "../src/pages/home/public-places";
 import { WalkingGuide } from "../src/pages/home/walking-route";
 
 function district(high: boolean) {
@@ -220,6 +228,18 @@ for (const high of [false, true]) {
     }
     expect(g.snapshot()).not.toHaveProperty("attendants");
   });
+  test(
+    tier + " · backing out of class keeps the local name but never expands the save footprint",
+    () => {
+      for (const s of schools) {
+        const forecourt = g.areas.find((a) => a.name === s.title + "前")!;
+        expect(forecourt.rebuilt).toBeUndefined();
+        expect(inside(forecourt.outline, ...along(s, 0, 15))).toBe(true);
+        expect(inside(forecourt.outline, ...along(s, 0, s.approach))).toBe(false);
+        expect(inside(forecourt.outline, ...along(s, 0, 23))).toBe(false);
+      }
+    },
+  );
   for (const s of allSchools) {
     const n = s.width >= 43 ? 2 : 1;
     const aisle = 2 + (s.width / 2 - 2.22) / (2 * n);

@@ -1,11 +1,12 @@
 import * as T from "three";
 import { gateGardens } from "./gate-gardens";
-import { Campus, type FoliageMaterials } from "./campus";
+import { Campus, roof, type FoliageMaterials } from "./campus";
 import { dananGate } from "./danan-gate";
 import { dananBus } from "./danan-bus";
 import { gateDetails } from "./danan-details";
 import { ground, walls, segments } from "./terrain";
-import { map, spawn, type Outline } from "./geography";
+import { map, span, spawn, type Outline } from "./geography";
+import { terrainHeight } from "./relief";
 import type { Game, Point } from "./game";
 import { gateRadius } from "./siming-transfer";
 
@@ -25,8 +26,10 @@ export function buildGate(
 ) {
   const c = Campus.forWorld(scene, game, high);
   ground(scene, game, roadMap, true);
-  for (const [id, height, outline] of map.buildings)
+  for (const [id, height, outline] of map.buildings) {
     if (id !== 1486350758 && map.buildingUses[id] !== "stadium") walls(game, outline, height);
+    if (id === 1345636219) openingSchool(c, outline, height);
+  }
   c.lot = "大南校门";
   dananGate(c);
   dananBus(c);
@@ -39,6 +42,45 @@ export function buildGate(
   c.lot = "";
   gateDetails(c);
   c.flush(foliage);
+}
+
+// The rear of Nanqiang 2 is visible from the hill just inside the gate.
+// Its classrooms and roof arrive with the district. Keep the same outline
+// under the retained eaves while that download is paused or in progress.
+// These temporary batches leave with the gate trees, without adding walls
+// to the movement or rooftop indexes or importing the classroom module.
+function openingSchool(c: Campus, p: Outline, height: number) {
+  const centre = span(p);
+  c.base = terrainHeight(centre.x, centre.z);
+  const floor = height / 4;
+  let long = 0,
+    yaw = 0;
+  segments([...p, p[0]!], (x, z, width, angle) => {
+    c.place(x, z, angle);
+    if (width > long) {
+      long = width;
+      yaw = angle;
+    }
+    c.support(0, height / 2, 0, width + 0.12, height, 0.28, "#ded3bf");
+    c.box(0, floor * 3, 0, width + 0.15, 2 * floor, 0.34, "#a56a50");
+    const n = Math.floor(width / 4);
+    for (let j = 0; j < 4; j++) {
+      const y = (j + 0.52) * floor;
+      for (let k = 0; k < n; k++) {
+        const u = width * ((k + 0.5) / n - 0.5);
+        c.box(u, y, 0, 2.16, 1.94, 0.41, "#435962");
+      }
+      c.box(0, floor * (j + 1) - 0.13, 0, width + 0.35, 0.23, 0.63, "#dfd3bb");
+    }
+  });
+  const cs = Math.cos(yaw),
+    sn = Math.sin(yaw);
+  const b = span(p.map(([x, z]) => [x * cs - z * sn, x * sn + z * cs]));
+  c.place(b.x * cs + b.z * sn, -b.x * sn + b.z * cs, yaw);
+  c.box(0, height + 0.1, 0, b.w + 0.88, 0.35, b.d + 0.88, "#795542");
+  c.add(roof, 0, height + 1.61, 0, b.w / 2 + 0.54, 2.81, b.d / 2 + 0.54, "#386454");
+  c.place();
+  c.base = undefined;
 }
 
 export function street(c: Campus, id: number, w: number, p: Outline) {
