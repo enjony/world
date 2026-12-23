@@ -1,0 +1,331 @@
+/* Keep the editor on the walk's ivory paper, with controls and readouts in
+   the same ink, gold and teal as the camera and route actions. */
+body[data-panel="feedback"] #collection {
+  width: min(506px, 94vw);
+  max-height: min(90dvh, var(--editor-height, 100dvh));
+  color-scheme: light;
+}
+body[data-panel="feedback"] .dialog-head {
+  background: #103747;
+  color: white;
+  border-bottom: 3px solid #ebc16b;
+}
+body[data-panel="feedback"] .dialog-head small {
+  color: #94ded1;
+}
+body[data-panel="feedback"] .dialog-head .round {
+  background: #ffffff19;
+}
+body[data-panel="feedback"] #contents {
+  display: block;
+}
+#feedback-fields {
+  display: grid;
+  gap: 11px;
+  font-size: 14px;
+}
+.feedback-editor fieldset {
+  border: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.feedback-editor legend,
+.feedback-heading label {
+  font-weight: 700;
+  padding: 0;
+}
+.feedback-types,
+.feedback-extras,
+.feedback-heading,
+.feedback-actions,
+.feedback-location,
+#feedback-images {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.feedback-types {
+  margin-top: 7px;
+  gap: 5px;
+}
+.feedback-types label {
+  position: relative;
+  flex: auto;
+}
+.feedback-types input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+.feedback-types span,
+.feedback-extras button,
+#feedback-name,
+#copy-feedback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #c5d6cb;
+  border-radius: 11px;
+  background: #fffdf8;
+  min-height: 39px;
+  font-size: 13px;
+  font-weight: 620;
+  white-space: nowrap;
+}
+.feedback-types input:checked + span {
+  background: #d4f0e7;
+  border-color: #328472;
+  color: #075946;
+  box-shadow: inset 0 0 0 1px #328472;
+}
+.feedback-types input:focus-visible + span,
+#feedback-name:focus-visible {
+  outline: 2px solid #347458;
+  outline-offset: 2px;
+}
+.feedback-heading {
+  justify-content: space-between;
+  margin: 4px 0 -5px;
+}
+#feedback-count,
+.feedback-extras span {
+  color: #527267;
+  font: 550 12px/1 system-ui;
+  font-variant-numeric: tabular-nums;
+}
+#contents #feedback-note {
+  line-height: 1.45;
+}
+#contents #feedback-note[aria-invalid="true"] {
+  border-color: #b03920;
+}
+.feedback-extras button {
+  padding: 0 12px;
+  gap: 4px;
+}
+.feedback-extras svg {
+  width: 17px;
+  height: 17px;
+}
+#feedback-name {
+  flex: 1;
+  min-width: 0;
+  padding: 0 10px;
+  font-size: 16px;
+  font-weight: 400;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.feedback-editor button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+#feedback-images button {
+  position: relative;
+  width: 88px;
+  height: 64px;
+  border-radius: 10px;
+  background: #e4ede5;
+}
+#feedback-images img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: inherit;
+}
+#feedback-images span {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  background: #132e3d;
+  color: white;
+  font-size: 20px;
+  line-height: 1;
+}
+.feedback-location {
+  width: fit-content;
+  font-weight: 650;
+  min-height: 29px;
+  cursor: pointer;
+}
+#attach-location {
+  width: 18px;
+  height: 18px;
+  accent-color: #137867;
+  cursor: pointer;
+}
+#feedback-context {
+  font-size: 12px;
+  line-height: 1.6;
+  color: #29554d;
+  background: #e4eee7;
+  padding: 8px 12px;
+  border-radius: 10px;
+  margin-top: -9px;
+}
+.feedback-privacy,
+#feedback-message {
+  font-size: 13px;
+  color: #557265;
+  line-height: 1.5;
+}
+#feedback-message {
+  color: #116955;
+  font-weight: 600;
+}
+#feedback-message.error {
+  color: #a23821;
+}
+.feedback-actions {
+  border-top: 1px solid #133c3226;
+  padding-top: 13px;
+}
+.feedback-actions button {
+  flex: 1;
+  border-radius: 14px;
+  font-weight: 700;
+  min-height: 46px;
+}
+#copy-feedback {
+  min-height: 46px;
+  font-size: 15px;
+}
+#submit-feedback {
+  background: #123e49;
+  color: white;
+  font-size: 15px;
+}
+#submit-feedback:enabled:hover {
+  background: #176255;
+}
+#feedback-sent {
+  text-align: center;
+  padding: 10px 0;
+}
+#feedback-sent h3 {
+  font-size: 21px;
+  margin: 15px 0 5px;
+}
+#feedback-sent svg {
+  margin: auto;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #15705f;
+  color: white;
+  padding: 12px;
+}
+#feedback-sent .continue {
+  margin-top: 22px;
+}
+@media (max-width: 480px), (max-height: 590px) {
+  body[data-panel="feedback"] #collection {
+    max-height: min(94dvh, var(--editor-height, 100dvh));
+  }
+  body[data-panel="feedback"] .dialog-head {
+    padding: 11px 15px;
+  }
+  body[data-panel="feedback"] #contents {
+    padding: 12px 15px 17px;
+  }
+  #feedback-fields {
+    gap: 9px;
+  }
+  .feedback-types span {
+    font-size: 12px;
+  }
+  .feedback-extras {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .feedback-extras button {
+    padding: 0 7px;
+  }
+  #feedback-name {
+    min-width: 105px;
+    font-size: 16px;
+  }
+  #feedback-name::placeholder {
+    font-size: 13px;
+  }
+  #contents #feedback-note {
+    min-height: 70px;
+    height: 105px;
+  }
+}
+@media (max-width: 355px) {
+  .feedback-types {
+    gap: 3px;
+  }
+  .feedback-types span {
+    font-size: 11px;
+  }
+  .feedback-extras button {
+    flex: auto;
+  }
+  #feedback-name {
+    flex-basis: 100%;
+  }
+}
+@media (max-height: 470px) and (min-width: 480px) {
+  body[data-panel="feedback"] .dialog-head {
+    position: static;
+  }
+  body[data-panel="feedback"] .dialog-head small {
+    display: none;
+  }
+}
+#feedback-fold {
+  display: none;
+}
+body[data-panel="feedback"] #collection:has([data-editing]) {
+  inset: var(--editor-top) 0 auto;
+  width: calc(100vw - var(--l) - var(--r));
+  max-height: var(--editor-height);
+  border-radius: 11px;
+  margin: 0 auto;
+}
+#collection:has([data-editing]) .dialog-head,
+.feedback-editor[data-editing]
+  #feedback-fields
+  > :not(#feedback-fold, #feedback-note, .feedback-extras),
+.feedback-editor[data-editing="note"] .feedback-extras,
+.feedback-editor[data-editing="name"] #feedback-note,
+.feedback-editor[data-editing] .feedback-extras button {
+  display: none;
+}
+body[data-panel="feedback"] #collection:has([data-editing]) #contents {
+  padding: 4px;
+}
+.feedback-editor[data-editing] #feedback-fields {
+  display: flex;
+  gap: 6px;
+}
+.feedback-editor[data-editing] .feedback-extras,
+#contents [data-editing] #feedback-note {
+  min-width: 0;
+  flex: 1;
+}
+#contents [data-editing] #feedback-note {
+  height: min(118px, var(--editor-height) - 8px);
+  min-height: 0;
+  resize: none;
+  padding: 5px 8px;
+}
+.feedback-editor[data-editing] #feedback-fold {
+  display: flex;
+  order: 1;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: white;
+  background: #123e49;
+}

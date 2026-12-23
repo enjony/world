@@ -135,7 +135,15 @@ async function main() {
   }
   game.light.uniforms.uLayer.value = Math.trunc(read("layer", 0, 0, 7));
   const resizePins = new ResizeObserver(() => (atlas.dirty = true));
-  resizePins.observe(element("query").closest(".directory")!);
+  const search = element("query");
+  // Search is interactive even while the optional map controls load.
+  // Reflow labels in the same turn as the HUD replaces its result list.
+  const updatePins = () => {
+    if (!element("atlas").hidden) atlas.layoutPins();
+  };
+  search.addEventListener("focus", updatePins);
+  search.addEventListener("input", updatePins);
+  resizePins.observe(search.closest(".directory")!);
   resizePins.observe(element("itinerary"));
   const controls = bind({
     canvas,
@@ -183,10 +191,31 @@ async function main() {
     journal.touch();
     if (location.search) history.replaceState(null, "", location.pathname);
   }
+  let requestedThird = journal.thirdPerson;
+  async function perspective(third: boolean, savePreference = false) {
+    requestedThird = third;
+    if (third) {
+      try {
+        await game.prepareThirdPerson();
+      } catch {
+        if (requestedThird) {
+          requestedThird = false;
+          hud.notify("第三人称未能载入，请重试");
+        }
+        return;
+      }
+    }
+    if (requestedThird !== third) return;
+    player.thirdPerson = third;
+    if (savePreference && !journal.rememberView(third)) hud.notify("本次视角仅在当前页面生效");
+    redraw = true;
+    frames.wake();
+  }
   async function prepareWalk(eye = custom ?? player.eye, request?: number) {
     const [module] = await Promise.all([
       openingWalk ?? import("./walk-controls"),
       game.prepareWalk(eye),
+      requestedThird && !player.thirdPerson && !clean ? perspective(true) : undefined,
     ]);
     if (request !== undefined && switching !== request) return;
     if (!hud.walk) {
@@ -311,6 +340,24 @@ async function main() {
       );
       return;
     }
+    // Capture the active speed before clearing input and stopping the player.
+    const feedback =
+      panel === "feedback"
+        ? {
+            kmh: player.kmh,
+            evening,
+            capture() {
+              game.render(
+                custom ?? player.eye,
+                null,
+                sceneTime,
+                dusk,
+                custom || clean ? undefined : player,
+              );
+              return canvas;
+            },
+          }
+        : undefined;
     controls.clear();
     if (arrival) {
       guide.stop();
@@ -322,7 +369,7 @@ async function main() {
     if (hud.hidden) hud.hide(false);
     const oldScene = scene;
     if (panel === "walk" || panel === "map") scene = panel;
-    hud.view(panel, scene === "map" && scene === oldScene);
+    hud.view(panel, scene === "map" && scene === oldScene, feedback);
     if (panel === "walk") atlas.area = "campus";
     if (panel === "walk" && streaming) game.stream(player.eye, true);
     atlas.dirty = true;
@@ -361,6 +408,9 @@ async function main() {
     frames.wake();
     hud.walk?.audio.action(key);
     switch (key) {
+      case "perspective":
+        if (hud.panel === "walk") void perspective(!requestedThird, true);
+        break;
       case "recenter": {
         const { yaw, pitch } = player;
         hud.walk?.recenter(guide);
@@ -571,6 +621,7 @@ async function main() {
       if (d[key] !== value) d[key] = value;
     }
     publish("ride", player.ride);
+    publish("perspective", player.thirdPerson ? "third" : "first");
     publish("x", player.x.toFixed(2));
     publish("z", player.z.toFixed(2));
     publish("y", player.feet.toFixed(2));
@@ -593,8 +644,7 @@ async function main() {
     // swap, resize or preference change wakes the full update below.
     if (waterOnly) {
       sceneTime += dt;
-      const rider = player.ride === "bike" && !custom ? player : undefined;
-      game.render(custom ?? player.eye, null, sceneTime, dusk, rider, true);
+      game.render(custom ?? player.eye, null, sceneTime, dusk, custom ? undefined : player, true);
       return game.ripples ? "water" : "still";
     }
     const map = scene === "map";
@@ -631,14 +681,15 @@ async function main() {
     }
     const now = clean ? read("clock", 0) : sceneTime;
     if (redraw || (map && atlas.dirty) || (hud.panel === "walk" && !clean)) {
-      const riding = hud.panel === "walk" && player.ride === "bike" && !custom && !clean;
+      const walking = !map && !custom && !clean;
       game.render(
         custom ?? player.eye,
         map ? atlas.view : null,
         now,
         dusk,
-        riding ? player : undefined,
+        walking ? player : undefined,
       );
+      if (walking && hud.panel === "walk" && game.following) active = true;
       if (map) atlas.layout();
       redraw = false;
     }

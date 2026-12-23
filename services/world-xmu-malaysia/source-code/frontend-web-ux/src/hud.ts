@@ -81,6 +81,7 @@ export type Action =
   | "inspect"
   | "pause"
   | "feedback"
+  | "perspective"
   | "audio"
   | "recenter";
 export type Panel = "walk" | "map" | "album" | "help" | "pause" | "feedback";
@@ -276,8 +277,9 @@ export function createHud(
   dialog.addEventListener("click", (e) => {
     if (e.target === dialog) action("close");
   });
-  function view(mode: Panel, keepMap = false) {
+  function view(mode: Panel, keepMap = false, feedback?: import("./feedback").FeedbackScene) {
     const current = ++viewId;
+    if (panel === "feedback") element("contents").replaceChildren();
     panel = mode;
     document.body.dataset.panel = mode;
     element("field").hidden = mode !== "walk" || forceHidden;
@@ -289,7 +291,18 @@ export function createHud(
     }
     if (mode === "pause" || mode === "feedback") {
       text("dialog-title", mode === "pause" ? "漫游已暂停" : "反馈问题");
-      walk?.panel(mode, element("contents"));
+      const contents = element("contents");
+      if (mode === "pause") walk?.pauseMenu(contents);
+      else if (feedback) {
+        contents.textContent = "正在打开反馈…";
+        void import("./feedback")
+          .then(({ openFeedback }) => {
+            if (current === viewId) openFeedback(contents, player, feedback);
+          })
+          .catch(() => {
+            if (current === viewId) contents.textContent = "反馈未能载入，请关闭后重试。";
+          });
+      }
       dialog.showModal();
     }
     if (mode === "help" || mode === "album") {
@@ -323,7 +336,8 @@ export function createHud(
      <dl>
       <dt>移动</dt><dd>WASD 或摇杆，按住 Shift 或「冲刺」加速，空格跳跃</dd>
       <dt>环顾</dt><dd>拖动、方向键或单击锁定鼠标，Esc 释放</dd>
-      <dt>骑行</dt><dd>E 上车或下车</dd>
+      <dt>人称</dt><dd>按 V 或点右上角的人称按钮切换第一、第三人称。遇到遮挡时镜头会自动靠近。拍明信片时自动隐藏角色。</dd>
+      <dt>骑行</dt><dd>E 上车或下车。右上角显示实际地面时速，倒行时标有 R。</dd>
       <dt>百姓大楼</dt><dd>步行靠近正门，按 R 或点按提示开门。沿小地图金线找出口，点「正门出口」对准下一段路，到转角再点一次。出门后门会自动关闭。</dd>
       <dt>飞行</dt><dd>F 起降，空格上升，Q 下降，在空地降落</dd>
       <dt>拍照</dt><dd>C 拍照，P 打开相册。把地标移到画面中央，出现“已对准”后拍照即可集章。</dd>
@@ -383,7 +397,7 @@ export function createHud(
     const flight = player.ride === "fly",
       bike = player.ride === "bike";
     text("bike-label", bike ? "下车" : "骑行");
-    text("fly-label", flight ? "降落" : "飞行");
+    text("fly-label", player.landing ? "复飞" : flight ? "降落" : "飞行");
     text("counter", journal.album.size + " / " + route.length);
     if (document.body.dataset.ride !== player.ride) document.body.dataset.ride = player.ride;
     element("altitude").hidden = !flight;

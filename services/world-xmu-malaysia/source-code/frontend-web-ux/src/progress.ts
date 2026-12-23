@@ -1,5 +1,7 @@
 import type { Explorer, SavedPosition } from "./player";
 import { route } from "./places";
+// Changing perspective while previewing a link must not save that location.
+export const viewKey = "world-xmu-malaysia.v1.perspective";
 export const saveKey = "world-xmu-malaysia.v1.position";
 export const photoKey = (code: string) => "world-xmu-malaysia.v1.photo." + code;
 
@@ -34,6 +36,21 @@ export class Journal {
   warning = "";
   album = new Map<string, Photo>();
   constructor(private storage?: Pick<Storage, "getItem" | "setItem">) {}
+  get thirdPerson() {
+    try {
+      return this.storage?.getItem(viewKey) === "third";
+    } catch {
+      return false;
+    }
+  }
+  rememberView(third: boolean) {
+    try {
+      this.storage?.setItem(viewKey, third ? "third" : "first");
+      return !!this.storage;
+    } catch {
+      return false;
+    }
+  }
   read(player: Explorer) {
     if (!this.storage) {
       this.warning = "当前浏览器未启用本地存档";

@@ -1,3 +1,4 @@
+import type { Explorer } from "./player";
 import { findPlace } from "./places";
 import { onCampus, type Extension } from "./navigation";
 import { parkingDetail } from "./street";
@@ -423,15 +424,31 @@ export async function createWorld(
   let bike: ReturnType<typeof import("./bicycle").bicycle> | undefined;
   let loadingBike: Promise<void> | undefined,
     failedMount = false;
+  let third:
+    | {
+        camera: import("./follow").FollowCamera;
+        model: ReturnType<typeof import("./traveller").traveller>;
+      }
+    | undefined;
+  async function prepareThirdPerson() {
+    if (third) return;
+    const { traveller, FollowCamera } = await import("./traveller");
+    if (third) return;
+    const model = traveller(material, small);
+    scene.add(model.group);
+    model.group.visible = false;
+    third = { camera: new FollowCamera(), model };
+  }
   let lastSetup = -Infinity;
   function render(
     eye: Eye,
     view: View | null,
     now: number,
     dusk: number,
-    rider?: import("./bicycle").Rider,
+    actor?: Explorer,
     waterOnly = false,
   ) {
+    const rider = actor?.ride === "bike" ? actor : undefined;
     light.uniforms.uTime.value = now;
     // The still lake, grass and leaves move in their shaders. Reuse camera,
     // transforms and visibility between the usual 5 Hz mirror refreshes.
@@ -448,6 +465,11 @@ export async function createWorld(
     lastSetup = now;
     // Exclude the rider from the cached shadow and all reflection passes.
     if (bike) bike.group.visible = false;
+    if (third) third.model.group.visible = false;
+    const follow = actor?.thirdPerson && !view ? third?.camera : undefined;
+    if (actor && !follow) third?.camera.reset();
+    const origin = eye;
+    if (follow && actor) eye = follow.follow(actor, now, walk.aspect);
     if (!rider) failedMount = false;
     const cam = view ? ortho : walk;
     if (view) {
@@ -539,7 +561,7 @@ export async function createWorld(
     }
     const layer = light.uniforms.uLayer.value;
     if (rider && !view && layer === 0) {
-      if (bike) bike.update(eye, rider, now);
+      if (bike) bike.update(origin, rider, now);
       else if (!failedMount)
         loadingBike ??= import("./bicycle")
           .then((m) => {
@@ -554,6 +576,10 @@ export async function createWorld(
             redraw();
           });
     }
+    if (third && follow?.visible && actor && layer === 0 && (!rider || bike))
+      third.model.update(actor, rider ? bike : undefined);
+    const camera = view ? "map" : third?.model.group.visible ? "third" : "first";
+    if (canvas.dataset.camera !== camera) canvas.dataset.camera = camera;
     draw(cam, dusk);
   }
   function draw(cam: T.Camera, dusk: number) {
@@ -582,6 +608,10 @@ export async function createWorld(
     prepareHall,
     get hallPlan() {
       return hall?.hallPlan;
+    },
+    prepareThirdPerson,
+    get following() {
+      return third?.camera.settling ?? false;
     },
     get groundReady() {
       return groundReady;

@@ -343,6 +343,9 @@ export function mapTools(
     sync();
   }
   sync();
+  // A visitor may already be searching when these lazy styles widen
+  // the sheet. Place the pins before the browser paints the wider panel.
+  if (!root.hidden) atlas.layoutPins();
   return { pick, select, reset, close, sync, restore, busy, failed, depart };
 }
 

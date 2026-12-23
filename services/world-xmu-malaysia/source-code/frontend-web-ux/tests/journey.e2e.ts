@@ -1042,6 +1042,47 @@ test.describe("touch directions", () => {
     await page.locator("#route-start").tap();
     await expect(page.locator("#mission-title")).toContainText("步行路线");
   });
+  test("a search started before map tools arrive keeps labels clear as the sheet widens", async ({
+    page,
+  }) => {
+    let release!: () => void;
+    const readyForTools = new Promise<void>((resolve) => (release = resolve));
+    await page.route(/\/map-tools-.*\.js$/, async (route) => {
+      await readyForTools;
+      await route.continue();
+    });
+    await ready(page, "/?place=bridge&prefetch=0");
+    await page.locator("nav [data-action=map]").tap();
+    await expect(page.locator(".pin[data-place=tangerine]")).toBeVisible();
+    await page.getByRole("searchbox").fill("水上音乐广场");
+    // Check the first layout that includes the lazy stylesheet, before
+    // a later WebGL frame can correct an overlap.
+    const layout = await page.evaluateHandle(() => {
+      const atlas = document.getElementById("atlas")!;
+      const directory = atlas.querySelector(".directory")!;
+      const pin = atlas.querySelector(".pin[data-place=tangerine]")!;
+      const initial = directory.getBoundingClientRect().width;
+      const first = new Promise<boolean>((resolve) => {
+        const observer = new MutationObserver(() => {
+          if (!atlas.querySelector(".sky-actions")) return;
+          observer.disconnect();
+          const sheet = directory.getBoundingClientRect();
+          const label = pin.getBoundingClientRect();
+          resolve(
+            sheet.width > initial &&
+              (!label.width || label.top >= sheet.bottom || label.left >= sheet.right),
+          );
+        });
+        observer.observe(atlas, { childList: true });
+      });
+      return { first };
+    });
+    release();
+    await expect(page.locator(".sky-actions")).toBeAttached();
+    expect(await layout.evaluate(({ first }) => first)).toBe(true);
+    await layout.dispose();
+    await noPinOverlap(page);
+  });
   test("touch walking guide avoids map controls and routes around the lake", async ({ page }) => {
     await ready(page, "/?place=bridge&prefetch=0");
     await page.locator("nav [data-action=map]").tap();

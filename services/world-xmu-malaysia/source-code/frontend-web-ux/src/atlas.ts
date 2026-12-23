@@ -356,6 +356,12 @@ export class Atlas {
       return;
     }
     this.onLayout?.();
+    this.layoutPins();
+    this.dirty = false;
+  }
+  // The search sheet can change height independently of the WebGL frame.
+  // Reposition labels without clearing a pending camera or route update.
+  layoutPins() {
     const { zoom, u, v } = this.view;
     const xy = (p: XYZ) => {
       const [a, b] = this.axes.project(...p);
@@ -472,6 +478,5 @@ export class Atlas {
       pin.toggleAttribute("data-featured", featured);
       pin.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
     }
-    this.dirty = false;
   }
 }

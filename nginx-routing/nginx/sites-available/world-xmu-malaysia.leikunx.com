@@ -26,6 +26,8 @@ map $uri $malaysia_cache {
     ~^/api/ "";
     "~^/assets/.+-[A-Za-z0-9_-]{8}\.(js|css|glb|webp|bin|png|woff2)(\.(br|gz))?$" "public, max-age=31536000, immutable";
 }
+limit_req_zone $binary_remote_addr zone=xmum_feedback:1m rate=6r/m;
+
 map $arg_mode $malaysia_sky_page {
     default /whitebox.html;
     ~^sandbox$ /sandbox.html;
@@ -65,6 +67,21 @@ server {
     add_header Content-Encoding $malaysia_encoding;
     add_header Content-Disposition $malaysia_disposition;
 
+    # Only an explicit feedback submission can include reduced screenshots.
+    location = /api/submit_issue {
+        client_max_body_size 1m;
+        limit_req zone=xmum_feedback burst=3 nodelay;
+        limit_req_status 429;
+        access_log off;
+        proxy_pass http://127.0.0.1:3026;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header Connection "";
+        proxy_set_header Cookie "";
+        proxy_set_header Authorization "";
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_intercept_errors off;
+    }
     location ^~ /api/ {
         proxy_pass http://127.0.0.1:3026;
         proxy_http_version 1.1;

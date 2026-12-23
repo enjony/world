@@ -55,7 +55,7 @@ Open the [first-person walk](http://127.0.0.1:5300/), the [lotus pond](http://12
 
 ### Xiamen University Malaysia
 
-[Start at the campus gate](https://world-xmu-malaysia.leikunx.com/) or [walk to Ling Yun dining hall at dusk](https://world-xmu-malaysia.leikunx.com/?place=LY3&time=dusk). Use the [whitebox](https://world-xmu-malaysia.leikunx.com/sky-view) or [full-color sandbox](https://world-xmu-malaysia.leikunx.com/sky-view?mode=sandbox) to find a landmark and enter the walk there. The [game guide](services/world-xmu-malaysia/not-code/gameplay.md) covers cycling, flight and the seven postcards.
+[Start at the campus gate](https://world-xmu-malaysia.leikunx.com/) or [walk to Ling Yun dining hall at dusk](https://world-xmu-malaysia.leikunx.com/?place=LY3&time=dusk). Use the [whitebox](https://world-xmu-malaysia.leikunx.com/sky-view) or [full-color sandbox](https://world-xmu-malaysia.leikunx.com/sky-view?mode=sandbox) to find a landmark and enter the walk there. Press `V` during the walk to switch between first and third person. Cycling and flight show ground speed. The [game guide](services/world-xmu-malaysia/not-code/gameplay.md) covers controls, private feedback and the seven postcards.
 
 ```sh
 bun install --cwd services/world-xmu-malaysia --frozen-lockfile

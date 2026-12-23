@@ -1,5 +1,5 @@
 import * as T from "three";
-import { Finish, num } from "./kit";
+import { batch } from "./moving-parts";
 import { clamp, type XYZ } from "./survey";
 import { support } from "./landform";
 import type { Eye } from "./world";
@@ -26,62 +26,20 @@ const steeringAxis = pivot
   .sub(new T.Vector3(0, radius, -front))
   .normalize();
 
-// Build one indexed mesh per independently moving part. The campus
-// material supplies the same sunlight, shadow and evening exposure.
-function batch(material: T.Material, small: boolean) {
-  const positions: number[] = [],
-    normals: number[] = [],
-    day: number[] = [],
-    paint: number[] = [],
-    ids: number[] = [];
+// Keep the curve library and brake-cable geometry on the bicycle path.
+function bikeParts(material: T.Material, small: boolean) {
+  const part = batch(material, small, (color) => color !== black && color !== leather);
   const sides = small ? 10 : 14;
-  function add(shape: T.BufferGeometry, color: number) {
-    const start = positions.length / 3,
-      p = shape.getAttribute("position"),
-      n = shape.getAttribute("normal");
-    const rgb = num(color);
-    for (let i = 0; i < p.count; i++) {
-      positions.push(p.getX(i), p.getY(i), p.getZ(i));
-      normals.push(n.getX(i), n.getY(i), n.getZ(i));
-      day.push(...rgb);
-      paint.push(0, 0, 0, color === leather || color === black ? Finish.Plaster : Finish.Steel);
-    }
-    for (const i of shape.index!.array) ids.push(start + i);
-    shape.dispose();
-  }
-  function rod(a: XYZ, b: XYZ, r: number, color: number, end = r, count = sides) {
-    const delta = new T.Vector3(...b).sub(new T.Vector3(...a));
-    const g = new T.CylinderGeometry(end, r, delta.length(), count);
-    g.applyQuaternion(new T.Quaternion().setFromUnitVectors(axis, delta.normalize()));
-    add(g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), color);
-  }
   function bend(points: XYZ[], r: number, color: number) {
     const curve = new T.CatmullRomCurve3(points.map((p) => new T.Vector3(...p)));
-    add(
+    part.add(
       new T.TubeGeometry(curve, (small ? 3 : 5) * points.length, r, r < 0.005 ? 5 : sides),
       color,
     );
   }
-  function dome(p: XYZ, w: number, h: number, d: number, c: number) {
-    add(new T.SphereGeometry(1, sides + 4, small ? 8 : 12).scale(w, h, d).translate(...p), c);
-  }
-  function mesh(name: string) {
-    const g = new T.BufferGeometry();
-    for (const [key, data] of Object.entries({
-      position: positions,
-      normal: normals,
-      day,
-      illustration: paint,
-    }))
-      g.setAttribute(key, new T.Float32BufferAttribute(data, key === "illustration" ? 4 : 3));
-    g.setIndex(ids);
-    const part = new T.Mesh(g, material);
-    part.name = name;
-    return part;
-  }
-  return { add, rod, bend, dome, mesh };
+  return { ...part, bend };
 }
-type Parts = ReturnType<typeof batch>;
+type Parts = ReturnType<typeof bikeParts>;
 
 function handlebar(b: Parts, small: boolean) {
   // Swept riser, split stem clamp and two sets of brake cables.
@@ -273,15 +231,16 @@ export function bicycle(material: T.Material, small: boolean) {
   fork.position.copy(pivot).negate();
   steer.add(fork);
   group.add(steer);
-  const fixed = batch(material, small),
-    bars = batch(material, small),
-    rim = batch(material, small),
-    drive = batch(material, small);
+  const part = () => bikeParts(material, small);
+  const fixed = part(),
+    bars = part(),
+    rim = part(),
+    drive = part();
   frame(fixed);
   handlebar(bars, small);
   wheel(rim, small);
-  const axle = batch(material, small),
-    post = batch(material, small);
+  const axle = part(),
+    post = part();
   suspension(axle);
   post.rod([0, 0, 0], [0, 1, 0], 0.024, black, 0.016);
   const stem = post.mesh("Steerer"),
@@ -302,7 +261,7 @@ export function bicycle(material: T.Material, small: boolean) {
   const pedals: T.Mesh[] = [];
   for (const s of [-1, 1]) {
     drive.rod([s * 0.073, 0, 0], [s * 0.088, 0, -s * 0.166], 0.015, alloy, 0.011);
-    const b = batch(material, small);
+    const b = part();
     b.add(new T.BoxGeometry(0.099, 0.024, 0.08), black);
     b.add(new T.BoxGeometry(0.079, 0.012, 0.083), brass);
     const pedal = b.mesh("Pedal");
@@ -405,5 +364,18 @@ export function bicycle(material: T.Material, small: boolean) {
     yaw = eye.yaw;
     previous = now;
   }
-  return { group, update };
+  // Joint targets in frame space follow the moving handlebars and pedals.
+  const grip = new T.Vector3();
+  function contacts(side: number, hand: T.Vector3, foot: T.Vector3) {
+    grip
+      .set(side * 0.25, 1.27, -0.563)
+      .add(controls.position)
+      .sub(pivot);
+    hand.copy(grip).applyQuaternion(steer.quaternion).add(pivot);
+    foot
+      .set(side * 0.136, 0, -side * 0.166)
+      .applyQuaternion(cranks.quaternion)
+      .add(cranks.position);
+  }
+  return { group, update, contacts };
 }

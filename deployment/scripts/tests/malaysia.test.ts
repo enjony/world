@@ -32,7 +32,15 @@ test("Malaysia serves the walk and map statically and forwards only its API", as
   expect(site).toContain("add_header Cache-Control $malaysia_cache;");
   expect(site).toContain("add_header Vary $malaysia_vary;");
   expect(site).toContain("location ^~ /api/");
-  expect(site.match(/proxy_pass /g)).toHaveLength(1);
+  expect(site.match(/proxy_pass /g)).toHaveLength(2);
+  expect(site.match(/proxy_pass http:\/\/127\.0\.0\.1:3026;/g)).toHaveLength(2);
+  expect(site).toContain("client_max_body_size 8k;");
+  const submit = site.match(/location = \/api\/submit_issue \{([^}]+)\}/)?.[1];
+  expect(submit).toContain("client_max_body_size 1m;");
+  expect(submit).toContain("limit_req zone=xmum_feedback burst=3 nodelay;");
+  expect(submit).toContain('proxy_set_header Cookie "";');
+  expect(submit).toContain('proxy_set_header Authorization "";');
+  expect(submit).toContain("access_log off;");
   expect(site).toContain("location / { return 404; }");
 
   const unit = await Bun.file(join(routing, "systemd", service.unit)).text();

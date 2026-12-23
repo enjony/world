@@ -36,12 +36,21 @@ function mount() {
    </div>
   </nav>
   <nav class="session-tools" aria-label="漫游工具">
-   <button data-action="feedback" aria-label="反馈问题" title="反馈问题">${feedback}</button>
+   <button data-action="feedback" aria-controls="collection" aria-label="反馈问题" title="反馈问题">${feedback}</button>
    <button data-action="audio" aria-pressed="false" aria-label="游戏音效" title="开启游戏音效">${mute}</button>
    ${button("recenter", "视角回正", "aim")}
    <button data-action="pause" aria-label="暂停" title="暂停">${pause}</button>
   </nav>
  </header>
+ <div class="ride-strip">
+   <button id="perspective" data-action="perspective" aria-keyshortcuts="V" title="切换到第三人称 (V)" aria-label="切换到第三人称">${key("V")}<span>第三人称</span></button>
+   <div id="vehicle" aria-label="地面时速" hidden><span id="reverse" hidden>R</span><b id="speed">0</b><small>km/h</small></div>
+ </div>
+ <div id="altitude" class="flight" hidden>
+  <span id="height"></span>
+  <button aria-label="升高" data-lift="1">${svg("up")}${key("空格")}</button>
+  <button aria-label="降低" data-lift="-1">${svg("down")}${key("Q")}</button>
+ </div>
  <div class="sight" aria-hidden="true"></div>
  <button id="open-door" data-action="enter" class="glass" aria-label="打开百姓大楼玻璃门" hidden>
   ${svg("walk")} 打开玻璃门 ${key("R")}
@@ -51,16 +60,11 @@ function mount() {
   <span><span id="mission-title"></span><strong id="objective"></strong></span>
  </button>
  <div class="keyboard" id="keyboard">
-  <span>${key("W A S D")} 移动</span><span>${key("Shift")} 加速</span>
+  <span>${key("W A S D")} <b id="motion-label">移动</b></span><span>${key("Shift")} 加速</span>
   <button data-action="time">${key("T")} 时段</button>
-  <span>${key("单击画面")} 锁定鼠标</span>
+  <span id="look-hint">${key("单击画面")} 锁定鼠标</span>
   <button data-action="map">${key("M")} 地图</button>
   <button data-action="help" aria-label="操作指南">${key("/")} 帮助</button>
- </div>
- <div id="altitude" class="flight" hidden>
-  <span id="height"></span>
-  <button aria-label="升高" data-lift="1">${svg("up")}${key("空格")}</button>
-  <button aria-label="降低" data-lift="-1">${svg("down")}${key("Q")}</button>
  </div>
  <div id="touch">
   <div id="joy" role="group" aria-label="移动摇杆"><span></span></div>
@@ -68,7 +72,7 @@ function mount() {
    ${button("bike", "骑行或下车", "bike", "", key("E") + '<span id="bike-label">骑行</span>')}
    ${button("fly", "起飞或降落", "plane", "", key("F") + '<span id="fly-label">飞行</span>')}
    ${button("camera", "拍照", "camera", "shutter", key("C") + "拍照")}
-   <button id="sprint" aria-label="按住冲刺" aria-pressed="false" title="按住冲刺">${dash}冲刺</button>
+   <button id="sprint" aria-label="按住冲刺" aria-pressed="false" title="按住冲刺">${dash}<span id="boost-label">冲刺</span></button>
   </div>
  </div>`;
 }
@@ -160,59 +164,40 @@ function pauseMenu(contents: HTMLElement) {
   <button class="continue" data-action="resume" autofocus>${svg("walk")} 继续漫游</button>`;
 }
 
-function feedbackForm(contents: HTMLElement, player: Explorer) {
-  contents.innerHTML = `
-  <label for="feedback-note">问题描述</label>
-  <textarea id="feedback-note" maxlength="800" rows="4" placeholder="请描述刚才遇到的情况" autofocus></textarea>
-  <p id="feedback-context"></p>
-  <p class="hint" id="feedback-message" role="status">仅生成反馈文本。复制后可自行分享，不会自动发送。</p>
-  <textarea id="feedback-copy" aria-label="反馈全文" rows="4" readonly hidden></textarea>
-  <button class="continue" id="copy-feedback" disabled>复制反馈</button>`;
-  const spot = nearby(player);
-  const context =
-    "厦门大学马来西亚分校 · " +
-    spot.name +
-    " · " +
-    { walk: "步行", bike: "骑行", fly: "飞行" }[player.ride] +
-    " · 校园坐标 (" +
-    player.x.toFixed(1) +
-    ", " +
-    player.z.toFixed(1) +
-    ")";
-  element("feedback-context").textContent = context;
-  const note = element<HTMLTextAreaElement>("feedback-note"),
-    copy = element<HTMLButtonElement>("copy-feedback");
-  const message = element("feedback-message"),
-    fallback = element<HTMLTextAreaElement>("feedback-copy");
-  note.oninput = () => {
-    copy.disabled = !note.value.trim();
-    fallback.hidden = true;
-    message.textContent = "预览中显示的校园位置将随描述一同复制。";
-  };
-  copy.onclick = async () => {
-    const text = context + "\n" + note.value.trim();
-    try {
-      await navigator.clipboard.writeText(text);
-      message.textContent = "已复制，可粘贴给维护者。";
-    } catch {
-      fallback.value = text;
-      fallback.hidden = false;
-      fallback.select();
-      message.textContent = "请手动复制下方反馈文本。";
-    }
-  };
-}
-
 export function walkControls(plan: Chart, player: Explorer, notify: (s: string) => void) {
   mount();
   const minimap = radar(element<HTMLCanvasElement>("radar"), plan);
   const audio = effects(notify);
+  const perspective = element<HTMLButtonElement>("perspective");
+  const speed = element("speed");
+  let lastRide: Explorer["ride"] | undefined;
+  function movement() {
+    const third = player.thirdPerson;
+    const label = third ? "第一人称" : "第三人称";
+    if (perspective.lastElementChild!.textContent !== label) {
+      perspective.lastElementChild!.textContent = label;
+      perspective.setAttribute("aria-label", "切换到" + label);
+      perspective.title = "切换到" + label + " (V)";
+    }
+    const walk = player.ride === "walk",
+      flight = player.ride === "fly";
+    if (lastRide !== player.ride) {
+      lastRide = player.ride;
+      element("motion-label").textContent = walk ? "移动" : flight ? "飞行" : "骑行";
+      element("boost-label").textContent = walk ? "冲刺" : "加速";
+      element("look-hint").innerHTML = flight
+        ? key("空格") + " 上升 " + key("Q") + " 下降"
+        : key("单击画面") + " 锁定鼠标";
+      element("vehicle").hidden = walk;
+    }
+    const reading = String(player.kmh);
+    if (speed.textContent !== reading) speed.textContent = reading;
+    const reverse = player.ride === "bike" && player.kmh > 0 && player.forwardSpeed < -0.1;
+    if (element("reverse").hidden === reverse) element("reverse").hidden = !reverse;
+  }
   return {
     audio,
-    panel(page: "pause" | "feedback", contents: HTMLElement) {
-      if (page === "pause") pauseMenu(contents);
-      else feedbackForm(contents, player);
-    },
+    pauseMenu,
     recenter(guide: Guide) {
       const here = nearby(player),
         next = guide.path?.next ?? guide.target?.spawn;
@@ -225,6 +210,7 @@ export function walkControls(plan: Chart, player: Explorer, notify: (s: string) 
       player.look(yaw - player.yaw, pitch - player.pitch);
     },
     update(guide: Guide, closest: Place, target?: Place, plan?: HallPlan) {
+      movement();
       const hall = insideHall(player) && player.ride === "walk";
       const wing = hall && Math.abs(player.x) > foyer.wall;
       const title = element("location");

@@ -35,7 +35,7 @@ async function expectDetail(page: Page) {
 }
 const ground =
   /^(?:sky-|tarmac-|pavers-|ambient-|rain-|shade-trees-|turf-|foyer-|canteen-|reflections-|memorial-|waterfront-detail-)/;
-const optional = /^(?:album|footpath|bicycle)-/;
+const optional = /^(?:album|footpath|bicycle|moving-parts|traveller|feedback)-/;
 const bronze = /^casting-.*\.(?:glb|bin)$/;
 const ready = (page: Page) =>
   expect(page.locator("body")).toHaveAttribute("data-ready", "yes", { timeout: 30000 });

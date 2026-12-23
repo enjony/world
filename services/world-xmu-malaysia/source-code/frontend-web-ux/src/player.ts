@@ -242,6 +242,7 @@ export class Explorer {
   pitch = start.pitch;
   feet = support(this.x, this.z);
   ride: Ride = "walk";
+  thirdPerson = false;
   private riseTo = 0;
   private jumping = false;
   private vy = 0;
@@ -264,6 +265,15 @@ export class Explorer {
   ) {}
   get speed() {
     return Math.hypot(this.vx, this.vz);
+  }
+  get kmh() {
+    return Math.round(this.speed * 3.6);
+  }
+  get forwardSpeed() {
+    return -this.vx * Math.sin(this.yaw) - this.vz * Math.cos(this.yaw);
+  }
+  get lateralSpeed() {
+    return this.vx * Math.cos(this.yaw) - this.vz * Math.sin(this.yaw);
   }
   // Continue simulation through the landing, door travel and last fraction
   // of camera settling even after the input that started them is released.

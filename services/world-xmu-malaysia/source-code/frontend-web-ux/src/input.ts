@@ -152,6 +152,12 @@ export function bind({
       if (!e.repeat) hide();
       return;
     }
+    if (panel() === "walk" && code === "KeyV") {
+      e.preventDefault();
+      if (!e.repeat) action("perspective");
+      return;
+    }
+    if (panel() === "feedback") return;
     if (shortcuts[code]) {
       e.preventDefault();
       if (e.repeat) return;
@@ -283,6 +289,15 @@ export function bind({
         e.preventDefault();
         b.setPointerCapture(e.pointerId);
         lifts.set(e.pointerId, Number(b.dataset.lift));
+        wake();
+      };
+      // With a thumb on the stick, slide the other between ascent and descent.
+      b.onpointermove = (e) => {
+        if (!lifts.has(e.pointerId) || e.pointerType !== "touch") return;
+        const next = document
+          .elementFromPoint(e.clientX, e.clientY)
+          ?.closest<HTMLElement>("[data-lift]");
+        lifts.set(e.pointerId, Number(next?.dataset.lift ?? 0));
         wake();
       };
       b.onpointerup =
