@@ -176,6 +176,12 @@ export function moduleGroup(id: string) {
   )
     return "gardens";
   if (/^reservoir-(garden|shore)\.ts$/.test(file)) return "gardens";
+  if (
+    /^(furong-shops|furong-arcades|interior-finish|shop-interiors|classroom|teaching-halls)\.ts$/.test(
+      file,
+    )
+  )
+    return "interiors";
   // Only the assembled district builds entrances and dining interiors.
   // Keep their shared support index out of the gate's movement module.
   if (

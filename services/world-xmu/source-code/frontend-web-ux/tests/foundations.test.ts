@@ -6,6 +6,10 @@ import { gradeBuildings } from "../src/pages/home/building-grades";
 import { Campus, cube } from "../src/pages/home/campus";
 import { map, type Outline } from "../src/pages/home/geography";
 import { terrainHeight, tunnelFloor, tunnelZ } from "../src/pages/home/relief";
+import { rows, schools } from "../src/pages/home/public-places";
+import { shoppingRow } from "../src/pages/home/furong-shops";
+import { teachingHall } from "../src/pages/home/teaching-halls";
+import { span } from "../src/pages/home/geography";
 import { Game } from "../src/pages/home/game";
 import { portalBuilding } from "../src/pages/home/passages";
 
@@ -99,8 +103,10 @@ test("all footprint shells and every scheduled footing meet the grass without mo
     }
     expect(to).toBe(m.count);
   }
-  expect(adjusted).toBeGreaterThan(11000);
-  expect(shells).toBe(204);
+  // The independent Blender membership diff for five cut shells and Haiyun
+  // retires these old full-height supports. Measure the new slabs below.
+  expect(adjusted).toBe(11106 - (55 + 50 + 38 + 36 + 32 + 3));
+  expect(shells + rows.length + schools.length).toBe(204);
   expect(topError).toBeLessThan(0.00005);
   expect(worst).toBeLessThan(0);
 });
@@ -135,5 +141,48 @@ test("Furong's west building rests on the north cut without closing the vault", 
     // The opening is straight, so its signed distance is affine on each face.
     if (bottom < tunnelFloor + 5.2)
       for (const [x, z] of ring) expect(tunnelZ(x) - z).toBeGreaterThan(4.1);
+  }
+});
+
+test("all five cut shells rest on continuous plinths with their original roof heights", () => {
+  expect([...rows, ...schools].map((s) => s.lot).sort((a, b) => a - b)).toEqual([
+    154987220, 154987222, 154987226, 156122773, 1345636219,
+  ]);
+  cube.computeBoundingBox();
+  for (const site of [...rows, ...schools]) {
+    const [, h, ring] = map.buildings.find(([id]) => id === site.lot)!;
+    const { x, z } = span(ring),
+      base = terrainHeight(x, z);
+    const c = new Campus(new T.Scene(), new Game());
+    if ("shops" in site) shoppingRow(c, site, base, h);
+    else teachingHall(c, site, base, h);
+    // Narrow trims, raised floors and ceiling lights cannot stand in
+    // for a load-bearing shell. Inspect the actual instance matrices.
+    const boxes = [...c.bins]
+      .filter(([shape]) => shape instanceof T.BoxGeometry)
+      .flatMap(([, items]) => items);
+    const body = boxes.filter(({ matrix }) => {
+      const size = new T.Vector3().setFromMatrixScale(matrix);
+      const top = matrix.elements[13] + size.y / 2;
+      return (
+        Math.abs(size.x - site.width) < 0.01 &&
+        size.z > 10 &&
+        size.y > 1 &&
+        (Math.abs(top - site.floor) < 0.01 || Math.abs(top - base - h) < 0.01)
+      );
+    });
+    expect(body).toHaveLength(2);
+    for (const { matrix } of body) {
+      const e = matrix.elements,
+        bottom = e[13] - e[5] / 2,
+        top = e[13] + e[5] / 2;
+      if (bottom > site.floor) {
+        expect(top).toBeCloseTo(base + h, 5);
+        expect(bottom - site.floor).toBeGreaterThan(3.1);
+      } else {
+        expect(top).toBeCloseTo(site.floor, 5);
+        expect(clearance(corners(matrix, cube.boundingBox!), bottom)).toBeLessThan(0);
+      }
+    }
   }
 });

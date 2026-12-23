@@ -70,23 +70,27 @@ function bicycle(c: Campus, n: number) {
 }
 
 function cycleLane(c: Campus) {
+  // Keep the original rack count, shift the row clear of the supermarket stair.
   // The ramp slopes eastwards. Locate each pair of wheels at its own
   // ground level and leave the road centre open for moving vehicles.
   const yaw = Math.atan2(14.9, 90);
   for (let i = 0; i < 21; i++) {
+    const offset = -5.2;
     c.place(-322, -89.9, yaw);
-    const p = c.project((i - 10) * 0.883, -4.38 + 0.112 * Math.sin(i * 4.27));
+    const p = c.project(offset + (i - 10) * 0.883, -4.38 + 0.112 * Math.sin(i * 4.27));
     c.place(p.x, p.z, yaw - 1.29 + 0.107 * Math.sin(1.8 * i));
     c.base = terrainHeight(p.x, p.z);
     bicycle(c, i);
   }
   c.place(-322, -89.9, yaw);
-  c.solid(0, -4.38, 18.92, 1.94, 1.04);
+  c.solid(-5.2, -4.38, 18.92, 1.94, 1.04);
   c.base = undefined;
   for (const i of [-14, -8, -2, 4, 10, 16]) {
-    c.tree(i, -6.15, false, 1.45);
-    c.tree(i - 1.38, 4.35, false, 1.59);
+    c.tree(i === 10 ? 12.95 : i, -6.15, false, 1.45);
+    c.tree(i === 4 ? 5.45 : i === -2 ? -4.72 : i - 1.38, 4.35, false, 1.59);
   }
+  const rack = c.project(-5.2, 0);
+  c.place(rack.x, rack.z, yaw);
   for (let i = -10; i <= 10; i++) {
     const p = c.project(i, -5.69);
     c.base = terrainHeight(p.x, p.z);

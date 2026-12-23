@@ -1,5 +1,8 @@
 import { type Campus, post } from "./campus";
-import { doors, pave, plinth } from "./college-kit";
+import { pave, plinth } from "./college-kit";
+import { openWing } from "./teaching-halls";
+import { apartments } from "./public-places";
+import { walks } from "./walk-surfaces";
 import { terrainHeight } from "./relief";
 import type { GuidedScene } from "./scene-guide";
 
@@ -43,7 +46,7 @@ export const teachingScene: GuidedScene = {
   fitPortrait: true,
   area: "海韵学生公寓",
   building: "教学楼 · 海韵学生公寓分馆",
-  note: "从教学楼的南廊向西走，绕到圆厅南面，就能进入海韵学生公寓分馆。楼址依据校图，外观为示意。",
+  note: "上南廊中间的台阶进教学楼。沿廊向西、绕到圆厅南面可进分馆。楼址据校图，室内为游戏还原。",
   views: [
     view(28, 6.8, 61, -3, 5.6, 1, 46),
     view(1.85, 1.72, 19.5, 0, 3.12, 7.1, 43, 3),
@@ -74,21 +77,10 @@ function elevations(c: Campus) {
     for (const sign of [-1, 1]) {
       for (let j = 0; j < 5; j++) {
         const x = sign * (5.65 + j * 3.68);
-        for (let level = 0; level < 3; level++) {
-          const bottom = level === 0;
-          const tint = (j + level) % 3 === 0 ? "#385461" : glass;
-          bay(
-            c,
-            x,
-            bottom ? 2.25 : 6.25 + (level - 1) * 3.68,
-            bottom ? 3.02 : 2.72,
-            bottom ? 2.78 : 2.04,
-            tint,
-          );
-        }
+        bay(c, x, 9.93, 2.72, 2.04, j % 3 === 1 ? "#385461" : glass);
       }
     }
-    if (side < 0) for (const y of [2.3, 6.25, 9.93]) bay(c, 0, y, 5.38, 2.22, glass);
+    if (side < 0) bay(c, 0, 9.93, 5.38, 2.22, glass);
   }
 }
 
@@ -156,7 +148,6 @@ function gallery(c: Campus) {
   // space between the façade and the columns open along its entire length.
   pave(c, 0, 8.32, 44.8, 4.04, "#b9ae9c");
   for (const side of [-1, 1]) {
-    doors(c, side * 1.29, 0.01, 6.29, 2.41, 3.04);
     for (let j = 0; j <= 5; j++) {
       const x = side * (3.79 + j * 3.68);
       const at = c.project(x, 9.2);
@@ -168,9 +159,9 @@ function gallery(c: Campus) {
     }
   }
   c.box(0, 3.6, 6.32, 7.72, 1, 0.25, shadow);
-  c.box(0, 8.04, 6.35, 7.43, 7.06, 0.36, glass);
-  for (let i = -4; i <= 4; i++) c.box(i * 0.88, 8.08, 6.74, 0.164, 7.16, 0.79, cream);
-  for (const y of [5.32, 7.96, 9.24]) c.box(0, y, 6.61, 7.43, 0.11, 0.13, bronze);
+  c.box(0, 9.82, 6.35, 7.43, 3.5, 0.36, glass);
+  for (let i = -4; i <= 4; i++) c.box(i * 0.88, 9.9, 6.74, 0.164, 3.54, 0.79, cream);
+  for (const y of [7.96, 9.24]) c.box(0, y, 6.61, 7.43, 0.11, 0.13, bronze);
   c.box(0, 4.11, 8, 45.56, 0.278, 3.5, clay);
   c.box(0, 3.705, 9.79, 8.83, 0.86, 0.19, shadow);
   if (typeof document !== "undefined") {
@@ -256,10 +247,13 @@ export function zengcuoanTeaching(c: Campus) {
   c.rooftop = false;
   c.place(...teachingSite);
   c.base = floor;
-  plinth(c, 0, -0.5, 45.31, 13.63, 0.78, ash);
-  c.box(0, 6.41, -0.5, 45, 11.44, 13.4, brick);
-  c.solid(0, -0.5, 45.42, 13.78, 12.62);
-  for (const y of [4.1, 7.99, 11.91]) {
+  const cut = apartments.floor + 2 * apartments.rise - floor;
+  c.box(0, (cut + 12.13) / 2, -0.5, 45, 12.13 - cut, 13.4, brick);
+  walks(c).wall(c, 0, -0.5, 45, 13.4, floor + cut, floor + 12.13);
+  openWing(c, apartments);
+  c.place(...teachingSite);
+  c.base = floor;
+  for (const y of [7.99, 11.91]) {
     c.box(0, y, -0.5, 45.75, 0.24, 14.12, cream);
     if (c.high) c.box(0, y - 0.2, -0.5, 45.23, 0.14, 13.79, clay);
   }

@@ -1,3 +1,4 @@
+import { haiyunRooms } from "./teaching-halls";
 import { labSteps, westLab } from "./housing-steps";
 import { teachingStairs } from "./landmark-stairs";
 import { BoxGeometry } from "three";
@@ -296,6 +297,10 @@ function staff(c: Campus, [x, z, a, w, d]: Block, n: number) {
   c.place();
 }
 function college(c: Campus, [x, z, a, w, d]: Block, n: number) {
+  if (n === 4 && !c.scene.userData.recordLot) {
+    haiyunRooms(c, terrainHeight(x, z));
+    return;
+  }
   c.place(x, z, a);
   c.lot = "海韵教学实验楼 · " + (n + 1);
   const h = n === 0 ? 26 : n === 5 ? 21 : 23,

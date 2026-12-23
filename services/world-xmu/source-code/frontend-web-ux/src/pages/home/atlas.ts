@@ -250,12 +250,16 @@ export function guide(
   waypoint?: Point & { name: string; navigate: boolean },
   route?: import("./walking-route").WalkingGuide,
   loading = false,
+  hint?: string,
 ) {
   const id = chosen >= 0 ? chosen : g.nearest(true);
   const next = waypoint ?? stops[id];
   const arrow = document.getElementById("bearing")!;
   const selected = chosen >= 0 || waypoint?.navigate;
   const reading = !selected && canReadInscription(g);
+  // The point used to arrive at a building is outside. Do not send
+  // visitors back there while they are exploring the interior.
+  const interior = !selected && !reading && hint;
   const state = reading
     ? "inscription"
     : !selected
@@ -263,8 +267,8 @@ export function guide(
       : loading
         ? "planning"
         : (route?.state ?? "direct");
-  arrow.toggleAttribute("hidden", !next || state === "planning" || reading);
-  if (next && !reading) {
+  arrow.toggleAttribute("hidden", !next || state === "planning" || reading || !!interior);
+  if (next && !reading && !interior) {
     const aim = route?.aim ?? next;
     const bearing = Math.atan2(aim.x - g.subject.x, g.subject.z - aim.z);
     arrow.style.transform = "rotate(" + (bearing - g.view) + "rad)";
@@ -292,19 +296,22 @@ export function guide(
   if (label.disabled) label.removeAttribute("aria-pressed");
   else if (!reading && label.getAttribute("aria-pressed") !== String(!!active))
     label.setAttribute("aria-pressed", String(!!active));
-  const copy = reading
-    ? "陈嘉庚雕像  ·  读铭文"
-    : next && state === "planning"
-      ? next.name + "  ·  正在规划步行路线"
-      : next
-        ? next.name +
-          "  ·  " +
-          (state === "direct" ? "直线 " : state === "ready" ? "步行 " : "") +
-          Math.ceil(
-            route?.remaining ?? (waypoint ? distance(waypoint, g.subject) : g.landmarkDistance(id)),
-          ) +
-          "\u00a0m" +
-          (state === "ready" ? (active ? "  ·  跟随中" : "  ·  跟随") : "")
-        : "✓ 全部打卡完成";
+  const copy =
+    interior ||
+    (reading
+      ? "陈嘉庚雕像  ·  读铭文"
+      : next && state === "planning"
+        ? next.name + "  ·  正在规划步行路线"
+        : next
+          ? next.name +
+            "  ·  " +
+            (state === "direct" ? "直线 " : state === "ready" ? "步行 " : "") +
+            Math.ceil(
+              route?.remaining ??
+                (waypoint ? distance(waypoint, g.subject) : g.landmarkDistance(id)),
+            ) +
+            "\u00a0m" +
+            (state === "ready" ? (active ? "  ·  跟随中" : "  ·  跟随") : "")
+          : "✓ 全部打卡完成");
   if (destination.textContent !== copy) destination.textContent = copy;
 }

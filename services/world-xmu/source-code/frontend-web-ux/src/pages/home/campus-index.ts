@@ -1,3 +1,5 @@
+import { arcadeVisit } from "./furong-plan";
+import { shopEntrance, lessonEntrance } from "./public-places";
 import { stairVisit } from "./stair-starts";
 import records from "../../../../../data/survey/xmu-map/places.json" with { type: "json" };
 import { eastKey, eastSlope, eastWalk } from "./east-slope";
@@ -25,6 +27,7 @@ export type Place = Point & {
   look?: number[];
   pitch?: number;
   aliases?: string[];
+  access?: { label: string; hint: string };
   origin?: { label: string; url: string };
   view?: string;
   order?: number;
@@ -62,6 +65,9 @@ function playable(p: Place): Place {
       look: [chenWalk.x + Math.sin(chenWalk.yaw), chenWalk.z - Math.cos(chenWalk.yaw)],
       view: "?place=陈嘉庚铜像&angle=6",
     };
+  const entry = shopEntrance(p.key) ?? lessonEntrance(p.key) ?? arcadeVisit(p.key);
+  if (entry)
+    return { ...p, ...entry, aliases: [...new Set([...(p.aliases ?? []), ...entry.aliases])] };
   if (p.kind === "交通") return atStation(p);
   const stair = stairVisit(p.key);
   if (stair) p = { ...p, ...stair };

@@ -1,3 +1,5 @@
+import { furongHouses } from "./furong-plan";
+import { along, rows, schools, haiyun } from "./public-places";
 import { westSquare, southSquare } from "./science-plan";
 import type { Campus } from "./campus";
 import { type Outline, inside, map } from "./geography";
@@ -77,7 +79,27 @@ export function openDiningHall(id: number) {
 }
 // Both the campus map and the west elevation show uninterrupted paving
 // from the street to the stair. The rows of palms resume on either side.
+// An open gallery is clear to a walker but still covered by a roof.
+// Share its actual course with the aerial and ground planting passes.
+const arcades = furongHouses.map(([x, z, yaw, w, d]): Outline => {
+  const f = { x, z, yaw },
+    v = d / 2;
+  return [
+    along(f, -w / 2, v - 2.61),
+    along(f, w / 2, v - 2.61),
+    along(f, w / 2, v + 1),
+    along(f, -w / 2, v + 1),
+  ];
+});
+const teachingWing: Outline = [
+  along(haiyun, -16, 1),
+  along(haiyun, 16, 1),
+  along(haiyun, 16, -17),
+  along(haiyun, -16, -17),
+];
 export const mappedYards = [
+  ...arcades,
+  teachingWing,
   westSquare,
   southSquare,
   mailYard,
@@ -86,7 +108,9 @@ export const mappedYards = [
   climbYard,
   factoryYard,
   nurseryYard,
-  ...map.buildings.filter(([id]) => openDiningHall(id)).map(([, , outline]) => outline),
+  ...map.buildings
+    .filter(([id]) => openDiningHall(id) || [...rows, ...schools].some((row) => row.lot === id))
+    .map(([, , outline]) => outline),
 ];
 const boxes = mappedYards.map((ring) => {
   const x = ring.map((p) => p[0]),

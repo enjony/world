@@ -1,3 +1,6 @@
+import { hallLots } from "./furong-plan";
+import { schoolLots, teachingHall } from "./teaching-halls";
+import { shopLots, shoppingRow } from "./furong-shops";
 import { openDiningHall } from "./mapped-lots";
 import { bayWidth } from "./porch-plan";
 import { lawPortico, scienceWalls } from "./campus-approaches";
@@ -136,8 +139,20 @@ function wing(c: Campus, p: Outline, h: number, color: string, id: number) {
   );
   c.scene.userData.recordFootprint?.(c.lot, p, (c.base ?? 0) - foundation, h + foundation, color);
   const pitch = bayWidth(id);
-  facade(c, p, h, id, pitch);
-  frontage(c, p, h, pitch, id);
+  const row = !c.scene.userData.recordLot && shopLots.get(id);
+  const school = !c.scene.userData.recordLot && schoolLots.get(id);
+  if (row || school) {
+    const { lot, base } = c;
+    c.lot = "";
+    if (row) shoppingRow(c, row, base!, h);
+    else if (school) teachingHall(c, school, base!, h);
+    c.place();
+    c.lot = lot;
+    c.base = base;
+  } else {
+    facade(c, p, h, id, pitch);
+    frontage(c, p, h, pitch, id);
+  }
   let length = 0,
     angle = 0;
   segments([...p, p[0]!], (_, __, len, a) => {
@@ -246,7 +261,14 @@ export function buildings(c: Campus) {
     c.lot = "OSM " + id;
     // The Arts outline encloses open stairs and the courtyard below the bridge.
     // The separate teaching wings supply their own ground-level collisions.
-    if (id !== 1486350758 && !openDiningHall(id) && map.buildingUses[id] !== "stadium")
+    if (
+      id !== 1486350758 &&
+      !openDiningHall(id) &&
+      !shopLots.has(id) &&
+      !schoolLots.has(id) &&
+      !hallLots.includes(id) &&
+      map.buildingUses[id] !== "stadium"
+    )
       walls(
         c.game,
         id === libraryId

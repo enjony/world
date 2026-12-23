@@ -6,7 +6,7 @@ import { eastKey, eastOutline, eastNotice } from "./east-slope";
 import { museumVisit } from "./museum-tour";
 import { mobileOverview } from "./mobile-overview";
 import { birdCamera } from "./bird-camera";
-import { distance, type Game, type Point } from "./game";
+import { distance, type Game, type Point, type WalkTarget } from "./game";
 import { sunVector } from "./light-study";
 import { terrainHeight } from "./relief";
 import "./bird-view.css";
@@ -145,7 +145,7 @@ export function birdView(
   game: Game,
   sunlight: (sun: DirectionalLight, extent: number) => void,
   close: () => void,
-  follow: (point: Point & { name: string }, walked: boolean) => void,
+  follow: (point: WalkTarget, walked: boolean) => void,
   requestStations: () => void,
   prepareArrival: PrepareArrival,
 ) {
@@ -235,14 +235,16 @@ export function birdView(
     el("birdTip").hidden = !!p;
     if (!p) return;
     if (p.kind === "交通") requestStations();
-    if (approaches[p.name]) frameApproach(p);
+    if (p.access || approaches[p.name]) frameApproach(p);
     else view.focus(p, p.kind === "校园风光" ? landscapeRange : 330);
     el("birdName").textContent = p.name;
     const metres = Math.round(distance(game.subject, walkStart(p)));
     el("birdKind").textContent =
       p.kind +
       "  /  " +
-      (approaches[p.name]?.[0] ?? (p.key.startsWith("b") ? "校图区域" : "地点")) +
+      (p.access?.label ??
+        approaches[p.name]?.[0] ??
+        (p.key.startsWith("b") ? "校图区域" : "地点")) +
       "  ·  直线 " +
       metres +
       " 米";
@@ -250,7 +252,7 @@ export function birdView(
     const medical = p.name.startsWith("AED");
     hint.textContent = medical
       ? "游戏仅标示附近楼宇，急救设备位置请查看厦大校图和现场标识。"
-      : (approaches[p.name]?.[1] ?? p.aliases?.join(" · ") ?? "");
+      : (p.access?.hint ?? approaches[p.name]?.[1] ?? p.aliases?.join(" · ") ?? "");
     if (p.key === eastKey) hint.textContent = eastNotice;
     if (p.kind === "交通")
       hint.textContent =
@@ -286,7 +288,8 @@ export function birdView(
       const item = document.createElement("button"),
         meta = document.createElement("small");
       item.dataset.key = p.key;
-      const label = p.key.startsWith("p") ? undefined : approaches[p.name]?.[0];
+      const label =
+        p.access?.label ?? (p.key.startsWith("p") ? undefined : approaches[p.name]?.[0]);
       meta.textContent = p.kind + " · " + (label ?? (p.key.startsWith("b") ? "区域" : "地点"));
       item.append((stars.has(p.key) ? "★  " : "") + p.name, meta);
       item.onclick = () => choose(p);
@@ -353,7 +356,10 @@ export function birdView(
         return;
       }
       close();
-      follow({ x: p.x, z: p.z, name: place.name }, walk);
+      const entrance =
+        place.access && place.look ? { x: place.look[0]!, z: place.look[1]! } : undefined;
+      const point = { x: p.x, z: p.z, name: place.name, entrance, pitch: place.pitch };
+      follow(point, walk);
     };
     if (walk) prepareArrival(p, arrive);
     else arrive();
@@ -445,7 +451,7 @@ export function birdView(
     } else trace.removeAttribute("d");
     const kept = new Set<string>();
     const bounds: { x: number; y: number; w: number }[] = [];
-    if (selected && approaches[selected.name]) {
+    if (selected && (selected.access || approaches[selected.name])) {
       // Keep neighbouring roof labels off the entrance and its approach.
       const { x, y, depth } = project(walkStart(selected));
       if (depth >= -1 && depth <= 1) bounds.push({ x, y, w: 58 }, { x, y: y - 55, w: 58 });
@@ -533,7 +539,7 @@ export function birdView(
       camera.far = 2400;
     },
     update() {
-      if (selected && approaches[selected.name]) clearCard(selected);
+      if (selected && (selected.access || approaches[selected.name])) clearCard(selected);
       const centre = view.update();
       const extent = Math.min(890, view.state.range * 0.74);
       sunlight(sun, extent);

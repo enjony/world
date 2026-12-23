@@ -33,7 +33,9 @@ const trainers = colors(0xffffff, 0xbecbda, 0x556378, 0xf3e7dc, 0xe0e2d8, 0x603f
 
 export function pedestrians(scene: T.Scene, game: Game, mobile = false) {
   const crowd = (game.crowd = new Crowd());
-  const count = crowd.people.length;
+  // The district may stream in after the gate. Reserve room for the
+  // eight counter staff without resizing the street batches on arrival.
+  const count = crowd.people.length + 8;
   const shapes = pedestrianShapes();
   const root = new T.Group();
   root.name = "Pedestrians";
@@ -333,6 +335,57 @@ export function pedestrians(scene: T.Scene, game: Game, mobile = false) {
       range[p.id] = near ? 1 : proxy === mid ? 2 : 3;
       draw(p, t, ground, near);
     }
+    const staff = game.walks?.attendants;
+    if (staff)
+      for (let i = 0; i < staff.length; i++) {
+        const { x, y, z, angle, cashier } = staff[i]!;
+        const radius = mobile ? 21 : 32;
+        if ((eye.x - x) ** 2 + (eye.y - y - 1) ** 2 + (eye.z - z) ** 2 > radius ** 2) continue;
+        const phase = t * 1.73 + 1.88 * i;
+        const dx = game.subject.x - x,
+          dz = game.subject.z - z;
+        const side = dx * Math.cos(angle) - dz * Math.sin(angle);
+        const front = dx * Math.sin(angle) + dz * Math.cos(angle);
+        // Look up when approached from the public side of the desk.
+        const near =
+          front > 0 && Math.abs(side) < front && Math.abs(game.height - y) < 0.6
+            ? Math.max(0, 1 - (dx * dx + dz * dz) / 30)
+            : 0;
+        const turn = near * Math.atan2(side, Math.max(0.8, front)) + 0.07 * Math.sin(phase);
+        const hip = 0.94;
+        base.makeRotationY(angle + Math.PI).setPosition(x, y, z);
+        const top = tops[cashier ? 7 : 8]!,
+          pants = jeans[1]!,
+          tone = tint[i % tint.length]!;
+        chest.copy(matrix(base, 0, hip + 0.004 * Math.sin(phase), 0, -0.053, turn * 0.14));
+        put(shirt, chest, top);
+        put(waist, matrix(base, 0, hip, 0), pants);
+        put(
+          head[[1, 3, 0][i % 3]!]!,
+          matrix(chest, 0, 0.558, 0, -0.18 * (1 - near) + 0.048 * Math.cos(phase), turn),
+          tone,
+        );
+        for (const s of [-1, 1]) {
+          const up = 0.31 + s * 0.073 * Math.cos(phase);
+          put(sleeve, matrix(chest, s * 0.191, 0.39, 0, up, 0, s * 0.13), top);
+          const lower = 1.65 + 0.14 * Math.sin(phase * 1.7 + s);
+          put(
+            arm,
+            matrix(
+              chest,
+              s * 0.226,
+              0.39 - 0.28 * Math.cos(up),
+              -0.28 * Math.sin(up),
+              lower,
+              s * 0.35,
+            ),
+            tone,
+          );
+          put(thigh, matrix(base, s * 0.106, hip, 0, 0.08), pants);
+          put(calf, matrix(base, s * 0.106, 0.506, -0.035, -0.08), pants);
+          put(shoe, matrix(base, s * 0.106, 0.076, 0, 0, -s * 0.11), ink);
+        }
+      }
     for (const mesh of batches) {
       mesh.visible = mesh.count > 0;
       if (!mesh.visible) continue;

@@ -1,3 +1,4 @@
+import { rows, schools } from "../frontend-web-ux/src/pages/home/public-places.ts";
 import { science, southStair } from "../frontend-web-ux/src/pages/home/science-plan.ts";
 import { entranceSurvey } from "./entrance-survey.mjs";
 // The static Blender viewer preserves the original survey. Bake vertical offsets
@@ -110,7 +111,32 @@ const coastalLots = new Map(
   plan.coastalHousing.map((_, i) => ["海滨东区教工住宅 · " + (i + 1), 0]),
 );
 const doorway = entranceSurvey(groups, origins);
+const shops = new Map(
+  rows.map((r) => ["OSM " + r.lot, map.buildings.find(([id]) => id === r.lot)[1]]),
+);
+const teaching = new Set(schools.map((s) => "OSM " + s.lot));
 function offset(name, x, z, localHeight) {
+  // Five street bays in the Haiyun classroom block. Keep the turret,
+  // rear and side elevations, roof, and the window rows above the cut.
+  if (name === "海韵教学实验楼 · 5") {
+    const [a, b, yaw] = plan.academics[4];
+    const u = (x - a) * Math.cos(yaw) - (z - b) * Math.sin(yaw);
+    const v = (x - a) * Math.sin(yaw) + (z - b) * Math.cos(yaw);
+    if (Math.hypot(u, v) < 0.01 && Math.abs(localHeight - 11.5) < 0.01) return null;
+    if (v > 19 && u > -19.1 && u < 12.7 && localHeight < 11) return null;
+  }
+  // The teaching wing opens two floors. Remove the exported continuous
+  // footprint, through-height pilasters and two rows of windows and trim.
+  if (teaching.has(name) && localHeight - origins.get(name) < 8.06) return null;
+  // Remove the continuous shell, ground-floor kit and full-height mouldings
+  // only on the shop buildings. The upper windows and roof retain their
+  // exact original instance positions. The game supplies the cut walls.
+  const shop = shops.get(name);
+  if (shop !== undefined) {
+    const h = localHeight - origins.get(name);
+    if (h < 4.13 || Math.abs(h - 0.49 * shop) < 0.01 || Math.abs(h - 0.497 * shop) < 0.01)
+      return null;
+  }
   const fitted = doorway(name, x, z, localHeight);
   if (fitted !== undefined) return fitted;
   if (name === "明培体育馆") {

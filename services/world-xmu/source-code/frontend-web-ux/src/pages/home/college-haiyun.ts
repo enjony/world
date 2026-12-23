@@ -1,3 +1,4 @@
+import { haiyun } from "./public-places";
 import { terrainHeight } from "./relief";
 import * as T from "three";
 import { Campus, disk, post } from "./campus";
@@ -240,18 +241,16 @@ function laboratories(c: Campus) {
   c.rooftop = false;
   c.sign("科研一号楼", 0, 3.75, 11.262, 3.45, 0.66, "transparent", steel);
 
+  // Keep the south canopy and sign. The graded public wing supplies
+  // the doors, windows and treads. The old closed doors crossed them.
   placeCollege(c, collegeFrames.teaching);
-  c.support(0, 3.66, 20.34, 13.72, 7.32, 0.51, white);
-  c.solid(0, 19.78, 13.71, 1.58, 7.32);
-  for (const x of [-4.1, 0, 4.1]) {
-    doors(c, x, 0.45, 20.69, 3.61, 3.44);
-    windowBay(c, x, 5.91, 20.73, 3.53, 2.19, steel);
-  }
+  c.base = haiyun.floor;
   c.rooftop = true;
-  c.box(0, 4.19, 21.59, 14.01, 0.74, 3.11, white);
+  c.box(0, 3.27, 21.59, 14.01, 0.62, 3.11, white);
   c.rooftop = false;
-  c.sign("海 韵 教 学 楼", 0, 4.19, 23.17, 6.87, 0.71, "transparent", "#916542");
-  steps(c, 0, 20.91, 13.38, 3);
+  c.box(0, 3.27, 19.59, 14.01, 0.62, 1.15, white);
+  for (const x of [-4.1, 0, 4.1]) c.box(x, 2.925, 21.05, 2.93, 0.077, 0.39, "#fff4c9");
+  c.sign("海 韵 教 学 楼", 0, 3.27, 23.17, 6.87, 0.576, "transparent", "#916542");
 }
 
 export function haiyunColleges(c: Campus) {

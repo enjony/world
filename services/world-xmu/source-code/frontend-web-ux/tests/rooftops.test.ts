@@ -1,3 +1,6 @@
+import { rows, schools } from "../src/pages/home/public-places";
+import { shoppingRow } from "../src/pages/home/furong-shops";
+import { teachingHall } from "../src/pages/home/teaching-halls";
 import { artCentre } from "../src/pages/home/academic";
 import { gradeBuildings } from "../src/pages/home/building-grades";
 import { Campus } from "../src/pages/home/campus";
@@ -43,7 +46,16 @@ test("parachutes land and relaunch on every modeled building footprint in the re
   southHall(hall);
   const material = new T.MeshBasicMaterial();
   let replacements = 0;
-  for (const source of [centre, hall]) {
+  const restored = new Campus(new T.Scene(), new Game());
+  for (const site of [...rows, ...schools]) {
+    const [, h, p] = map.buildings.find(([id]) => id === site.lot)!;
+    const { x, z } = span(p),
+      base = terrainHeight(x, z);
+    if ("shops" in site) shoppingRow(restored, site, base, h);
+    else teachingHall(restored, site, base, h);
+    expect(restored.rooftop).toBe(false);
+  }
+  for (const source of [centre, hall, restored]) {
     for (const [geometry, items] of source.bins) {
       const selected = items.filter((item) => item.rooftop);
       if (!selected.length) continue;
@@ -53,7 +65,12 @@ test("parachutes land and relaunch on every modeled building footprint in the re
       roofs.index(mesh);
     }
   }
-  expect(count + replacements).toBeGreaterThan(190000);
+  // Five public ground floors replace 1,848 kit parts. The survey still
+  // supplies the roofs. Pin the actual inventory, including both teaching
+  // wings, so a missing instance cannot pass under a tolerance threshold.
+  expect([...restored.bins.values()].flat().filter((item) => item.rooftop)).toHaveLength(8);
+  expect(count).toBe(189819 - (529 + 385 + 354 + 297 + 283 + 50));
+  expect(replacements).toBe(403);
   scene.traverse((node) => {
     if (node instanceof T.InstancedMesh) roofs.index(node);
   });

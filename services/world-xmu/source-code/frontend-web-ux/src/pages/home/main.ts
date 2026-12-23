@@ -267,9 +267,10 @@ function follow(game: Game, camera: T.PerspectiveCamera, chase: Chase, dt: numbe
     dist = 0.08;
   // Look over the helmet as the wall gets closer. Only go to eye level
   // when even a shoulder view cannot fit, without changing the controls.
-  game.closeCamera = stairs && dist < (game.closeCamera ? 0.75 : 0.55);
+  game.closeCamera =
+    stairs && ((!!support.floor && game.roomView) || dist < (game.closeCamera ? 0.75 : 0.55));
   if (game.closeCamera) dist = 0;
-  let eyeY = Math.max(0.45, focus + dist * vertical);
+  let eyeY = Math.max(0.45, focus + dist * vertical + (game.closeCamera ? 0.06 : 0));
   if (stairs && dist > 0 && dist < 1.85) {
     const lift = 0.36 * (1 - T.MathUtils.smoothstep(dist, 0.65, 1.85));
     if (!game.walks?.camera(x - fx * dist * horizontal, z - fz * dist * horizontal, eyeY + lift))

@@ -3,7 +3,7 @@ import { crossesRoad, surfaceRoads } from "./paving";
 
 // Main drives around Furong Lake and Shangxian, plus Daxue Road on the
 // inland side of the coast. Side streets, promenades and stairs stay intact.
-const drives = new Set([
+export const drives = new Set([
   151338226, 152570675, 152570698, 152570699, 155906971, 167145465, 183328694,
 ]);
 

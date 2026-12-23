@@ -3,7 +3,7 @@ import { inscription } from "../../shared/inscription";
 import { branch } from "./zengcuoan-plan";
 import { fieldLevel } from "./heightmap";
 import type { PrepareArrival } from "./atlas";
-import type { Game, Point } from "./game";
+import type { Game, WalkTarget } from "./game";
 import { diningStops } from "./dining-tour";
 import { stationVisits, stationTour } from "./station-tour";
 import { exhibitByName } from "./museum-tour";
@@ -160,7 +160,7 @@ export function viewpoints(
   sun: T.DirectionalLight,
   scene: T.Scene,
   game: Game,
-  followPoint: (p: Point & { name: string }, walked: boolean) => void,
+  followPoint: (p: WalkTarget, walked: boolean) => void,
   requestStations: () => void,
   prepareArrival: PrepareArrival,
 ) {

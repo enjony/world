@@ -1,3 +1,4 @@
+import { campusPaving } from "./campus-paving";
 import { westSquare, southSquare } from "./science-plan";
 import { platforms } from "./transit-stops";
 import { distantShapes } from "./detail-shapes";
@@ -191,6 +192,7 @@ function busStop(c: Campus, x: number, z: number, angle: number) {
   c.lot = "";
 }
 export function avenues(c: Campus) {
+  if (!c.scene.userData.recordLot) campusPaving(c);
   for (const [id, w, bridge, path] of map.roads) {
     if (bridge || w < 8 || graded.has(id) || id === 151338217) continue;
     segments(path, (x, z, len, a) => {

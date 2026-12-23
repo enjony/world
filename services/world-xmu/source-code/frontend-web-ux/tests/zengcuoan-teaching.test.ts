@@ -73,7 +73,7 @@ test("the teaching building shares ground collisions and both landing areas on b
       ),
     ).toBe(true);
     // Check the piers and building masses separately from the avenue trees.
-    expect(c.game.obstacles.filter((o) => o.height > 10)).toHaveLength(3);
+    expect(c.game.obstacles.filter((o) => o.height > 10)).toHaveLength(2);
     expect(c.game.obstacles.filter((o) => o.height === 4.4)).toHaveLength(12);
     indexRoofs(c);
     for (const side of [-1, 1]) {
@@ -85,7 +85,10 @@ test("the teaching building shares ground collisions and both landing areas on b
     }
     for (const x of [-20, -8, 0, 8, 20]) {
       const p = c.project(x, 0);
-      expect(c.game.solid(p.x, p.z, 0.34)).toBe(true);
+      expect(c.game.solid(p.x, p.z, 0.34)).toBe(false);
+      const surface = c.game.walks!.sample(p.x, p.z);
+      expect(surface?.floor).toBe(1);
+      expect(c.game.walks!.sample(p.x, p.z, 2)?.floor).toBe(x === 0 ? undefined : 2);
       const apron = c.project(x, 7.9);
       expect(c.game.solid(apron.x, apron.z, 0.34)).toBe(false);
       expect(c.game.roofSurface!(p.x, p.z, true)).toBeGreaterThan(terrainHeight(p.x, p.z) + 11);
@@ -206,7 +209,7 @@ test("old ground saves occupied by new walls keep their outfit and exploration h
   for (const driving of [false, true]) {
     const c = build(false),
       g = c.game,
-      p = { ...c.project(0, 0), yaw: 0.7 };
+      p = { ...c.project(-28, 0), yaw: 0.7 };
     const saved = {
       ...g.snapshot(),
       driving,

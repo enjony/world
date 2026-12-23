@@ -91,6 +91,36 @@ function height(p: Deck, x: number, z: number) {
 // Built with each district. No global registrations survive a reload or failed
 // district assembly. Use the same local frame and top planes as the draw calls.
 export class WalkSurfaces {
+  // Counter staff and their collision volumes move with the district.
+  // Do not register them as walkers on the outdoor route network.
+  readonly attendants: { x: number; z: number; y: number; angle: number; cashier: boolean }[] = [];
+  // Public interiors have a slower walking pace than open galleries. Index each
+  // room on its own floor so its directions also work when restoring a save.
+  // Keep them separate from an explicit route chosen on the map.
+  private readonly rooms = new Map<
+    number,
+    (Rect & { y: number; hint: string; code?: string; openAir?: boolean })[]
+  >();
+  room(
+    c: Campus,
+    l: number,
+    r: number,
+    back: number,
+    front: number,
+    y: number,
+    hint: string,
+    options: { code?: string; openAir?: boolean } = {},
+  ) {
+    index(this.rooms, {
+      ...rect(c, (l + r) / 2, (back + front) / 2, r - l, front - back),
+      y: c.base! + y,
+      hint,
+      ...options,
+    });
+  }
+  roomAt(x: number, z: number, y: number) {
+    return at(this.rooms, x, z)?.find((p) => Math.abs(y - p.y) < 0.05 && covers(p, x, z, 0));
+  }
   private readonly decks = new Map<number, Deck[]>();
   private readonly barriers = new Map<number, Barrier[]>();
 

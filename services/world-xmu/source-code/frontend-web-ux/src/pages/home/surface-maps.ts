@@ -174,5 +174,9 @@ function coordinates(type: string) {
   // second layer of stone blocks or procedurally generated window frames.
   if (type === "plaster") return "(vColor.b>vColor.r*1.55?vec3(0.,0.,-2.):vec3(0.,0.,-1.))";
   if (type === "masonry") return "surfaceCoordinates(vStone,wn,vColor.rgb)";
-  return type === "grass" ? "vec3(lawn/6.,1.)" : "vec3(lawn/4.,2.)";
+  // Atlas rows are flipped at upload. Roads, grass, sand and pavers
+  // occupy cells 0, 1, 2 and 5 respectively. Keep paint lines untextured.
+  return type === "grass"
+    ? "vec3(lawnWorld.xz/(campusFinish==5.?3.6:5.4),campusFinish)"
+    : "vec3(lawn/4.,2.)";
 }

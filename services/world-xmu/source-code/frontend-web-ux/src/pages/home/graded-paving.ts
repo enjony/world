@@ -1,4 +1,5 @@
 import * as T from "three";
+import { pathFinish } from "./path-finish";
 import { noise } from "./noise";
 import type { Campus } from "./campus";
 import { grid, terrainHeight } from "./relief";
@@ -74,6 +75,48 @@ export class GradedPaving {
   private colors: number[] = [];
   private indices: number[] = [];
   private color = new T.Color();
+  private course?: number[];
+
+  // Tag just the new vertices, after slicing the quad at every change of
+  // gradient. Other shapes sharing this draw retain their own stonework.
+  private survey(
+    from: number,
+    x: number,
+    z: number,
+    yaw: number,
+    width: number,
+    offset: number,
+    style: number,
+  ) {
+    const data = (this.course ??= new Array((from / 3) * 4).fill(0));
+    while (data.length < (from / 3) * 4) data.push(0, 0, 0, 0);
+    const co = Math.cos(yaw),
+      si = Math.sin(yaw);
+    for (let i = from; i < this.vertices.length; i += 3) {
+      const dx = this.vertices[i]! - x,
+        dz = this.vertices[i + 2]! - z;
+      data.push(offset + dx * co - dz * si, dx * si + dz * co, width / 2, style);
+    }
+  }
+  strip(
+    corners: [number, number][],
+    x: number,
+    z: number,
+    yaw: number,
+    width: number,
+    offset: number,
+    style: 1 | 2 | 3,
+  ) {
+    const first = this.vertices.length;
+    this.quad(
+      corners,
+      style === 1 ? 0.019 : 0.0035,
+      0,
+      style === 1 ? "#b9afa0" : style === 2 ? "#53595e" : "#66696a",
+    );
+    this.survey(first, x, z, yaw, width, offset, style);
+    if (this.c.high && style === 1) (this.c.scene.userData.pavedAreas ??= []).push(corners);
+  }
 
   constructor(private c: Campus) {}
 
@@ -86,6 +129,7 @@ export class GradedPaving {
     height: number,
     depth: number,
     color: string,
+    stone = false,
   ) {
     const c = this.c;
     if (c.scene.userData.recordLot) {
@@ -105,7 +149,12 @@ export class GradedPaving {
       const areas = (c.scene.userData.pavedAreas ??= []);
       areas.push(ring.map(({ x, z }) => [x, z]));
     }
+    const first = this.vertices.length;
     this.draw(ring, top, height, color);
+    if (stone) {
+      const mid = c.project(x, z);
+      this.survey(first, mid.x, mid.z, c.axis + Math.PI / 2, width, depth / 2, 1);
+    }
   }
 
   // Mitred paths share their corner positions, so a bend leaves no wedge of
@@ -188,7 +237,11 @@ export class GradedPaving {
     geometry.setAttribute("color", new T.Uint8BufferAttribute(this.colors, 3, true));
     geometry.setIndex(this.indices);
     geometry.computeVertexNormals();
-    const mesh = new T.Mesh(geometry, finish);
+    if (this.course) {
+      while (this.course.length < (this.vertices.length / 3) * 4) this.course.push(0, 0, 0, 0);
+      geometry.setAttribute("survey", new T.Float32BufferAttribute(this.course, 4));
+    }
+    const mesh = new T.Mesh(geometry, this.course ? pathFinish : finish);
     mesh.receiveShadow = mesh.userData.ground = true;
     this.c.scene.add(mesh);
   }

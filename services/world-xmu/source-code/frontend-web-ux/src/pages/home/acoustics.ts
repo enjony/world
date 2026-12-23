@@ -23,7 +23,9 @@ export function wash(x: number, z: number, height: number) {
 
 export function footing(game: Game) {
   const { x, z } = game.player;
-  if (game.onRoof || game.onBridge || game.underground) return "paving";
+  const support = game.footSupport;
+  if (support?.floor) return support.deck.count ? "paving" : "inside";
+  if (support || game.onRoof || game.onBridge || game.underground) return "paving";
   if (dockHeight(x, z) !== undefined) return "deck";
   for (const track of tracks) {
     const ground = track.ground(x, z);
@@ -37,6 +39,7 @@ export function footing(game: Game) {
 
 export const steps = {
   // Heel resonance, toe scrape cutoff, tail and relative loudness.
+  inside: [161, 1860, 0.138, 0.85],
   paving: [139, 2500, 0.092, 1],
   deck: [186, 1700, 0.147, 1.05],
   sand: [83, 3820, 0.158, 0.47],

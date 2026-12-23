@@ -39,6 +39,7 @@ import { stops, bounds } from "../../../../backend-service/landmarks";
 import { flightCeiling, type SaveData } from "../../../../backend-service/save";
 export { stops };
 export type Point = { x: number; z: number };
+export type WalkTarget = Point & { name: string; entrance?: Point; pitch?: number };
 export type Obstacle = Point & { w: number; d: number; height: number; outline?: Outline };
 export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
 export const stampRadius = (id: number) =>
@@ -163,12 +164,16 @@ export class Game {
   }
   private takeoff = { ...spawn.player };
   firstPerson = false;
+  // Indoor eye level is a local camera preference. Never turn it into
+  // a vehicle or flight flag in version-1 saves.
+  roomView = false;
   hoodView = false;
   changeView() {
     if (this.driving) {
       this.hoodView = !this.hoodView;
       this.recenter();
     } else if (this.flying || this.biking || this.boating) this.firstPerson = !this.firstPerson;
+    else if (this.footSupport?.floor) this.roomView = !this.roomView;
   }
   // Temporary camera clearance, never part of the saved control mode.
   closeCamera = false;
@@ -648,6 +653,7 @@ export class Game {
     return true;
   }
   private cancelFlight(pack = false) {
+    this.roomView = false;
     this.storey = 0;
     this.flightY = this.roofY = this.bridge = undefined;
     this.resumeWing = false;
@@ -662,7 +668,11 @@ export class Game {
   toggleFlight() {
     if (this.driving) return "请先下车再腾云";
     if (this.underground) return "请走出隧道再腾云";
-    if (this.footSupport?.floor) return "请先离开楼梯或餐厅再腾云";
+    if (this.footSupport?.floor) {
+      const { x, z } = this.player;
+      const dining = this.areas.some((a) => a.name.endsWith("餐厅") && inside(a.outline, x, z));
+      return dining ? "请先离开楼梯或餐厅再腾云" : "请走到室外平地再腾云";
+    }
     if (!this.flying) {
       const { x, z } = this.player;
       const stair = this.footbridge?.deck(x, z, 1.67);
@@ -1281,6 +1291,13 @@ export class Game {
       ) && waterHeight(x, z) === undefined
     );
   }
+  // Interior barriers are storey-specific and excluded from solid().
+  // A legacy save on the old apron can now intersect a column or handrail.
+  private inNewBarrier({ x, z }: Point) {
+    if (!this.walks?.nearby(x, z)) return false;
+    const y = this.walks.sample(x, z)?.y ?? groundLevel(x, z);
+    return this.walks.blocked(x, z, y + 0.04, y + 1.78, 0.34);
+  }
   restore(saved: SaveData) {
     this.reset();
     this.visited = new Set(saved.visited);
@@ -1361,7 +1378,8 @@ export class Game {
       (mooringBlocked(saved.player.x, saved.player.z, 0.34) ||
         (!saved.boating &&
           this.rebuilt(saved.player) &&
-          this.solid(saved.player.x, saved.player.z, 0.34)))
+          (this.solid(saved.player.x, saved.player.z, 0.34) ||
+            (!saved.walkLevel && this.inNewBarrier(saved.player)))))
     ) {
       const player = this.landing(saved.player, saved.player.yaw, true);
       if (player) saved = { ...saved, player, boating: false, biking: false, firstPerson: false };
@@ -1602,6 +1620,14 @@ export class Game {
       }
     } else {
       const strength = Math.min(1, Math.hypot(lateral, forward));
+      // Leave room to stop in a doorway or turn into a narrow aisle.
+      // Existing stairs already get a grade-dependent speed below.
+      const support = strength && this.footSupport;
+      const room =
+        support &&
+        support.floor &&
+        !support.deck.count &&
+        this.walks?.roomAt(actor.x, actor.z, support.y);
       const limit = this.boating
         ? sprint
           ? 15
@@ -1610,7 +1636,11 @@ export class Game {
           ? sprint
             ? 39
             : 16
-          : footSpeed(sprint);
+          : room && !room.openAir
+            ? sprint
+              ? 4.35
+              : 2.15
+            : footSpeed(sprint);
       if (strength > 0) {
         heading = this.view + Math.atan2(lateral, forward);
         actor.yaw += angleDiff(heading, actor.yaw) * (1 - Math.exp(-dt * 17));

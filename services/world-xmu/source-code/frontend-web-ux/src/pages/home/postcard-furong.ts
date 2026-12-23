@@ -1,5 +1,5 @@
 import * as T from "three";
-import { furongHouses } from "./furong-plan";
+import { furongHouses, gardenGates } from "./furong-plan";
 import { type Campus, disk, post, round } from "./campus";
 import { windowBay } from "./living-kit";
 import { canopy } from "./plants";
@@ -103,31 +103,41 @@ function cypress(c: Campus, x: number, z: number, h: number) {
 function arcadeGarden(c: Campus, hall: number, s: number, length: number, f: number) {
   const start = 5.66;
   const end = start + length - 0.36;
-  const width = end - start;
   const z = f + (hall < 3 ? 0.75 : 1.48);
-  const x = (s * (start + end)) / 2;
-  c.solid(x, z, width, 0.098, 1.27);
-  c.box(x, 0.102, z, width, 0.26, 0.21, "#897e70");
-  for (const y of [0.32, 1.12]) c.box(x, y, z, width, 0.055, 0.055, iron);
-  const n = Math.ceil(width / (c.high ? 0.218 : 0.42));
-  for (let i = 0; i <= n; i++) {
-    const u = s * (start + (i * width) / n),
-      w = i % 10 ? 0.031 : 0.072;
-    c.box(u, 0.677, z, w, 1.24, w, iron);
-    if (c.high && i % 3 === 0) c.add(round, u, 1.33, z, 0.04, 0.082, 0.04, gilt);
+  const [entry, exit] = gardenGates(length * 2 + 33);
+  // The rail, its collision and the hedge all stop at the same two gates.
+  for (const [lo, hi] of [
+    [start, entry - 1.46],
+    [entry + 1.46, exit - 1.46],
+    [exit + 1.46, end],
+  ] as const) {
+    const width = hi - lo;
+    const x = (s * (lo + hi)) / 2;
+    c.solid(x, z, width, 0.098, 1.27);
+    c.support(x, 0.102, z, width, 0.26, 0.21, "#897e70");
+    for (const y of [0.32, 1.12]) c.box(x, y, z, width, 0.055, 0.055, iron);
+    const n = Math.ceil(width / (c.high ? 0.218 : 0.42));
+    for (let i = 0; i <= n; i++) {
+      const u = s * (lo + (i * width) / n),
+        w = i % 10 ? 0.031 : 0.072;
+      c.box(u, 0.677, z, w, 1.24, w, iron);
+      if (c.high && i % 3 === 0) c.add(round, u, 1.33, z, 0.04, 0.082, 0.04, gilt);
+    }
+    hedge(
+      c,
+      s * (lo + 0.66),
+      z + 0.13,
+      s * (width - 1.32),
+      0,
+      hall === 1 ? 0.64 : 0.52,
+      hall === 3 ? "#94ae47" : "#62823c",
+    );
   }
-  hedge(
-    c,
-    s * 7,
-    z + 0.13,
-    s * (width - 1.64),
-    0,
-    hall === 1 ? 0.64 : 0.52,
-    hall === 3 ? "#94ae47" : "#62823c",
-  );
   if (hall === 1)
     for (let i = 0; i < 8; i++) {
-      cypress(c, s * (8.26 + 4.93 * i), z - 0.32, 4.76 + 0.8 * Math.sin(i * 8 + s));
+      const u = 8.26 + 4.93 * i;
+      if (Math.min(Math.abs(u - entry), Math.abs(u - exit)) > 2)
+        cypress(c, s * u, z - 0.32, 4.76 + 0.8 * Math.sin(i * 8 + s));
     }
   const count = Math.round(length / 3.83),
     pitch = length / count;

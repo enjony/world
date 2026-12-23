@@ -110,13 +110,27 @@ function terrainMaterial(color: string) {
         "#include <color_fragment>",
         `
  #include <color_fragment>
+ // The elevation grid carries the road paint too. Classify the
+ // unlit pigment, before adding damp spots, shadows or weathering.
+ vec3 groundInk=diffuseColor.rgb;
+ bool vegetation=groundInk.g>1.23*groundInk.r;
+ bool tar=groundInk.r<.235 && groundInk.b>groundInk.r*.91 && !vegetation;
+ bool beach=groundInk.r>.55 && groundInk.b<groundInk.r*.431 && groundInk.b>.167;
+ bool pavingStone=!vegetation && !tar && !beach && groundInk.r>1.12*groundInk.g && groundInk.r>.285 && groundInk.r<.82 && groundInk.b<groundInk.r;
+ float campusFinish=vegetation?1.:tar?0.:beach?2.:pavingStone?5.:-1.;
  float slope=1.-abs(normalize(cross(dFdx(lawnWorld),dFdy(lawnWorld))).y);
  float shade=texture2D(grain,lawn*.00065).r;
  float blades=texture2D(grain,lawn*.17).r;
  float variation=texture2D(grain,lawn*.006).r;
  float loam=texture2D(grain,lawn*.00023).r;
  float dry=smoothstep(.53,.85,loam*.37+shade*.26+variation*.37);
- diffuseColor.rgb*=.27+.47*shade+.46*blades+.36*variation;
+ float wear=texture2D(grain,lawnWorld.xz*.041).r;
+ float aggregate=texture2D(grain,lawnWorld.xz*.46).r;
+ float turfLight=.27+.47*shade+.46*blades+.36*variation;
+ float mineralLight=.94+.22*(wear-.5)+.18*shade+.39*(aggregate-.5)+.13*(variation-.5);
+ diffuseColor.rgb*=vegetation?turfLight:mineralLight;
+ if(tar) diffuseColor.rgb*=vec3(1.017,.98,.911)*(.9+.14*loam+.14*blades);
+ if(beach) diffuseColor.rgb*=.974+.058*sin(lawn.x*14.+lawn.y*3.18+wear+variation*4.2);
  if(diffuseColor.g>1.23*diffuseColor.r)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.21,.174,.123)*(.6+.65*variation+.28*blades),smoothstep(.12,.47,slope));
  if(diffuseColor.g>1.23*diffuseColor.r)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.28,.196,.083),dry*.68);
  if(diffuseColor.g>1.8*diffuseColor.r)diffuseColor.rgb*=.9+.1*step(0.,cos((lawn.x*.981+lawn.y*.193)*.58));

@@ -1,4 +1,5 @@
 import { approach, scienceStairs } from "./campus-approaches";
+import { furongArcades } from "./furong-arcades";
 import { arcadeBays, furongHouses } from "./furong-plan";
 import * as T from "three";
 import { Campus, roof, post } from "./campus";
@@ -189,7 +190,8 @@ export function furongHalls(c: Campus, number: number) {
   if (!c.scene.userData.recordLot) {
     const lot = c.lot;
     c.lot = "";
-    approach(c, 0, front + 0.32, front + 2.59, 3.54, c.base! + 0.22, 2, granite);
+    furongArcades(c, number);
+    approach(c, 0, front + 0.86, front + 2.59, 3.54, c.base! + 0.22, 2, granite);
     c.lot = lot;
   }
   if (fourth) {

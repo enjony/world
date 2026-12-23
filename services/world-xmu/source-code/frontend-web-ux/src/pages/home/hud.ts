@@ -9,7 +9,7 @@ import { gatePoint, gates } from "./gates";
 import { orbitLimit } from "../../../../backend-service/save";
 import { west, east } from "./relief";
 import { completeGrid } from "./heightmap";
-import { Game, distance, stampRadius, stops, type Point } from "./game";
+import { Game, distance, stampRadius, stops, type Point, type WalkTarget } from "./game";
 import type { WalkingGuide } from "./walking-route";
 import { chenPlaque, chenWalk } from "./chen-plaza";
 import {
@@ -118,6 +118,8 @@ export class Input {
         // Braking from a sprint and a walk leaves different sight lines.
         if (distance(waypoint, chenWalk) < 0.1 && !this.steady.matches)
           g.faceArrival(chenPlaque, chenPlaque.offset, chenWalk.pitch);
+        else if (waypoint.entrance && !this.steady.matches)
+          g.faceArrival(waypoint.entrance, 0, waypoint.pitch ?? 0);
       }
       this.arrival = waypoint;
       this.selectGoal(-1);
@@ -139,11 +141,11 @@ export class Input {
     }
     this.walk.guide?.update();
   }
-  private waypoint?: Point & { name: string; navigate: boolean };
+  private waypoint?: WalkTarget & { navigate: boolean };
   readInscription?: () => void;
   // A named walk destination can be much closer than the nearest scored landmark.
   private arrival?: Point & { name: string };
-  followPoint = (point: Point & { name: string }, walked: boolean) => {
+  followPoint = (point: WalkTarget, walked: boolean) => {
     this.finishTravel(
       (walked ? "已抵达 · " : "指向 · ") + point.name,
       -1,
@@ -198,6 +200,7 @@ export class Input {
     const mode = this.g.driving;
     const flying = this.g.flying;
     const { biking, boating, falling } = this.g;
+    const room = !!this.g.footSupport?.floor;
     const state = [
       mode,
       flying,
@@ -208,6 +211,7 @@ export class Input {
       this.g.onRoof,
       this.g.onBridge,
       this.g.approachingRoof,
+      room,
     ]
       .map(Number)
       .join("");
@@ -256,16 +260,16 @@ export class Input {
       else if (wasBoat && !flying && !mode) this.notify("已靠岸 · 恢复步行");
       el("actions").classList.toggle("flying", flying);
       el("actions").classList.toggle("travel", !mode);
-      el("flight").hidden = mode || this.g.underground;
+      el("flight").hidden = mode || this.g.underground || room;
       const flightAction = falling ? "复飞" : flying ? "降落" : "腾云";
       el("flight").querySelector("span")!.textContent = flightAction;
       el("flight").title = flightAction + " (F)";
-      el("bike").hidden = mode || boating || falling || this.g.onRoof || this.g.onBridge;
+      el("bike").hidden = room || mode || boating || falling || this.g.onRoof || this.g.onBridge;
       const bikeAction = flying ? (biking ? "背包" : "飞翼") : biking ? "下摩托" : "摩托";
       el("bike").querySelector("span")!.textContent = bikeAction;
       el("bike").title = bikeAction + " (B)";
       el("rise").hidden = el("sink").hidden = !flying || falling;
-      el("perspective").hidden = !mode && !flying && !biking && !boating;
+      el("perspective").hidden = !room && !mode && !flying && !biking && !boating;
       el("enter").querySelector("span")!.textContent = mode ? "下车" : "上车";
       el("boost").hidden = falling;
       el("boost").textContent = mode
@@ -290,13 +294,13 @@ export class Input {
         `<span class="movement">${movement}</span><span id="lookHint">${this.lookHint}</span>` +
         '<span class="mapShortcut"><kbd>M</kbd> 地图</span>';
     }
-    if (mode || flying || boating || biking) {
+    if (room || mode || flying || boating || biking) {
       const view = el("perspective").querySelector("span")!;
       const label = mode
         ? this.g.hoodView
           ? "跟车视角"
           : "车头视角"
-        : this.g.firstPerson
+        : (room ? this.g.roomView : this.g.firstPerson)
           ? "第三人称"
           : "第一人称";
       if (view.textContent !== label) view.textContent = label;
@@ -342,12 +346,14 @@ export class Input {
       this.arrival = undefined;
     const support = this.g.footSupport;
     const local = support?.floor ? closest.name : this.arrival?.name;
+    const sign = support?.floor ? this.g.walks?.roomAt(x, z, support.y) : undefined;
+    const classroom = sign?.code;
     const onFoot = support?.deck.count
       ? "楼梯"
       : support?.floor
         ? support.deck.platform
           ? "楼梯平台"
-          : support.floor + " 楼"
+          : support.floor + " 楼" + (classroom ? " · " + classroom + " 教室" : "")
         : "";
     const label = el("location");
     const name =
@@ -400,7 +406,14 @@ export class Input {
     text("count", this.g.visited.size + " / " + stops.length);
     this.updateRoute();
     const route = this.walk?.guide;
-    guide(this.g, this.goal, this.waypoint, route, !!this.walk && !route && !this.walk.failed);
+    guide(
+      this.g,
+      this.goal,
+      this.waypoint,
+      route,
+      !!this.walk && !route && !this.walk.failed,
+      sign?.hint,
+    );
     // The radar shows no moving traffic. Repaint after a route calculation,
     // a change to the survey or a change in the actual markers.
     const radar = [
