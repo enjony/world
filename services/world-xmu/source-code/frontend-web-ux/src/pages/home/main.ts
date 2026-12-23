@@ -21,7 +21,13 @@ import { contextOptions, detectTier, type Tier } from "../../shared/quality";
 import { terrainHeight, tunnelZ, tunnelFloor, lakeLevel } from "./relief";
 import { nearGate } from "./opening";
 import { audio } from "./sound";
-import { ChaseMotion, groundCameraLift, ridingTarget, walkingFov } from "./chase-motion";
+import {
+  cameraReach,
+  ChaseMotion,
+  groundCameraLift,
+  ridingTarget,
+  walkingFov,
+} from "./chase-motion";
 import { drifting } from "./details";
 import { atmosphere } from "./atmosphere";
 import { connectSaves, type localSave } from "./persistence";
@@ -194,7 +200,11 @@ function follow(game: Game, camera: T.PerspectiveCamera, chase: Chase, dt: numbe
   const riding = game.biking && !game.flying && !game.firstPerson;
   // Keep the same protection after dismounting. At the inscription the
   // shoulder view has its own framing, including when a shuttle passes.
-  const watchGround = riding || (onFoot && !shoulder && chase.shoulder < 0.001);
+  const watchGround = riding
+    ? "bike"
+    : onFoot && !shoulder && chase.shoulder < 0.001
+      ? "walk"
+      : undefined;
   const blocked = (cx: number, y: number, cz: number, radius = 0.16) => {
     const clearance = y - (game.bridges?.ground(cx, cz) ?? terrainHeight(cx, cz));
     return under
@@ -208,12 +218,9 @@ function follow(game: Game, camera: T.PerspectiveCamera, chase: Chase, dt: numbe
               dockCameraBlocked(cx, cz, y - lakeLevel - 0.018) ||
               game.solid(cx, cz, radius, clearance));
   };
-  for (let i = 0.5; i < dist; i += 0.24) {
-    if (blocked(x - fx * i * horizontal, focus + i * vertical, z - fz * i * horizontal)) {
-      dist = riding ? i - 0.26 : Math.max(0.48, i - 0.22);
-      break;
-    }
-  }
+  dist = cameraReach(ideal, watchGround, (i) =>
+    blocked(x - fx * i * horizontal, focus + i * vertical, z - fz * i * horizontal),
+  );
   const ease = !chase.reduced.matches;
   let target =
     (onFoot || riding) && ease && !under && !game.onRoof
