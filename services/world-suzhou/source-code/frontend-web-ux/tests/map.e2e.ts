@@ -107,11 +107,9 @@ test("opening the map after walking north on Pingjiang Road uses the live pose",
   const pose = await city.evaluate(
     (canvas) =>
       new Promise<{ x: number; z: number }>((resolve) => {
-        const observer = new MutationObserver(() => {
-          observer.disconnect();
+        requestAnimationFrame(() => {
           resolve(JSON.parse(canvas.getAttribute("data-pose")!));
         });
-        observer.observe(canvas, { attributeFilter: ["data-pose"] });
       }),
   );
   await page.keyboard.press("m");

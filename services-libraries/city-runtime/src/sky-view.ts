@@ -140,7 +140,8 @@ export function skyView(city: Survey) {
   const models = new Map<Mode, Promise<SkyModel>>();
   let mounted: SkyModel | undefined;
   let request = 0,
-    frame = 0;
+    frame: number | undefined,
+    away = false;
   let overview = true;
   const full = () => city.overview(canvas.clientWidth < canvas.clientHeight);
   let view = full();
@@ -291,7 +292,8 @@ export function skyView(city: Survey) {
     }
   }
   function draw() {
-    frame = 0;
+    frame = undefined;
+    if (away || document.hidden) return;
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
@@ -325,8 +327,10 @@ export function skyView(city: Survey) {
     const target = (span / w) * Math.min(w * 0.26, 116);
     const unit = 10 ** Math.floor(Math.log10(target));
     const metres = unit * (target >= 5 * unit ? 5 : target >= 2 * unit ? 2 : 1);
-    scale.textContent = metres >= 1000 ? metres / 1000 + " km" : +metres.toFixed(1) + " m";
-    scale.style.width = (metres * w) / span + "px";
+    const text = metres >= 1000 ? metres / 1000 + " km" : +metres.toFixed(1) + " m";
+    const length = (metres * w) / span + "px";
+    if (scale.textContent !== text) scale.textContent = text;
+    if (scale.style.width !== length) scale.style.width = length;
     if (!mounted || !renderer) return;
     if (mounted.update) {
       const work = mounted.update({ ...view, width: span, height: depth });
@@ -354,20 +358,23 @@ export function skyView(city: Survey) {
       }
       if (!work) {
         building = undefined;
-        canvas.dataset.ready = "true";
         canvas.dataset.detail = mounted.detail ?? "";
-        status.hidden = true;
       }
     }
     if (mounted.vegetation) mounted.vegetation.visible = plants.ariaPressed === "true";
     shade(span, (span * h) / w);
     renderer.render(scene, camera);
     placePins(w, h);
+    if (!building && canvas.dataset.mode === mode && canvas.dataset.ready !== "true") {
+      canvas.dataset.ready = "true";
+      status.hidden = true;
+    }
   }
   function invalidate() {
-    if (!frame) frame = requestAnimationFrame(draw);
+    if (frame === undefined && !document.hidden && !away) frame = requestAnimationFrame(draw);
   }
   function resize() {
+    if (document.hidden || away) return;
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
@@ -453,6 +460,7 @@ export function skyView(city: Survey) {
   function zoom(factor: number, anchor?: [number, number]) {
     const previous = view.distance;
     view.distance = clamp(previous * factor, min, max);
+    if (view.distance === previous) return;
     if (anchor) {
       const n = 1 - previous / view.distance;
       pan(n * (anchor[0] - canvas.clientWidth / 2), n * (anchor[1] - canvas.clientHeight / 2));
@@ -552,13 +560,9 @@ export function skyView(city: Survey) {
       shadowRadius = 0;
       scene.background = new T.Color(next === "sandbox" ? 0xbcd4d5 : 0xd7e1de);
       plants.hidden = !model.vegetation;
-      if (frame) cancelAnimationFrame(frame);
-      draw();
+      if (frame !== undefined) cancelAnimationFrame(frame);
       canvas.dataset.mode = next;
-      if (!building) {
-        canvas.dataset.ready = "true";
-        status.hidden = true;
-      }
+      draw();
     } catch {
       if (ticket !== request) return;
       status.firstElementChild!.textContent = renderer
@@ -600,7 +604,23 @@ export function skyView(city: Survey) {
   }
   addEventListener("resize", resize);
   addEventListener("popstate", restore);
-  addEventListener("pagehide", storeView);
+  function sync() {
+    if (away || document.hidden) {
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      frame = undefined;
+    } else resize();
+  }
+  document.addEventListener("visibilitychange", sync);
+  addEventListener("pagehide", () => {
+    away = true;
+    sync();
+    storeView();
+  });
+  addEventListener("pageshow", () => {
+    if (!away) return;
+    away = false;
+    sync();
+  });
   canvas.addEventListener("webglcontextrestored", invalidate);
   restore();
 }

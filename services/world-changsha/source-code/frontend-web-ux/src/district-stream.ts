@@ -6,7 +6,7 @@ export type DistrictTasks = Map<DistrictKey, Load>;
 // Track each task independently. The shared resource queue still handles
 // byte reuse, promotion and network concurrency.
 export function districtStream(
-  failed: (key: DistrictKey) => void,
+  failed: (key: DistrictKey, retryAt: number) => void,
   clock = () => performance.now(),
 ) {
   const pending = new Set<DistrictKey>();
@@ -17,8 +17,9 @@ export function districtStream(
       await load();
       retry.delete(key);
     } catch {
-      retry.set(key, clock() + 4500);
-      failed(key);
+      const at = clock() + 4500;
+      retry.set(key, at);
+      failed(key, at);
     } finally {
       pending.delete(key);
     }

@@ -1,7 +1,7 @@
 import * as T from "three";
 import { cockpit } from "@libraries/city-runtime/cockpit";
 import { controls } from "@libraries/city-runtime/controls";
-import { renderCadence } from "@libraries/city-runtime/frames";
+import { cityFrames, viewChanged } from "@libraries/city-runtime/frames";
 import { arrive, type Arrival } from "./arrival";
 import { localName, places, poseOf, worldBounds, type Place, type Pose } from "./geography";
 import { daylight } from "./light";
@@ -43,8 +43,10 @@ export async function play(
     region: Landscape | undefined,
     dirty = true,
     old: boolean | undefined;
+  const frames = cityFrames(animate);
   const invalidate = () => {
     dirty = true;
+    frames.wake();
   };
   const local = (x: number, z: number) => inTown({ x, z });
   const floor = {
@@ -67,10 +69,10 @@ export async function play(
       advance(floor, q, forward, side, distance);
     },
   };
-  const control = controls(canvas, p, ui, { look, move: route.move, maxRadius: 540 });
+  const control = controls(canvas, p, ui, { look, move: route.move, maxRadius: 540 }, frames.wake);
   const { view } = control;
   const above = () => view.aerial || canvas.dataset.travel === "flight";
-  const shouldDraw = renderCadence(p, view);
+  const moved = viewChanged(p, view);
   const needle = document.querySelector<HTMLElement>("#compass svg")!;
   const chart = vicinity(() => town?.survey());
   const paint = chart.extra;
@@ -92,6 +94,7 @@ export async function play(
         above,
         ui,
         invalidate,
+        retryAt: frames.retryAt,
       });
       town.addDistricts(next.districts);
     } else {
@@ -102,6 +105,7 @@ export async function play(
         stone: light.material,
         notice: ui.notice,
         invalidate,
+        retryAt: frames.retryAt,
       });
       region.install(next.area);
     }
@@ -166,6 +170,7 @@ export async function play(
       .catch(() => {
         if (!controller.signal.aborted) {
           nextTry = performance.now() + 5000;
+          frames.retryAt(nextTry);
           ui.notice("相邻街区暂未载入，将自动重试");
         }
       })
@@ -208,6 +213,7 @@ export async function play(
     key: "world-suzhou:visited:v1:",
     vicinity: chart,
     route,
+    frames,
     reset: control.reset,
     invalidate,
   });
@@ -224,11 +230,15 @@ export async function play(
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     projection();
-    dirty = true;
+    invalidate();
   }
   resize();
   addEventListener("resize", resize);
-  function draw(time: number) {
+  addEventListener("online", () => {
+    nextTry = 0;
+    frames.wake();
+  });
+  function draw(time: number, settled: boolean) {
     const y = floor.grade(p.x, p.z, p.under) + 1.61;
     if (view.aerial) {
       const r = view.radius * Math.cos(view.tilt);
@@ -245,7 +255,7 @@ export async function play(
     if (scene.fog instanceof T.FogExp2)
       scene.fog.density = old ? (above() ? 0.0072 : 0.0096) : 0.00152;
     clock.value = time;
-    hud.draw(clock.value);
+    hud.draw(clock.value, settled);
     needle.style.transform =
       "rotate(" + ((view.aerial ? view.yaw : -p.yaw) * 180) / Math.PI + "deg)";
     if (old) town!.draw(view.aerial, dirty);
@@ -253,44 +263,38 @@ export async function play(
     renderer.render(scene, camera);
     dirty = false;
   }
-  let lastFrame = performance.now(),
-    saveTime = -1;
+  let saveTime = -1,
+    moving = false;
   function report() {
-    canvas.dataset.pose = JSON.stringify({ ...p, height: floor.grade(p.x, p.z, p.under) });
-    canvas.dataset.frame = renderer.info.render.calls + "/" + renderer.info.render.triangles;
+    const pose = JSON.stringify({ ...p, height: floor.grade(p.x, p.z, p.under) });
+    const frame = renderer.info.render.calls + "/" + renderer.info.render.triangles;
+    if (canvas.dataset.pose !== pose) canvas.dataset.pose = pose;
+    if (canvas.dataset.frame !== frame) canvas.dataset.frame = frame;
     ui.locationLabel();
   }
-  function animate(now: number) {
-    requestAnimationFrame(animate);
-    if (!ui.active() || document.hidden) {
-      lastFrame = now;
-      return;
-    }
-    const delta = Math.min(0.1, Math.max(0, (now - lastFrame) * 0.001));
-    lastFrame = now;
-    control.tick(delta, hud.drive);
-    if (!shouldDraw(now, dirty)) return;
+  function animate(now: number, delta: number): boolean {
+    const wasMoving = moving;
+    const held = control.tick(delta, hud.drive);
+    const ride = hud.moving();
+    moving = held || ride;
     switchView();
-    if (old) town!.update(now);
-    else region!.update(p, now);
-    approach(now);
-    const publish = dirty || now - saveTime > 92;
-    draw(now * 0.001);
+    const current = performance.now();
+    if (old) town!.update(current, !moving);
+    else region!.update(p, current);
+    approach(current);
+    if (!moved() && !dirty && !ride && !(wasMoving && !moving)) return moving;
+    const publish = !moving || dirty || now - saveTime > 92;
+    draw(now * 0.001, !moving);
     if (publish) {
       saveTime = now;
       report();
     }
+    return moving;
   }
-  draw(lastFrame * 0.001);
+  draw(performance.now() * 0.001, true);
+  report();
   canvas.dataset.ready = "true";
   performance.mark("suzhou-playable");
-  lastFrame = performance.now();
-  requestAnimationFrame((now) => {
-    animate(now);
-    requestAnimationFrame(() => {
-      if (old) town?.stage();
-    });
-  });
   async function visit(place: Place, signal: AbortSignal) {
     const next = await arrive(place, signal);
     signal.throwIfAborted();
@@ -309,7 +313,7 @@ export async function play(
       town!.refresh();
       town!.stage(true);
     } else region!.populate(p);
-    dirty = true;
+    invalidate();
   }
   function toggle() {
     hud.reset();
@@ -317,9 +321,10 @@ export async function play(
     view.yaw = -p.yaw;
     view.tilt = 0.73;
     view.radius = old ? 42 : 205;
-    dirty = true;
+    invalidate();
   }
   return {
+    start: hud.start,
     reset: hud.reset,
     canSave: hud.canSave,
     regionalGround: (at: Pose) => !!region?.walkable(at.x, at.z, at.under),

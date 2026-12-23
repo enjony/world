@@ -5,17 +5,15 @@ import { east, end, entry, ground, half, hip, outer, terrace, bend } from "../sr
 type Reading = Pose & { height: number };
 const city = "#city";
 
-// The canvas reports its current position every few frames. Read the next
-// report after key-up so the last step is included before aiming again.
+// Key-up publishes the final step on the next frame. It may have finished
+// by the time the test reads the canvas, with no more changes expected.
 function read(page: Page) {
   return page.locator(city).evaluate(
     (node) =>
       new Promise<Reading>((resolve) => {
-        const observer = new MutationObserver(() => {
-          observer.disconnect();
+        requestAnimationFrame(() => {
           resolve(JSON.parse(node.getAttribute("data-pose")!));
         });
-        observer.observe(node, { attributeFilter: ["data-pose"] });
       }),
   );
 }

@@ -3,17 +3,14 @@ import { bank, bridges, places, transform, type Point, type Pose } from "../src/
 
 type Reading = Pose & { height: number };
 
-// Wait for the next published frame after releasing a key. The previous
-// reading can be almost a tenth of a second behind the rendered walker.
+// Read after the release frame. An idle walker has no further pose updates.
 function nextPose(page: Page) {
   return page.locator("#city").evaluate(
     (canvas) =>
       new Promise<Reading>((resolve) => {
-        const observer = new MutationObserver(() => {
-          observer.disconnect();
+        requestAnimationFrame(() => {
           resolve(JSON.parse(canvas.getAttribute("data-pose")!));
         });
-        observer.observe(canvas, { attributeFilter: ["data-pose"] });
       }),
   );
 }

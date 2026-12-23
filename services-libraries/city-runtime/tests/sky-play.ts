@@ -1,5 +1,11 @@
 import type { test as Test, expect as Expect, Page } from "@playwright/test";
 
+declare global {
+  interface Window {
+    cityActivity: { callbacks: number; draws: number };
+  }
+}
+
 const timeout = 20_000;
 const clean = (page: Page) => {
   const errors: string[] = [];
@@ -37,6 +43,61 @@ export function skyPlay(
     await expect(canvas).toHaveAttribute("data-mode", mode);
     await expect(page.locator("#" + mode)).toHaveAttribute("aria-pressed", "true");
   };
+  test("the street sleeps after motion and dialogs, then wakes on the next input", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const counts = { callbacks: 0, draws: 0 };
+      window.cityActivity = counts;
+      const request = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = (callback) =>
+        request((now) => {
+          counts.callbacks++;
+          callback(now);
+        });
+      const gl = WebGL2RenderingContext.prototype;
+      const clear = gl.clear;
+      gl.clear = function (mask) {
+        if (mask & this.COLOR_BUFFER_BIT) counts.draws++;
+        clear.call(this, mask);
+      };
+    });
+    const sample = () => page.evaluate(() => window.cityActivity);
+    const idle = async () => {
+      await expect
+        .poll(async () => {
+          const before = await sample();
+          await page.waitForTimeout(300);
+          const after = await sample();
+          return [after.callbacks - before.callbacks, after.draws - before.draws];
+        })
+        .toEqual([0, 0]);
+    };
+    await page.goto("/?prefetch=0");
+    const canvas = page.locator("#city");
+    await expect(canvas).toHaveAttribute("data-ready", "true", { timeout });
+    await expect(canvas).toHaveAttribute("data-craft", "ready", { timeout });
+    await expect(canvas).toBeVisible();
+    expect((await sample()).draws).toBeGreaterThan(0);
+    await idle();
+    for (const key of ["w", "q"]) {
+      const start = await position(page);
+      const before = await sample();
+      await page.keyboard.down(key);
+      try {
+        await expect.poll(() => position(page)).not.toEqual(start);
+      } finally {
+        await page.keyboard.up(key);
+      }
+      expect((await sample()).draws).toBeGreaterThan(before.draws);
+      await idle();
+      await page.locator("#help").click();
+      await expect(page.locator("#guide")).toBeVisible();
+      await idle();
+      await page.keyboard.press("Escape");
+      await expect(page.locator("#guide")).toBeHidden();
+    }
+  });
   test("sky-view defaults to whitebox and keeps its camera across a mode change and history", async ({
     page,
   }) => {
@@ -139,6 +200,7 @@ export function skyPlay(
     const before = await saved(page);
     await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
     expect(await saved(page)).toBe(before);
+    await page.evaluate(() => window.dispatchEvent(new Event("pageshow")));
     await page.locator("#flight").click();
     await expect(canvas).toHaveAttribute("data-travel", "walk", { timeout });
     await page.locator("#sky").click();

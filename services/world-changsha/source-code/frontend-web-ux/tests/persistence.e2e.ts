@@ -34,6 +34,7 @@ async function seed(page: Page, raw: string, name = key) {
 const hide = (page: Page) =>
   page.evaluate(() => {
     window.dispatchEvent(new Event("pagehide"));
+    window.dispatchEvent(new Event("pageshow"));
   });
 async function start(page: Page, place = "") {
   await page.goto("/?prefetch=0" + (place ? "&place=" + place : ""));
@@ -55,18 +56,8 @@ async function step(page: Page, action = "w", until?: (pose: Pose) => boolean) {
   } finally {
     await page.keyboard.up(action);
   }
-  // The UI samples the pose periodically. Wait for the first report after
-  // key-up to compare the final movement against the actual stored value.
-  await page.locator("#city").evaluate(
-    (node) =>
-      new Promise<void>((resolve) => {
-        const observer = new MutationObserver(() => {
-          observer.disconnect();
-          resolve();
-        });
-        observer.observe(node, { attributeFilter: ["data-pose"] });
-      }),
-  );
+  // Allow the release frame to publish the final movement before reading the save.
+  await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
 }
 async function capture(page: Page, label: string) {
   const info = test.info();

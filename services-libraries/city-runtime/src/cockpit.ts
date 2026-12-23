@@ -1,6 +1,7 @@
 import type * as T from "three";
 import type { RideMode, Route, travel } from "./travel";
 import type { ambience } from "./sound";
+import type { cityFrames } from "./frames";
 import { minimap, type Streets } from "./minimap";
 
 type Pose = { x: number; z: number; yaw: number; pitch: number; under?: true };
@@ -23,6 +24,7 @@ type HUD = {
   route: Route;
   view: View;
   ui: { active(): boolean; notice(message: string): void };
+  frames: ReturnType<typeof cityFrames>;
   reset(): void;
   invalidate(): void;
 };
@@ -41,6 +43,7 @@ export function cockpit({
   route,
   view,
   ui,
+  frames,
   reset,
   invalidate,
 }: HUD) {
@@ -73,6 +76,8 @@ export function cockpit({
       reset();
       rides.select(mode);
       refresh();
+      // Starting a descent keeps the flight mode until touchdown.
+      frames.wake();
     } catch {
       ui.notice("移动方式载入失败，请重试");
     }
@@ -94,9 +99,11 @@ export function cockpit({
   };
   const sound = element("sound");
   let audio: AudioContext | undefined, mix: ReturnType<typeof ambience> | undefined;
+  let away = false;
   function soundState() {
     if (!audio) return;
-    const running = sound.ariaPressed === "true" && ui.active() && !document.hidden;
+    const running = sound.ariaPressed === "true" && ui.active() && !document.hidden && !away;
+    if (running) mix?.(last, rides?.speed() ?? 0, true);
     void (running ? audio.resume() : audio.suspend()).catch(() => {
       sound.ariaPressed = "false";
     });
@@ -120,10 +127,43 @@ export function cockpit({
       sound.disabled = false;
     }
   };
-  const observer = new MutationObserver(soundState);
+  function stop() {
+    request++;
+    rides?.brake();
+    reset();
+  }
+  function sync() {
+    if (away || document.hidden || !ui.active()) {
+      frames.pause();
+      stop();
+    } else {
+      invalidate();
+      frames.resume();
+    }
+    soundState();
+  }
+  const observer = new MutationObserver(sync);
   for (const dialog of document.querySelectorAll("dialog"))
     observer.observe(dialog, { attributes: true, attributeFilter: ["open"] });
-  document.addEventListener("visibilitychange", soundState);
+  document.addEventListener("visibilitychange", sync);
+  window.addEventListener("pagehide", () => {
+    away = true;
+    sync();
+  });
+  window.addEventListener("pageshow", () => {
+    if (!away) return;
+    away = false;
+    sync();
+  });
+  window.addEventListener("blur", () => {
+    stop();
+    frames.wake();
+  });
+  canvas.addEventListener("webglcontextrestored", invalidate);
+  (navigator as Navigator & { connection?: EventTarget }).connection?.addEventListener?.(
+    "change",
+    frames.wake,
+  );
   const sun = light.sun,
     sky = light.skyLight;
   const original = {
@@ -157,25 +197,28 @@ export function cockpit({
   };
   let lastChart = -Infinity;
   return {
+    start() {
+      if (!away && !document.hidden && ui.active()) frames.resume();
+    },
+    moving: () => !view.aerial && !!rides?.moving(),
     drive(dt: number, forward: number, side: number, boost: boolean) {
       const driven = rides?.tick(dt, forward, side, boost) ?? false;
       if (driven) refresh();
       return driven;
     },
-    draw(time: number) {
+    draw(time: number, settled: boolean) {
       rides?.draw(camera, time, view.aerial);
-      if (time - lastChart > 0.08 || time < lastChart) {
+      if (settled || time - lastChart > 0.08 || time < lastChart) {
         chart(p, view.aerial ? -view.yaw : p.yaw, rides?.mode() !== "flight" && !p.under);
-        if (mix && audio?.state === "running") mix(last, rides?.speed() ?? 0);
-        if (rides) canvas.dataset.altitude = String(rides.altitude());
+        if (mix && audio?.state === "running") mix(last, rides?.speed() ?? 0, settled);
+        if (rides) {
+          const altitude = String(rides.altitude());
+          if (canvas.dataset.altitude !== altitude) canvas.dataset.altitude = altitude;
+        }
         lastChart = time;
       }
     },
-    reset() {
-      request++;
-      rides?.brake();
-      reset();
-    },
+    reset: stop,
     arrive() {
       request++;
       rides?.clear();

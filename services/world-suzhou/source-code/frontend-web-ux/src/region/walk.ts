@@ -28,8 +28,9 @@ type Context = {
   stone: T.Material;
   notice(text: string): void;
   invalidate(): void;
+  retryAt(time: number): void;
 };
-export function landscape({ scene, canvas, clock, stone, notice, invalidate }: Context) {
+export function landscape({ scene, canvas, clock, stone, notice, invalidate, retryAt }: Context) {
   const root = new T.Group();
   root.visible = false;
   scene.add(root);
@@ -101,7 +102,7 @@ export function landscape({ scene, canvas, clock, stone, notice, invalidate }: C
       preload = false;
       warm(p.x, p.z, new Set(surface.cells.keys()));
     }
-    if (!pending && now > retry && Math.max(Math.abs(x - p.x), Math.abs(z - p.z)) > 255) {
+    if (!pending && now >= retry && Math.max(Math.abs(x - p.x), Math.abs(z - p.z)) > 255) {
       const controller = new AbortController();
       pending = controller;
       void prepare({ ...p }, controller.signal)
@@ -117,12 +118,14 @@ export function landscape({ scene, canvas, clock, stone, notice, invalidate }: C
             z = destination.z;
             pending = undefined;
             preload = true;
+            invalidate();
           } else install(destination);
         })
         .catch(() => {
           if (pending === controller) {
             pending = undefined;
             retry = performance.now() + 4000;
+            retryAt(retry);
             notice("街区暂未载入，正在重试");
           }
         });

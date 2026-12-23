@@ -20,9 +20,9 @@ export function ambience(context: AudioContext) {
   motor.connect(gain).connect(context.destination);
   motor.start();
   let stamp = -1;
-  return (ride: string, speed: number) => {
+  return (ride: string, speed: number, settled = false) => {
     const t = context.currentTime;
-    if (t - stamp < 0.08) return;
+    if (!settled && t - stamp < 0.08) return;
     stamp = t;
     const power = Math.min(1, Math.abs(speed) / 14);
     breeze.gain.setTargetAtTime(ride === "flight" ? 0.42 : 0.18 + power * 0.06, t, 0.16);

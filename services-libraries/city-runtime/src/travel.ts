@@ -92,6 +92,9 @@ export function travel(scene: T.Scene, p: Pose, route: Route, notice: (msg: stri
       notice("拖动调节高度 · 再按腾云键降落");
     }
   }
+  function targetAltitude(regional = route.cruise?.()) {
+    return regional ? clamp(48 + p.pitch * 220, 12, 360) : clamp(24 + p.pitch * 36, 8, 64);
+  }
   function tick(dt: number, forward: number, side: number, boost: boolean) {
     if (!mode) return false;
     const flying = mode === "flight";
@@ -109,9 +112,7 @@ export function travel(scene: T.Scene, p: Pose, route: Route, notice: (msg: stri
         return true;
       }
       const regional = route.cruise?.();
-      altitude = regional
-        ? approach(altitude, clamp(48 + p.pitch * 220, 12, 360), dt * 72)
-        : approach(altitude, clamp(24 + p.pitch * 36, 8, 64), dt * 28);
+      altitude = approach(altitude, targetAltitude(regional), dt * (regional ? 72 : 28));
     }
     const topSpeed = route.cruise?.()
       ? flying
@@ -204,6 +205,8 @@ export function travel(scene: T.Scene, p: Pose, route: Route, notice: (msg: stri
     mode: () => mode,
     speed: () => speed,
     altitude: () => altitude,
+    moving: () =>
+      !!speed || !!steering || landing || (mode === "flight" && altitude !== targetAltitude()),
     brake() {
       speed = steering = 0;
     },

@@ -6,7 +6,7 @@ import * as T from "three";
 import { places, worldBounds, poseOf, type Pose, type Place } from "./geography";
 import { move, look, grade, walkable, addObstacle } from "./walking";
 import { controls } from "@libraries/city-runtime/controls";
-import { renderCadence } from "@libraries/city-runtime/frames";
+import { cityFrames, viewChanged } from "@libraries/city-runtime/frames";
 import { daylight } from "./light";
 import { ripples } from "./water";
 import { baseMeshes } from "./terrain";
@@ -48,22 +48,21 @@ export async function play(
   const light = daylight(scene, renderer, mobile),
     leaf = foliage(clock);
   const reflect = ripples(renderer, scene, camera, light.noise, mobile);
-  const input = controls(canvas, p, ui, { move, look, maxRadius: 227 }),
+  const frames = cityFrames(animate);
+  const input = controls(canvas, p, ui, { move, look, maxRadius: 227 }, frames.wake),
     { view } = input;
-  const shouldDraw = renderCadence(p, view);
+  const moved = viewChanged(p, view);
   const needle = document.querySelector<HTMLElement>("#compass svg")!;
   let dirty = true;
+  function invalidate() {
+    dirty = true;
+    frames.wake();
+  }
   const { landMesh, waterSurface } = baseMeshes(light.material);
-  const city = town(
-    light.material,
-    () => {
-      dirty = true;
-    },
-    (count) => {
-      canvas.dataset.buildings = String(count);
-      dirty = true;
-    },
-  );
+  const city = town(light.material, invalidate, (count) => {
+    canvas.dataset.buildings = String(count);
+    invalidate();
+  });
   const woods = groves(light.material, leaf, mobile);
   scene.add(landMesh, waterSurface, city.group, woods.root, skyline(light.material), mountain());
   const decorated = new Set<T.Group>();
@@ -73,7 +72,7 @@ export async function play(
     decorated.add(group);
     if (carver) carver(group);
     scene.add(group);
-    dirty = true;
+    invalidate();
   }
   let stalls: typeof import("./markets").markets | undefined,
     market: T.Group | undefined,
@@ -82,6 +81,7 @@ export async function play(
     park: T.Group | undefined;
   async function loadMarket() {
     stalls = (await import("./markets")).markets;
+    invalidate();
   }
   // A stalled or offline visit can reach the edge of previously surveyed
   // ground. Keep the last safe position until the actual walls are known.
@@ -106,6 +106,7 @@ export async function play(
     buildPark = island;
     setReserve(reserveIsland);
     addObstacle(islandBlocked);
+    invalidate();
   }
   function square() {
     if (market) market.visible = inMarket(p);
@@ -154,7 +155,7 @@ export async function play(
     buildBridge(b);
     bridge = b.finish("橘子洲大桥", light.material);
     scene.add(bridge);
-    dirty = true;
+    invalidate();
   }
   function demand(q: Pose, signal?: AbortSignal) {
     const tasks: DistrictTasks = new Map();
@@ -224,9 +225,8 @@ export async function play(
     vicinity: vicinity,
     route: { bounds: worldBounds, move, look, walkable, grade, ready: () => demand(p).size === 0 },
     reset: input.reset,
-    invalidate: () => {
-      dirty = true;
-    },
+    invalidate,
+    frames,
   });
   function resize() {
     const w = canvas.clientWidth || innerWidth,
@@ -242,17 +242,17 @@ export async function play(
     camera.aspect = w / h;
     camera.fov = w < h ? 74 : 62;
     camera.updateProjectionMatrix();
-    dirty = true;
+    invalidate();
   }
   resize();
   addEventListener("resize", resize);
   let stamp = -1e6,
-    lastFrame = 0,
+    moving = false,
     nextCheck = 0,
     nextTrim = 0,
     decorating = false,
     retries = 0;
-  function draw(now: number) {
+  function draw(now: number, settled: boolean) {
     const y = grade(p.x, p.z, p.under) + 1.605;
     if (view.aerial) {
       const r = view.radius * Math.cos(view.tilt);
@@ -267,17 +267,19 @@ export async function play(
       camera.rotation.set(p.pitch, -p.yaw, 0, "YXZ");
     }
     clock.value = now * 0.001;
-    hud.draw(clock.value);
+    hud.draw(clock.value, settled);
     needle.style.transform =
       "rotate(" + ((view.aerial ? view.yaw : -p.yaw) * 180) / Math.PI + "deg)";
     light.ground.update(p, city.faces.shade);
     light.update(camera.position, dirty);
     reflect(waterSurface, clock.value, dirty);
     renderer.render(scene, camera);
-    if (now - stamp > 91 || dirty) {
+    if (settled || now - stamp > 91 || dirty) {
       stamp = now;
-      canvas.dataset.pose = JSON.stringify({ ...p, height: y - 1.605 });
-      canvas.dataset.frame = renderer.info.render.calls + "/" + renderer.info.render.triangles;
+      const pose = JSON.stringify({ ...p, height: y - 1.605 });
+      const frame = renderer.info.render.calls + "/" + renderer.info.render.triangles;
+      if (canvas.dataset.pose !== pose) canvas.dataset.pose = pose;
+      if (canvas.dataset.frame !== frame) canvas.dataset.frame = frame;
       ui.locationLabel();
     }
     dirty = false;
@@ -304,18 +306,20 @@ export async function play(
         carver = dress;
         decorated.forEach(dress);
         canvas.dataset.craft = "ready";
-        dirty = true;
+        invalidate();
       })
       .catch(() => {
         canvas.dataset.craft = "retry";
         nextTrim = performance.now() + Math.min(3e4, 1250 * 2 ** retries++);
+        frames.retryAt(nextTrim);
       })
       .finally(() => (decorating = false));
   }
   const queued = new Set<number>();
   const backgroundRetry = new Map<number, number>();
-  const foreground = districtStream((key) => {
+  const foreground = districtStream((key, retry) => {
     if (demand(p).has(key)) ui.notice("街区加载失败，稍后重试");
+    frames.retryAt(retry);
   });
   function stream(now: number) {
     updatePrefetchArea();
@@ -323,7 +327,7 @@ export async function play(
     details();
     const waiting = foreground.walk(demand(p));
     const prefetch = !waiting && !decorating && canPrefetch();
-    city.focus(prefetch);
+    city.focus(prefetch, frames.retryAt);
     if (!prefetch) return;
     for (const i of city.needed(p, prefetchRadius)) {
       if (queued.has(i) || now < (backgroundRetry.get(i) ?? 0)) continue;
@@ -331,7 +335,9 @@ export async function play(
       void city
         .request(i, true, p)
         .catch(() => {
-          backgroundRetry.set(i, performance.now() + 5000);
+          const retry = performance.now() + 5000;
+          backgroundRetry.set(i, retry);
+          frames.retryAt(retry);
         })
         .finally(() => queued.delete(i));
     }
@@ -340,35 +346,30 @@ export async function play(
     foreground.reconnect();
     backgroundRetry.clear();
     nextCheck = nextTrim = 0;
+    frames.wake();
   });
-  function animate(now: number) {
-    requestAnimationFrame(animate);
-    const dt = Math.min(0.1, Math.max(0, (now - lastFrame) * 0.001));
-    lastFrame = now;
-    if (!ui.active() || document.hidden) return;
-    input.tick(dt, hud.drive);
-    if (!shouldDraw(now, dirty)) return;
-    focus();
-    draw(now);
-    if (now > nextCheck) {
-      stream(now);
-      nextCheck = now + 452;
+  function animate(now: number, dt: number): boolean {
+    const wasMoving = moving;
+    const held = input.tick(dt, hud.drive);
+    const ride = hud.moving();
+    moving = held || ride;
+    if (moved() || dirty || ride || (wasMoving && !moving)) {
+      focus();
+      draw(now, !moving);
     }
+    const current = performance.now();
+    if (!moving || current >= nextCheck) {
+      stream(current);
+      nextCheck = current + 452;
+    }
+    return moving;
   }
-  draw(performance.now());
+  draw(performance.now(), true);
   canvas.dataset.ready = "true";
   performance.mark("changsha-playable");
-  lastFrame = performance.now();
-  nextCheck = lastFrame + 655;
-  requestAnimationFrame((now) => {
-    animate(now);
-    requestAnimationFrame(() => {
-      if (ui.active() && !document.hidden && navigator.onLine) details();
-    });
-  });
   async function visit(place: Place, signal?: AbortSignal) {
     if (!(await arrive(place, signal))) throw Error("无法到达" + place.name);
-    dirty = true;
+    invalidate();
     nextCheck = 0;
     hud.arrive();
     hud.reset();
@@ -384,7 +385,14 @@ export async function play(
       view.yaw = 0.636;
       view.radius = 179;
     }
-    dirty = true;
+    invalidate();
   }
-  return { reset: hud.reset, canSave: hud.canSave, toggle, aerial: () => view.aerial, visit };
+  return {
+    start: hud.start,
+    reset: hud.reset,
+    canSave: hud.canSave,
+    toggle,
+    aerial: () => view.aerial,
+    visit,
+  };
 }

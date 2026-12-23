@@ -119,7 +119,7 @@ export function stock(
     queue.prioritize(groups.paused, "paused");
     queue.prioritize(groups.low, "low");
   }
-  function focus(prefetch: boolean) {
+  function focus(prefetch: boolean, retryAt?: (time: number) => void) {
     for (const site of sites) {
       if (
         site.complete ||
@@ -146,6 +146,7 @@ export function stock(
         })
         .catch(() => {
           site.retry = speculative && site.priority === "high" ? 0 : performance.now() + 4e3;
+          retryAt?.(site.retry);
         })
         .finally(() => (site.pending = false));
     }

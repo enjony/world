@@ -19,6 +19,7 @@ function notice(message: string) {
 const p = session.pose;
 let last: string | undefined;
 function locationLabel() {
+  scheduleSave();
   const place = localName(p);
   if (place.name === last) return;
   last = place.name;
@@ -60,6 +61,7 @@ async function start() {
     failure(error);
   } finally {
     loading = false;
+    game?.start();
   }
 }
 function failure(error: unknown) {
@@ -157,15 +159,22 @@ ui("open-atlas").onclick = () => {
 if (new URLSearchParams(location.search).get("prefetch") === "0") {
   for (const id of ["sky", "overview"]) ui<HTMLAnchorElement>(id).href = "/sky-view?prefetch=0";
 }
+let autosave = 0;
+function scheduleSave() {
+  if (autosave || !game?.canSave() || !session.changed()) return;
+  autosave = window.setTimeout(() => {
+    autosave = 0;
+    if (active() && !document.hidden) save();
+  }, 6000);
+}
 function save() {
+  clearTimeout(autosave);
+  autosave = 0;
   if (game?.canSave() && !loading && !session.write()) notice("进度未保存，已有记录已保留");
 }
 addEventListener("pagehide", save);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) save();
 });
-setInterval(() => {
-  if (active() && !document.hidden) save();
-}, 6000);
 if (mapRoute) void showMap();
 else void start();

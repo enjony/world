@@ -32,6 +32,7 @@ export function oldTown({
   above,
   ui,
   invalidate,
+  retryAt,
 }: {
   canvas: HTMLCanvasElement;
   p: Pose;
@@ -44,6 +45,7 @@ export function oldTown({
   above: () => boolean;
   ui: { notice(message: string): void };
   invalidate(): void;
+  retryAt(time: number): void;
 }) {
   const root = new T.Group();
   scene.add(root);
@@ -82,10 +84,11 @@ export function oldTown({
       .catch(() => {
         canvas.dataset.courts = "retry";
         retrySkyline = performance.now() + 5000;
+        retryAt(retrySkyline);
       })
       .finally(() => (loadingSkyline = false));
   }
-  let lastCheck = performance.now(),
+  let lastCheck = -Infinity,
     craftPending = false,
     furnished = false,
     teaPending = false;
@@ -179,7 +182,7 @@ export function oldTown({
   }
   let lastZone = teaZone();
   window.addEventListener("online", () => {
-    retryTea = retryCraft = retryDistrict = 0;
+    retryTea = retryCraft = retryDistrict = retrySkyline = 0;
     lastCheck = -Infinity;
   });
   function stageTea(explicit = false) {
@@ -220,6 +223,7 @@ export function oldTown({
           retryTea = 0;
           lastCheck = -Infinity;
         } else retryTea = nextRetry(teaFailures++);
+        retryAt(retryTea);
       })
       .finally(() => {
         teaPending = false;
@@ -250,6 +254,7 @@ export function oldTown({
         .catch(() => {
           canvas.dataset.craft = "retry";
           retryCraft = nextRetry(craftFailures++);
+          retryAt(retryCraft);
         })
         .finally(() => {
           craftPending = false;
@@ -260,7 +265,7 @@ export function oldTown({
   let loading = false,
     retryDistrict = 0;
 
-  function update(now: number) {
+  function update(now: number, settled: boolean) {
     if (
       !loading &&
       now >= retryDistrict &&
@@ -280,9 +285,11 @@ export function oldTown({
             onApproach(p) ? dongbei : undefined,
             needsMuseum(p) ? collection : undefined,
           ]);
+          invalidate();
         })
         .catch(() => {
           retryDistrict = performance.now() + 5500;
+          retryAt(retryDistrict);
           ui.notice("区域加载失败，稍后重试");
         })
         .finally(() => {
@@ -290,7 +297,7 @@ export function oldTown({
         });
     }
     refresh();
-    if (now - lastCheck > 800 || (!furnished && lastZone !== teaZone())) {
+    if (settled || now - lastCheck > 800 || (!furnished && lastZone !== teaZone())) {
       lastCheck = now;
       stage();
     }

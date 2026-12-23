@@ -89,6 +89,7 @@ export function resume(search: string, store: () => Store = () => localStorage) 
   }
   return {
     pose,
+    changed: () => JSON.stringify(pose) !== snapshot,
     write,
     checkLanding,
     get warning() {

@@ -527,11 +527,9 @@ test("late and previous Orange Isle visits leave Jiangge's frame free of park de
     page.locator(city).evaluate(
       (node) =>
         new Promise<number>((resolve) => {
-          const observer = new MutationObserver(() => {
-            observer.disconnect();
+          requestAnimationFrame(() => {
             resolve(Number(node.getAttribute("data-frame")!.split("/")[1]));
           });
-          observer.observe(node, { attributeFilter: ["data-frame"] });
         }),
     );
   const east = await triangles();

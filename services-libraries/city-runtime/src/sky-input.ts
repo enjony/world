@@ -19,6 +19,14 @@ export function skyInput(canvas: HTMLCanvasElement, { orbit, pan, zoom, pick }: 
   // capture both contacts on the same surface and distinguish a tap on release.
   const surface = canvas.parentElement!;
   let pin: HTMLElement | undefined;
+  function reset() {
+    contacts.clear();
+    pin = start = undefined;
+    panning = false;
+  }
+  window.addEventListener("blur", reset);
+  window.addEventListener("pagehide", reset);
+  document.addEventListener("visibilitychange", reset);
   const sceneTarget = (target: EventTarget | null) =>
     target === canvas || (target instanceof HTMLElement && target.classList.contains("marker"));
   surface.oncontextmenu = (e) => {

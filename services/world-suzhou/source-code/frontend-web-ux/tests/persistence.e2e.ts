@@ -23,6 +23,7 @@ const saved = (page: Page) => page.evaluate((key) => localStorage.getItem(key), 
 const hide = (page: Page) =>
   page.evaluate(() => {
     window.dispatchEvent(new Event("pagehide"));
+    window.dispatchEvent(new Event("pageshow"));
   });
 async function start(page: Page, place = "") {
   await page.goto("/?prefetch=0" + (place ? "&place=" + place : ""));

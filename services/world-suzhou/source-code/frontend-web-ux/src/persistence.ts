@@ -116,6 +116,7 @@ export function resume(search: string, store: () => Store = () => localStorage) 
   }
   return {
     pose,
+    changed: () => encode(pose) !== snapshot,
     write,
     checkLanding,
     get warning() {

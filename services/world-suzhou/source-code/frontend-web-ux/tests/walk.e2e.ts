@@ -144,11 +144,9 @@ test.describe("portrait touch controls", () => {
       const end = await city.evaluate(
         (node) =>
           new Promise<Reading>((resolve) => {
-            const observer = new MutationObserver(() => {
-              observer.disconnect();
+            requestAnimationFrame(() => {
               resolve(JSON.parse(node.getAttribute("data-pose")!));
             });
-            observer.observe(node, { attributeFilter: ["data-pose"] });
           }),
       );
       for (const p of [...samples, end]) {
