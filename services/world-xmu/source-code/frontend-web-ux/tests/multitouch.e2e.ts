@@ -264,6 +264,36 @@ test.describe("evening at the gate", () => {
 
 test.describe("leaving a landmark", () => {
   test.use({ isMobile: true, hasTouch: true, viewport: { width: 667, height: 312 } });
+  for (const input of ["sprint", "Shift"] as const) {
+    test(`holding ${input} without steering still fits the motorcycle beside the planter`, async ({
+      page,
+    }) => {
+      const { send, point, travel, idle } = await hands(page, "plaza");
+      const start = await page.evaluate(() => window.game.snapshot());
+      if (input === "sprint") {
+        const sprint = await point("boost", 1);
+        const bike = await point("bike");
+        await send("touchStart", sprint);
+        await expect(page.locator("#boost")).toHaveClass(/held/);
+        await send("touchStart", sprint, bike);
+        await send("touchEnd", bike);
+        await travel("bike");
+        await expect(page.locator("#boost")).toHaveClass(/held/);
+        await send("touchEnd");
+      } else {
+        await page.keyboard.down("Shift");
+        await page.keyboard.press("b");
+        await travel("bike");
+        await page.keyboard.up("Shift");
+      }
+      await idle();
+      await travel("bike");
+      const stopped = await page.evaluate(() => window.game.snapshot());
+      expect(stopped.player).toMatchObject({ x: start.player.x, z: start.player.z });
+      expect(stopped.view).toBe(start.view);
+      expect(await page.evaluate(() => window.game.speed)).toBe(0);
+    });
+  }
   test("after reading at rest, the motorcycle fits beside the planter and can pull away", async ({
     page,
   }) => {

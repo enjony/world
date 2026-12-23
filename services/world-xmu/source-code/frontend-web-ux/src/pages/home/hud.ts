@@ -643,9 +643,19 @@ export class Input {
     el("appearance").textContent = "换装 · " + outfits[this.g.outfit];
     el("hour").textContent = "时段 · " + ["晴天", "日落", "夜景", "阴天"][this.g.daylight];
   }
+  private pressed(...names: string[]) {
+    return Number(names.some((name) => this.keys.has(name)));
+  }
+  private get lateral() {
+    return this.pressed("KeyD", "ArrowRight") - this.pressed("KeyA", "ArrowLeft") || this.h;
+  }
+  private get forward() {
+    return this.pressed("KeyW", "ArrowUp", "gas") - this.pressed("KeyS", "ArrowDown") || this.v;
+  }
   bindKeys() {
     const bike = () => {
-      this.notify(this.g.toggleBike(!!(this.h || this.v || this.keys.size)));
+      // A held sprint alone has no direction. Use the same axes as the next step.
+      this.notify(this.g.toggleBike(!!(this.lateral || this.forward)));
       this.refresh(performance.now() / 1000);
     };
     el("bike").onclick = bike;
@@ -930,7 +940,6 @@ export class Input {
     this.bindStick();
     this.bindLook();
     document.body.classList.toggle("mobile", this.mobile);
-    const pressed = (...names: string[]) => Number(names.some((name) => this.keys.has(name)));
     el("hud").hidden = false;
     el("status").hidden = true;
     this.refresh(0);
@@ -941,11 +950,11 @@ export class Input {
         this.ride.advance(dt);
         return true;
       }
-      const x = pressed("KeyD", "ArrowRight") - pressed("KeyA", "ArrowLeft") || this.h;
-      const y = pressed("KeyW", "ArrowUp", "gas") - pressed("KeyS", "ArrowDown") || this.v;
-      const sprint = !!pressed("ShiftLeft", "ShiftRight", "boost");
-      const lift = pressed("Space", "rise") - pressed("KeyQ", "sink");
-      const brake = !!pressed("Space", "boost");
+      const x = this.lateral;
+      const y = this.forward;
+      const sprint = !!this.pressed("ShiftLeft", "ShiftRight", "boost");
+      const lift = this.pressed("Space", "rise") - this.pressed("KeyQ", "sink");
+      const brake = !!this.pressed("Space", "boost");
       const guided = this.trials?.active
         ? undefined
         : this.navigation?.steer(x, y, dt, this.steady.matches);
