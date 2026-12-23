@@ -1,0 +1,492 @@
+[
+  {
+    "id": "avenue",
+    "views": {
+      "front": {
+        "dimensions": [
+          4608,
+          619
+        ],
+        "renderHash": "bec6ae34a68439e26044c30066d4ee7e80f8c85294111ded42571a1c6a4f530a",
+        "bounds": [
+          175,
+          200,
+          4432,
+          419
+        ],
+        "metresPerPixel": 0.0644341
+      },
+      "right": {
+        "dimensions": [
+          4608,
+          1818
+        ],
+        "renderHash": "9e4195280e7baea7247aa96a5590cf8a869e66e6710b30b5fa956206d8177edf",
+        "bounds": [
+          175,
+          68,
+          4433,
+          1750
+        ],
+        "metresPerPixel": 0.0083119
+      },
+      "plan": {
+        "dimensions": [
+          4608,
+          619
+        ],
+        "renderHash": "cb4baa2d0c502096cc7fa95539bd15bf41b6ca3e99e769886785ed5e892e2335",
+        "bounds": [
+          175,
+          34,
+          4433,
+          585
+        ],
+        "metresPerPixel": 0.0644341
+      }
+    },
+    "plate": "01-avenue.webp",
+    "sha256": "5ad01e37ad774a2f9a089d741ce75b44befa2833c4ddf21f14cd114759a25b88"
+  },
+  {
+    "id": "bell",
+    "views": {
+      "front": {
+        "dimensions": [
+          4608,
+          3110
+        ],
+        "renderHash": "f7d41f638288769ef900f9dfb5b015a4deb82b11269e49b4b7b4649c3b75d82c",
+        "bounds": [
+          175,
+          118,
+          4433,
+          2992
+        ],
+        "metresPerPixel": 0.0211884
+      },
+      "right": {
+        "dimensions": [
+          2855,
+          4608
+        ],
+        "renderHash": "7d7194aaabd8f0752cfa42f619b1bf6725c09c37263584fc77200289d2a677ad",
+        "bounds": [
+          108,
+          175,
+          2747,
+          4433
+        ],
+        "metresPerPixel": 0.014299
+      },
+      "plan": {
+        "dimensions": [
+          4608,
+          1926
+        ],
+        "renderHash": "feb72824debab5495d173772bdf069c3bf0c1d5a37c4efb9f8c5c2e3f14ee9bc",
+        "bounds": [
+          175,
+          72,
+          4433,
+          1854
+        ],
+        "metresPerPixel": 0.0211884
+      }
+    },
+    "plate": "02-bell.webp",
+    "sha256": "3a03d5a97e2c3705be579e5d4d3d84f554b6fa8a3ad99c6d769ac21c656e5695"
+  },
+  {
+    "id": "olive",
+    "views": {
+      "front": {
+        "dimensions": [
+          4116,
+          4608
+        ],
+        "renderHash": "58a3b70196af083b0084ab234822d8dd48231d453311716c8d51d026c48df048",
+        "bounds": [
+          156,
+          175,
+          3960,
+          4433
+        ],
+        "metresPerPixel": 0.0172474
+      },
+      "right": {
+        "dimensions": [
+          1412,
+          4608
+        ],
+        "renderHash": "8f41d17b813121a08b60af5e53937d6aeeb5d5a669124fb7cf51b1d4aeb53970",
+        "bounds": [
+          53,
+          175,
+          1359,
+          4433
+        ],
+        "metresPerPixel": 0.0172474
+      },
+      "plan": {
+        "dimensions": [
+          4608,
+          1581
+        ],
+        "renderHash": "39b6c818de89b6342c7323d4576b6afdcd03465b7ab45d6dd63d3f368e7bb0c6",
+        "bounds": [
+          175,
+          59,
+          4433,
+          1522
+        ],
+        "metresPerPixel": 0.0154073
+      }
+    },
+    "plate": "03-olive.webp",
+    "sha256": "65ebfec6693088a5decb7b3eb77b270d0142aa63014851771b74d2b4e62e47f6"
+  },
+  {
+    "id": "jasper",
+    "views": {
+      "front": {
+        "dimensions": [
+          4608,
+          915
+        ],
+        "renderHash": "ba43bcb030f5a8dc05d404ad5b8b162393bb1d19a8ce6010d59a260f200d20b9",
+        "bounds": [
+          175,
+          34,
+          4433,
+          881
+        ],
+        "metresPerPixel": 0.0162702
+      },
+      "right": {
+        "dimensions": [
+          4608,
+          2612
+        ],
+        "renderHash": "48ca3c779f4cd517d632e914a3b2be1ca0cca9cbe2b9a9fb616d74b0acdfa09c",
+        "bounds": [
+          175,
+          99,
+          4433,
+          2513
+        ],
+        "metresPerPixel": 0.0056974
+      },
+      "plan": {
+        "dimensions": [
+          4608,
+          1614
+        ],
+        "renderHash": "8cb12c13a3e83633b02ac2fdd7c790056044ba7f3621d20df974d3f50afb75c6",
+        "bounds": [
+          175,
+          61,
+          4433,
+          1553
+        ],
+        "metresPerPixel": 0.0162702
+      }
+    },
+    "plate": "04-jasper.webp",
+    "sha256": "423934a798b5d9fa6906acb0b3eee3eeda87eac996453728aaeb00fe57d25a24"
+  },
+  {
+    "id": "tangerine",
+    "views": {
+      "front": {
+        "dimensions": [
+          4608,
+          2297
+        ],
+        "renderHash": "c4c5b583512f8306060cdcb1cce99620efdfb242c23942a21ec28ab8b54d0b8d",
+        "bounds": [
+          175,
+          87,
+          4433,
+          2210
+        ],
+        "metresPerPixel": 0.031493
+      },
+      "right": {
+        "dimensions": [
+          2297,
+          4608
+        ],
+        "renderHash": "5dbdd3091b681caa9dc62abeb9db9a01d1efb08e54d4929e03614ab367e3c170",
+        "bounds": [
+          87,
+          175,
+          2210,
+          4433
+        ],
+        "metresPerPixel": 0.0156974
+      },
+      "plan": {
+        "dimensions": [
+          4608,
+          1145
+        ],
+        "renderHash": "c0e06753945dd8cfd9f24c11fdee502c584e4a82592b2dba19edc8a3c63f7a1a",
+        "bounds": [
+          175,
+          42,
+          4433,
+          1103
+        ],
+        "metresPerPixel": 0.031493
+      }
+    },
+    "plate": "05-tangerine.webp",
+    "sha256": "3133e26ebbc235387ee676140e0b3875e85936f602f250b2b323554d16c52018"
+  },
+  {
+    "id": "giverny",
+    "views": {
+      "front": {
+        "dimensions": [
+          4608,
+          619
+        ],
+        "renderHash": "430d6b00ace115c9c92e344623ef28d6b71b7dd11e850857af37c186da015727",
+        "bounds": [
+          175,
+          66,
+          4433,
+          553
+        ],
+        "metresPerPixel": 0.0285218
+      },
+      "right": {
+        "dimensions": [
+          4608,
+          2738
+        ],
+        "renderHash": "e91680b3bbc708139ba7e132d6c49126fc2e60499d433a2913e9e647574c7698",
+        "bounds": [
+          175,
+          103,
+          4433,
+          2635
+        ],
+        "metresPerPixel": 0.0054659
+      },
+      "plan": {
+        "dimensions": [
+          4608,
+          883
+        ],
+        "renderHash": "db82be15263e8e1785474366a99771740bb905fb975107fee6553d80765ef0ff",
+        "bounds": [
+          175,
+          32,
+          4433,
+          851
+        ],
+        "metresPerPixel": 0.0285218
+      }
+    },
+    "plate": "06-giverny.webp",
+    "sha256": "01f8cffd01dd83f91c22609359057f8dfb0f4eeb168ca24d10f256b8dd79c897"
+  },
+  {
+    "id": "mall",
+    "views": {
+      "front": {
+        "dimensions": [
+          4608,
+          977
+        ],
+        "renderHash": "83fc99e0d5d4923d95679658bae0e359f981228e16ec563c2f27fae99ab1f5be",
+        "bounds": [
+          175,
+          36,
+          4433,
+          941
+        ],
+        "metresPerPixel": 0.0200956
+      },
+      "right": {
+        "dimensions": [
+          4608,
+          619
+        ],
+        "renderHash": "31db27973a6dd4a38c08e18853e114c09d688bfaec2d7920d2d219684814ce07",
+        "bounds": [
+          175,
+          143,
+          4433,
+          476
+        ],
+        "metresPerPixel": 0.0549626
+      },
+      "plan": {
+        "dimensions": [
+          1685,
+          4608
+        ],
+        "renderHash": "73108ac43e890201a6131d2838b4a8a7d6fb2419c7c78b59caaa843479249137",
+        "bounds": [
+          63,
+          175,
+          1622,
+          4433
+        ],
+        "metresPerPixel": 0.0549626
+      }
+    },
+    "plate": "07-mall.webp",
+    "sha256": "996e6ff21c07113be490f1e6a6ced5368e5a9b0c8df1111c390302325111a47d"
+  },
+  {
+    "id": "core",
+    "views": {
+      "front": {
+        "dimensions": [
+          4608,
+          2138
+        ],
+        "renderHash": "daaf370702849a3eef26cc18fce049558c65507d9cdcf0e295dd755dede1dc16",
+        "bounds": [
+          175,
+          81,
+          4433,
+          2057
+        ],
+        "metresPerPixel": 0.0231686
+      },
+      "right": {
+        "dimensions": [
+          4608,
+          2062
+        ],
+        "renderHash": "fa3fba217dd08677c8204f4096da6f052f83e986c382d7f9201b8559371375a7",
+        "bounds": [
+          175,
+          78,
+          4433,
+          1985
+        ],
+        "metresPerPixel": 0.0240173
+      },
+      "plan": {
+        "dimensions": [
+          4445,
+          4608
+        ],
+        "renderHash": "49d6b395a3bdceaaa47aa9c8575b7e1260c08e8fbecac1e11670eae6c8275567",
+        "bounds": [
+          169,
+          176,
+          4276,
+          4433
+        ],
+        "metresPerPixel": 0.0240173
+      }
+    },
+    "plate": "08-core.webp",
+    "sha256": "aecff2646abf5a4c495c95b6193165300cc0d57b8dd74bd568c4f48d4a5fda43"
+  },
+  {
+    "id": "arena",
+    "views": {
+      "front": {
+        "dimensions": [
+          4608,
+          810
+        ],
+        "renderHash": "c94be39c13b1e134c7e590f2f17557dd0624cc6c38535761f34da7b86bcb1e3a",
+        "bounds": [
+          175,
+          29,
+          4433,
+          781
+        ],
+        "metresPerPixel": 0.0233765
+      },
+      "right": {
+        "dimensions": [
+          4608,
+          2894
+        ],
+        "renderHash": "6d182be611489c617eb27e7ee5aa194743317dcbe6bb22eb45c232f69d6f4c5b",
+        "bounds": [
+          175,
+          109,
+          4433,
+          2785
+        ],
+        "metresPerPixel": 0.0065446
+      },
+      "plan": {
+        "dimensions": [
+          4608,
+          1290
+        ],
+        "renderHash": "a054a4cfd2ba949fc279b87076b7a8efcfea9b0d0e45bc600c17a89fca4709a0",
+        "bounds": [
+          176,
+          48,
+          4432,
+          1242
+        ],
+        "metresPerPixel": 0.0233765
+      }
+    },
+    "plate": "09-arena.webp",
+    "sha256": "2786c2e0194e7d02e6ba6f386eb3775b3bd1c8b4d5a6e9edd585e4687c0c7457"
+  },
+  {
+    "id": "erl",
+    "views": {
+      "front": {
+        "dimensions": [
+          4608,
+          619
+        ],
+        "renderHash": "77cd1e3db47a7456bd77ebb8e7c7ed687f5b2214ca4711f693c8a186efb6bf74",
+        "bounds": [
+          175,
+          68,
+          4433,
+          552
+        ],
+        "metresPerPixel": 0.0268376
+      },
+      "right": {
+        "dimensions": [
+          4608,
+          1561
+        ],
+        "renderHash": "a89d2e8b6e3a83960eab2054766cd00a37ed3ba1310545c66915aa1e538bfcd4",
+        "bounds": [
+          175,
+          58,
+          4433,
+          1503
+        ],
+        "metresPerPixel": 0.008954
+      },
+      "plan": {
+        "dimensions": [
+          4608,
+          1537
+        ],
+        "renderHash": "24c0f0a9b1430120dc08e4d2a7e7501b2dd3cf21a4bc4c56c010cf1122e2f46e",
+        "bounds": [
+          175,
+          58,
+          4432,
+          1479
+        ],
+        "metresPerPixel": 0.0268376
+      }
+    },
+    "plate": "10-erl.webp",
+    "sha256": "19a41975cc01912e00b8096a1fc2a4d488d0d469fa2436f1405fc329df3accdf"
+  }
+]

@@ -1,6 +1,7 @@
-import { distance, type Point } from "./survey";
+import { distance, local, type Point } from "./survey";
 import { support } from "./landform";
-import type { Navigation } from "./navigation";
+import { arms } from "./perimeter";
+import { onCampus, type Navigation } from "./navigation";
 
 // A walkable node does not imply a walkable edge. Sample the whole stride
 // through thin fences, the waterline, steps and railings, including diagonals.
@@ -101,7 +102,7 @@ function simplify(nav: Navigation, last: Node, end: Point, space: number, body: 
 const directions = Array.from({ length: 8 }, (_, i) => {
   const dx = Math.round(Math.cos((i * Math.PI) / 4)),
     dz = Math.round(Math.sin((i * Math.PI) / 4));
-  return { dx, dz, delta: dx + dz * 2048, weight: Math.hypot(dx, dz) };
+  return { dx, dz, delta: dx + dz * 4096, weight: Math.hypot(dx, dz) };
 });
 // Weighted A* works on a grid anchored at the exact player position. The
 // two-metre spacing fits the footbridge. An optional finer pass handles the
@@ -117,11 +118,45 @@ export async function footpath(
     end = { x: to.x, z: to.z };
   const body = bike ? 0.46 : 0.34;
   if (!nav.walk(start.x, start.z, body) || !nav.walk(end.x, end.z, body)) return;
+  const acrossTown =
+    distance(start, end) > 460 && (!onCampus(start.x, start.z) || !onCampus(end.x, end.z));
+  // Long trips sometimes hit a cul-de-sac between the lake and the
+  // residence courts. Before trying finer grids, split the search at
+  // the outer footway of a ring road junction. Both legs still use the
+  // same collision and grade probes as a short walk.
+  if (acrossTown) {
+    const clearance = bike ? 1.32 : 0.85;
+    const direct = await search(start, end, 3, clearance, 9500);
+    if (direct || signal?.aborted) return direct;
+    const cost = (p: Point) => distance(start, p) + distance(p, end);
+    const junctions = arms
+      .slice(0, 4)
+      .flatMap((arm) =>
+        [arm.from + 12, arm.to - 12].map((at) =>
+          local(arm.pointAt(at), 0, arm.verge(at, 1).walk - 0.66),
+        ),
+      )
+      .filter(
+        (p) => nav.walk(p.x, p.z, clearance) && Math.min(distance(p, start), distance(p, end)) > 45,
+      )
+      .sort((a, b) => cost(a) - cost(b));
+    for (const pivot of junctions.slice(0, 4)) {
+      if (signal?.aborted) return;
+      const first = await search(start, pivot, 3, clearance, 10400);
+      if (!first) continue;
+      const next = await search(pivot, end, 3, clearance, 10400);
+      if (next) return first.concat(next.slice(1));
+    }
+  }
   for (const [step, space, budget] of [
     [2, bike ? 1.45 : 0.94, 18000],
     [1.2, bike ? 0.74 : 0.56, 45000],
     [1, body, 18000],
   ] as const) {
+    const line = await search(start, end, step, space, budget);
+    if (line || signal?.aborted) return line;
+  }
+  async function search(start: Point, end: Point, step: number, space: number, budget: number) {
     if (signal?.aborted) return;
     if (canFollow(nav, start, end, space, body, body)) return [start, end];
     const open: Node[] = [{ ...start, key: 0, cost: 0, rank: 0 }];

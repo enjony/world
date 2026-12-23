@@ -12,6 +12,7 @@ export function pickBuilding(game: World, x: number, y: number) {
   ray.setFromCamera(new T.Vector2((2 * x) / innerWidth - 1, 1 - (2 * y) / innerHeight), game.ortho);
   const solids = game.buildings.root.children.filter((item) => item.visible);
   if (game.atlas.casting) solids.push(game.atlas.casting);
+  solids.push(...game.atlas.neighbouring);
   const hit = ray.intersectObjects(solids, true)[0];
   if (!(hit?.object instanceof T.Mesh) || hit.faceIndex == null) return;
   const index = hit.instanceId ?? hit.faceIndex * 3;
@@ -27,6 +28,7 @@ export function pickBuilding(game: World, x: number, y: number) {
 // Sculta parts are normalized into unit boxes by the model kit. Use the
 // transformed box for instances and the actual peaks of custom roof faces.
 export function modelHeight(game: World, place: Place) {
+  if (place.category === "建筑") return Math.round(place.height);
   const id = game.atlas.codes.indexOf(place.code);
   if (id < 1) return;
   let top = -Infinity;

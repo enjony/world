@@ -3,43 +3,72 @@ import { Box3, Vector3, type Frustum } from "three";
 
 // Accurately seat short blades on the *drawn* triangles. Around banks and
 // curved steps the interpolated surface differs from the nominal heightfield.
-// relief() emits a strip in X order for each pair of rows. Each triangle's
-// first two indices form the left boundary of a cross section through it.
+// Each strip is stitched between two fixed coordinates. The campus, north
+// and south run along X. The west and east verges run along Z, from the
+// higher X boundary to the lower one. The first edge spans the entire strip.
 export function elevation(points: ArrayLike<number>, index: ArrayLike<number>) {
-  const rows: number[] = [];
-  for (let i = 0; i < index.length; i += 3) {
-    if (i === 0 || points[3 * index[i]! + 2] !== points[3 * index[i - 3]! + 2]) rows.push(i);
+  type Strip = { start: number; end: number; low: number; from: number; to: number };
+  const rows: Strip[] = [],
+    columns: Strip[] = [];
+  for (let start = 0; start < index.length; ) {
+    const i = index[start]! * 3,
+      j = index[start + 1]! * 3;
+    const across = points[i] === points[j] ? 2 : 0;
+    const from = points[i + across]!,
+      to = points[j + across]!;
+    let end = start + 3;
+    while (
+      end < index.length &&
+      points[index[end]! * 3 + across] === from &&
+      points[index[end + 1]! * 3 + across] === to
+    )
+      end += 3;
+    (across === 2 ? rows : columns).push({ start, end, low: Math.min(from, to), from, to });
+    start = end;
   }
-  rows.push(index.length);
-  return (x: number, z: number) => {
+  for (const strips of [rows, columns]) strips.sort((a, b) => a.low - b.low);
+  function strip(strips: Strip[], v: number) {
     let lo = 0,
-      hi = rows.length - 1;
+      hi = strips.length;
     while (lo + 1 < hi) {
       const m = (lo + hi) >> 1;
-      if (points[3 * index[rows[m]!]! + 2]! <= z) lo = m;
+      if (strips[m]!.low <= v) lo = m;
       else hi = m;
     }
-    let a = rows[lo]!,
-      b = rows[hi]!;
-    const z0 = points[3 * index[a]! + 2]!,
-      z1 = points[3 * index[a + 1]! + 2]!;
-    const t = (z - z0) / (z1 - z0);
+    return strips[lo]!;
+  }
+  // The first two indices of each triangle form its leading edge. Find
+  // the final such edge before the query point, then interpolate in that face.
+  function height({ start, end, from, to }: Strip, along: 0 | 2, u: number, v: number) {
+    const t = (v - from) / (to - from);
+    let a = start,
+      b = end;
     while (a + 3 < b) {
       const m = a + 3 * Math.floor((b - a) / 6);
-      const left = points[3 * index[m]!]! * (1 - t) + points[3 * index[m + 1]!]! * t;
-      if (left <= x) a = m;
+      const left =
+        points[3 * index[m]! + along]! * (1 - t) + points[3 * index[m + 1]! + along]! * t;
+      if (left <= u) a = m;
       else b = m;
     }
     const i = 3 * index[a]!,
       j = 3 * index[a + 1]!,
       k = 3 * index[a + 2]!;
-    const f = points[k + 2] === z0 ? i : j;
-    const offset = x - (points[i]! * (1 - t) + points[j]! * t);
+    const f = points[k + 2 - along] === from ? i : j;
+    const offset = u - (points[i + along]! * (1 - t) + points[j + along]! * t);
     return (
       points[i + 1]! * (1 - t) +
       points[j + 1]! * t +
-      (offset * (points[k + 1]! - points[f + 1]!)) / (points[k]! - points[f]!)
+      (offset * (points[k + 1]! - points[f + 1]!)) / (points[k + along]! - points[f + along]!)
     );
+  }
+  return (x: number, z: number) => {
+    const row = strip(rows, z);
+    if (
+      columns.length &&
+      (x < points[3 * index[row.start]!]! || x > points[3 * index[row.end - 1]!]!)
+    )
+      return height(strip(columns, x), 2, z, x);
+    return height(row, 0, x, z);
   };
 }
 

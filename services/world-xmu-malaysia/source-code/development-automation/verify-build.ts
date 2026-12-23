@@ -1,4 +1,5 @@
 import { hash, limit, split, type Entry } from "./parts";
+import { plate, plates } from "./plates";
 import { compact } from "./compact";
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
@@ -65,6 +66,10 @@ const assets = join(client, "assets");
 const inventory: Entry[] = JSON.parse(await readFile(join(client, "../resources.json"), "utf8"));
 const sourceFolder = join(web, "src/assets");
 const sources = (await readdir(sourceFolder)).filter((f) => !f.startsWith(".")).sort();
+const sheets = await plates();
+assert.equal(sheets.size, 20, "Each of ten sites has a study and detail sheet");
+sources.push(...sheets.keys());
+sources.sort();
 const listed = new Set<string>();
 assert.deepEqual(
   inventory
@@ -75,7 +80,8 @@ assert.deepEqual(
 );
 const ids = new Set<string>();
 for (const name of sources) {
-  const source = await readFile(join(sourceFolder, name));
+  const sheet = sheets.get(name);
+  const source = sheet ? await plate(sheet) : await readFile(join(sourceFolder, name));
   const preview = await compact(name, source);
   for (const entry of inventory.filter((e) => e.name === name)) {
     assert(!ids.has(name + entry.preview), "Duplicate " + name);
@@ -120,6 +126,8 @@ const deferred = [
   "shade-trees",
   "turf",
   "walk-controls",
+  "site-plates",
+  "surroundings",
 ];
 for (const feature of deferred) {
   const chunk = names.find((name) => name.startsWith(feature + "-") && name.endsWith(".js"));

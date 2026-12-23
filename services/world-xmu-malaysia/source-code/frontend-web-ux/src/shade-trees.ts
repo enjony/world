@@ -4,7 +4,6 @@
 import { Color, InstancedMesh, Matrix4, Vector3, type BufferGeometry } from "three";
 import { BotanicalMesh, palmStem, point } from "./botany";
 import { random } from "./survey";
-export { surroundings } from "./surroundings";
 
 // A grove can straddle both the roadside and the far shore. Keep the
 // original instanced mesh intact for the map and for single-tier groves.

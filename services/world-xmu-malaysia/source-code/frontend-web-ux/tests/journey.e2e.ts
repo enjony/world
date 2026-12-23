@@ -852,6 +852,9 @@ test("both dining halls have open porticos, a level D6 apron and two flights at 
       const seen = await levels.evaluate(({ heights }) => {
         const path = [...heights];
         heights.clear();
+        // A level landing no longer publishes duplicate data-y mutations.
+        // Start the return leg at the actual height reached on the way in.
+        heights.add(Number(document.body.dataset.y));
         return path;
       });
       if (code === "D6") expect(seen.sort()).toEqual([0, 0.12]);

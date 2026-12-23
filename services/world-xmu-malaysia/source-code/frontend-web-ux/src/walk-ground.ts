@@ -274,11 +274,14 @@ export const walkSurface = {
       vec3 ray=p-cameraPosition;
       if(uNight>.001){
         vec3 lamps=nightLight(p,n,normalize(-ray),base,false);
-        lamps+=base*base*vec3(.655,.428,.214)*lighting.g*max(.0,n.y);
+        lamps+=base*base*vec3(.655,.428,.214)*lighting.g*(1.-region)*max(.0,n.y);
         vec3 flux=lamps*uNight*exp(-.0021*length(ray));
         rgb=sqrt(rgb*rgb+flux/(1.+flux));
       }
-      float horizon=smoothstep(475.,945.,max(abs(p.x+45.),abs(p.z+132.)));
+      // In the extended world the visitor can stand a kilometre from
+      // campus. Fade by sight distance to meet the lowlands shader.
+      float horizon=uSepang>.5?smoothstep(1390.,2300.,length(ray))
+        :smoothstep(475.,945.,max(abs(p.x+45.),abs(p.z+132.)));
       if(horizon>.001)rgb=mix(rgb,skyColor(normalize(ray)),horizon);
     }
     gl_FragColor=vec4(rgb,1.);

@@ -5,9 +5,9 @@ import { stairEdge } from "./survey";
 // sufficient within 4 mm. Neighbouring rows share a single line of
 // vertices, zipped in increasing X order, so there are no cracks or T-joints.
 export function relief(small: boolean) {
-  function axis(ranges: [number, number][]) {
+  function axis(start: number, ranges: [number, number][]) {
     const values: number[] = [];
-    let value = -1500;
+    let value = start;
     for (const [to, step] of ranges) {
       const count = Math.ceil((to - value) / step);
       for (let i = 0; i < count; i++) values.push(value + ((to - value) * i) / count);
@@ -15,13 +15,13 @@ export function relief(small: boolean) {
     }
     return [...values, value];
   }
-  const xs = axis([
-    [-560, 65],
+  const xs = axis(-600, [
+    [-560, 10],
     [-250, 6],
     [-140, 3],
     [205, small ? 1.32 : 0.97],
     [470, 5],
-    [1500, 65],
+    [480, 10],
   ]);
   // Preserve the cut under the last seating bay. A triangle reaching past
   // the end wall would draw the side embankment through the steps.
@@ -29,14 +29,14 @@ export function relief(small: boolean) {
     const i = xs.findIndex((x) => x >= edge);
     if (xs[i] !== edge) xs.splice(i, 0, edge);
   }
-  const zs = axis([
-    [-620, 60],
+  const zs = axis(-660, [
+    [-620, 10],
     [-328, 6],
     [-108, small ? 1.45 : 0.94],
     [34, 3.2],
     [93, small ? 0.96 : 0.61],
     [225, 5],
-    [1500, 70],
+    [240, 5],
   ]);
   const w = xs.length;
   const heights = new Float32Array(w * zs.length);
@@ -75,30 +75,69 @@ export function relief(small: boolean) {
   }
   const vertices: number[] = [],
     faces: number[] = [];
-  let previous: number[] = [];
-  for (let i = 0; i < zs.length; i++) {
+  // Stitch strips in ascending X (north to south) or ascending Z (east
+  // to west). Orient both sets of triangles skyward. The dense campus
+  // samples end at the seam and are shared by the adjoining strip.
+  function stitch(previous: number[], row: number[], axis: 0 | 2) {
+    let a = 0,
+      b = 0;
+    while (a + 1 < previous.length || b + 1 < row.length) {
+      const advance =
+        b + 1 < row.length &&
+        (a + 1 === previous.length ||
+          vertices[row[b + 1]! * 3 + axis]! <= vertices[previous[a + 1]! * 3 + axis]!);
+      faces.push(previous[a]!, row[b]!, advance ? row[++b]! : previous[++a]!);
+    }
+  }
+  const rows = zs.map((z, i) => {
     const row: number[] = [];
-
     for (let j = 0; j < w; j++) {
-      const x = xs[j]!,
-        z = zs[i]!,
-        n = i * w + j;
+      const n = i * w + j;
       if (!keep[n] && j !== w - 1) continue;
       row.push(vertices.length / 3);
-      vertices.push(x, heights[n]!, z);
+      vertices.push(xs[j]!, heights[n]!, z);
     }
-    if (i > 0) {
-      let a = 0,
-        b = 0;
-      while (a + 1 < previous.length || b + 1 < row.length) {
-        const advance =
-          b + 1 < row.length &&
-          (a + 1 === previous.length ||
-            vertices[row[b + 1]! * 3]! <= vertices[previous[a + 1]! * 3]!);
-        faces.push(previous[a]!, row[b]!, advance ? row[++b]! : previous[++a]!);
+    return row;
+  });
+  for (let i = 1; i < rows.length; i++) stitch(rows[i - 1]!, rows[i]!, 0);
+
+  // The regional height field is sampled every 60 m. Use half a cell
+  // here without propagating the campus's stair spacing into the suburbs.
+  const north = rows[0]!.slice(),
+    south = rows.at(-1)!.slice();
+  function add(x: number, z: number) {
+    const i = vertices.length / 3;
+    vertices.push(x, land(x, z), z);
+    return i;
+  }
+  for (const west of [true, false]) {
+    let edge = rows.map((row) => (west ? row[0]! : row.at(-1)!));
+    const dx = west ? -30 : 30;
+    for (let x = vertices[edge[0]! * 3]! + dx; Math.abs(x) <= 1500; x += dx) {
+      const strip: number[] = [];
+      for (let z = zs[0]!; z <= zs.at(-1)!; z += 30) strip.push(add(x, z));
+      if (west) {
+        stitch(edge, strip, 2);
+        north.unshift(strip[0]!);
+        south.unshift(strip.at(-1)!);
+      } else {
+        stitch(strip, edge, 2);
+        north.push(strip[0]!);
+        south.push(strip.at(-1)!);
       }
+      edge = strip;
     }
-    previous = row;
+  }
+  for (const start of [north, south]) {
+    const dz = start === north ? -30 : 30;
+    let edge = start;
+    for (let z = vertices[edge[0]! * 3 + 2]! + dz; Math.abs(z) <= 1500; z += dz) {
+      const strip: number[] = [];
+      for (let x = -1500; x <= 1500; x += 30) strip.push(add(x, z));
+      if (dz < 0) stitch(strip, edge, 0);
+      else stitch(edge, strip, 0);
+      edge = strip;
+    }
   }
   return { vertices, faces };
 }

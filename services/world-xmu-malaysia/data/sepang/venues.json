@@ -1,0 +1,682 @@
+[
+  {
+    "site": "avenue",
+    "node": 14508175018,
+    "code": "speedmart",
+    "name": "99 便利超市",
+    "en": "99 Speedmart",
+    "kind": "采购",
+    "sign": "99 SPEEDMART",
+    "finish": "orange",
+    "lonlat": [
+      101.7044741,
+      2.8288281
+    ],
+    "side": 1,
+    "xy": [
+      113.361,
+      -14.823
+    ],
+    "handbook": null
+  },
+  {
+    "site": "avenue",
+    "node": 10931025296,
+    "code": "shudu",
+    "name": "蜀都火锅",
+    "en": "Shudu Steamboat Hotpot",
+    "kind": "餐饮",
+    "sign": "SHUDU",
+    "finish": "crimson",
+    "lonlat": [
+      101.7045338,
+      2.8288298
+    ],
+    "side": 1,
+    "xy": [
+      106.621,
+      -14.823
+    ],
+    "handbook": null
+  },
+  {
+    "site": "avenue",
+    "node": 11815841416,
+    "code": "stationery",
+    "name": "Hey 文具店",
+    "en": "Hey Stationery",
+    "kind": "文印",
+    "sign": "HEY STATIONERY",
+    "finish": "blue",
+    "lonlat": [
+      101.705096,
+      2.8288191
+    ],
+    "side": 1,
+    "xy": [
+      45.967,
+      -14.823
+    ],
+    "handbook": null
+  },
+  {
+    "site": "avenue",
+    "node": 9516636788,
+    "code": "seven",
+    "name": "7-Eleven 便利店",
+    "en": "7-Eleven",
+    "kind": "采购",
+    "sign": "7-ELEVEN",
+    "finish": "jade",
+    "lonlat": [
+      101.7052086,
+      2.8288006
+    ],
+    "side": 1,
+    "xy": [
+      32.488,
+      -14.823
+    ],
+    "handbook": null
+  },
+  {
+    "site": "avenue",
+    "node": 10931025294,
+    "code": "coffee",
+    "name": "星巴克",
+    "en": "Starbucks",
+    "kind": "咖啡",
+    "sign": "STARBUCKS",
+    "finish": "pine",
+    "lonlat": [
+      101.7055478,
+      2.8288098
+    ],
+    "side": 1,
+    "xy": [
+      -12.27,
+      -14.823
+    ],
+    "handbook": null
+  },
+  {
+    "site": "avenue",
+    "node": 11815841414,
+    "code": "mixue",
+    "name": "蜜雪冰城",
+    "en": "Mixue",
+    "kind": "茶饮",
+    "sign": "MIXUE",
+    "finish": "red",
+    "lonlat": [
+      101.7056738,
+      2.8288084
+    ],
+    "side": 1,
+    "xy": [
+      -19.009,
+      -14.823
+    ],
+    "handbook": null
+  },
+  {
+    "site": "avenue",
+    "node": 10931025295,
+    "code": "kk",
+    "name": "KK 便利超市",
+    "en": "KK Super Mart",
+    "kind": "采购",
+    "sign": "KK SUPER MART",
+    "finish": "orange",
+    "lonlat": [
+      101.7057699,
+      2.8288102
+    ],
+    "side": 1,
+    "xy": [
+      -32.488,
+      -14.823
+    ],
+    "handbook": null
+  },
+  {
+    "site": "avenue",
+    "node": 12389837095,
+    "code": "cosmo",
+    "name": "Cosmo 诊所",
+    "en": "Klinik Cosmo Medic",
+    "kind": "医疗",
+    "sign": "KLINIK COSMO",
+    "finish": "teal",
+    "lonlat": [
+      101.7059824,
+      2.8288126
+    ],
+    "side": 1,
+    "xy": [
+      -52.706,
+      -14.823
+    ],
+    "handbook": null
+  },
+  {
+    "site": "avenue",
+    "node": 11078034961,
+    "code": "parcel",
+    "name": "369 快递",
+    "en": "369 Express",
+    "kind": "寄件",
+    "sign": "369 EXPRESS",
+    "finish": "orange",
+    "lonlat": [
+      101.7060909,
+      2.8288147
+    ],
+    "side": 1,
+    "xy": [
+      -66.185,
+      -14.823
+    ],
+    "handbook": null
+  },
+  {
+    "site": "avenue",
+    "node": 12389837097,
+    "code": "shaxian",
+    "name": "沙县小吃",
+    "en": "Shaxian Snacks",
+    "kind": "餐饮",
+    "sign": "SHAXIAN",
+    "finish": "red",
+    "lonlat": [
+      101.7061528,
+      2.8288108
+    ],
+    "side": 1,
+    "xy": [
+      -72.924,
+      -14.823
+    ],
+    "handbook": null
+  },
+  {
+    "site": "avenue",
+    "node": 10931111277,
+    "code": "recipe",
+    "name": "Secret Recipe 蛋糕店",
+    "en": "Secret Recipe",
+    "kind": "餐饮",
+    "sign": "SECRET RECIPE",
+    "finish": "crimson",
+    "lonlat": [
+      101.706252,
+      2.8288004
+    ],
+    "side": 1,
+    "xy": [
+      -86.403,
+      -14.823
+    ],
+    "handbook": null
+  },
+  {
+    "site": "avenue",
+    "node": 14508175014,
+    "code": "yihe",
+    "name": "益禾堂",
+    "en": "YiHeTang",
+    "kind": "茶饮",
+    "sign": "YIHETANG",
+    "finish": "olive",
+    "lonlat": [
+      101.7064862,
+      2.8287836
+    ],
+    "side": 1,
+    "xy": [
+      -113.361,
+      -14.823
+    ],
+    "handbook": null
+  },
+  {
+    "site": "avenue",
+    "node": 11211369170,
+    "code": "hajeera",
+    "name": "Al-Hajeera 咖喱饭",
+    "en": "Al-Hajeera Nasi Kandar",
+    "kind": "餐饮",
+    "sign": "AL-HAJEERA",
+    "finish": "pine",
+    "lonlat": [
+      101.7042885,
+      2.8286729
+    ],
+    "side": -1,
+    "xy": [
+      133.579,
+      14.823
+    ],
+    "handbook": null
+  },
+  {
+    "site": "avenue",
+    "node": 13068221556,
+    "code": "panda",
+    "name": "茶百道",
+    "en": "ChaPanda",
+    "kind": "茶饮",
+    "sign": "CHAPANDA",
+    "finish": "blue",
+    "lonlat": [
+      101.7051883,
+      2.8287229
+    ],
+    "side": -1,
+    "xy": [
+      32.488,
+      14.823
+    ],
+    "handbook": null
+  },
+  {
+    "site": "avenue",
+    "node": 11078034959,
+    "code": "dobi",
+    "name": "Dobi 自助洗衣",
+    "en": "Dobi Santai",
+    "kind": "洗衣",
+    "sign": "DOBI SANTAI",
+    "finish": "azure",
+    "lonlat": [
+      101.7059569,
+      2.828664
+    ],
+    "side": -1,
+    "xy": [
+      -52.706,
+      14.823
+    ],
+    "handbook": null
+  },
+  {
+    "site": "avenue",
+    "node": 13086972043,
+    "code": "mitarik",
+    "name": "新疆拉面",
+    "en": "Mi Tarik Xing Jiang",
+    "kind": "餐饮",
+    "sign": "MI TARIK XIN JIANG",
+    "finish": "teal",
+    "lonlat": [
+      101.7056951,
+      2.8286989
+    ],
+    "side": -1,
+    "xy": [
+      -25.748,
+      14.823
+    ],
+    "handbook": null
+  },
+  {
+    "site": "avenue",
+    "node": 13912357460,
+    "code": "sushi",
+    "name": "Sushi Plus 寿司",
+    "en": "Sushi Plus",
+    "kind": "餐饮",
+    "sign": "SUSHI PLUS",
+    "finish": "orange",
+    "lonlat": [
+      101.706212,
+      2.8286819
+    ],
+    "side": -1,
+    "xy": [
+      -79.664,
+      14.823
+    ],
+    "handbook": null
+  },
+  {
+    "site": "bell",
+    "node": 12000494877,
+    "code": "medical",
+    "name": "征阳医疗诊所",
+    "en": "Sunsuria Medical Clinic",
+    "kind": "医疗",
+    "sign": "SUNSURIA MEDICAL",
+    "finish": "teal",
+    "lonlat": [
+      101.7074131,
+      2.8286219
+    ],
+    "side": 1,
+    "xy": [
+      -20.66,
+      -7.82
+    ],
+    "handbook": 72
+  },
+  {
+    "site": "bell",
+    "node": 10931111278,
+    "code": "soi",
+    "name": "Soi 55 泰餐",
+    "en": "Soi 55 Thai Kitchen",
+    "kind": "餐饮",
+    "sign": "SOI 55",
+    "finish": "sienna",
+    "lonlat": [
+      101.707518,
+      2.8286209
+    ],
+    "side": 1,
+    "xy": [
+      -32.7,
+      -7.82
+    ],
+    "handbook": null
+  },
+  {
+    "site": "jasper",
+    "node": 11005313900,
+    "code": "sprint",
+    "name": "Sprint 洗衣店",
+    "en": "Sprint Laundry",
+    "kind": "洗衣",
+    "sign": "SPRINT LAUNDRY",
+    "finish": "azure",
+    "lonlat": [
+      101.7001889,
+      2.8387456
+    ],
+    "side": 1,
+    "xy": [
+      -31.143,
+      -10.586
+    ],
+    "handbook": null
+  },
+  {
+    "site": "jasper",
+    "node": 11005349805,
+    "code": "busybee",
+    "name": "Busy Bee",
+    "en": "Busy Bee",
+    "kind": "生活",
+    "sign": "BUSY BEE",
+    "finish": "orange",
+    "lonlat": [
+      101.7001164,
+      2.8392303
+    ],
+    "side": 1,
+    "xy": [
+      24.223,
+      -10.586
+    ],
+    "handbook": null
+  },
+  {
+    "site": "mall",
+    "node": 8881606248,
+    "code": "econsave",
+    "name": "Econsave 超市",
+    "en": "Econsave",
+    "kind": "采购",
+    "sign": "ECONSAVE",
+    "finish": "red",
+    "lonlat": [
+      101.6950811,
+      2.8232491
+    ],
+    "side": 1,
+    "xy": [
+      2.3,
+      -103.83
+    ],
+    "handbook": null
+  },
+  {
+    "site": "mall",
+    "node": 8242418456,
+    "code": "diy",
+    "name": "MR.DIY 家居用品",
+    "en": "MR.DIY",
+    "kind": "采购",
+    "sign": "MR.DIY",
+    "finish": "orange",
+    "lonlat": [
+      101.6946169,
+      2.8229278
+    ],
+    "side": 1,
+    "xy": [
+      -9.2,
+      -85.3
+    ],
+    "handbook": null
+  },
+  {
+    "site": "mall",
+    "node": 8881606243,
+    "code": "tealive",
+    "name": "Tealive 茶饮",
+    "en": "Tealive",
+    "kind": "茶饮",
+    "sign": "TEALIVE",
+    "finish": "violet",
+    "lonlat": [
+      101.6944399,
+      2.8228252
+    ],
+    "side": 1,
+    "xy": [
+      16,
+      -105.4
+    ],
+    "handbook": null
+  },
+  {
+    "site": "core",
+    "node": 10938670484,
+    "code": "jandt",
+    "name": "J&T 快递",
+    "en": "J&T Express",
+    "kind": "寄件",
+    "sign": "J&T EXPRESS",
+    "finish": "red",
+    "lonlat": [
+      101.6962723,
+      2.8222358
+    ],
+    "side": 1,
+    "xy": [
+      -26.287,
+      -50.975
+    ],
+    "handbook": null
+  },
+  {
+    "site": "arena",
+    "node": 11951322420,
+    "code": "utama",
+    "name": "Utama 诊所",
+    "en": "Klinik Utama",
+    "kind": "医疗",
+    "sign": "KLINIK UTAMA",
+    "finish": "teal",
+    "lonlat": [
+      101.6927871,
+      2.8272951
+    ],
+    "side": 1,
+    "xy": [
+      -33.385,
+      -12.388
+    ],
+    "handbook": 72
+  },
+  {
+    "site": "arena",
+    "node": 12384110138,
+    "code": "ahmad",
+    "name": "Ahmad 超市",
+    "en": "Pasar Raya Ahmad",
+    "kind": "采购",
+    "sign": "PASAR RAYA AHMAD",
+    "finish": "crimson",
+    "lonlat": [
+      101.6927875,
+      2.8274063
+    ],
+    "side": 1,
+    "xy": [
+      -20.031,
+      -12.388
+    ],
+    "handbook": null
+  },
+  {
+    "site": "arena",
+    "node": 12185334325,
+    "code": "ayam",
+    "name": "Ayam Gepuk 炸鸡",
+    "en": "Ayam Gepuk Express",
+    "kind": "餐饮",
+    "sign": "AYAM GEPUK",
+    "finish": "orange",
+    "lonlat": [
+      101.6927184,
+      2.8278504
+    ],
+    "side": 1,
+    "xy": [
+      26.708,
+      -12.388
+    ],
+    "handbook": null
+  },
+  {
+    "site": "erl",
+    "node": 12311418394,
+    "code": "minit",
+    "name": "站前便利店",
+    "en": "Minitmart",
+    "kind": "采购",
+    "sign": "MINITMART",
+    "finish": "jade",
+    "lonlat": [
+      101.7129375,
+      2.8254222
+    ],
+    "side": 1,
+    "xy": [
+      -3.15,
+      -6.9
+    ],
+    "handbook": null
+  },
+  {
+    "site": "erl",
+    "node": 1769238060,
+    "code": "bus",
+    "name": "车站巴士站",
+    "en": "Station Salak Tinggi, Jalan Warisan Megah",
+    "kind": "交通",
+    "sign": "BAS",
+    "finish": "marine",
+    "lonlat": [
+      101.7129406,
+      2.8254894
+    ],
+    "side": 1,
+    "xy": [
+      -11,
+      -15.57
+    ],
+    "handbook": null
+  },
+  {
+    "site": "warisan",
+    "node": 10931156059,
+    "code": "mumtaz",
+    "name": "Mumtaz 诊所",
+    "en": "Klinik Mumtaz",
+    "kind": "医疗",
+    "sign": "KLINIK MUMTAZ",
+    "finish": "teal",
+    "lonlat": [
+      101.7050664,
+      2.824739
+    ],
+    "side": 1,
+    "xy": [
+      240.87,
+      -902.419
+    ],
+    "handbook": 72
+  },
+  {
+    "site": "warisan",
+    "node": 10931156053,
+    "code": "warisanwash",
+    "name": "Warisan 洗衣店",
+    "en": "Warisan Laundry",
+    "kind": "洗衣",
+    "sign": "WARISAN LAUNDRY",
+    "finish": "blue",
+    "lonlat": [
+      101.7050951,
+      2.8251344
+    ],
+    "side": 1,
+    "xy": [
+      244.061,
+      -858.697
+    ],
+    "handbook": null
+  },
+  {
+    "site": "sentral",
+    "node": 6200097723,
+    "code": "anda",
+    "name": "Anda 诊所",
+    "en": "Klinik Anda",
+    "kind": "医疗",
+    "sign": "KLINIK ANDA",
+    "finish": "teal",
+    "lonlat": [
+      101.6941585,
+      2.8207354
+    ],
+    "side": 1,
+    "xy": [
+      -971.918,
+      -1345.125
+    ],
+    "handbook": 72
+  },
+  {
+    "site": "horizon",
+    "node": 11898786137,
+    "code": "mmwash",
+    "name": "MM 洗衣店",
+    "en": "MM Laundry",
+    "kind": "洗衣",
+    "sign": "MM LAUNDRY",
+    "finish": "azure",
+    "lonlat": [
+      101.6982009,
+      2.8389433
+    ],
+    "side": 1,
+    "xy": [
+      -522.467,
+      668.25
+    ],
+    "handbook": null
+  }
+]

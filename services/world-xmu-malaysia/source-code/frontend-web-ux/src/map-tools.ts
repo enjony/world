@@ -1,3 +1,4 @@
+import { districtMap, frameDistrict } from "./district-map";
 import { mapSurface } from "./map-ground";
 import css from "./map-tools.css?inline";
 import { element, panelStyles, svg, type Action } from "./hud";
@@ -45,6 +46,7 @@ export function mapTools(
   root.insertAdjacentHTML(
     "beforeend",
     `
+  <a class="map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" title="校外地图数据与许可">© OpenStreetMap contributors</a>
   <div class="map-display" role="group" aria-label="地图显示">
    <button id="white-model" aria-label="建筑白模" title="建筑白模">${outline}白模</button>
    <button id="color-model" aria-label="彩色沙盘" title="彩色沙盘">${paint}沙盘</button>
@@ -75,6 +77,7 @@ export function mapTools(
   <section id="inspection" aria-label="地点详情" hidden>
    <button id="unselect" aria-label="关闭地点详情">${cross}</button>
    <small id="site-meta"></small>
+   <button id="open-plates" hidden>三视图</button>
    <strong id="site-title"></strong>
    <span id="site-english" lang="en"></span>
    <div>
@@ -90,8 +93,10 @@ export function mapTools(
   const layers = element("layers");
   const link = element<HTMLInputElement>("link-text");
   const state = game.atlas;
+  const drawDistricts = districtMap(root, atlas);
   const pressed = (id: string, on: boolean) => element(id).setAttribute("aria-pressed", String(on));
   function layout() {
+    drawDistricts(state.blocks);
     const { metres, width } = scaleBar(atlas.view.zoom);
     const label = element("distance-label");
     if (label.textContent !== metres + " m") label.textContent = metres + " m";
@@ -109,10 +114,35 @@ export function mapTools(
     if (restore) element(layerOrigin).focus({ preventScroll: true });
     atlas.dirty = true;
   }
+  const plates = element<HTMLButtonElement>("open-plates");
+  plates.onclick = async () => {
+    const at = atlas.selected;
+    if (!at || at.category !== "建筑") return;
+    plates.disabled = true;
+    try {
+      const { showPlates } = await import("./site-plates");
+      if (atlas.selected === at && !root.hidden) showPlates(at);
+    } catch {
+      notify("图纸查看器载入失败，请重试");
+    } finally {
+      plates.disabled = false;
+    }
+  };
   function description(p: Place) {
+    plates.hidden = p.category !== "建筑";
     const height = modelHeight(game, p);
-    const origin = p.id ? "厦大校园地图 · " + p.id : "校园游览点";
+    const origin =
+      p.category === "建筑"
+        ? "校外建筑 · Blender"
+        : p.category
+          ? "校园周边 · " + p.category
+          : p.id
+            ? "厦大校园地图 · " + p.id
+            : "校园游览点";
     element("site-meta").textContent = origin + (height ? " · 模型约 " + height + " 米" : "");
+  }
+  function frame(p: Place, zoom?: number) {
+    if (!frameDistrict(atlas, p, state, zoom)) atlas.frame(p, zoom);
   }
   function select(p?: Place, focus = false) {
     showLayers(false);
@@ -127,7 +157,7 @@ export function mapTools(
       element("site-english").textContent = p.en;
       element("query").blur();
       root.classList.remove("searching");
-      if (focus) atlas.frame(p);
+      if (focus) frame(p);
     }
     atlas.dirty = true;
   }
@@ -292,7 +322,7 @@ export function mapTools(
   element("unselect").onclick = () => select();
   element("frame-site").onclick = () => {
     if (atlas.selected) {
-      atlas.frame(atlas.selected);
+      frame(atlas.selected);
       viewChanged();
     }
   };
@@ -307,7 +337,8 @@ export function mapTools(
     state.trees = query.get("trees") !== "0";
     if (site) {
       select(site);
-      if (!query.has("u") && !query.has("v")) atlas.frame(site, atlas.view.zoom);
+      if (!query.has("u") && !query.has("v"))
+        frame(site, query.has("zoom") ? atlas.view.zoom : undefined);
     }
     sync();
   }

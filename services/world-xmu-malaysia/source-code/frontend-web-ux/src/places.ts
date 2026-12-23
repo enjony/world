@@ -1,3 +1,4 @@
+import stops from "../../../data/sepang/directory.json" with { type: "json" };
 import { Vector3, type PerspectiveCamera } from "three";
 import { redTower, hillView } from "./hill";
 import inventory from "../../../data/survey/places.json" with { type: "json" };
@@ -35,6 +36,8 @@ import { bridge, bridgeLength, bridgeWidth, island, support } from "./landform";
 
 export type Viewpoint = Pose & { pitch: number };
 type Destination = {
+  category?: string;
+  host?: string;
   code: string;
   name: string;
   en: string;
@@ -151,6 +154,59 @@ for (const { id, base } of blocks) courtyard(id, base, 24, ["教学楼"]);
 for (const { id, base } of towers)
   courtyard(id, base, 47, ["凌云宿舍", "宿舍", id.slice(2) + "号楼"]);
 for (const { id, base } of hostels) courtyard(id, base, 21, ["芙蓉宿舍", "宿舍"]);
+// Keep the campus register stable for official IDs, routes and postcards.
+// The outer register contains the two block depths, the ten structures,
+// and entrances to named venues (sometimes on the same building).
+type Stop = [
+  string,
+  string,
+  string,
+  string,
+  string,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  string[],
+  number?,
+];
+export const surroundings: Place[] = (stops as Stop[]).map(
+  ([code, name, en, category, host, x, z, u, v, height, pitch, alias, streetBearing]) => {
+    const target = { x: u, z: v };
+    const spawn = { x, z, yaw: streetBearing ?? bearing({ x, z }, target), pitch };
+    return {
+      code,
+      name,
+      en,
+      category,
+      host,
+      spawn,
+      target,
+      marker: target,
+      height,
+      aliases: [...alias, category, "校外", "周边"],
+      id: 0,
+    };
+  },
+);
+export const destinations = [...places, ...surroundings];
+
+export const groups = { campus: "校园", blocks: "街区", buildings: "建筑", life: "生活" } as const;
+export type Area = keyof typeof groups;
+export function areaOf(place?: Place): Area {
+  return !place?.category
+    ? "campus"
+    : place.category === "建筑"
+      ? "buildings"
+      : place.category === "街区"
+        ? "blocks"
+        : "life";
+}
+export function readArea(name: string | null): Area | undefined {
+  return name && Object.hasOwn(groups, name) ? (name as Area) : undefined;
+}
 function norm(s: string) {
   return s
     .normalize("NFKC")
@@ -160,12 +216,16 @@ function norm(s: string) {
 }
 const lookup = new Map<string, Place>();
 const labels = new Map<Place, string[]>();
-for (const p of places) {
+for (const p of destinations) {
   const names = [p.code, p.name, p.en, ...p.aliases];
   if (p.id) names.push(String(p.id));
   if (/^(D|LY)\d$/.test(p.code)) names.push(p.name + "号楼", p.name + "舍");
   labels.set(p, names.map(norm));
   for (const name of names) if (!lookup.has(norm(name))) lookup.set(norm(name), p);
+}
+for (const p of destinations) {
+  lookup.set(norm(p.code), p);
+  lookup.set(norm(p.name), p);
 }
 export function findPlace(key: string | null) {
   return key ? lookup.get(norm(key)) : undefined;
@@ -176,7 +236,9 @@ export function search(text: string) {
   // Enter travels to the first row. A full building code such as B must
   // take priority over a substring in an unrelated English name.
   const exact = lookup.get(q);
-  const rest = places.filter((p) => p !== exact && labels.get(p)!.some((word) => word.includes(q)));
+  const rest = destinations.filter(
+    (p) => p !== exact && labels.get(p)!.some((word) => word.includes(q)),
+  );
   return exact ? [exact, ...rest] : rest;
 }
 // An entrance at one end of a long building can be closer to a different
@@ -215,7 +277,7 @@ export function nearby(q: Point) {
       best = d;
     }
   }
-  for (const p of places) {
+  for (const p of destinations) {
     const r = distance(q, p.spawn);
     if (r < 2) return p;
     consider(p, Math.min(r, distance(q, p.marker)));

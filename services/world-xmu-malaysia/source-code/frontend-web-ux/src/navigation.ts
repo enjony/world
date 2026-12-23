@@ -81,7 +81,7 @@ type Obstacle = Pose & {
 };
 export type Tree = Point & { r: number; top?: number };
 const step = 16;
-const key = (x: number, z: number) => Math.floor(x / step) + 128 * Math.floor(z / step);
+const key = (x: number, z: number) => Math.floor(x / step) + 256 * Math.floor(z / step);
 // Clip to the OUTER footways. A horizontal padding on the centreline
 // leaves no room to cross a road that runs almost east-west. Use the
 // same stations, flare and normals as the pavement, plus a narrow verge.
@@ -103,7 +103,7 @@ for (let i = 0; i < edge.length; i++) {
     else rows.set(row, [span]);
   }
 }
-function inside(x: number, z: number) {
+export function onCampus(x: number, z: number) {
   let enclosed = false;
   const spans = rows.get(Math.floor(z));
   if (spans)
@@ -116,7 +116,10 @@ function inside(x: number, z: number) {
   return false;
 }
 
-export function navigation(trees: Tree[] = []) {
+export type Extension = {
+  clear?: (x: number, z: number, feet: number, radius: number, height: number) => boolean;
+};
+export function navigation(trees: Tree[] = [], region: Extension = {}) {
   const bins = new Map<number, Obstacle[]>();
   function block(f: Pose, w: number, d: number, top: number, floor = -5, rounded = false) {
     const volume = {
@@ -132,7 +135,7 @@ export function navigation(trees: Tree[] = []) {
     const reach = Math.hypot(w, d) * 0.5 + 1;
     for (let j = Math.floor((f.z - reach) / step); j <= Math.floor((f.z + reach) / step); j++) {
       for (let i = Math.floor((f.x - reach) / step); i <= Math.floor((f.x + reach) / step); i++) {
-        const k = i + 128 * j;
+        const k = i + 256 * j;
         let cell = bins.get(k);
         if (!cell) {
           cell = [];
@@ -512,7 +515,8 @@ export function navigation(trees: Tree[] = []) {
     );
   }
   function clear(x: number, z: number, feet: number, radius = 0.34, height = 1.81) {
-    if (!Number.isFinite(x + z + feet) || !inside(x, z)) return false;
+    if (!Number.isFinite(x + z + feet)) return false;
+    if (region.clear ? !region.clear(x, z, feet, radius, height) : !onCampus(x, z)) return false;
     if (feet <= foyer.ceiling && behindReception(x, z)) return false;
     const volumes = bins.get(key(x, z));
     if (!volumes) return true;

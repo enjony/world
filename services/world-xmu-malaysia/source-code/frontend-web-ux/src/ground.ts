@@ -15,7 +15,8 @@ function surfaceShader(walk?: typeof walkSurface, map?: typeof mapSurface) {
     (map?.functions ?? "") +
     (walk?.functions ?? "") +
     `
-   uniform sampler2D uPlan,uContact,uClose,uParcels;
+   uniform sampler2D uPlan,uContact,uClose,uParcels,uDistrict;
+   uniform float uSepang;
    uniform float uSurvey,uStones,uTrees,uParcelDetail;
    uniform vec2 uTileCenter;
    varying vec3 p,vNormal;
@@ -27,12 +28,15 @@ function surfaceShader(walk?: typeof walkSurface, map?: typeof mapSurface) {
      ${Math.sin(tilt)}*dot(uv,vec2(${Math.sin(azimuth)},${Math.cos(azimuth)})));
     vec2 st=vec2(chart.x/4864.,1.-chart.y/3072.);
     vec3 c=texture2D(uPlan,st).rgb;
+    vec4 outside=texture2D(uDistrict,.5+uv*vec2(1.,-1.)/3000.);
+    float region=uSepang*outside.a;
+    c=mix(c,outside.rgb,region);
     ${walk?.sample ?? ""}
     float green=smoothstep(.047,.124,c.g-max(c.r,c.b));
     float pink=smoothstep(.048,.155,c.r-c.g);
     float road=(1.-green)*(1.-pink)*(1.-smoothstep(.31,.435,c.r))*smoothstep(.001,.032,c.b-c.r);
     vec2 lighting=texture2D(uContact,st).rg;
-    float contact=mix(1.,lighting.r,uTrees);
+    float contact=mix(1.,lighting.r,uTrees*(1.-region));
     float sunlit=planeShadow(p,n);
     ${map?.sample ?? ""}
     if(uWhite>.5){
@@ -43,7 +47,9 @@ function surfaceShader(walk?: typeof walkSurface, map?: typeof mapSurface) {
       float diffuse=.81+.19*sat(dot(n,uSun));
       vec3 shaded=card*diffuse*(.72+.28*sunlit)*(.88+.12*contact);
       float margin=smoothstep(.87,1.33,length((chart-vec2(2320.,1480.))/vec2(2140.,1460.)));
-      gl_FragColor=vec4(mix(shaded,vec3(.914,.92,.897),margin),1.);return;
+      float water=region*smoothstep(.052,.19,c.b-c.r);
+      shaded=mix(shaded,vec3(.62,.78,.81),water);
+      gl_FragColor=vec4(mix(shaded,vec3(.914,.92,.897),margin*(1.-region)),1.);return;
     }
     float grainA=noise(uv*.105),grainB=noise(uv*.034),dt=noise(uv*.324);
     float stain=(grainA*.62+grainB*.45+dt*.28-.676);
@@ -65,7 +71,7 @@ function surfaceShader(walk?: typeof walkSurface, map?: typeof mapSurface) {
      mapped*=1.+paving*(.026-seam*.120+.085*(grain(floor(flag/1.71))-.5));
      mapped+=green*vec3(.005,.012,.025);
      mapped*=(.79+.21*sunlit)*(.51+.49*contact);
-     if(uSurvey>0.){
+     if(uSurvey>0.&&region<.5){
        vec2 lookup=(p.xz+vec2(640.,685.))/vec2(1152.,960.);
        vec4 cover=texture2D(uParcels,lookup);
        vec3 parcel=cover.rgb/max(cover.a,.0001);
@@ -120,6 +126,7 @@ export function makeGround(light: Light, small: boolean) {
   texture.anisotropy = small ? 2 : 4;
   let detail: T.CanvasTexture<HTMLCanvasElement> | undefined;
   const center = new T.Vector2(4000, 4000);
+  let district: ReturnType<typeof import("./sepang-surface").regionalSurface> | undefined;
   function detailAt(eye: T.Vector3) {
     if (
       !detail ||
@@ -129,6 +136,8 @@ export function makeGround(light: Light, small: boolean) {
       return;
     center.set(Math.round(eye.x), Math.round(eye.z));
     nearPlan(detail.image, { x: center.x, z: center.y });
+    if (district && (center.y > 48 || center.y < -440 || Math.abs(center.x) > 349))
+      district.paint(detail.image, { x: center.x, z: center.y });
     detail.needsUpdate = true;
   }
   const material = new T.ShaderMaterial({
@@ -138,6 +147,8 @@ export function makeGround(light: Light, small: boolean) {
       uTrees: { value: 1 },
       uParcelDetail: { value: 0 },
       uPlan: { value: texture },
+      uDistrict: { value: null as T.Texture | null },
+      uSepang: { value: 0 },
       uClose: { value: null },
       uTileCenter: { value: center },
       uContact: { value: texture },
@@ -179,5 +190,17 @@ export function makeGround(light: Light, small: boolean) {
     }
     return { detail, center };
   }
-  return { mesh, plan, detailAt, prepareMap, prepareWalk };
+  function join(overlay: NonNullable<typeof district>) {
+    district = overlay;
+    material.uniforms.uDistrict!.value = overlay.texture;
+    material.uniforms.uSepang!.value = 1;
+    center.set(4000, 4000);
+  }
+  const chart = {
+    plan,
+    get district() {
+      return district?.texture.image;
+    },
+  };
+  return { mesh, plan, chart, detailAt, prepareMap, prepareWalk, join };
 }

@@ -1,3 +1,5 @@
+import { findPlace } from "./places";
+import { onCampus, type Extension } from "./navigation";
 import { parkingDetail } from "./street";
 import { streetLights } from "./lamps";
 import { downloads } from "./downloads";
@@ -82,7 +84,47 @@ export async function createWorld(
   const blades = initial === "walk" ? import("./turf") : undefined;
   let lawn: ReturnType<typeof import("./turf").turf> | undefined;
   const crowns = initial === "walk" ? import("./shade-trees") : undefined;
-  let outskirts: ReturnType<typeof import("./surroundings").surroundings> | undefined;
+  type Fringe = Awaited<ReturnType<typeof import("./surroundings").surroundings>>;
+  let outskirts: Fringe | undefined, outerLoad: Promise<Fringe> | undefined;
+  const region: Extension = {};
+  function loadRegion() {
+    return (outerLoad ??= import("./surroundings")
+      .then(({ surroundings }) =>
+        surroundings(parts, material, plants, small, sites.codes, () => {
+          dirtyShadow = true;
+          redraw();
+        }),
+      )
+      .then((group) => {
+        outskirts = group;
+        exterior.add(group.root);
+        land.join(group.board);
+        region.clear = group.clear;
+        dirtyShadow = true;
+        redraw();
+        return group;
+      })
+      .catch((error) => {
+        outerLoad = undefined;
+        throw error;
+      }));
+  }
+  function atEdge(p: Eye) {
+    // The opening walk faces into the university. Do not fetch a whole
+    // street behind the visitor. Side and rear safety margins still load
+    // collision geometry before one can back across the outer kerb.
+    if (p.y > 46 || !onCampus(p.x, p.z)) return true;
+    for (const angle of [0, -0.98, 0.98, -1.95, 1.95, Math.PI]) {
+      const reach = Math.abs(angle) < 1 ? 88 : 16;
+      if (!onCampus(p.x - reach * Math.sin(p.yaw + angle), p.z - reach * Math.cos(p.yaw + angle)))
+        return true;
+    }
+    return false;
+  }
+  async function prepareRegion(p: Point, view: View | null = null, selection = "") {
+    const section = await loadRegion();
+    await section.prepare(p, view, selection);
+  }
   const glass = initial === "walk" ? import("./reflections") : undefined;
   const desktop = initial === "walk" && !small ? import("./ambient") : undefined;
   const walk = new T.PerspectiveCamera(65, 1, 0.085, 2500);
@@ -98,6 +140,12 @@ export async function createWorld(
     trees: initialTrees,
     selection: "",
     codes: sites.codes,
+    get blocks() {
+      return outskirts?.blocks;
+    },
+    get neighbouring() {
+      return outskirts?.views ?? [];
+    },
     get casting() {
       return sculpture;
     },
@@ -194,7 +242,13 @@ export async function createWorld(
       }));
   }
   let sector = "";
+  let lastHint = "",
+    retryAfter = 0;
   function stream(eye: Eye, changing = false) {
+    if (!outskirts && !outerLoad && atEdge(eye) && performance.now() > retryAfter)
+      void loadRegion().catch(() => {
+        retryAfter = performance.now() + 10000;
+      });
     void approachWater(eye);
     portals?.approach(eye);
     const next =
@@ -209,7 +263,9 @@ export async function createWorld(
             : near(eye)
               ? "avenue"
               : "campus";
-    if (next === sector && !changing) return;
+    const block = outskirts ? Math.floor(eye.x / 80) + "," + Math.floor(eye.z / 80) : "";
+    if (next === sector && !changing && lastHint === block) return;
+    lastHint = block;
     sector = next;
     const close = next === "avenue" || next === "portrait" || next === "entrance";
     if (next === "entrance" || next === "rear") void prepareHall()?.catch(() => {});
@@ -219,6 +275,8 @@ export async function createWorld(
     }
     const hints = light.materials.nearby(close, next === "sky");
     if (close && !small) hints.unshift(casting);
+    const neighbor = outskirts?.hint(eye);
+    if (neighbor) hints.push(neighbor);
     function refine() {
       light.materials.refresh(wake);
       if (close && downloads.has(casting)) void installSculpture(true)?.catch(() => {});
@@ -254,16 +312,13 @@ export async function createWorld(
         });
     const vegetation = (crowns ?? import("./shade-trees")).then((m) => {
       plants.prepare(m);
-      if (!outskirts) {
-        outskirts = m.surroundings(parts, material, plants, small);
-        exterior.add(outskirts.root);
-      }
     });
     await Promise.all([
       post,
       entry,
       grass,
       vegetation,
+      atEdge(eye) ? prepareRegion(eye) : undefined,
       approachWater(eye),
       approach(eye),
       light.materials.prepare(false),
@@ -302,7 +357,7 @@ export async function createWorld(
   let finishes: Promise<void> | undefined;
   let surveyed = false,
     openingSurvey = data;
-  async function prepareMap(zoom: number, white = false) {
+  async function prepareMap(zoom: number, white = false, view?: View) {
     sector = "";
     downloads.nearby([]);
     // Diagnostic layers inspect the walking materials even from above.
@@ -316,7 +371,10 @@ export async function createWorld(
       if (sculpture) sites.markCasting(sculpture);
       indexed = true;
     }
-    const bronze = installSculpture(false);
+    const bronze = Promise.all([
+      installSculpture(false),
+      view ? prepareRegion(statue, view, atlas.selection) : undefined,
+    ]);
     if (white) return Promise.all([light.materials.silhouettes(atlas.trees), bronze]);
     if (zoom >= mapDetail && openingSurvey && "error" in openingSurvey) {
       const failure = openingSurvey.error;
@@ -345,7 +403,7 @@ export async function createWorld(
   land.mesh.material.uniforms.uContact!.value = plantContact(plants.plants);
   exterior.add(water, light.sky, land.mesh, buildings.root, plants.root);
 
-  const ortho = new T.OrthographicCamera(-1, 1, 1, -1, 0.5, 3500);
+  const ortho = new T.OrthographicCamera(-1, 1, 1, -1, -1800, 4700);
   let ratio = 1;
   function resize() {
     ratio = Math.min(
@@ -417,10 +475,15 @@ export async function createWorld(
     }
     cam.updateMatrixWorld();
     exterior.visible = true;
-    if (outskirts) outskirts.root.visible = !view;
+
     light.uniforms.uMap.value = view ? 1 : 0;
     const white = !!view && atlas.white;
     const trees = !view || (atlas.trees && light.materials.treesReady(white));
+    if (outskirts) {
+      outskirts.update(view ? ortho.position : walk.position, view, atlas.selection, trees);
+      canvas.dataset.sites = outskirts.detailed;
+      canvas.dataset.near = outskirts.active;
+    }
     if (plants.root.visible !== trees) {
       plants.root.visible = trees;
       dirtyShadow = true;
@@ -440,7 +503,12 @@ export async function createWorld(
     light.uniforms.uCoating.value = view
       ? coverage * (1 - 0.93 * T.MathUtils.smoothstep(px * view.zoom, 3.45, 8.5))
       : 0;
-    light.uniforms.uSelected.value = view ? Math.max(0, atlas.codes.indexOf(atlas.selection)) : 0;
+    // Keep the detailed storefronts visible in the coloured atlas. The
+    // gold pin marks the selection. The study retains the full site tint.
+    light.uniforms.uSelected.value =
+      view && (white || findPlace(atlas.selection)?.category !== "建筑")
+        ? Math.max(0, atlas.codes.indexOf(atlas.selection))
+        : 0;
     light.uniforms.uNight.value = dusk;
     light.sky.visible = !view;
     decoration?.update(cam.position, !!view);
@@ -505,6 +573,9 @@ export async function createWorld(
   if (initial === "survey") await installSculpture(false);
   return {
     obstacles: plants.obstacles,
+    region,
+    loadRegion,
+    prepareRegion,
     atlas,
     prepareMap,
     prepareWalk,

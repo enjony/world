@@ -1,3 +1,4 @@
+import { sepangGrade } from "./sepang-grade";
 import { standFloor } from "./athletics";
 import {
   diningFloor,
@@ -202,6 +203,7 @@ export function lakeDistance(x: number, z: number) {
 }
 
 export function land(x: number, z: number) {
+  if (x < -530 || x > 465 || z < -610 || z > 225) return sepangGrade(x, z, 0);
   const d = lakeDistance(x, z);
   if (d <= 0) return lakeLevel + Math.max(-4, d * 0.64);
   const gallery = inverse(island, { x, z });
@@ -249,7 +251,7 @@ export function land(x: number, z: number) {
     Math.abs(x) <= stairEdge
       ? smooth(upper - 0.62, upper + 0.4, q) * (1 - smooth(lower - 0.08, lower + 0.73, q))
       : 0;
-  const y = slope(x, z, q) + terrain + fan - cut * 0.24;
+  const y = sepangGrade(x, z, slope(x, z, q)) + terrain + fan - cut * 0.24;
   return y + landing * (gradeY - y);
 }
 

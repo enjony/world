@@ -6,13 +6,13 @@ import "./style.css";
 import { createWorld, mapDetail, type Eye } from "./world";
 import { clamp, tilt, type Point } from "./survey";
 import { support } from "./landform";
-import { findPlace, nearby, type Place, type Viewpoint } from "./places";
-import { navigation } from "./navigation";
+import { areaOf, readArea, findPlace, nearby, type Place, type Viewpoint } from "./places";
+import { navigation, onCampus } from "./navigation";
 import { Explorer, nearestFooting } from "./player";
 import { createHud, element, type Action, type Panel } from "./hud";
 import { bind } from "./input";
 import { Atlas, atlasScale, siteScale } from "./atlas";
-import { Journal, localStore, photograph } from "./progress";
+import { Journal, localStore, photograph, saveKey } from "./progress";
 
 async function main() {
   const canvas = element<HTMLCanvasElement>("world");
@@ -29,12 +29,13 @@ async function main() {
     const n = Number(raw);
     return raw && Number.isFinite(n) ? clamp(n, min, max) : fallback;
   };
+  const area = readArea(query.get("area"));
   const site = mapPage ? findPlace(query.get("site")) : undefined;
   const fitSite = site && !query.has("u") && !query.has("v");
   const overview =
     !site && !destination && !["u", "v", "zoom", "turn", "elevation"].some((key) => query.has(key));
   const mapZoom = mapPage
-    ? read("zoom", fitSite ? siteScale(site) : atlasScale(!!destination, overview), 0.065, 3.5)
+    ? read("zoom", fitSite ? siteScale(site) : atlasScale(!!destination, overview), 0.025, 3.5)
     : 0;
   const white = initial === "whitebox";
   const trees = !mapPage || query.get("trees") !== "0";
@@ -44,10 +45,27 @@ async function main() {
     undefined,
     trees,
   );
-  const nav = navigation(game.obstacles);
+  // Restore only once the geometry that validates an off-campus save is
+  // present. A broken or stale save is still handled by Journal.read.
+  const store = clean ? undefined : localStore();
+  let saved: Point | undefined;
+  try {
+    saved = JSON.parse(store?.getItem(saveKey) ?? "null")?.position;
+  } catch {
+    /* Journal handles invalid JSON */
+  }
+  const beyond = !!(
+    saved &&
+    Number.isFinite(saved.x) &&
+    Number.isFinite(saved.z) &&
+    !onCampus(saved.x, saved.z)
+  );
+  const linkedOutside = !onCampus(read("x", 0), read("z", 0));
+  if (beyond || destination?.category || site?.category || linkedOutside) await game.loadRegion();
+  const nav = navigation(game.obstacles, game.region);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const player = new Explorer(nav, reduced.matches);
-  const journal = new Journal(clean ? undefined : localStore());
+  const journal = new Journal(store);
   let evening = clean ? false : journal.read(player);
   if (query.has("time")) evening = query.get("time") === "dusk";
   let dusk = evening ? 1 : 0;
@@ -106,8 +124,8 @@ async function main() {
   player.onNotice = hud.notify;
   let custom: Eye | undefined;
   if (query.has("x") || query.has("z")) {
-    const x = read("x", player.x, -660, 600),
-      z = read("z", player.z, -650, 350);
+    const x = read("x", player.x, -1335, 1175),
+      z = read("z", player.z, -1280, 1060);
     const yaw = read("yaw", player.yaw),
       pitch = read("pitch", player.pitch, -1.46, 1.46);
     const p = nearestFooting(nav, { x, z });
@@ -172,7 +190,7 @@ async function main() {
     ]);
     if (request !== undefined && switching !== request) return;
     if (!hud.walk) {
-      hud.mount(module, game.land.plan);
+      hud.mount(module, game.land.chart);
       controls.mount();
     }
   }
@@ -240,7 +258,7 @@ async function main() {
     details = zoom >= mapDetail;
     document.body.dataset.mapReady = "loading";
     tools?.busy(wantWhite);
-    void Promise.all([mapControls(), game.prepareMap(zoom, wantWhite)])
+    void Promise.all([mapControls(), game.prepareMap(zoom, wantWhite, atlas.view)])
       .then(([tools]) => {
         if (current !== mapRequest || scene !== "map") return;
         const changed = wantWhite !== game.atlas.white;
@@ -266,9 +284,12 @@ async function main() {
         }
       });
   }
-  function show(panel: Panel, arrival?: { point: Viewpoint; place?: Place }) {
+  function show(panel: Panel, arrival?: { point: Viewpoint; place?: Place; loaded?: boolean }) {
     const id = ++switching;
-    if (panel === "walk" && (!game.groundReady || !hud.walk)) {
+    if (
+      panel === "walk" &&
+      (!game.groundReady || !hud.walk || (arrival?.place?.category && !arrival.loaded))
+    ) {
       controls.clear();
       const dismiss = tools!.depart(arrival?.place, () => {
         switching++;
@@ -280,7 +301,7 @@ async function main() {
         () => {
           if (switching !== id) return;
           dismiss();
-          show("walk", arrival);
+          show("walk", arrival && { ...arrival, loaded: true });
         },
         () => {
           if (switching !== id) return;
@@ -302,6 +323,7 @@ async function main() {
     const oldScene = scene;
     if (panel === "walk" || panel === "map") scene = panel;
     hud.view(panel, scene === "map" && scene === oldScene);
+    if (panel === "walk") atlas.area = "campus";
     if (panel === "walk" && streaming) game.stream(player.eye, true);
     atlas.dirty = true;
     redraw = true;
@@ -327,7 +349,7 @@ async function main() {
   function teleport(p: Point, place?: Place) {
     const q = nearestFooting(nav, p);
     if (!q) {
-      hud.notify("请在校园道路或草地上选择落脚点");
+      hud.notify("请在道路或草地上选择落脚点");
       return;
     }
     show("walk", {
@@ -373,6 +395,7 @@ async function main() {
           break;
         }
         if (guide.target) atlas.directions(guide, true);
+        else if (!onCampus(player.x, player.z)) atlas.focus(player, nearby(player));
         else atlas.all();
         show("map");
         break;
@@ -453,8 +476,14 @@ async function main() {
       case "help":
         show(hud.panel === key ? scene : key);
         break;
+      case "districts":
+        tools?.reset();
+        atlas.districts(hud.area, findPlace("avenue")!.marker);
+        viewChanged();
+        break;
       case "center":
         tools?.reset();
+        if (hud.area !== "campus") hud.browse("campus");
         atlas.all();
         viewChanged();
         break;
@@ -478,13 +507,15 @@ async function main() {
     }
   }
   if (mapPage) {
-    if (destination) atlas.focus(destination.spawn, destination, mapZoom);
+    if (area && area !== "campus") atlas.districts(area, findPlace("avenue")!.marker);
+    else if (destination) atlas.focus(destination.spawn, destination, mapZoom);
     else atlas.all(overview ? undefined : mapZoom);
     if (query.has("u") || query.has("v") || query.has("turn") || query.has("elevation")) {
       atlas.restore({
         ...atlas.view,
-        u: read("u", atlas.view.u),
-        v: read("v", atlas.view.v),
+        zoom: mapZoom,
+        u: read("u", atlas.view.u, -25000, 25000),
+        v: read("v", atlas.view.v, -25000, 25000),
         turn: read("turn", 0, -Math.PI, Math.PI),
         elevation: read("elevation", 0, -0.17, Math.PI / 2 - tilt),
       });
@@ -493,16 +524,17 @@ async function main() {
     controls.restore(query, site);
     details = atlas.view.zoom >= mapDetail;
     try {
-      await game.prepareMap(atlas.view.zoom, game.atlas.white);
+      await game.prepareMap(atlas.view.zoom, game.atlas.white, atlas.view);
       document.body.dataset.mapReady = "yes";
     } catch (error) {
       if (game.atlas.white || !details || clean) throw error;
-      await game.prepareMap(0, false);
+      await game.prepareMap(0, false, atlas.view);
       document.body.dataset.mapReady = "no";
       controls.failed(false);
     }
     controls.sync();
     hud.view("map");
+    if (area || site || destination) hud.browse(area ?? areaOf(site ?? destination));
     const route = findPlace(query.get("route"));
     if (route && !site && player.ride !== "fly")
       void guide.request(route, !query.has("u") && !query.has("v"));

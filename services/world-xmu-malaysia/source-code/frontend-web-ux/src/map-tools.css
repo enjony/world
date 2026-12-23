@@ -659,3 +659,131 @@
     grid-template-columns: repeat(3, 44px);
   }
 }
+
+.place-filters {
+  display: flex;
+  flex: none;
+  order: 1;
+  padding: 0 14px 10px;
+  gap: 4px;
+}
+.place-filters button {
+  flex: 1;
+  border-radius: 9px;
+  min-height: 32px;
+  color: #3b605a;
+  font-weight: 620;
+  font-size: 13px;
+  background: #e9eee6;
+}
+.place-filters button[aria-pressed="true"] {
+  background: #145c4d;
+  color: white;
+}
+.directory #results {
+  order: 2;
+}
+.directory .result [data-preview] span {
+  font-size: 11px;
+  white-space: nowrap;
+}
+@media (pointer: coarse), (max-width: 740px) {
+  #atlas:not(.searching) .place-filters {
+    display: none;
+  }
+  .place-filters {
+    padding: 5px 10px 8px;
+  }
+  .place-filters button {
+    min-height: 36px;
+  }
+  .searching .directory #results {
+    max-height: min(51dvh, calc(100dvh - var(--t) - var(--b) - 98px));
+  }
+}
+
+#district-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill-rule: evenodd;
+  stroke-linejoin: round;
+}
+#district-map path {
+  fill: #13a7892b;
+  stroke: #005948;
+  stroke-width: 1.6;
+}
+#district-map [data-depth="2"] {
+  fill: #edac3c30;
+  stroke: #975009;
+}
+#district-map path[data-selected] {
+  fill: #ffe19230;
+  stroke: #c7710e;
+  stroke-width: 2.5;
+}
+.pin.block-pin {
+  background: #075a4f;
+  color: white;
+  border: 1px solid #ffffffba;
+  padding: 4px 8px;
+  font-variant-numeric: tabular-nums;
+}
+.pin.block-pin[data-place$="2"] {
+  background: #8c470d;
+}
+.pin.block-pin[data-featured] {
+  background: var(--gold);
+  color: var(--ink);
+}
+.map-credit {
+  position: absolute;
+  bottom: max(2px, env(safe-area-inset-bottom));
+  right: max(4px, env(safe-area-inset-right));
+  background: #fffcf1dc;
+  color: #234b42;
+  border-radius: 5px;
+  padding: 2px 5px;
+  font-size: 10px;
+  line-height: 1.25;
+  text-decoration: none;
+  pointer-events: auto;
+}
+.map-credit:hover,
+.map-credit:focus-visible {
+  text-decoration: underline;
+}
+@media (pointer: coarse), (max-width: 740px) {
+  .pin.block-pin {
+    font-size: 11px;
+    padding: 3px 5px;
+  }
+  .map-credit {
+    right: calc(var(--r) + 54px);
+    font-size: 9px;
+  }
+  #atlas:is(.guiding, .inspecting, .searching) .map-credit {
+    right: var(--r);
+    bottom: 2px;
+  }
+}
+
+#inspection #open-plates {
+  display: inline-flex;
+  position: absolute;
+  top: 5px;
+  right: 43px;
+  height: 29px;
+  padding: 0 10px;
+  font-size: 12px;
+  border-radius: 10px;
+  background: #d8ede2;
+  color: #10493d;
+}
+#inspection:has(#open-plates:not([hidden])) #site-meta {
+  padding-right: 92px;
+  line-height: 1.5;
+}

@@ -6,7 +6,12 @@ import {
   composition,
   findPlace,
   nearby,
+  areaOf,
+  groups,
+  type Area,
+  destinations,
   places,
+  surroundings,
   route,
   search,
   type Place,
@@ -64,6 +69,7 @@ export type Action =
   | "zoomIn"
   | "zoomOut"
   | "center"
+  | "districts"
   | "locate"
   | "rotate"
   | "tilt"
@@ -103,7 +109,15 @@ function frame() {
   <div class="directory">
    <h2>厦门大学马来西亚分校<small lang="en">Xiamen University Malaysia</small></h2>
    <button id="dismiss-search" type="button" aria-label="收起搜索结果">收起</button>
-   <label>${svg("search")}<input id="query" type="search" placeholder="地点或楼号" aria-label="查找地点或楼号" aria-controls="results" autocomplete="off" autocorrect="off" enterkeyhint="go" /></label>
+   <div class="place-filters" role="group" aria-label="地点分类">
+     ${Object.values(groups)
+       .map(
+         (name) =>
+           `<button data-filter="${name}" aria-pressed="${name === "校园"}">${name}</button>`,
+       )
+       .join("")}
+   </div>
+   <label>${svg("search")}<input id="query" type="search" placeholder="地点、楼号或校外店铺" aria-label="查找地点或楼号" aria-controls="results" autocomplete="off" autocorrect="off" enterkeyhint="go" /></label>
    <div id="results"></div>
   </div>
   ${button("resume", "返回漫游", "walk", "map-button resume", "<span>返回漫游</span>")}
@@ -128,12 +142,19 @@ function frame() {
  </dialog>
  <div id="flash"></div>
  <div id="notice" role="status" hidden></div>`;
-  for (const p of places) {
+  for (const p of destinations) {
     const pin = document.createElement("button");
     pin.className = "pin";
     pin.hidden = true;
-    pin.innerHTML = svg("pin") + p.name;
-    pin.title = p.en;
+    if (p.category === "街区") {
+      pin.classList.add("block-pin");
+      pin.textContent = p.name.split(" · ")[0]!;
+      pin.title = p.name + " · " + p.en;
+      pin.setAttribute("aria-label", p.name);
+    } else {
+      pin.innerHTML = svg("pin") + p.name;
+      pin.title = p.en;
+    }
     pin.dataset.place = p.code;
     element("markers").append(pin);
     labels.set(p, pin);
@@ -169,8 +190,20 @@ export function createHud(
       element("notice").hidden = true;
     }, 2800);
   }
+  let filter: Area = "campus";
+  const categories = document.querySelectorAll<HTMLButtonElement>(".place-filters button");
+  function filtered() {
+    if (query.value.trim()) return search(query.value);
+    if (filter === "campus") return places;
+    return surroundings.filter((p) => areaOf(p) === filter);
+  }
   function directory() {
-    const list = search(query.value);
+    const list = filtered();
+    for (const b of categories)
+      b.setAttribute(
+        "aria-pressed",
+        String(!query.value.trim() && b.dataset.filter === groups[filter]),
+      );
     // Give each query a fresh scroll container. Setting scrollTop on
     // the old list cannot stop a touch fling already in the compositor.
     const result = document.createElement("div");
@@ -179,7 +212,7 @@ export function createHud(
       list
         .map(
           (p) => `<div class="result">
-   <button data-preview="${p.code}" aria-label="查看${p.name}详情" title="查看${p.name}详情"><span>${/^[A-Z]/.test(p.code) ? p.code : svg("pin")}</span></button>
+   <button data-preview="${p.code}" aria-label="查看${p.name}详情" title="查看${p.name}详情"><span>${p.category === "街区" ? p.code.toUpperCase() : p.category && p.category !== "建筑" ? p.category : /^[A-Z]/.test(p.code) ? p.code : svg(p.category ? "building" : "pin")}</span></button>
    <button data-place="${p.code}" title="前往${p.name}"><span>${p.name}<small>${p.en}</small></span></button>
    <button class="directions" aria-label="步行至${p.name}" title="步行至${p.name}" data-guide="${p.code}">${svg("walk")}</button>
   </div>`,
@@ -188,9 +221,24 @@ export function createHud(
     element("results").replaceWith(result);
     element("atlas").classList.toggle(
       "searching",
-      !!query.value || document.activeElement === query,
+      !!query.value ||
+        document.activeElement === query ||
+        !!document.activeElement?.closest(".place-filters"),
     );
   }
+  function browse(area: Area) {
+    filter = area;
+    query.value = "";
+    directory();
+  }
+  const areas = Object.keys(groups) as Area[];
+  categories.forEach((button, i) => {
+    button.onclick = () => {
+      browse(areas[i]!);
+      element("atlas").classList.add("searching");
+      action(filter === "campus" ? "center" : "districts");
+    };
+  });
   query.oninput = directory;
   query.onfocus = directory;
   query.onkeydown = (e) => {
@@ -199,7 +247,7 @@ export function createHud(
       // dispatches Enter's default click. Consume just this search key.
       e.preventDefault();
       if (e.repeat) return;
-      const place = search(query.value)[0];
+      const place = filtered()[0];
       if (place) action("walk", place);
     }
   };
@@ -237,8 +285,7 @@ export function createHud(
     element("notice").hidden = true;
     if (dialog.open) dialog.close();
     if (mode === "map" && !keepMap) {
-      query.value = "";
-      directory();
+      browse(areaOf(nearby(player)));
     }
     if (mode === "pause" || mode === "feedback") {
       text("dialog-title", mode === "pause" ? "漫游已暂停" : "反馈问题");
@@ -263,9 +310,11 @@ export function createHud(
       <dt>移动地图</dt><dd>在左下角选择平移或旋转后拖动。用滚轮或双指捏合缩放，双指扭转可转向。鼠标右键拖动可随时旋转和俯仰。</dd>
       <dt>辨认方向</dt><dd>点指南针朝北俯视，点 2D 或 3D 切换俯角。点全览回到整个校区，点准星找到自己。</dd>
       <dt>查看地点</dt><dd>搜索中文、英文或楼号。点楼号或屋顶看详情，选「步行路线」从当前位置出发，选「进入漫游」直接到达。</dd>
+      <dt>探索校外</dt><dd>选择「街区」查看 8 个方位。1 和 2 分别代表近、远两片街区。选择「建筑」，点地名左侧的楼形图标查看三视图。选择「生活」找餐馆、诊所和商店。手机上先点搜索框。</dd>
       <dt>前往校园</dt><dd>点地名或双击空地可直接前往。点「返回漫游」回到原处。浏览地图不会改动存档。</dd>
       <dt>分享视角</dt><dd>链条按钮复制视角链接，相机按钮保存不含控件的校园图。链接不包含玩家存档。</dd>
      </dl>
+     <p>校外地图及店铺依据 OpenStreetMap 和公开资料重建。街区划分、招牌、未测楼高及外观为示意，商家与实际营业状态可能有变化。</p>
      <p>键盘可用 WASD 平移，− 和 + 缩放，V 切换俯角，M 返回漫游。</p>
     </div>`
           : mode === "help"
@@ -280,11 +329,13 @@ export function createHud(
       <dt>拍照</dt><dd>C 拍照，P 打开相册。把地标移到画面中央，出现“已对准”后拍照即可集章。</dd>
       <dt>视角回正</dt><dd>点右上角准星回正视角。靠近取景点时对准地标，沿路线行进时对准下一段路。</dd>
       <dt>地图</dt><dd>点左上角小地图，按 M 或 Esc。点楼号或屋顶查看详情，点地名或双击空地前往。</dd>
+      <dt>校外生活</dt><dd>点地图搜索框，在「街区」「建筑」「生活」中选择目的地。店铺和入口为示意，位置与营业状态以现场为准。</dd>
       <dt>地图图层</dt><dd>切换建筑白模和彩色沙盘。点图层按钮切换树木和地名，也可复制当前视角的链接。</dd>
       <dt>查看建筑</dt><dd>右键拖动或双指旋转地图。按 V 切换俯视，点全览恢复初始角度。</dd>
       <dt>步行路线</dt><dd>在地图列表中选择右侧的行走图标。金色箭头会指向下一个转弯处。打开地图可结束引导或直接前往。</dd>
       <dt>画面</dt><dd>T 切换日照，H 隐藏或显示界面</dd>
      </dl>
+     <p>校外地图 © OpenStreetMap contributors（ODbL 1.0），建筑轮廓补充自 Microsoft Global ML Building Footprints。</p>
      <p>存档只留在本浏览器。照片可在相册下载，重拍会更新同一地点的明信片。</p></div>`
             : '<p class="hint">正在打开相册…</p>';
       if (mode === "album")
@@ -471,12 +522,16 @@ export function createHud(
     update,
     snap,
     labels,
+    browse,
+    get area() {
+      return filter;
+    },
     hide,
     itinerary,
     get walk() {
       return walk;
     },
-    mount(module: typeof import("./walk-controls"), plan: HTMLCanvasElement) {
+    mount(module: typeof import("./walk-controls"), plan: import("./radar").Chart) {
       walk ??= module.walkControls(plan, player, notify);
     },
     goal(p?: Place) {

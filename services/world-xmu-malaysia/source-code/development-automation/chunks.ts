@@ -59,10 +59,13 @@ export function chunks(): GetManualChunk {
       for (const key of engine) visit(key);
     }
     if (/\/(GLTFLoader|BufferGeometryUtils)\.js$/.test(id)) return "gltf";
+    // The link directory is part of the survey. Keep the ten actual meshes
+    // and the drawing library out of this startup chunk.
+    if (id.endsWith("/data/sepang/directory.json")) return "survey";
     // The pitch and hill evaluate poses at module load. Keep the complete
     // terrain dependency chain together even when a new lazy route shares it.
     if (
-      /\/frontend-web-ux\/src\/(survey|athletics|grandstand|landform|hill|districts|perimeter|forecourt)\.ts$/.test(
+      /\/frontend-web-ux\/src\/(survey|athletics|grandstand|landform|sepang-grade|hill|districts|perimeter|forecourt)\.ts$/.test(
         id,
       )
     )

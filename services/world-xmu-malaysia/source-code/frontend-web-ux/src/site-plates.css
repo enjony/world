@@ -1,0 +1,109 @@
+#site-plates[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(94vw, 1380px);
+  height: min(93dvh, 1080px);
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+  border-radius: 20px;
+}
+#site-plates header,
+#site-plates footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  justify-content: space-between;
+  padding: 11px 16px;
+}
+#site-plates small {
+  font-size: 10px;
+  letter-spacing: 0.13em;
+  color: #557268;
+}
+#site-plates h2 {
+  font-size: 18px;
+  line-height: 1.35;
+}
+#site-plates button,
+#site-plates a {
+  min-width: 42px;
+  min-height: 40px;
+  border-radius: 12px;
+  background: #e1eae0;
+  color: #214940;
+  font-size: 14px;
+  font-weight: 650;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+#site-plates #plate-close {
+  font-size: 23px;
+  font-weight: 400;
+}
+#site-plates [aria-pressed="true"] {
+  background: #145c4d;
+  color: #fff;
+}
+#site-plates [role="group"] {
+  display: flex;
+  gap: 4px;
+  margin-right: auto;
+}
+#site-plates .plate-paper {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  background: #162e33;
+  color: #f3eee5;
+  gap: 12px;
+  touch-action: pan-x pan-y;
+  overscroll-behavior: contain;
+}
+.plate-paper img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#site-plates .plate-paper.enlarged {
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+.plate-paper.enlarged img {
+  width: max(1600px, 180%);
+  height: auto;
+  flex: none;
+  max-width: none;
+}
+@media (max-width: 510px) {
+  #site-plates[open] {
+    width: 96vw;
+    height: min(88dvh, 620px);
+  }
+  #site-plates footer {
+    gap: 4px;
+    padding: 9px;
+  }
+  #site-plates button,
+  #site-plates a {
+    padding: 0 9px;
+    font-size: 13px;
+  }
+}
+@media (max-height: 470px) {
+  #site-plates small {
+    display: none;
+  }
+  #site-plates header,
+  #site-plates footer {
+    padding: 3px 14px;
+  }
+  #site-plates[open] {
+    height: 97dvh;
+  }
+}

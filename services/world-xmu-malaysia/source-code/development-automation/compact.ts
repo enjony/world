@@ -40,7 +40,7 @@ async function bronze(bytes: Buffer) {
 
 export async function compact(name: string, data: Buffer) {
   if (name === "casting.glb") return bronze(data);
-  if (!name.endsWith(".webp") || data.length < 20_000) return;
+  if (name.startsWith("plate-") || !name.endsWith(".webp") || data.length < 20_000) return;
   // A phone can see 75 degrees of the hemisphere. Preserve the contours
   // of the clouds without allocating the desktop 3K mip chain.
   if (name === "sky.webp")

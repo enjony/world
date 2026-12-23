@@ -302,31 +302,11 @@ vec3 haze(vec3 rgb,vec3 p){
  return mix(rgb,mix(vec3(.754,.825,.877),vec3(.305,.342,.456),uNight),sat(f));
 }
 vec3 mapAir(vec3 rgb,vec3 p){
- // The illustrated map uses a shallow aerial perspective, stronger to the
- // west and behind the treeline. Keep it independent of interactive rotation.
- vec2 chart=vec2(1865.,1789.)+vec2(3.108584*p.x-2.51728*p.z,1.45336*p.x+1.79476*p.z);
- // The narrow northern reserve sits behind the campus road. Use a low
- // horizon layer there and a separate fade into the unmodelled surroundings.
- vec2 ray=(chart-vec2(2280.,1480.))/vec2(1960.,1370.);
- float dist=length(ray);
- float west=1.-smoothstep(420.,1100.,chart.x);
- float south=smoothstep(1780.,2420.,chart.y);
- float edge=smoothstep(.75,1.33,dist)*.59;
- float north=1.-smoothstep(96.,716.,chart.y);
- float moisture=smoothstep(577.,1138.,chart.x)*(1.-smoothstep(2680.,3240.,chart.x));
- float back=1.-smoothstep(380.,870.,chart.y);
- float mist=1.-smoothstep(-44.,186.,chart.y-(.598*chart.x-1120.));
- float haze=mix(edge,min(edge,.38),back*(1.-moisture));
- haze=max(haze,.598*north*moisture);
- haze=max(haze,.58*(1.-smoothstep(0.,207.,chart.y+.255*chart.x-598.))*smoothstep(650.,1120.,chart.x)*(1.-smoothstep(1270.,1720.,chart.x)));
- float northeast=mist*smoothstep(2240.,2680.,chart.x);
- float boundary=.279+.293*(1.-smoothstep(2600.,3340.,chart.x))+.18*smoothstep(3700.,4570.,chart.x);
- haze=mix(haze,boundary,northeast);
- haze+=.029*(1.-smoothstep(560.,784.,chart.y))*moisture;
- haze+=.16*west*smoothstep(550.,754.,chart.y);
- haze+=.074*south;
- haze*=.95+.114*noise(p.xz*.024);
- return mix(mix(rgb,vec3(.653,.818,.893),min(.80,haze)),vec3(.78039,.87451,.91765),smoothstep(1.52,1.71,dist));
+ // Preserve local contrast across the neighbourhood. Fade only the
+ // unplayable fringe beyond the outermost mapped parcels.
+ float outer=max(abs(p.x+80.)/1500.,abs(p.z+110.)/1410.);
+ float mist=.038+.033*noise(p.xz*.024)+.076*smoothstep(.27,.91,outer);
+ return mix(rgb,vec3(.78039,.87451,.91765),mix(mist,1.,smoothstep(.93,1.08,outer)));
 }
 vec3 finishLight(vec3 base,vec3 p,vec3 n,float ao,float shade,float gloss,float emission){
  if(uLayer==1)return base;

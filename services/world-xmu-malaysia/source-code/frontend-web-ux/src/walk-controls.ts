@@ -5,7 +5,7 @@ import type { Guide } from "./guide";
 import { bearing, nearby, type Place } from "./places";
 import { distance, foyer, insideHall } from "./survey";
 import type { HallPlan } from "./hall-plan";
-import { radar } from "./radar";
+import { radar, type Chart } from "./radar";
 
 const icon = (path: string) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + path + "</svg>";
 const speaker = '<path d="M3 9h4l5-4v14l-5-4H3z"/>';
@@ -203,11 +203,7 @@ function feedbackForm(contents: HTMLElement, player: Explorer) {
   };
 }
 
-export function walkControls(
-  plan: HTMLCanvasElement,
-  player: Explorer,
-  notify: (s: string) => void,
-) {
+export function walkControls(plan: Chart, player: Explorer, notify: (s: string) => void) {
   mount();
   const minimap = radar(element<HTMLCanvasElement>("radar"), plan);
   const audio = effects(notify);

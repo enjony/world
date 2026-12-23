@@ -14,7 +14,10 @@ test("panning and tilting stop waking the renderer at map limits and resume in r
     let wakes = 0;
     const atlas = new Atlas(new Map(), new Explorer(navigation()), () => wakes++);
     expect(atlas.pan(3000, 0)).toBe(true);
-    expect(atlas.view.u).toBeCloseTo(-800);
+    // Pan to the limits of the extended survey in world metres.
+    const corner = ground(atlas.view.u, atlas.view.v);
+    expect(corner.x).toBeCloseTo(-1490);
+    expect(corner.z).toBeCloseTo(1190);
     atlas.dirty = false;
     expect(atlas.pan(5, 0)).toBe(false);
     expect(atlas.dirty).toBe(false);

@@ -55,8 +55,9 @@ function planView(plan: HTMLCanvasElement) {
   return tile;
 }
 
-export function radar(canvas: HTMLCanvasElement, plan: HTMLCanvasElement) {
-  const tile = planView(plan);
+export type Chart = { plan: HTMLCanvasElement; readonly district?: HTMLCanvasElement };
+export function radar(canvas: HTMLCanvasElement, chart: Chart) {
+  const tile = planView(chart.plan);
   const c = canvas.getContext("2d", { alpha: false })!;
   const r = canvas.width / 2;
   let previous = "";
@@ -75,6 +76,7 @@ export function radar(canvas: HTMLCanvasElement, plan: HTMLCanvasElement) {
       yaw.toFixed(3),
       Math.round(player.height),
       point?.code,
+      !!chart.district,
       !!floor,
       !!exit,
       path?.remaining.toFixed(1),
@@ -93,7 +95,27 @@ export function radar(canvas: HTMLCanvasElement, plan: HTMLCanvasElement) {
       c.translate(-x, -z);
       floor.draw(c);
       c.restore();
-    } else c.drawImage(tile, -740 - x, -740 - z);
+    } else {
+      c.drawImage(tile, -740 - x, -740 - z);
+      // The street canvas is transparent over campus and already cached
+      // for the ground shader. Draw only the visible part on the radar.
+      if (chart.district) {
+        const d = chart.district;
+        const radius = Math.ceil((1.42 * r) / scale);
+        const ratio = d.width / 3000;
+        c.drawImage(
+          d,
+          (1500 + x - radius) * ratio,
+          (1500 + z - radius) * ratio,
+          2 * radius * ratio,
+          2 * radius * ratio,
+          -radius,
+          -radius,
+          2 * radius,
+          2 * radius,
+        );
+      }
+    }
     c.lineCap = "round";
     c.lineJoin = "round";
     if (path) {

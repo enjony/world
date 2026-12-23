@@ -1,0 +1,82 @@
+{
+  "avenue": {
+    "file": "sepang-avenue.bin",
+    "vertices": 68810,
+    "triangles": 108324,
+    "plate": "study/01-avenue.webp",
+    "sha256": "246f4957e55d16c6e7fb671d6e9bd14f677d40dea74b8ad15c0a812182fd5ad2",
+    "height": 13.545
+  },
+  "bell": {
+    "file": "sepang-bell.bin",
+    "vertices": 105478,
+    "triangles": 159112,
+    "plate": "study/02-bell.webp",
+    "sha256": "6225dc5c2b0b3bd638e74b9cf0271b64f734871dc08bcc69f6334a02226a4be6",
+    "height": 56.982
+  },
+  "olive": {
+    "file": "sepang-olive.bin",
+    "vertices": 85594,
+    "triangles": 128844,
+    "plate": "study/03-olive.webp",
+    "sha256": "2fe23c5f8b134c0489e6ce527443f0c4b2188458c02cde07338cce0b379bed4a",
+    "height": 75.611
+  },
+  "jasper": {
+    "file": "sepang-jasper.bin",
+    "vertices": 16284,
+    "triangles": 25744,
+    "plate": "study/04-jasper.webp",
+    "sha256": "131cefdfe3b49774e1e4e6efc440a13a2831196f1cf189d439f2c5e74d5dd6f5",
+    "height": 14.125
+  },
+  "tangerine": {
+    "file": "sepang-tangerine.bin",
+    "vertices": 112612,
+    "triangles": 169724,
+    "plate": "study/05-tangerine.webp",
+    "sha256": "31c5dab8ab5f15df5519f312b605a71786a48940b9bd48a009c377c7178b450d",
+    "height": 68.848
+  },
+  "giverny": {
+    "file": "sepang-giverny.bin",
+    "vertices": 33358,
+    "triangles": 51444,
+    "plate": "study/06-giverny.webp",
+    "sha256": "9037b957551f4929f3c48cce1589608d36cf47b811dfd483bc72c19418d574f4",
+    "height": 14.432
+  },
+  "mall": {
+    "file": "sepang-mall.bin",
+    "vertices": 26653,
+    "triangles": 41186,
+    "plate": "study/07-mall.webp",
+    "sha256": "663149f9992c3ffc0935ddce58c33bce872b4a1e0915d260f6122570fa51a77c",
+    "height": 21.035
+  },
+  "core": {
+    "file": "sepang-core.bin",
+    "vertices": 82733,
+    "triangles": 125214,
+    "plate": "study/08-core.webp",
+    "sha256": "36abd2606710b624f26d8824e3128ad6dee0fa380bce367f80353b9159ce8bf9",
+    "height": 45.486
+  },
+  "arena": {
+    "file": "sepang-arena.bin",
+    "vertices": 29630,
+    "triangles": 45860,
+    "plate": "study/09-arena.webp",
+    "sha256": "3a8cf391df90215b7d77e2cea770a08e238a9d12625ffdc3a55203cb7f85e6bf",
+    "height": 19.066
+  },
+  "erl": {
+    "file": "sepang-erl.bin",
+    "vertices": 37870,
+    "triangles": 62412,
+    "plate": "study/10-erl.webp",
+    "sha256": "73fdb81ec93ab232c2076d1b47ad5dbe3b038988288c4bc2b1985de7b628e187",
+    "height": 12.713
+  }
+}

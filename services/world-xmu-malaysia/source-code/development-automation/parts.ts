@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, resolve } from "node:path";
 import type { Plugin } from "vite";
+import { plate, plateName } from "./plates";
 import { compact } from "./compact";
 
 export const limit = 100_000;
@@ -41,6 +42,10 @@ export function campusAssets(web: string): Plugin {
       inventory.length = 0;
     },
     resolveId(id, importer) {
+      if (importer && id.endsWith(".webp?url&campus")) {
+        const file = resolve(dirname(importer), id.split("?")[0]!);
+        if (plateName(file)) return prefix + file;
+      }
       if (importer && /^\.\/assets\/[\w-]+\.(bin|webp|glb)\?url&campus$/.test(id)) {
         const file = resolve(dirname(importer), id.split("?")[0]!);
         if (dirname(file) !== folder) throw Error("Unknown source directory");
@@ -51,8 +56,9 @@ export function campusAssets(web: string): Plugin {
       if (!id.startsWith(prefix)) return;
       const file = id.slice(prefix.length);
       this.addWatchFile(file);
-      const name = basename(file),
-        data = await readFile(file);
+      const sheet = plateName(file);
+      const name = sheet ?? basename(file),
+        data = sheet ? await plate(file) : await readFile(file);
       const emit = (buffer: Buffer, preview: boolean) => {
         const parts = split(preview ? name.replace(/(\.\w+)$/, "-compact$1") : name, buffer);
         for (const { fileName, bytes } of parts)
