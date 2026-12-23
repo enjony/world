@@ -179,6 +179,8 @@ for (const tier of ["mobile", "high"] as const) {
         await expect(page.locator("#flight")).toBeHidden();
         await hit("#perspective");
         await move("s", unit.approach);
+        await expect(page.locator("#location")).toHaveText("芙蓉楼群");
+        await expect(page.locator("#destination")).not.toContainText(unit.sign);
         await expect(page.locator("#bike")).toBeVisible();
       }
     });

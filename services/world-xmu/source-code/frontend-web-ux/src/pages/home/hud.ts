@@ -345,6 +345,12 @@ export class Input {
     )
       this.arrival = undefined;
     const support = this.g.footSupport;
+    // After stepping inside, retire the pin used for "在此步行".
+    // Explicit routes from the map have their own arrival conditions.
+    if (support?.floor && this.waypoint?.entrance && !this.waypoint.navigate) {
+      this.waypoint = undefined;
+      this.arrival = undefined;
+    }
     const local = support?.floor ? closest.name : this.arrival?.name;
     const sign = support?.floor ? this.g.walks?.roomAt(x, z, support.y) : undefined;
     const classroom = sign?.code;

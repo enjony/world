@@ -138,6 +138,20 @@ export function shoppingRow(c: Campus, row: Row, roofBase: number, height: numbe
   });
   c.support(0, cover / 2, (back + rear) / 2, w, cover, rear - back, paint);
   c.solid(0, (back + rear) / 2, w, rear - back, height);
+  // Keep the street outside the collision and legacy-save footprint.
+  // The nearest scored landmark can be a tunnel over 100 m away.
+  const furong = row.shops.length > 1;
+  const street = furong ? 10.4 : 8.5;
+  c.game.areas.unshift({
+    name: furong ? "芙蓉楼群" : row.label + "楼前",
+    en: furong ? "Furong residences" : "Nanguang residences",
+    outline: [
+      along(row, -half, 4.3),
+      along(row, half, 4.3),
+      along(row, half, street),
+      along(row, -half, street),
+    ],
+  });
   c.game.areas.unshift({
     name: row.label + " · 连廊",
     en: "Covered walk",
