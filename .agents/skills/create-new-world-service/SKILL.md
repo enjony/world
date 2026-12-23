@@ -5,13 +5,13 @@ description: Create a playable world-* service in this repository or diagnose sl
 
 # 从一条能玩的路线开始
 
-从仓库根目录读 `AGENTS.md`，看 `git status -sb` 和 `bun run build:plan`。确定本次服务、玩家动作、可观察的问题和交付范围。优先复用该服务 `not-code/` 下的证据与测试。已有服务按下表选一页。只查性能时，从根目录运行 `bun .agents/skills/create-new-world-service/scripts/bench.ts world-xmu all 3` 测本地构建。明确要测公网才把 `all` 换成 `live`。
+从仓库根目录读 `AGENTS.md`，看 `git status -sb` 和 `bun run build:plan`。确定本次服务、玩家动作、可观察的问题和交付范围。优先复用该服务 `not-code/` 下的证据与测试。已有服务按下表选一页。排查页面运行时的高 CPU、发热或风扇噪声，直接用 [$knowledge-world-performance](../knowledge-world-performance/SKILL.md) 及其[采样工具](../knowledge-world-performance/references/sampling.md)。测加载和首段移动时，从根目录运行 `bun .agents/skills/create-new-world-service/scripts/bench.ts world-xmu all 3` 测本地构建。明确要测公网才把 `all` 换成 `live`。
 
 | 玩家想要什么 | 先做什么 | 怎么知道有效 |
 | --- | --- | --- |
 | [创建独立世界](references/service.md) | 用自己的坐标和素材打通入口 → 地标 → 返回 | 两个服务能同时运行，存档互不覆盖 |
 | [两秒内能玩，移动端流畅](references/performance.md) | 测冷启动、按键、首段行驶，再拆最大瓶颈 | 真能移动，后续模型可到达，帧时间稳定 |
-| [停稳后仍耗电或发热](references/rendering.md) | 用 [$knowledge-world-performance](../knowledge-world-performance/SKILL.md) 区分空转、重复绘制和模型上传 | 静止后不重复提交，输入能唤醒，运动平稳，恢复后不跳步 |
+| [停稳后仍耗电或发热](references/rendering.md) | 按[场景检查](../knowledge-world-performance/references/threejs.md)区分空转、重复绘制和模型上传 | 静止后不重复提交，输入能唤醒，运动平稳，恢复后不跳步 |
 | [校园白模与全景沙盘](references/campus.md) | 从同一份地点表和坐标搭建两种视图，沿用四角操作区 | 切模式保留机位，选楼可到达，手机横竖屏均可操作 |
 | [核对 Sculta 模型](references/sculta.md) | 查看单位、实例变换、面朝向和材质，再导入 Cycles 和网页复查 | 轮廓与着色正确，分块按需加载，近景切换可恢复 |
 | [减少服务器负担](references/performance.md) | 查请求发起者、保存频率和静态压缩 | 常规游戏零 `/api/save`，重开恢复，Bun 只处理 API |
