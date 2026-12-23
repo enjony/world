@@ -60,6 +60,16 @@
       "originVariable": "WORLD_XMU_MALAYSIA_ORIGIN",
       "health": "/api/health",
       "data": "/var/lib/world-xmu-malaysia"
+    },
+    "xmu-xiangan": {
+      "mode": "api",
+      "staticRoot": "/srv/world/services/xmu-xiangan/dist/client",
+      "hostname": "xmu-xiangan.leikunx.com",
+      "port": 3023,
+      "unit": "xmu-xiangan.service",
+      "originVariable": "XMU_XIANGAN_ORIGIN",
+      "health": "/api/health",
+      "data": "/var/lib/xmu-xiangan"
     }
   },
   "jobs": {}

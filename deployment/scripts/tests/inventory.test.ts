@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
-import { readdirSync, realpathSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { lstatSync, readdirSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { buildPlan, root } from "../inventory";
 import { frontends } from "../../../nginx-routing/production.json";
@@ -25,14 +26,27 @@ test("each service has a local build, matching unit and enabled proxy to its own
     expect(pkg.scripts["build:dev"]).toBeTruthy();
     expect(await Bun.file(join(service.directory, "bun.lock")).exists()).toBe(true);
     const filename = join(routing, "nginx/sites-available", service.hostname);
-    expect(realpathSync(join(routing, "nginx/sites-enabled", service.hostname))).toBe(
-      realpathSync(filename),
-    );
+    const relative = "nginx-routing/nginx/sites-enabled/" + service.hostname;
+    const enabled = join(root, relative);
+    if (process.platform === "win32" && lstatSync(enabled).isFile()) {
+      // Git with core.symlinks=false checks out the link target as plain text.
+      const git = (...args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8" });
+      expect(git("config", "--bool", "core.symlinks").trim()).toBe("false");
+      expect(git("ls-files", "--stage", "--", relative)).toMatch(/^120000 /);
+      const target = "../sites-available/" + service.hostname;
+      expect(git("show", ":" + relative)).toBe(target);
+      expect(await Bun.file(enabled).text()).toBe(target);
+    } else {
+      expect(realpathSync(enabled)).toBe(realpathSync(filename));
+    }
     const site = await Bun.file(filename).text();
     expect(site).toContain("server_name " + service.hostname + ";");
     expect(site).toContain("proxy_pass http://127.0.0.1:" + service.port + ";");
     expect(site).toContain("return 308 " + service.origin + "$request_uri;");
-    const unit = await Bun.file(join(routing, "systemd", service.unit)).text();
+    const unit = (await Bun.file(join(routing, "systemd", service.unit)).text()).replaceAll(
+      "\r\n",
+      "\n",
+    );
     expect(unit).toContain("Environment=HOST=127.0.0.1\n");
     expect(unit).toContain("Environment=PORT=" + service.port + "\n");
     expect(unit).toContain("_DATA_DIRECTORY=" + service.data + "\n");
@@ -41,6 +55,23 @@ test("each service has a local build, matching unit and enabled proxy to its own
       await Bun.file(join(service.directory, "source-code/backend-service/index.ts")).exists(),
     ).toBe(true);
   }
+});
+
+test("Xiang’an serves campus aliases and assets directly and proxies only the API", async () => {
+  const [service] = buildPlan("xmu-xiangan");
+  expect(service!.mode).toBe("api");
+  expect(service!.staticRoot).toBe("/srv/world/services/xmu-xiangan/dist/client");
+  const site = await Bun.file(
+    join(root, "nginx-routing/nginx/sites-available", service!.hostname),
+  ).text();
+  expect(site).toContain("root " + service!.staticRoot + ";");
+  for (const path of ["/", "/campus", "/campus.html"])
+    expect(site).toContain("location = " + path + " { try_files /index.html =404; }");
+  expect(site).toContain("location / { try_files $uri =404; }");
+  expect(site.match(/proxy_pass\s/g)).toHaveLength(1);
+  expect(site).toMatch(/location \^~ \/api\/ \{\s+proxy_pass http:\/\/127\.0\.0\.1:3023;/);
+  const unit = await Bun.file(join(root, "nginx-routing/systemd", service!.unit)).text();
+  expect(unit).toMatch(/^Environment=NODE_ENV=production$/m);
 });
 
 test("production keeps static and anonymous telemetry traffic outside the Bun API", async () => {

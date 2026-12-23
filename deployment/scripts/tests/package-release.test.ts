@@ -6,6 +6,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  rmdirSync,
   symlinkSync,
   unlinkSync,
   writeFileSync,
@@ -15,7 +16,7 @@ import { tmpdir } from "node:os";
 import { brotliCompressSync, gzipSync } from "node:zlib";
 import { packGeometry } from "../../../services/world-xmu/source-code/frontend-web-ux/src/shared/geometry-transfer";
 import { requireLocalBuild } from "../local-build";
-import { checkRevision, releaseContents } from "../package-release";
+import { checkRevision, releaseContents, xianganContents } from "../package-release";
 import { writeArchive } from "../release-archive";
 
 const commit = "6".repeat(40);
@@ -67,6 +68,19 @@ function modelPath(model: string) {
   return partPath("assets/" + model, compressed, ".bin");
 }
 const scratch: string[] = [];
+
+function createTestLink(target: string, link: string) {
+  try {
+    symlinkSync(target, link);
+    return () => unlinkSync(link);
+  } catch (error) {
+    if (process.platform !== "win32" || (error as NodeJS.ErrnoException).code !== "EPERM")
+      throw error;
+    // Directory junctions are available without the file symlink privilege.
+    symlinkSync(dirname(target), link, "junction");
+    return () => rmdirSync(link);
+  }
+}
 afterEach(() => {
   for (const path of scratch.splice(0)) rmSync(path, { recursive: true, force: true });
 });
@@ -184,6 +198,29 @@ function fixture() {
   };
 }
 
+test("Xiang’an packages only its own runtime and rejects stale output", async () => {
+  const { root, put } = fixture();
+  const base = "services/xmu-xiangan/";
+  put(base + "package.json", '{"name":"xmu-xiangan"}');
+  put(base + "source-code/backend-service/index.ts", 'import "node:path";');
+  put(base + ".env", "private");
+  put(base + "models/campus.blend", "source");
+  put("nginx-routing/nginx/sites-available/xmu-xiangan.leikunx.com", "site");
+  put("nginx-routing/systemd/xmu-xiangan.service", "unit");
+  for (const file of ["campus.glb", "campus.js", "index.html"])
+    put(base + "dist/client/" + file, file);
+  const { files, sha256 } = xianganContents(root);
+  expect(files.size).toBe(7);
+  expect(files.has("release/dist/client/campus.glb")).toBe(true);
+  expect([...files.keys()].join(" ")).not.toMatch(/world-xmu|\.env|\.blend/);
+  const result = await writeArchive(files, epoch, join(root, "out"), commit, undefined, "xmu-xiangan");
+  expect(result.archive.endsWith("xmu-xiangan-" + commit + ".tar.gz")).toBe(true);
+  put(base + "dist/client/campus.js", "changed");
+  expect(xianganContents(root).sha256).not.toBe(sha256);
+  put(base + "dist/client/stale.js", "old");
+  expect(() => xianganContents(root)).toThrow("Unexpected campus files");
+});
+
 test("release output is deterministic, checksummed and contains only the static client, API and deploy files", async () => {
   const { root, contents } = fixture();
   const a = await writeArchive(contents(), epoch, join(root, "a"), commit);
@@ -296,9 +333,12 @@ test("rejects private, unexpected or linked output and non-API imports", () => {
     expect(contents).toThrow("Unexpected client file");
     unlinkSync(join(root, client + name));
   }
-  symlinkSync(join(root, service + ".env"), join(root, client + "assets/leak.glb"));
+  const removeLink = createTestLink(
+    join(root, service + ".env"),
+    join(root, client + "assets/leak.glb"),
+  );
   expect(contents).toThrow("Unexpected static entry");
-  unlinkSync(join(root, client + "assets/leak.glb"));
+  removeLink();
   put(runtime + "app.ts", 'import "./pages";');
   expect(contents).toThrow("Unexpected API dependency");
 });
@@ -399,7 +439,10 @@ test("delta lists only identical same-path client assets and keeps checksums for
   expect(await changed.get("SHA256SUMS")!.text()).toBe(
     checksum + "  REUSE\n" + (await initial.get("SHA256SUMS")!.text()),
   );
-  symlinkSync(join(root, client + entry + ".gz"), join(previous, "dist/client/" + entry + ".gz"));
+  createTestLink(
+    join(root, client + entry + ".gz"),
+    join(previous, "dist/client/" + entry + ".gz"),
+  );
   await expect(
     writeArchive(contents(), epoch, join(root, "linked"), commit, previous),
   ).rejects.toThrow("previous asset");
