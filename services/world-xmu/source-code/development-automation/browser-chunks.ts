@@ -147,6 +147,9 @@ export function moduleGroup(id: string) {
     )
   )
     return "gates";
+  // Small, immediately usable hull and parachute. The detailed models
+  // and effects are still independent, on-demand downloads.
+  if (file === "travel-gear.ts") return "gates";
   // Both the entrance crowd and the graduation portrait use the same
   // face and limb geometry. The motorcycle chassis also has to be
   // available on the first playable frame, before the district arrives.

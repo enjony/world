@@ -371,10 +371,6 @@ async function start(
     if (record.state?.boating) prepareModules("surf", "auto");
     if (record.state?.flightY !== undefined) prepareModules("flight", "auto");
   }
-  canvas.addEventListener("equipmenterror", () => {
-    status.hidden = false;
-    offerRefresh(status, "装备加载失败，请刷新重试");
-  });
   const playerModel = protagonist(scene, record.state?.outfit);
   const sky = atmosphere(scene, tier);
   const sun = lighting(scene);

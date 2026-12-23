@@ -229,6 +229,133 @@ test.describe("mount before the district finishes loading", () => {
   }
 });
 
+test.describe("water and air equipment on a slow connection", () => {
+  test.use({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } });
+  const board = /\/surf\.ts(\?|$)/;
+  const flight = /\/flight-kit\.ts(\?|$)/;
+  async function lake(page: Page) {
+    await page.locator("#pause").tap();
+    await page.getByRole("button", { name: "传送到芙蓉湖", exact: true }).tap();
+    await expect(page.locator("#menu")).toBeHidden();
+  }
+
+  test("ride immediately and keep steering when the detailed hull arrives", async ({ page }) => {
+    const held = Promise.withResolvers<void>();
+    await page.route(board, async (route) => {
+      await held.promise;
+      await route.continue();
+    });
+    const { send, point, tap, travel, idle } = await hands(page);
+    const world = page.locator("#world");
+    const request = page.waitForRequest(board);
+    await lake(page);
+    const stick = await point("stick", 1);
+    const forward = { ...stick, y: stick.y - 19 };
+    try {
+      await send("touchStart", stick);
+      await send("touchMove", forward);
+      await travel("water");
+      await request;
+      await expect(world).toHaveAttribute("data-pose", "Surf", { timeout: 1200 });
+      await expect(world).toHaveAttribute("data-watercraft", "hull");
+      await tap("perspective", forward);
+      await expect(page.locator("#perspective")).toHaveText(/第三人称/);
+    } finally {
+      held.resolve();
+    }
+    await expect(world).toHaveAttribute("data-watercraft", "ready");
+    await page.waitForFunction(() => window.game.boating && window.game.speed > 1);
+    await tap("flight", forward);
+    await travel("jet");
+    await expect(world).toHaveAttribute("data-watercraft", "off");
+    await send("touchEnd");
+    await idle();
+  });
+
+  test("a late flight detail error cannot cover a walk after touchdown", async ({ page }) => {
+    const held = Promise.withResolvers<void>();
+    await page.route(flight, async (route) => {
+      await held.promise;
+      await route.fulfill({ status: 404 });
+    });
+    const { send, tap, up, center, travel, idle } = await hands(page);
+    const world = page.locator("#world");
+    const reply = page.waitForResponse(flight);
+    try {
+      await send("touchStart", center);
+      await send("touchMove", up);
+      await Promise.all([page.waitForRequest(flight), tap("flight")]);
+      await travel("jet");
+      await page.waitForFunction(() => window.game.height > 18);
+      await tap("flight");
+      await travel("drop");
+      await expect(world).toHaveAttribute("data-canopy", "landing");
+      await expect(world).toHaveAttribute("data-parachute", "rigged");
+      await travel("walk");
+    } finally {
+      held.resolve();
+    }
+    expect((await reply).status()).toBe(404);
+    await expect(world).toHaveAttribute("data-pose", "Run");
+    await tap("bike");
+    await travel("bike");
+    await send("touchEnd");
+    await idle();
+    await expect(page.locator("#status")).toBeHidden();
+  });
+
+  for (const water of [true, false]) {
+    test(
+      "resume a saved " + (water ? "boat" : "flight") + " with details unavailable",
+      async ({ page }) => {
+        const { send, point, travel, idle } = await hands(page);
+        if (water) {
+          await lake(page);
+          const stick = await point("stick", 1);
+          await send("touchStart", stick);
+          await send("touchMove", { ...stick, y: stick.y - 19 });
+          await travel("water");
+          await send("touchEnd");
+          await idle();
+        } else {
+          await page.locator("#flight").tap();
+          await travel("jet");
+          // A vertical launch deliberately leads over the road until hover.
+          await page.waitForFunction(
+            () =>
+              window.game.height > 18 &&
+              !window.game.snapshot().launchTarget &&
+              window.game.speed === 0,
+          );
+        }
+        await page.locator("#pause").tap();
+        await page.locator("#save").tap();
+        await expect(page.locator("#saveStatus")).toContainText("已保存");
+        const saved = await page.evaluate(() => window.game.snapshot());
+        const file = water ? board : flight;
+        await page.route(file, (route) => route.fulfill({ status: 404 }));
+        const [reply] = await Promise.all([page.waitForResponse(file), page.reload()]);
+        expect(reply.status()).toBe(404);
+        await travel(water ? "water" : "jet");
+        await expect(page.locator("#status")).toBeHidden();
+        const restored = await page.evaluate(() => window.game.snapshot());
+        expect(restored.player.x).toBeCloseTo(saved.player.x);
+        expect(restored.player.z).toBeCloseTo(saved.player.z);
+        expect(restored.car).toEqual(saved.car);
+        if (water) {
+          await expect(page.locator("#world")).toHaveAttribute("data-pose", "Surf");
+          await page.locator("#flight").tap();
+          await travel("jet");
+        } else {
+          await page.locator("#flight").tap();
+          await travel("drop");
+          await expect(page.locator("#world")).toHaveAttribute("data-parachute", "rigged");
+        }
+      },
+    );
+  }
+});
+
 test.describe("evening at the gate", () => {
   test.use({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } });
   test("switch from a lit motorcycle into flight while steering with the same thumb", async ({
