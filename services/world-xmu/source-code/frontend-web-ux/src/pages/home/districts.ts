@@ -1,3 +1,5 @@
+import { walks } from "./walk-surfaces";
+import { gradeAt } from "./campus-approaches";
 import { livingDistrict } from "./living";
 import { Campus, disk, post, ridge, round } from "./campus";
 import { border, gateGardens, seat } from "./gate-gardens";
@@ -83,6 +85,16 @@ function teachingGardens(c: Campus) {
 }
 function templeGarden(c: Campus) {
   c.place(-853, -703, -0.37);
+  if (!c.scene.userData.recordLot) {
+    const { base, lot } = c;
+    c.base = gradeAt(c, 0, 10.52);
+    c.lot = "";
+    walks(c).flight(c, 0, 10.805, 32, 0.5, 5, c.base + 0.762, 0.164);
+    walks(c).landing(c, 0, 7.63, 32, 1.38, c.base + 0.762);
+    c.box(0, 0.303, 7.63, 32, 0.918, 1.38, "#a49989");
+    c.base = base;
+    c.lot = lot;
+  }
   for (const s of [-1, 1]) {
     border(c, s * 19.78, 9.45, 26, -Math.PI / 2);
     for (let j = 0; j < 15; j++) {

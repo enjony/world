@@ -1,3 +1,6 @@
+import { dormSteps } from "./housing-steps";
+import { walks } from "./walk-surfaces";
+import { approach, gradeAt } from "./campus-approaches";
 import { terrainHeight } from "./relief";
 import { GradedPaving, footing } from "./graded-paving";
 import { Campus, post, disk } from "./campus";
@@ -219,6 +222,11 @@ function housingFront(c: Campus, paths: GradedPaving, w: number, v: number) {
   paths.box(0, 0.041, v + 3.3, 5.12, 0.066, 6.35, paving);
   const p = c.project(0, v + 1);
   c.base = terrainHeight(p.x, p.z);
+  const lip = v + 1.92;
+  const top = Math.max(c.base + 0.255, gradeAt(c, 0, lip + 1.5) + 0.19);
+  approach(c, 0, lip, lip + 1.5, 4.1, top, 2, "#b7a794");
+  c.support(0, top - c.base - 0.14, lip - 0.41, 4.1, 0.28, 0.82, "#b7a794");
+  walks(c).landing(c, 0, lip - 0.41, 4.1, 0.82, top);
   c.support(0, 1.46, v + 0.46, 5.34, 2.94, 1.12, "#c9ac92");
   c.support(0, 1.39, v + 1.05, 4.25, 2.78, 0.15, "#3d4341");
   c.solid(0, v + 0.5, 5.34, 1.25, 3);
@@ -247,6 +255,7 @@ function courts(c: Campus) {
     c.place(x, z, a);
     if (!c.scene.userData.recordLot) {
       footing(c, w, d, terrainHeight(x, z));
+      dormSteps(c, x, z, a, d);
       paths.box(0, 0.015, d / 2 + 4, w + 4, 0.06, 7, "#ac8874");
       for (const side of sides) planter(side * w * 0.26, d / 2 + 2.4, w * 0.28, 1.6);
     }

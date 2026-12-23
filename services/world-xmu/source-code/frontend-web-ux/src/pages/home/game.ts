@@ -1,3 +1,4 @@
+import type { Floor, Support, WalkSurfaces } from "./walk-surfaces";
 import { DriveMotion } from "./drive-motion";
 import { plazaBikeYaw, savedPlazaView } from "./chen-plaza";
 import type { Crowd } from "./crowd";
@@ -69,6 +70,23 @@ export class Game {
   // Passenger journeys use the coach deck even above elevated roads.
   // Only the last safe walking or driving position is saved during a ride.
   passengerY?: number;
+  walks?: WalkSurfaces;
+  private storey: Floor = 0;
+  get footSupport() {
+    if (
+      !this.walks ||
+      this.passengerY !== undefined ||
+      this.flying ||
+      this.onRoof ||
+      this.boating ||
+      this.driving ||
+      this.biking ||
+      this.onBridge ||
+      this.underground
+    )
+      return;
+    return this.walks.sample(this.player.x, this.player.z, this.storey);
+  }
   player = { ...spawn.player };
   car = { ...spawn.car };
   driving = false;
@@ -81,6 +99,7 @@ export class Game {
     if (this.boating) return "靠岸后可骑摩托";
     if (this.falling) return "请先重新腾云";
     if (this.onRoof) return "屋顶只能步行或腾云";
+    if (this.footSupport) return "请走到室外平地再骑车";
     if (this.onBridge) return this.bridgeName + "请步行通过";
     if (!this.biking && !this.flying) {
       const { x, z, yaw } = this.player;
@@ -151,6 +170,8 @@ export class Game {
       this.recenter();
     } else if (this.flying || this.biking || this.boating) this.firstPerson = !this.firstPerson;
   }
+  // Temporary camera clearance, never part of the saved control mode.
+  closeCamera = false;
   roofHeight?: (x: number, z: number) => number;
   // Only the roof flag is serialized. The surface is re-sampled from the
   // current building mesh both during a saved glide and after touchdown.
@@ -289,7 +310,8 @@ export class Game {
       const deck = this.footbridge?.deck(x, z);
       if (deck) return deck.y;
     }
-    return this.underground ? tunnelFloor : (this.kerbHeight?.(x, z) ?? groundLevel(x, z));
+    if (this.underground) return tunnelFloor;
+    return this.footSupport?.y ?? this.kerbHeight?.(x, z) ?? groundLevel(x, z);
   }
   get canEnter() {
     if (
@@ -298,6 +320,7 @@ export class Game {
       this.boating ||
       this.underground ||
       this.biking ||
+      this.footSupport ||
       this.onBridge
     )
       return false;
@@ -332,6 +355,14 @@ export class Game {
     if (this.busAt?.(x, z, r, height)) return true;
     if (height === 0) {
       if (this.footbridge?.obstructs(x, z, r)) return true;
+      if (this.walks?.nearby(x, z)) {
+        const deck = this.walks.sample(x, z);
+        if ((this.driving || this.biking) && deck) return true;
+        if (this.driving || this.biking) {
+          const y = groundLevel(x, z);
+          if (this.walks.blocked(x, z, y + 0.04, y + 1.8, r)) return true;
+        }
+      }
       if (this.driving && onEntranceSteps(x, z, r)) return true;
       if (mooringBlocked(x, z, r) || (this.driving && dockHeight(x, z) !== undefined)) return true;
       if (
@@ -397,7 +428,9 @@ export class Game {
 
   // Test the same patch of ground used by footsteps and bike wheels.
   clearFootstep(x: number, z: number) {
-    return !this.blocked(x, z, this.player.yaw);
+    return (
+      !this.blocked(x, z, this.player.yaw) && (!this.walks || this.walkingLevel(x, z) !== undefined)
+    );
   }
 
   private exitPoint({ x, z }: Point, yaw: number, steppingOut = false) {
@@ -547,6 +580,11 @@ export class Game {
     if (waterHeight(x, z) !== undefined) return false;
     if (surfaceOnly && inPassage(x, z, 1.1) && Math.abs(x - 187) >= 8) return false;
     if (this.blocked(x, z, yaw, true)) return false;
+    if (this.walks?.nearby(x, z)) {
+      const floor = this.walks.sample(x, z);
+      const y = floor?.y ?? groundLevel(x, z);
+      if (this.walks.blocked(x, z, y + 0.04, y + 1.78, 0.34)) return false;
+    }
     // A path under a cornice or viaduct may be walkable but unsafe for vertical descent.
     if (
       fromAir &&
@@ -610,6 +648,7 @@ export class Game {
     return true;
   }
   private cancelFlight(pack = false) {
+    this.storey = 0;
     this.flightY = this.roofY = this.bridge = undefined;
     this.resumeWing = false;
     this.glideRight = this.glideForward = this.flightTilt = 0;
@@ -623,6 +662,7 @@ export class Game {
   toggleFlight() {
     if (this.driving) return "请先下车再腾云";
     if (this.underground) return "请走出隧道再腾云";
+    if (this.footSupport?.floor) return "请先离开楼梯或餐厅再腾云";
     if (!this.flying) {
       const { x, z } = this.player;
       const stair = this.footbridge?.deck(x, z, 1.67);
@@ -1174,6 +1214,7 @@ export class Game {
       takeoff: this.takeoff,
       firstPerson: this.firstPerson,
       hoodView: this.hoodView,
+      storey: this.storey,
       roofY: this.roofY,
       stride: this.stride,
       wheel: this.wheel,
@@ -1210,6 +1251,7 @@ export class Game {
       ...(this.hoodView && this.driving ? { hoodView: true as const } : {}),
       ...(this.boating ? { boating: true } : {}),
       ...(this.roofY !== undefined ? { rooftop: true } : {}),
+      ...(this.storey === 2 || this.storey === 3 ? { walkLevel: this.storey } : {}),
       ...(this.bridge ? { bridgeId: this.bridge.id } : {}),
       ...(this.falling ? { fallSpeed: this.fallSpeed, canopyProgress: this.inflation } : {}),
       ...(this.flightY !== undefined && target > this.flightY && !this.falling
@@ -1259,7 +1301,11 @@ export class Game {
       });
       const avoid = saved.driving || saved.flightY !== undefined ? undefined : saved.player;
       const parked =
-        ((flooded && clear) || this.rebuilt(saved.car)) &&
+        ((flooded && clear) ||
+          this.rebuilt(saved.car) ||
+          [-1.18, 0, 1.18].some((d) =>
+            this.walks?.sample(x + d * Math.sin(yaw), z - d * Math.cos(yaw)),
+          )) &&
         this.landing(saved.car, yaw, true, false, avoid);
       if (!parked) {
         this.reset();
@@ -1319,6 +1365,22 @@ export class Game {
     ) {
       const player = this.landing(saved.player, saved.player.yaw, true);
       if (player) saved = { ...saved, player, boating: false, biking: false, firstPerson: false };
+    }
+    if (!saved.driving && saved.flightY === undefined && !saved.boating) {
+      const { x, z } = saved.player;
+      const support = this.walks?.sample(x, z, saved.walkLevel);
+      // A floor hint never supplies height or opens a wall. Re-query the
+      // current mesh schedule, including the interior stair landings.
+      if (
+        (saved.walkLevel && !support) ||
+        (support && this.walks!.blocked(x, z, support.y + 0.04, support.y + 1.78, 0.34))
+      ) {
+        this.reset();
+        return;
+      }
+      // Older saves can have a motorcycle on a formerly flat doorstep.
+      if (support && saved.biking) saved = { ...saved, biking: false, firstPerson: false };
+      this.storey = support?.floor ?? 0;
     }
     const insideTunnel = inPassage(saved.player.x, saved.player.z) && !saved.onOverpass;
     const onFootbridge =
@@ -1578,6 +1640,11 @@ export class Game {
     const span = this.bridge?.span;
     if (span) return span.grade * (span.ux * Math.sin(heading) - span.uz * Math.cos(heading));
     if (this.onFootbridge) return this.footbridge!.grade(x, z, heading);
+    const deck = this.footSupport?.deck;
+    if (deck)
+      return deck.count
+        ? ((deck.c * Math.cos(heading) - deck.s * Math.sin(heading)) * deck.rise) / deck.run
+        : 0;
     if (dockHeight(x, z) !== undefined) return 0;
     return slopeAlong(x, z, heading);
   }
@@ -1655,6 +1722,54 @@ export class Game {
     p.x += lo * u;
     p.z += lo * v;
     this.speed = 0;
+  }
+  // Shared by a real substep and the optional walking guide. An absent
+  // support is open ground. Null means an impassable wall or drop.
+  stepSupport(x: number, z: number, before: Support | undefined, y: number, r: number) {
+    const walks = this.walks!;
+    const after = walks.sample(x, z, before?.floor, y) ?? walks.sample(x, z);
+    // A slab may continue under an enclosed first flight. Check the support
+    // that the next frame and a restored save will actually select there.
+    const actual = after && walks.sample(x, z, after.floor);
+    const next = actual?.y ?? this.kerbHeight?.(x, z) ?? groundLevel(x, z);
+    if ((before || after) && Math.abs(y - next) > 0.245) return null;
+    if (walks.blocked(x, z, next + 0.04, next + 1.78, r)) return null;
+    return actual;
+  }
+  private walkingLevel(x: number, z: number): Floor | undefined {
+    const before = this.footSupport;
+    const after = this.stepSupport(x, z, before, before?.y ?? this.height, 0.34);
+    if (after !== null) return after?.floor ?? 0;
+  }
+  private walkStep(dx: number, dz: number) {
+    const p = this.player;
+    const tryMove = (x: number, z: number) => {
+      if (this.blocked(x, z, p.yaw)) return false;
+      const floor = this.walkingLevel(x, z);
+      if (floor === undefined) return false;
+      p.x = x;
+      p.z = z;
+      this.storey = floor;
+      return true;
+    };
+    // A slow frame must not skip a narrow tread, rail or threshold.
+    const n = Math.ceil(Math.hypot(dx, dz) / 0.12);
+    dx /= n;
+    dz /= n;
+    for (let i = 0; i < n; i++) {
+      if (tryMove(p.x + dx, p.z + dz)) continue;
+      // Slide along the actual stair or room. World axes can pull a
+      // head-on walker sideways along a rotated railing or glass door.
+      const deck = this.footSupport?.deck;
+      const c = deck?.c ?? 1,
+        s = deck?.s ?? 0;
+      const u = dx * c - dz * s,
+        v = dx * s + dz * c;
+      if (Math.abs(u) > 1e-8 && tryMove(p.x + u * c, p.z - u * s)) continue;
+      if (Math.abs(v) > 1e-8 && tryMove(p.x + v * s, p.z + v * c)) continue;
+      this.speed = 0;
+      break;
+    }
   }
   private travel(dt: number, heading: number, requested: number) {
     const actor = this.subject;
@@ -1738,7 +1853,17 @@ export class Game {
       }
     }
     if (this.biking && step > 0) this.moveBike(heading, step, requested);
-    else if (!this.blocked(actor.x + dx, actor.z + dz, actor.yaw)) {
+    else if (
+      step &&
+      !below &&
+      !this.driving &&
+      !this.biking &&
+      !this.boating &&
+      this.walks &&
+      (this.walks.nearby(oldX, oldZ) || this.walks.nearby(oldX + dx, oldZ + dz))
+    ) {
+      this.walkStep(dx, dz);
+    } else if (!this.blocked(actor.x + dx, actor.z + dz, actor.yaw)) {
       actor.x += dx;
       actor.z += dz;
     } else if (this.driving) this.speed = 0;

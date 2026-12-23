@@ -424,6 +424,7 @@
   "additional": {
     "law-courts": ["ground"],
     "nanguang-garden": ["garden"],
+    "science-side": ["ground"],
     "watersports": ["dock"],
     "climbing": ["ground"],
     "haiyun-housing": ["ground"],

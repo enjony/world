@@ -128,8 +128,89 @@ test("all public Siming records have reachable exterior starts and valid view li
   expect(await page.evaluate(() => window.game.player)).toEqual(before);
 });
 
+test("find stairs by name and walk from the side entrance lane", async ({ page }) => {
+  await page.goto(aerial);
+  await page.locator("#birdDirectory").click();
+  await page.locator("#birdSearch").fill("楼梯");
+  for (const key of ["b382415", "science-side", "b389962", "b382450"])
+    await expect(page.locator(`#birdList [data-key="${key}"]`)).toHaveCount(1);
+  await expect(page.locator('#birdList [data-key="b382415"]')).toContainText("西广场大阶");
+  await expect(page.locator('#birdList [data-key="science-side"]')).toContainText("芙蓉路南梯");
+  await choose(page, "科学艺术中心西面楼梯");
+  await expect(page.locator("#birdAlias")).toContainText("映雪楼");
+  await expect(page.locator("#birdKind")).toContainText("西广场大阶");
+  const bearing = () =>
+    page.locator("#birdNorth").evaluate((el) => parseFloat(el.style.transform.slice(7)));
+  // The plaza is west of the building. The side stair faces Furong Road.
+  await expect.poll(bearing).toBeLessThan(-Math.PI / 2);
+  await choose(page, "科艺中心二楼入口");
+  await expect(page.locator("#birdName")).toHaveText("科艺中心侧梯");
+  await expect(page.locator("#birdAlias")).toContainText("芙蓉路");
+  await expect.poll(async () => Math.abs(await bearing())).toBeLessThan(Math.PI / 4);
+  await page.locator("#birdWalk").click();
+  await expect(page.locator("#bird")).toBeHidden();
+  const base = await page.evaluate(() => window.game.height);
+  await page.keyboard.down("w");
+  try {
+    await page.waitForFunction((y) => window.game.height > y + 3.3, base);
+  } finally {
+    await page.keyboard.up("w");
+  }
+  await expect(page.locator("#location")).toHaveText("科艺中心侧梯");
+});
+
 test.describe("touch aerial directory", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  test("the south entrance pin stays over the same building after phone rotation", async ({
+    page,
+  }) => {
+    await page.goto(aerial + "&site=science-side");
+    const pin = page.locator('#birdLabels [data-key="science-side"].selected');
+    await expect(pin).toBeVisible();
+    await page.setViewportSize({ width: 844, height: 390 });
+    const centre = () =>
+      pin.evaluate((el) => {
+        const b = el.getBoundingClientRect();
+        return [Math.round(b.x + b.width / 2), Math.round(b.y + b.height / 2)];
+      });
+    // A stale portrait projection puts the pin underneath the compass.
+    await expect.poll(async () => (await centre())[0]).toBeGreaterThan(422);
+    await pin.tap({ trial: true });
+    const rotated = await centre();
+    await page.locator("#birdClear").tap();
+    await expect(pin).toHaveCount(0);
+    await choose(page, "科艺中心南梯");
+    await expect.poll(centre).toEqual(rotated);
+  });
+  test("west steps and other entrance pins stay clear of controls in short landscape", async ({
+    page,
+  }) => {
+    await page.goto(aerial + "&site=b382415");
+    await expect(page.locator("#birdWalk")).toBeVisible();
+    const pin = page.locator("#birdLabels .selected");
+    const check = async (key: string) => {
+      await expect(pin).toHaveAttribute("data-key", key);
+      await pin.tap({ trial: true });
+      await page.locator("#birdWalk").tap({ trial: true });
+      await expect
+        .poll(() =>
+          page.locator("#birdDetails").evaluate((el) => el.scrollHeight - el.clientHeight),
+        )
+        .toBeLessThanOrEqual(1);
+    };
+    await page.setViewportSize({ width: 874, height: 315 });
+    await check("b382415");
+    await page.setViewportSize({ width: 568, height: 320 });
+    await check("b382415");
+    for (const [query, key] of [
+      ["科艺中心南梯", "science-side"],
+      ["芙蓉餐厅三楼", "b389962"],
+      ["南光餐厅二楼", "b382450"],
+    ] as const) {
+      await choose(page, query);
+      await check(key);
+    }
+  });
   test("deep link, nearby medical buildings, aliases, walk and device save", async ({ page }) => {
     const saves: string[] = [];
     page.on("request", (r) => {
@@ -141,6 +222,12 @@ test.describe("touch aerial directory", () => {
     await expect(page.locator("#world")).toHaveAttribute("data-buildings", "ready");
     expect(await page.evaluate(checkWorld, fixtures())).toEqual([]);
     await page.locator("#birdReset").tap();
+    await choose(page, "科艺中心西梯");
+    await expect(page.locator("#birdAlias")).toContainText("西广场");
+    await choose(page, "芙蓉餐厅三楼楼梯");
+    await expect(page.locator("#birdAlias")).toContainText("向右折返上三楼");
+    await choose(page, "南光餐厅室内楼梯");
+    await expect(page.locator("#birdAlias")).toContainText("半层平台");
     await choose(page, "AED");
     await expect(page.locator("#birdPoint")).toBeHidden();
     await expect(page.locator("#birdAlias")).toContainText("急救设备");

@@ -1,3 +1,4 @@
+import { neighborSteps } from "./housing-steps";
 import { footing } from "./graded-paving";
 import survey from "../../../../../data/survey/haiyun-neighbors/footprints.json" with { type: "json" };
 import { type Campus, roof } from "./campus";
@@ -134,6 +135,17 @@ export function haiyunNeighbors(c: Campus) {
         wing(c, b, (side * (w - band)) / 2, 0, d - 2 * band, band, Math.PI / 2);
       }
     } else wing(c, b, 0, 0, w, d);
+    if (!c.scene.userData.recordLot)
+      neighborSteps(
+        c,
+        b.id,
+        b.x,
+        b.z,
+        b.yaw,
+        w,
+        d,
+        ["lab", "court", "cloister", "tile", "hall"].includes(b.form),
+      );
   }
   c.base = base;
   c.lot = lot;

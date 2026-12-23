@@ -15,6 +15,7 @@ export interface SaveData {
   // Only a go-around can restore the previous powered mode.
   resumeWing?: boolean;
   rooftop?: boolean;
+  walkLevel?: 2 | 3;
   outfit?: number;
   daylight?: number;
   fallSpeed?: number;
@@ -65,6 +66,15 @@ export function isSaveData(input: unknown): input is SaveData {
     typeof s.driving === "boolean" &&
     (s.biking === undefined ||
       (typeof s.biking === "boolean" && (!s.biking || (!s.boating && !s.driving)))) &&
+    (s.walkLevel === undefined ||
+      ((s.walkLevel === 2 || s.walkLevel === 3) &&
+        !s.driving &&
+        !s.biking &&
+        !s.boating &&
+        !s.rooftop &&
+        !s.onOverpass &&
+        s.bridgeId === undefined &&
+        s.flightY === undefined)) &&
     (s.rooftop === undefined ||
       (s.rooftop === true &&
         !s.driving &&

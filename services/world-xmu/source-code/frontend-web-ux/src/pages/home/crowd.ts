@@ -247,13 +247,16 @@ export class Crowd {
       this.nextIndex = this.elapsed + 0.125;
     }
     this.focus.length = 0;
+    // Street routes have no indoor storey. A pedestrian below the gallery
+    // must not push a diner through the rail at the same map coordinates.
     const live =
       game &&
       game.passengerY === undefined &&
       !game.flying &&
       !game.boating &&
       !game.onBridge &&
-      !game.onRoof;
+      !game.onRoof &&
+      !game.footSupport?.floor;
     const { actor, parked } = this;
     if (live)
       setBody(

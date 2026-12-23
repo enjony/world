@@ -1,3 +1,4 @@
+import { uphillSteps } from "./housing-steps";
 import type { Campus } from "./campus";
 import { blockOutline } from "./east-plan";
 import { haibinHomes, haibinLots, homeName, type HaibinHome } from "./haibin-lots";
@@ -243,6 +244,7 @@ export function haibinApartment(c: Campus, [n, x, z, yaw, width, depth]: HaibinH
   c.box(0, 9.27, (front + back) / 2, w, 18.54, front - back, wall);
   c.solid(0, (front + back) / 2, w + 0.4, front - back + 0.68, 18.92 - low);
   facade(c, n, w, back, front, wall, accent);
+  if (!c.scene.userData.recordLot) uphillSteps(c, back, n === 14);
   roof(c, n, width, depth);
   Object.assign(c, { ox, oz, axis, lot, finishKey, base, rooftop });
 }

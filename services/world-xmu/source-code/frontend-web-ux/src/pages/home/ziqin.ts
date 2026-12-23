@@ -1,3 +1,5 @@
+import { walks } from "./walk-surfaces";
+import { entranceArea, gradeAt } from "./campus-approaches";
 import * as T from "three";
 import { Campus, disk, post } from "./campus";
 
@@ -11,6 +13,7 @@ const lantern = new T.SphereGeometry(1, 12, 8);
 // Its stone pillars carry a canopy above the cylindrical glass lobby.
 export function ziqin(c: Campus) {
   c.place(-492, -141, 0.25);
+  if (!c.scene.userData.recordLot) entranceArea(c, "自钦楼", "Ziqin Hall", 0, 7, 30, 18);
   c.box(0, 6.18, -8.71, 31.1, 12.36, 17.44, ivory);
   c.box(-1.5, 7.79, -3.49, 22.4, 15.57, 9.21, red);
   c.add(disk, 0, 9.58, 0.66, 6.69, 9.81, 5.41, "#304661");
@@ -20,8 +23,26 @@ export function ziqin(c: Campus) {
     const a = j * 0.092;
     c.box(6.7 * Math.sin(a), 9.71, 0.68 + 5.45 * Math.cos(a), 0.125, 10.14, 0.162, metal, a);
   }
-  for (let i = 0; i < 5; i++)
-    c.add(disk, 0, 0.051 + i * 0.086, 4, 11.42 - i * 0.4, 0.106, 5.82 - i * 0.38, "#b2a99d");
+  // Keep the five elliptical nosings centred on the rounded lobby. Two
+  // lower rings meet the falling plaza. The original disks stay in the GLB.
+  for (let i = -2; i < 5; i++) {
+    if (i < 0 && c.scene.userData.recordLot) continue;
+    const rx = 11.42 - i * 0.4,
+      rz = 5.82 - i * 0.38;
+    if (i >= 0) c.add(disk, 0, 0.051 + i * 0.086, 4, rx, 0.106, rz, "#b2a99d");
+    else {
+      const lot = c.lot;
+      c.lot = "";
+      const top = c.base! + 0.104;
+      const low = Math.min(gradeAt(c, 0, 10.58), gradeAt(c, 4, 10.58), gradeAt(c, -4, 10.58));
+      const y = top + (i * (top - low)) / 3;
+      c.add(disk, 0, y - c.base! - 0.24, 4, rx, 0.48, rz, "#aa9f91");
+      walks(c).oval(c, 0, 4, rx, rz, y);
+      c.lot = lot;
+    }
+    if (i >= 0 && !c.scene.userData.recordLot)
+      walks(c).oval(c, 0, 4, rx, rz, c.base! + 0.104 + i * 0.086);
+  }
   c.add(disk, 0, 4.57, 2.1, 9.42, 0.58, 6.24, ivory);
   c.add(disk, 0, 4.89, 2.1, 9.48, 0.087, 6.27, "#504938");
   c.box(0, 2.42, 2.3, 15.76, 4.75, 4.61, "#1d2327");

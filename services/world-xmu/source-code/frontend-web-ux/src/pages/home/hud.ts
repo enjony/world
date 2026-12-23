@@ -340,7 +340,15 @@ export class Input {
         this.g.onBridge)
     )
       this.arrival = undefined;
-    const local = this.arrival?.name;
+    const support = this.g.footSupport;
+    const local = support?.floor ? closest.name : this.arrival?.name;
+    const onFoot = support?.deck.count
+      ? "楼梯"
+      : support?.floor
+        ? support.deck.platform
+          ? "楼梯平台"
+          : support.floor + " 楼"
+        : "";
     const label = el("location");
     const name =
       this.g.onBridge || this.g.approachingBridge ? this.g.bridgeName : (local ?? closest.name);
@@ -378,7 +386,8 @@ export class Input {
               : "喷气背包"
             : boating
               ? "水上摩托"
-              : gradeLabel ||
+              : onFoot ||
+                gradeLabel ||
                 (this.g.onBridge
                   ? "桥面步行"
                   : biking
@@ -459,7 +468,7 @@ export class Input {
   }
   // Install the click handler together with the tour. Once the camera is
   // open, "walk from here" never yields to a different scene or input.
-  bindGuide({ guideEntries, walkFromScene }: typeof import("./scene-guide")) {
+  bindGuide({ guideEntries, walkFromScene, stairStarts }: typeof import("./scene-guide")) {
     el("visitSite").onclick = () => {
       const name = (el("placeStudy") as HTMLSelectElement).value;
       const start: Record<string, [Point, number, number]> = {
@@ -473,7 +482,7 @@ export class Input {
       const angle = Number(el("sceneGuide").dataset.angle);
       const point = entry
         ? walkFromScene(entry, angle)
-        : (start[name] ?? start[name.split(" · ")[0]!]);
+        : (stairStarts[name] ?? start[name] ?? start[name.split(" · ")[0]!]);
       if (!point) return;
       if (this.g.driving) {
         el("endView").click();
@@ -486,13 +495,16 @@ export class Input {
           : this.g.teleport(point[0], point[1], point[2]);
       if (arrived) {
         el("endView").click();
-        this.finishTravel(
-          name === "艺术学院 · 穿楼通道"
-            ? "沿通道直走，出楼右转去东区校门"
-            : (entry?.chapters?.[angle]?.name ?? entry?.name ?? name) + " · 步行出发",
-          -1,
-          entry?.chapters?.[angle]?.name,
-        );
+        const site = entry?.chapters?.[angle]?.name ?? entry?.name ?? name;
+        const tips: Record<string, string> = {
+          "艺术学院 · 穿楼通道": "沿通道直走，出楼右转去东区校门",
+          芙蓉餐厅: "左侧进一楼。直上二楼，向右折返上三楼，再过连廊。",
+          南光餐厅: "进门直走上半层，向右折返到二楼。",
+          科学艺术中心: "从西侧广场直上大阶，穿过柱廊到正门。",
+          "科学艺术中心 · 二楼侧梯": "从芙蓉路直上南侧楼梯，走到二层门廊。",
+          联兴楼: "上平台向右转，沿楼外的折返梯向上。",
+        };
+        this.finishTravel(tips[site] ?? site + " · 步行出发", -1, entry?.chapters?.[angle]?.name);
       } else {
         el("endView").click();
         this.notify("附近没有步行落点，请换一个视角");
@@ -654,7 +666,15 @@ export class Input {
       Math.abs(dx) < 0.04 * Math.abs(dy)
     )
       dx = 0;
-    const mag = Math.max(1, Math.hypot(dx, dy));
+    // A rounded centre touch produces small sideways and backward input
+    // before a forward drag. Keep follow active until the thumb moves.
+    const length = Math.hypot(dx, dy);
+    if (this.navigation?.following && length < 0.12) {
+      this.h = this.v = 0;
+      this.knob.style.transform = "";
+      return;
+    }
+    const mag = Math.max(1, length);
     this.h = dx / mag;
     this.v = -dy / mag;
     this.knob.style.transform = "translate(" + this.h * r + "px," + -this.v * r + "px)";

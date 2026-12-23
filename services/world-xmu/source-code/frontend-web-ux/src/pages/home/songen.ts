@@ -1,3 +1,4 @@
+import { songenStairs } from "./landmark-stairs";
 import * as T from "three";
 import { Campus, post, roof } from "./campus";
 import { arcade, granite, sill } from "./living-kit";
@@ -260,7 +261,7 @@ export function songen(c: Campus) {
   c.place(-757, -337, 1.16);
   crown(c);
   c.solid(0, 0, 29, 29, 86);
-  c.solid(0, 25.55, 75.38, 21.31, 4.14);
+  if (!c.scene.userData.recordLot) songenStairs(c);
   c.box(0, 2.07, 21.68, 76.69, 4.14, 13.61, "#a39986");
   for (let j = 0; j < 24; j++) {
     const h = 4.14 - j * 0.1725;

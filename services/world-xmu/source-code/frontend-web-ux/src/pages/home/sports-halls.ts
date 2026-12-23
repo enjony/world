@@ -1,3 +1,4 @@
+import { poolStairs, redStairs } from "./landmark-stairs";
 import { terrainHeight } from "./relief";
 import { type Campus, disk, roof } from "./campus";
 
@@ -48,9 +49,9 @@ function mingpei(c: Campus) {
     c.box(21.31 * s, 4.14, 0, 0.87, 0.37, 29.41, white);
   }
   c.sign("明 培 体 育 馆", 0, 4.82, 18.29, 12.8, 1.34, "#dfddd2", "#78632e");
+  if (!c.scene.userData.recordLot) redStairs(c);
   // Wide paired red flights with a landing at mid-height.
   for (const x of [-14.4, 14.4]) {
-    c.solid(x, 22.23, 8.24, 8.26, 4.4);
     for (let flight = 0; flight < 2; flight++) {
       const z = 26.36 - 4.12 * flight;
       for (let j = 0; j < 12; j++) {
@@ -73,6 +74,7 @@ function pool(c: Campus) {
   // along the far side, behind the elevated open-air pool.
   c.place(-1240, -150, Math.PI / 2 - 0.54);
   c.solid(0, 0, 44, 22, 10);
+  if (!c.scene.userData.recordLot) poolStairs(c);
   c.box(0, 4.8, 0, 44, 9.6, 22, brick);
   c.box(0, 5.39, 11.04, 43.92, 9.32, 0.19, glass);
   c.box(0, 10.28, 10.72, 44.25, 0.62, 1.45, white);

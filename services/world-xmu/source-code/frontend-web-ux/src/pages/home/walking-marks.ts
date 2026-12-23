@@ -1,5 +1,6 @@
 import * as T from "three";
-import { groundLevel, type Game, type Point } from "./game";
+import type { WalkPoint } from "./walking-exit";
+import { groundLevel, type Game } from "./game";
 import { tunnelFloor, inPassage } from "./relief";
 
 // Only the short stretch the walker can use right now. Each paint stroke
@@ -16,6 +17,28 @@ const shape = [
   [0, 0.4],
   [0.54, -0.04],
 ] as const;
+
+// The tip can lie over a different flight with the same plan coordinates.
+// Only the surface matters here. Retesting clearances against moving traffic
+// or the edge of a rail must never project a mark onto the ground below.
+function surfaceAt(game: Game, from: WalkPoint, to: WalkPoint, t: number) {
+  const walks = game.walks;
+  if (!walks) return;
+  const dx = (to.x - from.x) * t,
+    dz = (to.z - from.z) * t;
+  if ((from.floor ?? 0) === (to.floor ?? 0))
+    return walks.sample(from.x + dx, from.z + dz, from.floor);
+  let surface = walks.sample(from.x, from.z, from.floor);
+  const count = Math.ceil(Math.hypot(dx, dz) / 0.12);
+  for (let i = 1; i <= count; i++)
+    surface = walks.sample(
+      from.x + (dx * i) / count,
+      from.z + (dz * i) / count,
+      surface?.floor,
+      surface?.y,
+    );
+  return surface;
+}
 
 export class WalkingMarks {
   private position = new T.BufferAttribute(new Float32Array(count * 12 * 3), 3);
@@ -50,12 +73,12 @@ export class WalkingMarks {
     scene.add(this.mesh);
   }
 
-  draw(game: Game, line: Point[], start: number, remaining: number) {
+  draw(game: Game, line: WalkPoint[], start: number, remaining: number) {
     // Anchor the spacing at the destination so the marks stay on the ground
     // while the player moves, including across a change of direction.
     let offset = 1.8 + ((((remaining - 1.8) % spacing) + spacing) % spacing);
     let n = 0;
-    let from: Point = game.subject;
+    let from: WalkPoint = { ...game.subject, floor: game.footSupport?.floor };
     for (let i = start; n < count && i < line.length; i++) {
       const to = line[i]!;
       const dx = to.x - from.x,
@@ -67,12 +90,19 @@ export class WalkingMarks {
         const cx = from.x + ux * offset,
           cz = from.z + uz * offset;
         const tunnel = inPassage(cx, cz) && (game.underground || d > 80);
+        // Sample the centre on the travelled storey. An arrow wing can
+        // overhang a rail into a stairwell or touch a different landing.
+        const support = tunnel ? undefined : surfaceAt(game, from, to, offset / d);
         for (let layer = 0; layer < 2; layer++) {
           const scale = layer === 0 ? 1.24 : 1;
           for (const [k, [side, along]] of shape.entries()) {
             const x = cx + scale * (uz * side + ux * along);
             const z = cz + scale * (uz * along - ux * side);
-            const y = tunnel ? tunnelFloor : (game.kerbHeight?.(x, z) ?? groundLevel(x, z));
+            const y = tunnel
+              ? tunnelFloor
+              : support
+                ? (game.walks!.sample(x, z, support.floor, support.y)?.y ?? support.y)
+                : (game.kerbHeight?.(x, z) ?? groundLevel(x, z));
             this.position.setXYZ(12 * n + layer * 6 + k, x, y + 0.096 + layer * 0.006, z);
           }
         }

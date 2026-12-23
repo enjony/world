@@ -1,3 +1,4 @@
+import { approach, scienceStairs } from "./campus-approaches";
 import { arcadeBays, furongHouses } from "./furong-plan";
 import * as T from "three";
 import { Campus, roof, post } from "./campus";
@@ -185,6 +186,12 @@ export function furongHalls(c: Campus, number: number) {
   for (const level of [6.28, 10.12, 13.72])
     for (const k of [-1, 0, 1]) windowBay(c, k * 3.09, level, front + 0.16, 1.57, 2.14);
   arcade(c, 0, 0, front + 0.78, 4.58, 4.72, face, true, 0.69);
+  if (!c.scene.userData.recordLot) {
+    const lot = c.lot;
+    c.lot = "";
+    approach(c, 0, front + 0.32, front + 2.59, 3.54, c.base! + 0.22, 2, granite);
+    c.lot = lot;
+  }
   if (fourth) {
     for (let i = 0; i < 6; i++)
       c.box(0, 15.99 + i * 0.54, front - 0.26, 11 - i * 1.83, 0.555, 0.75, face);
@@ -306,6 +313,9 @@ function canopy(c: Campus) {
 }
 
 export function artCentre(c: Campus) {
+  // Keep the original Blender master schedule. In the game the aligned
+  // instances supply the lower hall, flanks and south wing.
+  if (!c.scene.userData.recordLot) return scienceStairs(c);
   c.place(-702, -151.1, Math.PI / 2 - 0.4);
   // Low ancillary hall on the west-facing return of the mapped footprint.
   c.box(-26.03, 5.56, -9.35, 9.53, 11.12, 72.1, "#925946");

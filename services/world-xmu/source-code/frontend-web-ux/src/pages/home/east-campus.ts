@@ -1,3 +1,5 @@
+import { labSteps, westLab } from "./housing-steps";
+import { teachingStairs } from "./landmark-stairs";
 import { BoxGeometry } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { haibinDining } from "./haibin-dining";
@@ -369,7 +371,10 @@ function college(c: Campus, [x, z, a, w, d]: Block, n: number) {
   c.place();
 }
 function teachingGrounds(c: Campus) {
-  academics.forEach((b, i) => college(c, b, i));
+  academics.forEach((b, i) => {
+    college(c, b, i);
+    if (!c.scene.userData.recordLot && i === 5) westLab(c, b);
+  });
   c.lot = "海韵园塔楼与门廊";
   for (const [tx, tz] of [
     [929, 446],
@@ -422,7 +427,7 @@ function teachingGrounds(c: Campus) {
       for (const rail of [-1, 1])
         c.box(x + rail * 1.77, h + 0.18, -15.42 - i * 0.32, 0.19, 0.41, 0.336, white);
     }
-    c.solid(x, -17.82, 3.55, 5, 3);
+
     for (let i = 0; i < 4; i++) {
       const dx = sign * (8.1 + 2.04 * i);
       c.box(dx, 1.46, -20.8, 1.84, 2.92, 1.12, brick);
@@ -430,11 +435,17 @@ function teachingGrounds(c: Campus) {
     }
   }
   c.box(-0.62, 1.48, -23.6, 22.1, 2.97, 6.2, "#beae9d");
-  c.solid(-0.62, -23.6, 22.1, 6.2, 3);
+  if (!c.scene.userData.recordLot) teachingStairs(c);
   c.place(847, 416, -0.09);
+  if (!c.scene.userData.recordLot) labSteps(c);
   c.box(0, 2.6, 0, 13, 5.2, 1.47, glazing);
   c.box(0, 5.54, 0.98, 18, 0.74, 4.23, white);
-  c.sign("海 韵 实 验 楼", 0, 5.5, 3.13, 7.51, 0.68, "transparent", "#916542");
+  // Keep the sign at the canopy elevation over the sloping square.
+  const before = c.base;
+  const canopy = c.project(0, 0.98);
+  c.base = terrainHeight(canopy.x, canopy.z);
+  c.sign("海 韵 实 验 楼", 0, 5.54, 3.13, 7.51, 0.54, "transparent", "#86502e");
+  c.base = before;
   c.box(0, 0.01, 12, 38, 0.05, 25, "#c2b8a8");
   for (let i = -4; i <= 4; i++) c.box(i * 1.55, 2.58, 0.85, 0.12, 5.11, 0.18, steel);
   c.place();

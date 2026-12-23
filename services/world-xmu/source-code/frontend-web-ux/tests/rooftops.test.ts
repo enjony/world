@@ -1,3 +1,4 @@
+import { artCentre } from "../src/pages/home/academic";
 import { gradeBuildings } from "../src/pages/home/building-grades";
 import { Campus } from "../src/pages/home/campus";
 import { southHall } from "../src/pages/home/jiannan";
@@ -25,7 +26,15 @@ test("parachutes land and relaunch on every modeled building footprint in the re
   const { scene } = await new GLTFLoader().parseAsync(await file.arrayBuffer(), "");
   const roofs = roofMap();
   const count = gradeBuildings(scene);
-  expect(count).toBeGreaterThan(190000);
+  // The west gable now replaces 516 original GLB parts. Include its
+  // actual roof batches in both the inventory and the landing checks.
+  const centre = new Campus(new T.Scene(), new Game());
+  const outline = map.buildings.find(([id]) => id === 154987231)![2];
+  const box = span(outline);
+  centre.base = terrainHeight(box.x, box.z);
+  centre.lot = "OSM 154987231";
+  centre.sign = () => {};
+  artCentre(centre);
   // The terrain-dependent Jiannan entrance and stands share the new stair mesh.
   const hall = new Campus(new T.Scene(), new Game());
   hall.base = fieldLevel;
@@ -33,19 +42,43 @@ test("parachutes land and relaunch on every modeled building footprint in the re
   hall.sign = () => {};
   southHall(hall);
   const material = new T.MeshBasicMaterial();
-  for (const [geometry, items] of hall.bins) {
-    const selected = items.filter((item) => item.rooftop);
-    if (!selected.length) continue;
-    const mesh = new T.InstancedMesh(geometry, material, selected.length);
-    selected.forEach(({ matrix }, i) => mesh.setMatrixAt(i, matrix));
-    roofs.index(mesh);
+  let replacements = 0;
+  for (const source of [centre, hall]) {
+    for (const [geometry, items] of source.bins) {
+      const selected = items.filter((item) => item.rooftop);
+      if (!selected.length) continue;
+      const mesh = new T.InstancedMesh(geometry, material, selected.length);
+      selected.forEach(({ matrix }, i) => mesh.setMatrixAt(i, matrix));
+      if (source === centre) replacements += selected.length;
+      roofs.index(mesh);
+    }
   }
+  expect(count + replacements).toBeGreaterThan(190000);
   scene.traverse((node) => {
     if (node instanceof T.InstancedMesh) roofs.index(node);
   });
   const g = new Game();
   g.roofHeight = roofs.height;
   g.roofSurface = roofs.surfaces.height;
+  // Independent world coordinates on the two pitches. Flying above
+  // the western stair must encounter the high end, not a flat GLB lid.
+  const west = { x: -731.97, z: -157.25 };
+  const east = { x: -676.7, z: -133.89 };
+  const landing = roofs.surfaces.height(west.x, west.z, true)!;
+  expect(landing).toBeGreaterThan(centre.base + 20);
+  expect(landing).toBeGreaterThan(roofs.surfaces.height(east.x, east.z)! + 3);
+  airborne(g, west.x, west.z, landing + 18);
+  g.toggleFlight();
+  advance(g, 600);
+  expect(g.onRoof).toBe(true);
+  expect(g.height).toBeCloseTo(landing, 3);
+  g.restore(g.snapshot());
+  expect(g.onRoof).toBe(true);
+  expect(g.height).toBeCloseTo(landing, 3);
+  g.toggleFlight();
+  advance(g, 180);
+  expect(g.height).toBeGreaterThan(landing + 12);
+
   const missing: number[] = [];
   for (const [id, , polygon] of map.buildings) {
     if (map.buildingUses[id] === "stadium") continue; // open basketball court

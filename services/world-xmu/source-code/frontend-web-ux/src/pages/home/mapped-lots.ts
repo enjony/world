@@ -1,5 +1,6 @@
+import { westSquare, southSquare } from "./science-plan";
 import type { Campus } from "./campus";
-import { type Outline, inside } from "./geography";
+import { type Outline, inside, map } from "./geography";
 import { GradedPaving } from "./graded-paving";
 import { terrainHeight } from "./relief";
 import type { GuidedScene } from "./scene-guide";
@@ -69,7 +70,24 @@ export const mailYard: Outline = [
   [-1156.7, -348.9],
   [-1160.6, -354.1],
 ];
-export const mappedYards = [mailYard, yifuYard, huaqiaoYard, climbYard, factoryYard, nurseryYard];
+// Public dining rooms have individual walls instead of a solid footprint.
+// Retain their complete outlines for both street trees and aerial crowns.
+export function openDiningHall(id: number) {
+  return id === 560033614 || id === 154987224;
+}
+// Both the campus map and the west elevation show uninterrupted paving
+// from the street to the stair. The rows of palms resume on either side.
+export const mappedYards = [
+  westSquare,
+  southSquare,
+  mailYard,
+  yifuYard,
+  huaqiaoYard,
+  climbYard,
+  factoryYard,
+  nurseryYard,
+  ...map.buildings.filter(([id]) => openDiningHall(id)).map(([, , outline]) => outline),
+];
 const boxes = mappedYards.map((ring) => {
   const x = ring.map((p) => p[0]),
     z = ring.map((p) => p[1]);

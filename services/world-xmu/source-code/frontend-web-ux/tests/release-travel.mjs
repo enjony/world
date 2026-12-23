@@ -37,6 +37,59 @@ export function arrivalChecks(origin, playable, modelCount, suitRequests) {
     );
   }
 
+  // A nearby porch can be inside the gate model's bounds yet require the
+  // fitted district surfaces. Neither this pose nor an upper dining floor
+  // may become controllable at street height, even with prefetch disabled.
+  function stairSave(name, player, walkLevel, label) {
+    return async function savedStairs(page, requests) {
+      const state = {
+        version: 1,
+        player,
+        walkLevel,
+        car: { x: -759.92, z: -514.71, yaw: 1.972 },
+        driving: false,
+        view: player.yaw,
+        pitch: 0.025,
+        visited: [0, 1],
+      };
+      const original = JSON.stringify({ revision: 7, state });
+      await page.addInitScript(
+        ({ key, original }) => {
+          localStorage.setItem(key, original);
+          Object.defineProperty(navigator, "connection", {
+            value: { saveData: true, effectiveType: "3g" },
+          });
+        },
+        { key, original },
+      );
+      const hold = Promise.withResolvers();
+      await page.route(detailFile, async (route) => {
+        await hold.promise;
+        await route.continue();
+      });
+      try {
+        await page.goto(origin.href, { waitUntil: "commit" });
+        await expect.poll(() => requests.some((path) => detailFile.test(path))).toBe(true);
+        await expect(page.locator("#hud")).toBeHidden();
+        assert.equal(await save(page), original);
+      } finally {
+        hold.resolve();
+      }
+      await playable(page);
+      await expect(page.locator("#world")).toHaveAttribute("data-buildings", "ready");
+      if (name) await expect(page.locator("#location")).toHaveText(name);
+      await expect(page.locator("#english")).toContainText(label);
+      await page.locator("#pause").tap();
+      await page.locator("#save").tap();
+      const resumed = JSON.parse(await save(page)).state;
+      assert.deepEqual(resumed.player, player);
+      assert.equal(resumed.walkLevel, walkLevel);
+      modelCount(requests, "siming-detail", 1);
+      assert.equal(requests.filter((p) => p.startsWith("/assets/building-access-")).length, 1);
+      assert.ok(!requests.includes("/api/save"));
+    };
+  }
+
   async function dockArrival(page, requests) {
     // Prove overlap and the landing barrier independently. A save must
     // never record a move to a pontoon which has not loaded.
@@ -322,6 +375,11 @@ export function arrivalChecks(origin, playable, modelCount, suitRequests) {
 
   return [
     localJumps,
+    // Middle tread of the porch 81 m north of the gate, beyond the
+    // staging radius. The level landing above it has no stair label.
+    stairSave(undefined, { x: -737.013, z: -594.486, yaw: 0.389 }, undefined, "楼梯"),
+    stairSave("芙蓉餐厅", { x: -269.79, z: -139.03, yaw: -0.346 }, 3, "3 楼"),
+    stairSave("南光餐厅", { x: -544.97, z: -74.25, yaw: -1.78 }, 2, "2 楼"),
     dockArrival,
     reservoirLanding,
     canceledDock,

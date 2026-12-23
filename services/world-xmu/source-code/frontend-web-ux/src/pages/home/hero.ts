@@ -396,12 +396,12 @@ export async function protagonist(scene: T.Scene, outfit: number = egret) {
     const waves = Math.sin(2 * t);
     const seatedView =
       g.firstPerson && (wings || g.boating) && Math.cos(g.player.yaw - g.view) > 0.22;
-    hero.visible = !g.firstPerson || seatedView;
+    hero.visible = !(g.firstPerson || g.closeCamera) || seatedView;
     if (changed || seatedView !== cockpitVisible) {
       for (const update of active.arms) update(seatedView);
       cockpitVisible = seatedView;
     }
-    shadow.visible = !(g.flying || g.boating || wings || g.firstPerson);
+    shadow.visible = !(g.flying || g.boating || wings || g.firstPerson || g.closeCamera);
     for (const [i, tail] of plumes.entries()) {
       tail.visible = g.flying && !g.falling && !wings && !g.firstPerson;
       tail.scale.y = (0.52 + g.speed * 0.034) * (1 + 0.085 * Math.sin(t * 34 + i * 1.52));

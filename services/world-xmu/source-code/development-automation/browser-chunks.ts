@@ -176,6 +176,14 @@ export function moduleGroup(id: string) {
   )
     return "gardens";
   if (/^reservoir-(garden|shore)\.ts$/.test(file)) return "gardens";
+  // Only the assembled district builds entrances and dining interiors.
+  // Keep their shared support index out of the gate's movement module.
+  if (
+    /^(campus-approaches|science-stone|science-portico|science-roof|walk-surfaces|landmark-stairs|housing-steps|stairwell|lianxing-stairs|porch-plan|haiyun-neighbors|dining-rooms|furong-dining|nanguang-dining)\.ts$/.test(
+      file,
+    )
+  )
+    return "building-access";
   if (
     /^(east-.+|faculties|faculty-annexes|haiyun-life|haibin-dining|law-approach|arts-passage|sea-front|baicheng-bridge|baicheng-walk)\.ts$/.test(
       file,

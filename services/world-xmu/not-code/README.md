@@ -2,6 +2,10 @@
 
 Explore the Siming campus and nearby Xiamen waterfront on foot or by car. The 20 stops include Danan, Qunxian and Baicheng gates, Furong Lake, Song’en Tower, Jiannan Hall, Shangxian Field, Yanwu Field, Qunxian Complex, Sanjia Village, Nanputuo Temple, Baicheng Beach, the Shimao towers, Siyuan Valley, the College of Arts, the School of Law, Furong Tunnel, the student apartments, Haiyun Campus and the Water Sports Center. The scene is an original interpretation of the site with approximate elevations, building heights, façades, vegetation, traffic and interiors. It is unsuitable for real-world navigation.
 
+## Walk the stairs
+
+Open **鸟瞰 · 查楼**, search for **楼梯**, and choose **在此步行**. At 科学艺术中心, climb the broad west steps from the square opposite 映雪楼. The separate south stair at 科艺中心侧梯 starts on 芙蓉路. In 芙蓉餐厅, the left passage leads to the ground floor. Climb straight ahead and turn right on the second floor to find the return flight to the third-floor gallery. At 南光餐厅, enter under the red sign and turn right at the half-landing. To return from an upper floor, choose a destination with **步行导航**, press **G** and hold **W**, or tap the route and push the joystick forward. The [stair guide](stairs.md) describes the routes, sources, estimated layouts and collision checks.
+
 ## Photograph a graduation
 
 Press **P** or choose **毕业留影** from the pause menu to open [最后三张](https://world-xmu.leikunx.com/?story=graduation). A fictional graduate, 阿禾, has three exposures left. Pick a place, drag to frame the shot and use the slider to zoom. Watch the swans on Furong Lake, fly a kite at Baicheng Beach or call out at Danan Gate. Try the same scene twice to catch a different moment.

@@ -32,8 +32,18 @@ test("a dismount stays on the clear side of a parked coach before lifting the ca
   }
 });
 
+test("the camera samples narrow stair rails and keeps the last clear shoulder position", () => {
+  expect(cameraReach(3.06, "stairs", () => true)).toBeCloseTo(0.22);
+  expect(cameraReach(3.06, "stairs", (d) => d > 0.6 && d < 0.72)).toBeCloseTo(0.52);
+  for (const edge of [0.33, 0.69, 0.77, 1.2, 2.02, 2.65]) {
+    const back = cameraReach(3.06, "stairs", (d) => d >= edge);
+    expect(back).toBeLessThan(edge);
+    expect(back).toBeGreaterThanOrEqual(edge - 0.1 - 1e-6);
+  }
+});
+
 test("the rider keeps nose room and unrestricted views retain their original distance", () => {
-  for (const mode of ["bike", "walk", undefined] as const) {
+  for (const mode of ["bike", "walk", "stairs", undefined] as const) {
     expect(cameraReach(0, mode, () => true)).toBe(0);
     expect(cameraReach(5.78, mode, () => false)).toBe(5.78);
   }

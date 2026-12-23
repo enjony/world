@@ -10,7 +10,10 @@ import type { Game, Point } from "./game";
 import { gateRadius } from "./siming-transfer";
 
 export function nearGate(p: Point) {
-  return Math.hypot(p.x - spawn.player.x, p.z - spawn.player.z) < gateRadius - 14;
+  // Keep the gate playable while the district streams. Its first fitted
+  // porch starts 79 m away. A saved pose there needs the district before
+  // movement, including on a connection that disables speculative loads.
+  return Math.hypot(p.x - spawn.player.x, p.z - spawn.player.z) < gateRadius - 30;
 }
 
 export function buildGate(

@@ -4,6 +4,7 @@ import { canopy } from "./plants";
 import { collegeFrames } from "./college-scenes";
 import {
   pave,
+  entrancePlinth,
   plinth,
   placeCollege,
   inscription,
@@ -191,7 +192,7 @@ function chemistry(c: Campus) {
   );
   archBand(c, 0, 0.91, 3.31, 4.57, 6.13);
   archBand(c, 0, 0.91, 3.92, 2.94, 6.13);
-  plinth(c, 0, 4.14, 18.78, 3.18, 0.9, "#baad9e");
+  entrancePlinth(c, 0, 4.14, 18.78, 3.18, 0.9, "#baad9e");
   steps(c, 0, 5.69, 18.43, 6);
   pave(c, 0, 12.7, 21.3, 12.59, "#c7bbab", true);
 }
@@ -233,7 +234,7 @@ function materials(c: Campus) {
   for (let k = 0; k < 2; k++)
     for (let j = 0; j < 4; j++)
       c.box(0, 5.88 + 3.36 * k + 0.208 * j, 1.81, 12.38, 0.115, 0.229, "#8e4939");
-  plinth(c, 0, 2.66, 9.85, 2.47, 0.62, "#baad9c");
+  entrancePlinth(c, 0, 2.66, 9.85, 2.47, 0.62, "#baad9c");
   steps(c, 0, 3.85, 9.73, 4);
   pave(c, 0, 7.81, 13.67, 7.44, "#bcb6af", true);
 }

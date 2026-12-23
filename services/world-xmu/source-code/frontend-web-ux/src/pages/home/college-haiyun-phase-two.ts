@@ -1,6 +1,7 @@
 import * as T from "three";
+import { approach } from "./campus-approaches";
 import { type Campus, disk } from "./campus";
-import { doors, pave, plinth, steps } from "./college-kit";
+import { doors, pave, entrancePlinth, plinth, steps } from "./college-kit";
 import { phaseTwoSites } from "./college-scenes";
 import { terrainHeight } from "./relief";
 
@@ -74,7 +75,7 @@ function sports(c: Campus) {
     doors(c, i * 5.76, 1.05, 1.24, 4.59, 3.19);
     c.box(i * 5.76, 5.37, 1.37, 5.09, 0.18, 0.64, porcelain);
   }
-  plinth(c, 0, 1.85, 18.08, 1.45, 1.05, granite);
+  entrancePlinth(c, 0, 1.85, 18.08, 1.45, 1.05, granite);
   steps(c, 0, 2.51, 13.4, 7);
   for (const s of [-1, 1]) {
     plinth(c, s * 8.3, 3.77, 2.29, 4.57, 1.38, granite);
@@ -194,6 +195,10 @@ function filmWest(c: Campus) {
       c.box(0, 2.27, 3.31, 6.91, 0.19, 0.83, granite);
       c.box(0, 10.1, 1.13, 4.58, 0.21, 0.46, granite);
       for (let i = -3; i <= 3; i++) c.box(i * 1.86, 7.32, 1.5, 0.076, 5.58, 0.13, "#b45639");
+      // The north entry projects into the sloping square. Keep the
+      // landing at the three door sills and step down to the paving.
+      entrancePlinth(c, 0, 3.78, 7.19, 1.34, 0.14, granite);
+      approach(c, 0, 4.45, 6.15, 7.19, c.base! + 0.14, 3, granite);
       pave(c, 0, 7.21, 34.82, 8.42, "#b9b7b4");
       c.rooftop = true;
       c.box(0, 17.56, 1.82, 15.2, 0.25, 2.6, ceramic);
@@ -202,6 +207,8 @@ function filmWest(c: Campus) {
       for (let j = -6; j <= 6; j++) c.box(j * 1.65, 13.18, 0.78, 0.091, 18.1, 0.25, steel);
       for (let j = 1; j < 5; j++) c.box(0, 4.19 + 3.53 * j, 0.84, gap, 0.24, 0.56, porcelain);
       for (let j = 0; j < 3; j++) doors(c, j * 3.6, 0.12, 1.08, 3.33, 3.08);
+      entrancePlinth(c, 3.6, 1.68, 11.42, 1.28, 0.12, granite);
+      approach(c, 3.6, 2.32, 3.31, 11.42, c.base! + 0.12, 2, granite);
       pave(c, -2, 8.32, 62.1, 14.9, "#b3ada4");
     }
   }
@@ -240,7 +247,7 @@ function dewangA(c: Campus) {
   c.box(0, 6.99, 3.47, 19.05, 0.58, 5.56, "#933928");
   c.box(0, 7.41, 3.51, 19.84, 0.25, 6.06, ceramic);
   c.rooftop = false;
-  plinth(c, 0, 3.61, 17.56, 5.36, 0.75, "#c6bcaf");
+  entrancePlinth(c, 0, 3.61, 17.56, 5.36, 0.75, "#c6bcaf");
   steps(c, 0, 6.23, 17.66, 5);
   pave(c, 0, 12.39, 23.86, 9.26, "#b6b2a9");
 }

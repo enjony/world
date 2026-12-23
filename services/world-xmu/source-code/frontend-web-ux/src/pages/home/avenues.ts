@@ -1,9 +1,10 @@
+import { westSquare, southSquare } from "./science-plan";
 import { platforms } from "./transit-stops";
 import { distantShapes } from "./detail-shapes";
 import * as T from "three";
 import { Campus, post, disk } from "./campus";
 import { canopy } from "./plants";
-import { map, span, furong, furongIslands, underBridge, type Outline } from "./geography";
+import { inside, map, span, furong, furongIslands, underBridge, type Outline } from "./geography";
 import { segments } from "./terrain";
 import { graded, terrainHeight } from "./relief";
 import { crossesRoad } from "./paving";
@@ -47,19 +48,22 @@ function waitingArea(x: number, z: number) {
   return stops.some(([, , u, v, offset]) => (u - x) ** 2 + (v - z) ** 2 < (offset > 0 ? 110 : 34));
 }
 function verge(c: Campus, length: number, w: number, road: number) {
+  const court = road === 152570698 ? westSquare : road === 152570675 ? southSquare : undefined;
+  const entrance = (at: { x: number; z: number }) => court && inside(court, at.x, at.z);
   for (const s of [-1, 1]) {
     const border = s * (w * 0.5 + 0.06);
     const step = length / Math.ceil(length / 2.16);
     for (let u = 0.5 * step; u < length; u += step) {
       const x = u - length / 2;
       const at = c.project(x, border);
-      if (!crossesRoad(at.x, at.z, road, 1.1))
+      if (!entrance(at) && !crossesRoad(at.x, at.z, road, 1.1))
         c.box(x, 0.046, border, step - 0.023, 0.122, 0.158, u % 3 > 2 ? "#ada596" : "#bcb2a5");
       if (u % 4 >= 2 || Math.hypot(c.ox + 1179, c.oz + 317) <= 49) continue;
       const z = border + s * (1.48 + 0.39 * c.rnd());
       const h = 0.59 + c.rnd() * 0.39;
       const plant = c.project(x, z);
       if (
+        !entrance(plant) &&
         !crossesRoad(plant.x, plant.z, road, 1.6) &&
         !inGateApproach(plant, 0.7) &&
         !waitingArea(plant.x, plant.z)

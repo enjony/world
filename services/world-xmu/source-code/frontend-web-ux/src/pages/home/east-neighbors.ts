@@ -1,3 +1,5 @@
+import { walks } from "./walk-surfaces";
+import { approach, gradeAt } from "./campus-approaches";
 import { BoxGeometry, ExtrudeGeometry, Shape, Vector2 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import survey from "../../../../../data/survey/east-neighbors/footprints.json" with { type: "json" };
@@ -210,7 +212,37 @@ export function eastNeighbors(c: Campus) {
     const p = plan(c, b);
     c.base = p.floor;
     c.solid(0, 0, p.w, p.d, p.h + p.rise + 0.4);
-    if (!c.scene.userData.recordLot) continue;
+    if (!c.scene.userData.recordLot) {
+      // These six rear bays face the next wall across an impassable gap.
+      // Fit a side porch to the alley instead of building into the neighbour.
+      const side = ["R05", "R06", "R11", "R12", "R18", "R23"].includes(b.id);
+      const door = side ? c.project(-p.w / 2, 0) : c.project(0, -p.d / 2);
+      c.place(door.x, door.z, b.yaw + (side ? -Math.PI / 2 : Math.PI));
+      c.lot = "";
+      // Keep the turn in the 3.9 m alley between V10 and V11 clear.
+      const lip = side ? 1.02 : b.id === "V11" ? 0.59 : 0.76;
+      const front = lip + 1.05;
+      const width = Math.min(2.5, p.w * 0.5);
+      const top = Math.max(
+        side ? gradeAt(c, 0, 0.4) + 0.12 : p.floor,
+        gradeAt(c, 0, front) + 0.23,
+        gradeAt(c, 0, front + 1.1) + 0.1,
+      );
+      if (side) {
+        c.base = top;
+        c.box(0, 1.25, 0.14, 2.19, 2.5, 0.39, trim);
+        c.box(0, 1.17, 0.356, 1.9, 2.34, 0.05, metal);
+        c.box(0, 2.62, 0.48, 2.7, 0.21, 1.26, stone);
+        for (const u of [-0.45, 0.45]) c.box(u, 1.56, 0.39, 0.73, 1.16, 0.04, "#607781");
+        c.solid(0, 0.16, 2.14, 0.43, 2.69);
+      }
+      approach(c, 0, lip, front, width, top, 2, stone);
+      // Continue the upper tread all the way to the wall. The side doors
+      // stand further out and need space for the player's collision radius.
+      c.support(0, top - c.base - 0.105, lip / 2, width, 0.21, lip, stone);
+      walks(c).landing(c, 0, lip / 2, width, lip, top);
+      continue;
+    }
     c.box(0, p.bottom / 2, 0, p.w + 0.12, -p.bottom, p.d + 0.12, stone);
     c.box(0, 0.04, 0, p.w + 0.16, 0.12, p.d + 0.16, trim);
     for (let side = 0; side < 4; side++) facade(c, b, p, side);

@@ -1,3 +1,6 @@
+import { furongHall } from "./furong-court";
+import { qinyeStairs } from "./landmark-stairs";
+import { furongRooms } from "./furong-dining";
 import * as T from "three";
 import { Campus, disk, post } from "./campus";
 import { brick, granite, sill, pane, timber, arcade, windowBay } from "./living-kit";
@@ -63,6 +66,7 @@ export function qinyeCanteen(c: Campus) {
   c.sign("欢 迎 您", 0, 5.83, 16.5, 5.1, 1.36, "#00000000", "#ffdc82");
   c.box(0, 2.2, 13.66, 6.64, 4.31, 0.13, "#253131");
   for (let j = -3; j <= 3; j++) c.box(j * 1.08, 2.2, 13.76, 0.075, 4.22, 0.1, granite);
+  if (!c.scene.userData.recordLot) qinyeStairs(c);
   // The exterior flight meets the first landing beside the entrance.
   c.box(7.1, 2.02, 16.71, 2.86, 4.04, 4.36, brick);
   for (let i = 0; i < 20; i++) {
@@ -115,10 +119,10 @@ export function qinyeCanteen(c: Campus) {
 }
 
 const tyre = new T.TorusGeometry(0.34, 0.032, 4, 16);
-function bicycles(c: Campus) {
+function bicycles(c: Campus, start = -9.9, row = 38.94) {
   for (let i = 0; i < 9; i++) {
-    const x = -9.9 + i * 1.12,
-      z = 38.94 + 0.42 * Math.sin(i);
+    const x = start + i * 1.12,
+      z = row + 0.42 * Math.sin(i);
     const color = ["#496364", "#63849c", "#bf883f"][i % 3]!;
     for (const s of [-1, 1]) {
       c.add(tyre, x, 0.365, z + s * 0.52, 1, 1, 1, "#292823", Math.PI / 2);
@@ -132,7 +136,7 @@ function bicycles(c: Campus) {
 
 export function furongCanteen(c: Campus) {
   // Three floors and an open corner court bridged by a white steel roof grid.
-  c.place(-270.1, -145.3, 0.346);
+  c.place(furongHall.x, furongHall.z, furongHall.yaw);
   const clay = "#bf7663";
   c.box(1.87, -0.67, -9.89, 36.32, 1.42, 42.54, granite);
   c.box(1.87, -0.67, 22.91, 36.62, 1.42, 23.95, granite);
@@ -159,7 +163,8 @@ export function furongCanteen(c: Campus) {
   for (let j = 0; j < 5; j++)
     for (const y of [6.61, 10.71]) windowBay(c, -8.67 + j * 2.68, y, 11.37, 2.55, 2.36, sill);
   c.box(-2.89, 2.1, 11.41, 14.8, 4.16, 0.31, "#353432");
-  c.sign("芙  蓉  餐  厅", -3.12, 3.61, 11.67, 11, 1.2, "#d6cbbb", "#9d2623");
+  if (c.scene.userData.recordLot)
+    c.sign("芙  蓉  餐  厅", -3.12, 3.61, 11.67, 11, 1.2, "#d6cbbb", "#9d2623");
   for (const x of [-10.22, 4.19]) {
     c.box(x, 6.68, 34.37, 0.91, 13.36, 0.96, sill);
     c.box(x, 12.93, 22.92, 0.88, 1.03, 23.75, sill);
@@ -217,7 +222,19 @@ export function furongCanteen(c: Campus) {
   const { x, z } = c.project(-16.41, 8);
   c.place(x, z, 0.346 - Math.PI / 2);
   for (let j = 0; j < 3; j++) arcade(c, 4.1 + j * 4.05, 0, 0.67, 4.05, 4.36, clay, true, 0.63);
-  c.place(-270.1, -145.3, 0.346);
+  c.place(furongHall.x, furongHall.z, furongHall.yaw);
   c.base = undefined;
-  bicycles(c);
+  if (c.scene.userData.recordLot) bicycles(c);
+  else {
+    c.base = terrainHeight(furongHall.x, furongHall.z);
+    furongRooms(c);
+    c.base = undefined;
+    // Keep the original nine bicycles beside the shop, clear of both
+    // walking lines. Sample the new paving under each wheel.
+    const lot = c.lot;
+    c.lot = "";
+    bicycles(c, 6.44, 37.12);
+    c.solid(10.92, 37.12, 9.55, 2.53, 1.08);
+    c.lot = lot;
+  }
 }

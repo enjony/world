@@ -93,7 +93,9 @@ async function atGate(page, requests) {
   await playable(page);
   const world = page.locator("#world");
   assert.equal(await world.getAttribute("data-buildings"), "gate");
-  assert.equal(await world.getAttribute("data-building-parts"), "16297");
+  // The entrance survey replaced 256 baked parts in these gate batches
+  // with terrain-fitted steps and doorways built with the district.
+  assert.equal(await world.getAttribute("data-building-parts"), "16041");
   await page.waitForFunction(() => document.querySelector("#world").dataset.buildings === "gate");
   await expect.poll(() => requests.some((path) => detailFile.test(path))).toBe(true);
   suitRequests(requests, "egret");

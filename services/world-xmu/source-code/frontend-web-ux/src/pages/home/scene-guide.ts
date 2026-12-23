@@ -1,3 +1,4 @@
+export { stairStarts } from "./stair-starts";
 import { eastSlope } from "./east-slope";
 import { diningWalk } from "./dining-tour";
 import { stationTour } from "./station-tour";

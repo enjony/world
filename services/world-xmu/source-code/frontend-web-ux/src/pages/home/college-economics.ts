@@ -2,7 +2,7 @@ import { ExtrudeGeometry, Shape, SphereGeometry } from "three";
 import { Campus, disk } from "./campus";
 import { terrainHeight } from "./relief";
 import { collegeFrames } from "./college-scenes";
-import { pave, plinth, placeCollege, doors, jade, steps, tripleArch } from "./college-kit";
+import { pave, entrancePlinth, placeCollege, doors, jade, steps, tripleArch } from "./college-kit";
 import { arcade, windowBay } from "./living-kit";
 
 const pale = "#f4e9d9",
@@ -105,7 +105,7 @@ function economics(c: Campus) {
   c.support(0, 2.86, 1.58, 11.87, 5.73, 1.44, "#93745b");
   c.solid(0, 1.62, 11.86, 1.48, 6.4);
   for (const s of [-1, 0, 1]) doors(c, s * 4.47, 0.6, 2.41, s ? 2.53 : 3.91, 3.42, true);
-  plinth(c, 0, 3.62, 16.64, 3.42, 0.6, "#b6a591");
+  entrancePlinth(c, 0, 3.62, 16.64, 3.42, 0.6, "#b6a591");
   tripleArch(c, 5.01, 15.48, 5.59, pale);
   c.rooftop = true;
   c.box(0, 6.19, 3.11, 15.91, 1.29, 4.08, pale);
@@ -143,7 +143,7 @@ function chow(c: Campus) {
   c.sign("CHOW INSTITUTE", 0, 4.94, 3.39, 5.65, 0.81, "transparent", "#911d1d");
   for (let i = -2; i <= 2; i++)
     c.box(i * 1.37, 6.88, 3.29, 1.286, 2.03, 0.112, i % 2 ? "#45667a" : "#39627a");
-  c.support(0, 0.225, 2.46, 7.48, 0.45, 1.37, "#b9ab97");
+  entrancePlinth(c, 0, 2.46, 7.48, 1.37, 0.45, "#b9ab97");
   steps(c, 0, 3.11, 7.56, 3);
   for (let i = 0; i <= 3; i++)
     c.box(0, 0.474 - Math.max(0, i - 1) * 0.15, 2.992 + i * 0.41, 1.69, 0.046, 0.49, "#93231e");

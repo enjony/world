@@ -74,6 +74,7 @@ type Chase = {
   shoulder: number;
   reveal: number;
   roadPitch: number;
+  footY: number;
   location: number;
 };
 function follow(game: Game, camera: T.PerspectiveCamera, chase: Chase, dt: number) {
@@ -124,9 +125,18 @@ function follow(game: Game, camera: T.PerspectiveCamera, chase: Chase, dt: numbe
     relocated || under || game.flying || game.boating || game.onRoof
       ? tangent
       : damp(chase.roadPitch, tangent, 9, dt);
+  // Keep feet on the individual treads. Ease only the camera through a
+  // riser and limit its travel to the height of one step, including sprints.
+  const floor = game.height;
+  const support = game.footSupport;
+  chase.footY =
+    support && chase.location === game.relocations
+      ? T.MathUtils.clamp(damp(chase.footY, floor, 12, dt), floor - 0.16, floor + 0.16)
+      : floor;
   chase.location = game.relocations;
   const pitch = game.pitch + (game.firstPerson && game.boating ? 0.15 : 0) - chase.roadPitch * 0.82;
   if (hood) {
+    game.closeCamera = false;
     // Just above the windscreen. Rotate the mount with the actual slope
     // while the horizon follows the damped grade of the viewing direction.
     const grade = game.groundGrade(game.car.yaw);
@@ -143,7 +153,7 @@ function follow(game: Game, camera: T.PerspectiveCamera, chase: Chase, dt: numbe
   const eye = game.biking ? 1.39 : game.boating ? 1.45 : 1.62;
   const groundFocus = game.driving ? 1.6 : game.boating ? 1.42 : game.biking ? 1.3 : 1.56;
   const focus =
-    game.height + (game.firstPerson ? eye : lerp(lerp(groundFocus, 1.32, air), 1.98, canopy));
+    chase.footY + (game.firstPerson ? eye : lerp(lerp(groundFocus, 1.32, air), 1.98, canopy));
   // Preserve the vertical orbit at steep angles where a walking camera's
   // tangent would put it hundreds of metres away.
   const orbit = game.flying && Math.abs(pitch) > 0.85 ? 1 : air;
@@ -199,6 +209,7 @@ function follow(game: Game, camera: T.PerspectiveCamera, chase: Chase, dt: numbe
     dist = lerp(0.72, dist, T.MathUtils.smoothstep(chase.reveal, 0, 1));
   } else chase.reveal = 1;
   const ideal = dist;
+  const stairs = !!support && onFoot;
   const riding = game.biking && !game.flying && !game.firstPerson;
   // Keep the same protection after dismounting. At the inscription the
   // shoulder view has its own framing, including when a shuttle passes.
@@ -212,6 +223,7 @@ function follow(game: Game, camera: T.PerspectiveCamera, chase: Chase, dt: numbe
     return under
       ? Math.abs(cz - tunnelZ(cx)) > 3.52 || y > tunnelFloor + 3.94 || y < tunnelFloor + 0.3
       : clearance < 0.28 ||
+          game.walks?.camera(cx, cz, y) ||
           game.footbridge?.cameraBlocked(cx, cz, y) ||
           game.bridges?.blocked(cx, cz, y - 0.29, y + 1.65) ||
           (game.onRoof || game.approachingRoof
@@ -220,7 +232,7 @@ function follow(game: Game, camera: T.PerspectiveCamera, chase: Chase, dt: numbe
               dockCameraBlocked(cx, cz, y - lakeLevel - 0.018) ||
               game.solid(cx, cz, radius, clearance));
   };
-  dist = cameraReach(ideal, watchGround, (i) =>
+  dist = cameraReach(ideal, stairs ? "stairs" : watchGround, (i) =>
     blocked(x - fx * i * horizontal, focus + i * vertical, z - fz * i * horizontal),
   );
   const ease = !chase.reduced.matches;
@@ -253,10 +265,19 @@ function follow(game: Game, camera: T.PerspectiveCamera, chase: Chase, dt: numbe
   // Move in over the pivot before testing the path toward the ceiling.
   if (watchGround && dist < 0.5 && blocked(x - fx * dist, focus + dist * vertical, z - fz * dist))
     dist = 0.08;
-  const eyeY = Math.max(0.45, focus + dist * vertical);
+  // Look over the helmet as the wall gets closer. Only go to eye level
+  // when even a shoulder view cannot fit, without changing the controls.
+  game.closeCamera = stairs && dist < (game.closeCamera ? 0.75 : 0.55);
+  if (game.closeCamera) dist = 0;
+  let eyeY = Math.max(0.45, focus + dist * vertical);
+  if (stairs && dist > 0 && dist < 1.85) {
+    const lift = 0.36 * (1 - T.MathUtils.smoothstep(dist, 0.65, 1.85));
+    if (!game.walks?.camera(x - fx * dist * horizontal, z - fz * dist * horizontal, eyeY + lift))
+      eyeY += lift;
+  }
   camera.position.set(x - fx * dist * horizontal, eyeY, z - fz * dist * horizontal);
   let aim = 1;
-  if (watchGround) {
+  if (watchGround && !stairs) {
     const eye = camera.position;
     const rise = groundCameraLift(
       dist,
@@ -384,6 +405,7 @@ async function start(
     shoulder: 0,
     reveal: 1,
     roadPitch: 0,
+    footY: 0,
     location: -1,
   };
   const camera = new T.PerspectiveCamera(60, 1, 0.19, 2400);
@@ -838,7 +860,6 @@ async function start(
     const delta = seconds * (filming ? album!.rate : 1);
     elapsed += delta;
     if (filming) album!.compose(elapsed, delta);
-    updateActors(game, elapsed, photo);
     if (!photo) {
       if (skyMode !== game.daylight) {
         skyMode = game.daylight;
@@ -852,6 +873,8 @@ async function start(
       sun.position.copy(sun.target.position).add(lightOffset);
       trials?.draw(t);
     } else skyMode = -1;
+    // Update avatar visibility with this frame's chase clearance.
+    updateActors(game, elapsed, photo);
     if (buses && !rider?.active && !filming && delta > 0) buses.move(delta);
     const still =
       !refresh &&

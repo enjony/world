@@ -1,7 +1,9 @@
+import { lianxingStairs } from "./lianxing-stairs";
 import { Campus, disk } from "./campus";
 import { collegeFrames } from "./college-scenes";
 import {
   pave,
+  entrancePlinth,
   plinth,
   placeCollege,
   doors,
@@ -28,19 +30,11 @@ function lianxing(c: Campus) {
   c.box(-7.75, 13.26, 1.69, 9.7, 0.236, 2.02, trim);
   c.rooftop = false;
   c.solid(0, 0.68, 31.34, 1.36, 12.36);
-  c.solid(-7.75, 2.36, 9.16, 2.53, 13.22);
+  c.solid(-7.75, 1.89, 9.16, 1.64, 13.22);
   // The project sheet for the architecture studios shows an exposed
   // switchback and three small pointed dormers on the tiled return.
   c.box(-7.76, 6.11, 2.62, 8.09, 10.41, 0.17, jade);
-  for (let i = 0; i < 5; i++) {
-    const s = i % 2 ? -1 : 1,
-      y = 1.19 + i * 2.08;
-    const rake = s * Math.atan2(2.08, 6.52);
-    c.box(-7.75, y, 3.12, 6.99, 0.31, 1.24, trim, 0, rake);
-    c.box(-7.75, y + 0.49, 3.67, 6.98, 0.91, 0.17, stone, 0, rake);
-    c.box(-7.75, y + 0.99, 3.72, 6.99, 0.066, 0.13, frame, 0, rake);
-    c.box(-7.75 + s * 3.7, y + 1.02, 3.11, 1.09, 0.29, 1.45, stone);
-  }
+  lianxingStairs(c);
   c.box(6.18, 10.71, 1.78, 15.46, 3.45, 0.47, brick, 0, 0, 0.33);
   for (let j = 0; j < 3; j++) {
     const x = 1.44 + j * 3.93;
@@ -85,7 +79,7 @@ function journalism(c: Campus) {
       c.solid(s * col, 3.46, 0.61, 0.66, 4.07);
     }
   }
-  plinth(c, 0, 2.61, 12.05, 2.71, 0.3, "#aaa290");
+  entrancePlinth(c, 0, 2.61, 12.05, 2.71, 0.3, "#aaa290");
   steps(c, 0, 3.92, 11.01, 2);
   pave(c, 0, 9.94, 18.22, 11.81, "#c5b498", true);
 }
@@ -138,7 +132,7 @@ function education(c: Campus) {
   for (let i = -4; i <= 4; i++) c.box(i * 1.31, 4.137, 3.39, 0.088, 0.083, 1.19, "#fffbe1");
   if (c.high)
     for (let i = -29; i <= 29; i++) c.box(i * 0.226, 4.18, 3.34, 0.036, 0.071, 2.81, "#8d7661");
-  plinth(c, 0, 3.16, 13.48, 3.63, 0.45, "#b0a797");
+  entrancePlinth(c, 0, 3.16, 13.48, 3.63, 0.45, "#b0a797");
   steps(c, 0, 4.94, 12.84, 3);
   pave(c, 0, 9.94, 18.77, 9.96, "#beb8ab", true);
 }

@@ -1,3 +1,4 @@
+import { walks } from "./walk-surfaces";
 import { branch, referenceBranch } from "./zengcuoan-plan";
 import { terrainHeight } from "./relief";
 import * as T from "three";
@@ -581,6 +582,11 @@ function secondFront(c: Campus, r: Room) {
   for (const y of [2.84, 3.88, 4.18]) c.box(0, y, 12.19, 12.33, 0.066, 0.074, iron);
   for (let k = 0; k < 3; k++)
     c.box(0, 0.124 - k * 0.056, 14.5 + k * 0.41, 13.38, 0.1, 0.41, k === 0 ? cream : stone);
+  if (!c.scene.userData.recordLot) {
+    const base = c.base!;
+    walks(c).flight(c, 0, 15.525, 13.38, 0.41, 3, base + 0.174, 0.056);
+    walks(c).landing(c, 0, 13.1, 12.41, 2.58, base + 0.174);
+  }
   r.floor(0, 13.1, 12.41, 2.58, 0.2, 0.2, ["#826448", "#b78c77", "#b58970", "#d6ad91"]);
 }
 

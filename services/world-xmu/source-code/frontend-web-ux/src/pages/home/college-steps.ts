@@ -8,11 +8,14 @@ export const portico = { start: 4.64, width: 11.6, count: 4, maxRise: 0.16 };
 
 export function stepProfile(count: number, heightAt: (d: number) => number, maxRise = 0.175) {
   const top = 0.15 * count;
-  const depth = (i: number) => 0.5 + i * 0.355;
+  const first = 0.5,
+    run = 0.355,
+    flare = 0.06;
+  const depth = (i: number) => first + i * run;
   let courses = count;
   while (courses < count + 8 && top - heightAt(depth(courses - 1)) > courses * maxRise) courses++;
-  const rise = Math.max(0.05, (top - Math.min(0, heightAt(depth(courses - 1)))) / courses);
-  return { top, courses, rise, depth };
+  const rise = Math.max(0.05, (top - heightAt(depth(courses - 1))) / courses);
+  return { top, courses, rise, depth, first, run, flare };
 }
 
 export function porticoSurface(
@@ -33,13 +36,13 @@ export function porticoSurface(
   if (Math.abs(u) > 6.6 || v < 2.15) return ground;
   const base = land(a, b);
   const { start, width, count } = portico;
-  const { courses, top, rise, depth } = stepProfile(
+  const { courses, top, rise, depth, flare } = stepProfile(
     count,
     (d) => land(a + (start + d) * si, b + (start + d) * co) - base,
     portico.maxRise,
   );
   for (let i = 0; i < courses; i++) {
-    if (v <= start + depth(i) && Math.abs(u) <= width * 0.5 + 0.06 * i)
+    if (v <= start + depth(i) && Math.abs(u) <= width * 0.5 + flare * i)
       return Math.max(ground, base + top - i * rise);
   }
   return ground;

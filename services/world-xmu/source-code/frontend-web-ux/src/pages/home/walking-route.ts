@@ -1,5 +1,6 @@
 import { travelTarget } from "./atlas";
 import type { Scene } from "three";
+import { exitPath, traceSteps, type WalkPoint } from "./walking-exit";
 import { WalkingMarks } from "./walking-marks";
 import { eastPaths } from "./east-plan";
 import { Game, angleDiff, clamp, distance, stampRadius, stops, type Point } from "./game";
@@ -94,6 +95,8 @@ export function walkingSurvey(g: Game) {
   const plan = new Game();
   plan.obstacles = g.obstacles;
   plan.footbridge = g.footbridge;
+  plan.walks = g.walks;
+  plan.kerbHeight = g.kerbHeight;
   plan.car = { ...g.car };
   return plan;
 }
@@ -101,11 +104,18 @@ export function walkingSurvey(g: Game) {
 // Otherwise shifting a sample by a few centimetres while following the
 // very same path can clip the safety margin at a wall and trigger a replan.
 const divisions = (length: number) => (length > 80 ? 1 : Math.max(1, Math.ceil(length / 8)));
-export function walkClear(plan: Game, from: Point, to: Point, starting = false) {
+export function walkClear(plan: Game, from: WalkPoint, to: WalkPoint, starting = false) {
+  if (from.floor || to.floor) {
+    if (!plan.walks) return false;
+    const step = traceSteps(plan, from, to, starting);
+    return step !== null && (step?.floor ?? 0) === (to.floor ?? 0);
+  }
   const length = distance(from, to);
   const pieces = divisions(length);
   const steps = pieces * Math.max(1, Math.ceil(length / pieces / 0.58));
   let height = terrainHeight(from.x, from.z);
+  const last = { x: from.x, z: from.z };
+  let wasStep = false;
   for (let i = 0; i <= steps; i++) {
     const t = i / steps,
       x = from.x * (1 - t) + to.x * t,
@@ -113,6 +123,20 @@ export function walkClear(plan: Game, from: Point, to: Point, starting = false) 
     if ((x < -195 || x > 802) && inPassage(x, z, 1.1)) return false;
     const r = starting ? Math.min(0.72, 0.34 + t * length * 0.18) : 0.72;
     if (plan.solid(x, z, r) || plan.touchesCar(x, z, r - 0.34)) return false;
+    const support = plan.walks?.sample(x, z);
+    if (support?.floor) return false;
+    if (i && (wasStep || support)) {
+      // Road samples are farther apart than a tread. Subdivide the
+      // segment at both edges of each flight as the walker does.
+      const step = traceSteps(plan, last, { x, z }, starting);
+      if (step === null || step?.floor) return false;
+    } else if (plan.walks?.nearby(x, z)) {
+      const y = plan.kerbHeight?.(x, z) ?? terrainHeight(x, z);
+      if (plan.walks.blocked(x, z, y + 0.04, y + 1.78, r)) return false;
+    }
+    wasStep = !!support;
+    last.x = x;
+    last.z = z;
     const h = terrainHeight(x, z);
     if (Math.abs(h - height) > 0.43) return false;
     height = h;
@@ -172,16 +196,27 @@ function trace(start: Point, visit: Visit, last?: Point) {
 
 // Yield throughout the search so slow devices can keep rendering and
 // accepting input. Keep the graph immutable across independent searches.
-export function* walkingRoute(g: Game, id: number | Point): Generator<void, Point[] | undefined> {
+export function* walkingRoute(
+  g: Game,
+  id: number | Point,
+): Generator<void, WalkPoint[] | undefined> {
   const stop = typeof id === "number" ? stops[id] : id;
   if (!stop) return;
   const plan = walkingSurvey(g);
-  const start = { x: g.subject.x, z: g.subject.z };
+  const support = g.footSupport;
+  const stairs = support?.floor ? yield* exitPath(plan, g.subject, support) : [];
+  if (!stairs) return;
+  const start = stairs.at(-1) ?? { x: g.subject.x, z: g.subject.z };
+  const route = yield* outside(plan, start, g.underground, stop, id);
+  if (route) return stairs.concat(route);
+}
+
+function* outside(plan: Game, start: Point, underground: boolean, stop: Point, id: number | Point) {
   // A directory pin represents a walkable entrance, not a stamp radius.
   // A short clear approach should never send someone back to the road.
   if (
     typeof id !== "number" &&
-    !g.underground &&
+    !underground &&
     distance(start, id) < 64 &&
     walkClear(plan, start, id, true)
   )
@@ -192,7 +227,6 @@ export function* walkingRoute(g: Game, id: number | Point): Generator<void, Poin
     roads = index;
   }
   const target = typeof id === "number" ? travelTarget(plan, stop, id) : id;
-  const underground = g.underground;
   const path = yield* findPath(roads, plan, start, underground, target, id);
   if (typeof id === "number") return path;
   const length = (line: Point[]) =>
@@ -288,7 +322,7 @@ export class WalkingGuide {
   private plan: Game;
   private obstacleCount: number;
   private from: Point;
-  private line: Point[] = [];
+  private line: WalkPoint[] = [];
   private lengths: number[] = [];
   private index = 0;
   private checked: Point | undefined;
@@ -334,8 +368,8 @@ export class WalkingGuide {
       this.g.view = this.bearing(this.aim);
     }
   }
-  // Only steer an existing forward input. Keep its strength, including
-  // partial thumb travel. Looking around or steering by hand takes over.
+  // Only steer an existing forward input. Never increase thumb travel.
+  // Looking around or steering by hand takes over.
   steer(x: number, y: number, dt: number, steady: boolean) {
     const g = this.g;
     if (!this.following) return;
@@ -343,20 +377,31 @@ export class WalkingGuide {
       this.following = false;
       return;
     }
-    if (!this.aim || !y || distance(g.subject, this.aim) < 0.5) return;
+    if (!this.aim || !y) return;
+    const gap = distance(g.subject, this.aim);
+    const onStairs = !!(this.aim.floor || g.footSupport);
+    if (!onStairs && gap < 0.5) return;
+    if (onStairs && gap < 0.018) return { x: 0, y: 0 };
     const heading = this.bearing(this.aim);
     if (!steady) {
       const delta = angleDiff(heading, g.view);
       g.view += clamp(delta * (1 - Math.exp(-dt * 6)), -dt * 2.8, dt * 2.8);
     }
     const relative = angleDiff(heading, g.view);
-    const amount = Math.hypot(x, y);
+    // Give the next HUD tick time to choose a safe turn at the landing,
+    // even with sprint held and automatic camera rotation disabled.
+    const strength = Math.hypot(x, y);
+    const amount = onStairs ? Math.min(strength, 0.13 + gap * 0.49) : strength;
     return { x: amount * Math.sin(relative), y: amount * Math.cos(relative) };
   }
   // Work within a small fraction of the HUD refresh. A changed destination
   // discards the old iterator without another callback or map update.
   update() {
-    const p = this.g.subject;
+    const support = this.g.footSupport;
+    const floor = support?.floor;
+    const p: WalkPoint = floor
+      ? { x: this.g.subject.x, z: this.g.subject.z, floor }
+      : this.g.subject;
     if (this.retry && distance(this.retry, p) > 10) this.reroute();
     if (this.search) {
       const end = performance.now() + 3;
@@ -384,13 +429,14 @@ export class WalkingGuide {
       this.plan.obstacles !== this.g.obstacles ||
       this.obstacleCount !== this.g.obstacles.length ||
       this.plan.footbridge !== this.g.footbridge ||
+      this.plan.walks !== this.g.walks ||
       distance(this.plan.car, this.g.car) > 0.1 ||
       this.plan.car.yaw !== this.g.car.yaw
     ) {
       this.reroute();
       return;
     }
-    if (this.checked && distance(p, this.checked) < 0.06) return;
+    if (this.checked && distance(p, this.checked) < (support ? 0.01 : 0.06)) return;
     this.checked = { ...p };
     this.dirty = true;
     // The next few nodes can be collinear samples from one road. Look ahead
@@ -398,7 +444,12 @@ export class WalkingGuide {
     const old = this.index;
     const next = this.line[this.index + 1];
     const gap = distance(p, this.aim);
-    if (next && gap < 1.6 && (gap < 0.52 || walkClear(this.plan, p, next, true))) this.index++;
+    if (
+      next &&
+      gap < 1.6 &&
+      ((gap < 0.52 && !support && !this.aim.floor) || walkClear(this.plan, p, next, true))
+    )
+      this.index++;
     if (this.g.underground) return;
     for (let i = Math.min(this.index + 5, this.line.length - 1); i > this.index; i--) {
       const to = this.line[i]!;

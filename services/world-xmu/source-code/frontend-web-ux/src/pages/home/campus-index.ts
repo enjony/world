@@ -1,3 +1,4 @@
+import { stairVisit } from "./stair-starts";
 import records from "../../../../../data/survey/xmu-map/places.json" with { type: "json" };
 import { eastKey, eastSlope, eastWalk } from "./east-slope";
 import { atDining, gardenVisit } from "./dining-tour";
@@ -32,6 +33,8 @@ export type Place = Point & {
 // Keep the map's own names, IDs and coordinates intact.
 const localNames: Record<string, string[]> = {
   ...Object.fromEntries(sportScenes.map((p) => [p.site, p.aliases])),
+  b382415: ["科艺中心", "恩明楼"],
+  b389962: ["芙蓉小吃城"],
   b390034: teachingAliases,
   p390036: ["勤业餐厅公厕"],
   p390038: ["芙蓉餐厅公厕"],
@@ -60,6 +63,8 @@ function playable(p: Place): Place {
       view: "?place=陈嘉庚铜像&angle=6",
     };
   if (p.kind === "交通") return atStation(p);
+  const stair = stairVisit(p.key);
+  if (stair) p = { ...p, ...stair };
   if (p.key === eastKey)
     return {
       ...p,
@@ -97,9 +102,22 @@ function playable(p: Place): Place {
   return localNames[p.key] ? { ...p, aliases: [...(p.aliases ?? []), ...localNames[p.key]!] } : p;
 }
 
+// The Furong Road entrance is separate from the recorded AED on the west side.
+const sideStairs = stairVisit("science-side")!;
 export const campusPlaces: Place[] = [
   ...records.map(playable).map(atDining),
   gardenVisit,
+  {
+    key: "science-side",
+    name: "科艺中心侧梯",
+    kind: "文化",
+    x: sideStairs.look[0]!,
+    z: sideStairs.look[1]!,
+    ...sideStairs,
+    aliases: ["科艺中心南梯", "芙蓉路侧梯"],
+    origin: { label: "校图楼宇", url: "https://map.xmu.edu.cn/#/detail/fireBound/382415" },
+    view: "?place=科学艺术中心 · 二楼侧梯",
+  },
   ...fieldVisits,
   yanwuVisit,
   lawVisit,
@@ -167,7 +185,45 @@ function normalized(s: string) {
     .replace(/[〇一二三四五六七八九]/g, (c) => String(digits.indexOf(c)))
     .replace(/0+(?=\d)/g, (m, i, v) => (i && /\d/.test(v[i - 1]) ? m : ""));
 }
-const keys = new Map(campusPlaces.map((p) => [p, [p.name, ...(p.aliases ?? [])].map(normalized)]));
+// Index route descriptions separately from the alternative names shown on
+// place cards. Include sites with custom arrival points (e.g. 颂恩楼) too.
+function artStairs(side: "西" | "南", ...extra: string[]) {
+  const suffixes = [side + "梯", side + "阶", ...extra];
+  for (const at of [side, side + "侧", side + "面"])
+    suffixes.push(at + "楼梯", at + "的楼梯", at + "台阶");
+  return suffixes.flatMap((s) => ["科艺中心" + s, "科学艺术中心" + s]);
+}
+function diningStairs(name: string, floors: string[]) {
+  return [
+    name + "楼梯",
+    name + "室内楼梯",
+    name + "内部楼梯",
+    ...floors.flatMap((floor) => [name + floor, name + floor + "楼梯"]),
+  ];
+}
+const stairQueries: Record<string, string[]> = {
+  b382415: artStairs("西", "楼梯", "西门", "西广场大阶", "西广场楼梯"),
+  "science-side": [...artStairs("南", "侧梯", "侧楼梯", "二楼侧梯", "二楼入口"), "芙蓉路南梯"],
+  b389962: [...diningStairs("芙蓉餐厅", ["一楼", "二楼", "三楼"]), "芙蓉餐厅三楼连廊"],
+  b382450: diningStairs("南光餐厅", ["一楼", "二楼"]),
+  b382436: ["联兴楼楼梯", "联兴楼外梯"],
+  b382413: ["图书馆楼梯"],
+  b377588: ["颂恩楼楼梯"],
+  b382489: ["勤业餐厅楼梯"],
+  b380564: ["明培体育馆楼梯"],
+  b380561: ["王清明游泳馆楼梯"],
+  b390022: ["海韵实验楼楼梯"],
+  b382472: ["自钦楼楼梯"],
+};
+const keys = new Map(
+  campusPlaces.map((p) => [
+    p,
+    [p.name, ...(p.aliases ?? []), ...(stairQueries[p.key] ?? [])].map(normalized),
+  ]),
+);
+// In the stair directory, keep both sides of the hall together. Places
+// mentioning a stair in their address (including AEDs) still follow.
+const stairOrder = new Map(Object.keys(stairQueries).map((key, i) => [key, i]));
 export function searchPlaces(query: string, category: string) {
   const q = normalized(query);
   const list = campusPlaces.filter((p) => !category || p.kind === category);
@@ -176,5 +232,7 @@ export function searchPlaces(query: string, category: string) {
     Math.min(
       ...keys.get(p)!.map((v) => (v === q ? 0 : v.startsWith(q) ? 1 : v.includes(q) ? 2 : 3)),
     );
-  return list.filter((p) => score(p) < 3).sort((a, b) => score(a) - score(b));
+  const matches = list.filter((p) => score(p) < 3);
+  const rank = q === "楼梯" ? (p: Place) => stairOrder.get(p.key) ?? stairOrder.size : score;
+  return matches.sort((a, b) => rank(a) - rank(b));
 }

@@ -1,3 +1,5 @@
+import { science, southStair } from "../frontend-web-ux/src/pages/home/science-plan.ts";
+import { entranceSurvey } from "./entrance-survey.mjs";
 // The static Blender viewer preserves the original survey. Bake vertical offsets
 // for the game only, one level per building, in the verified GLB node order.
 import { terrainHeight as original } from "../blender/master-relief.ts";
@@ -107,7 +109,46 @@ let dananFittings = 0;
 const coastalLots = new Map(
   plan.coastalHousing.map((_, i) => ["海滨东区教工住宅 · " + (i + 1), 0]),
 );
+const doorway = entranceSurvey(groups, origins);
 function offset(name, x, z, localHeight) {
+  const fitted = doorway(name, x, z, localHeight);
+  if (fitted !== undefined) return fitted;
+  if (name === "明培体育馆") {
+    const v = (x + 1140) * Math.sin(-0.42) + (z + 234) * Math.cos(-0.42);
+    if (Math.abs(v - 18.1) < 0.01 && Math.abs(localHeight - origins.get(name) - 4.82) < 0.01)
+      return null;
+  }
+  if (name === "海韵园塔楼与门廊") {
+    const { x: ox, z: oz, yaw } = plan.teachingGate;
+    const u = (x - ox) * Math.cos(yaw) - (z - oz) * Math.sin(yaw);
+    const v = (x - ox) * Math.sin(yaw) + (z - oz) * Math.cos(yaw);
+    if (v < -15.35 && v > -20.31 && Math.abs(Math.abs(u + 0.6) - 5.63) < 1.82) return null;
+  }
+  // Only the game replaces these fixed instances. Preserve the master,
+  // lower walls, side wings and glazing in the aligned scene.
+  if (name === "OSM 154987231") {
+    const v = (x - science.x) * Math.sin(science.yaw) + (z - science.z) * Math.cos(science.yaw);
+    // The original step block, columns and first canopy project through
+    // the new landing. Its gable also extends to the nose of the portico.
+    // Replace the high truss, roof fittings and both curved skins (whose
+    // pivots are at the lot origin). Keep the lower hall and side wings.
+    const h = localHeight - origins.get(name);
+    if (h > 15.1 || (h <= 0 && Math.abs(v) < 0.01)) {
+      oldGable++;
+      return null;
+    }
+    if (v > 47 && h < 15) return null;
+  }
+  if (name === "OSM 560033614") {
+    const u = (x + 270.1) * Math.cos(0.346) - (z + 145.3) * Math.sin(0.346);
+    const v = (x + 270.1) * Math.sin(0.346) + (z + 145.3) * Math.cos(0.346);
+    // Solid hall, closed entrance and the old single flight in the court.
+    if (Math.hypot(u - 1.9, v + 9.92) < 0.01 || v > 34.95) return null;
+    if (u > -10.13 && u < 4 && v > 11.12 && localHeight - origins.get(name) < 12) return null;
+  }
+  // Lower the continuous envelope into the footing below the new dining
+  // room. The upper shell and east doors now use the two-storey room plan.
+  if (name === "OSM 154987224" && localHeight === 0) return levels.get(name) - 11.88;
   // The old eight blocks straddled the actual alleys. The game now
   // generates individual numbered shells on the grade, including roofs.
   if (coastalLots.has(name)) {
@@ -185,11 +226,25 @@ function offset(name, x, z, localHeight) {
   return terrainHeight(x, z) - original(x, z);
 }
 // Sparse horizontal runs in original (pre-compaction) GLB instance order.
+// In the master the peak faces the shop on the east. Rotate the main
+// auditorium so the ridge, columns and glass follow the photographed west
+// stair. Keep the lower wing (including its rounded end) on Furong Road.
+const centre = [science.x + southStair.x, science.z + southStair.z, -1, 0];
+let southWing = 0,
+  oldGable = 0;
+function placement(name, x, z) {
+  if (name !== "OSM 154987231") return transforms.get(name);
+  const u =
+    (x - southStair.x) * Math.sin(southStair.yaw) + (z - southStair.z) * Math.cos(southStair.yaw);
+  if (u <= 25.8) return centre;
+  southWing++;
+}
 const placements = {};
 const shifts = groups.map((group, index) => {
   const runs = [];
+  let previous;
   for (const [j, [name, [x, y, z]]] of group.entries()) {
-    const transform = transforms.get(name);
+    const transform = placement(name, x, z);
     let u = x,
       v = z;
     if (transform) {
@@ -197,9 +252,10 @@ const shifts = groups.map((group, index) => {
       const [dx, dz, cos, sin] = transform;
       u = x * cos + z * sin + dx;
       v = z * cos - x * sin + dz;
-      if (j > 0 && group[j - 1][0] === name) steps[steps.length - 5]++;
+      if (previous === transform) steps[steps.length - 5]++;
       else steps.push(j, 1, ...transform);
     }
+    previous = transform;
     const dy = offset(name, u, v, y);
     if (dy !== null && !Number.isFinite(dy)) throw Error(name);
     const mm = dy === null ? null : Math.round(dy * 1000);
@@ -208,6 +264,8 @@ const shifts = groups.map((group, index) => {
   }
   return runs;
 });
+if (oldGable !== 516) throw Error("Unexpected science roof group " + oldGable);
+if (southWing !== 97) throw Error("Unexpected science and art centre annex");
 for (const [name, roof] of roofLots)
   if (roof.count !== 13) throw Error("Unexpected roof detail " + name);
 for (const [name, removed] of coastalLots)

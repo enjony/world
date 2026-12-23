@@ -26,7 +26,7 @@ const stops = [
     name: "南光餐厅",
     aliases: ["南光食堂"],
     building: "芙蓉一舍旁 · 东侧入口",
-    note: "红色招牌下是餐厅入口，正面有两级台阶，旁边是缓坡。沿墙角向南转，顺着林缘的小路可以回到石阶。",
+    note: "从红色招牌下的东门进餐厅。直走上楼，在平台向右掉头可到二楼，两侧过道通往用餐区。",
     views: [
       view(
         canteen.x + 10 * Math.sin(canteen.yaw),
@@ -64,7 +64,7 @@ export const diningStops = stops.map((stop, i) => ({
 export const diningWalk: GuidedScene = {
   id,
   name: "林间石阶与校园餐厅",
-  area: "餐厅导览 · 室外",
+  area: "餐厅导览 · 南光可进楼",
   fitPortrait: true,
   note: "从南光的石阶走到餐厅，再看东苑和凌云的校图餐饮点。",
   views: diningStops.flatMap((s) => s.views),

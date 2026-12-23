@@ -1,3 +1,4 @@
+import { nanguangRooms } from "./nanguang-dining";
 import * as T from "three";
 import { Campus, post } from "./campus";
 import recreation from "../../../../../data/osm/recreation.json" with { type: "json" };
@@ -22,12 +23,19 @@ function diningEntrance(c: Campus) {
   const p = new GradedPaving(c);
   p.box(0, -0.023, 5.5, width + 1.7, 0.084, 11.35, "#aaa89e");
   p.finish();
-  c.support(0, 5.92, 0.096, width, 11.84, 0.35, lime);
-  c.solid(0, 0.14, width, 0.34, 11.8);
+  const doorway = 2.1;
+  c.box(0, 7.96, 0.096, width, 7.76, 0.35, lime);
+  for (const s of [-1, 1]) {
+    const w = width / 2 - doorway;
+    const u = s * (doorway + w / 2);
+    c.support(u, 2.04, 0.096, w, 4.08, 0.35, lime);
+    c.solid(u, 0.14, w, 0.52, 11.8);
+    c.support(u, 0.68, 0.273, w, 1.36, 0.132, brick);
+  }
   c.box(0, 11.57, 0.243, width + 0.25, 0.55, 0.26, brick);
   c.box(0, 11.27, 0.227, width + 0.52, 0.22, 0.58, "#e8dac0");
   c.box(0, 5.46, 0.247, width + 0.04, 0.61, 0.142, "#bb6a41");
-  c.support(0, 0.68, 0.273, width + 0.028, 1.36, 0.132, brick);
+
   c.sign("南 光 餐 厅", 0, 6.36, 0.305, 5.76, 1.16, "transparent", "#b01d17");
   function sash(u: number, y: number, w: number, h: number) {
     c.box(u, y, 0.31, w + 0.24, h + 0.23, 0.11, "#b7b3a4");
@@ -52,12 +60,11 @@ function diningEntrance(c: Campus) {
       for (let i = -3; i <= 3; i++)
         c.box(s * 5.04 + i * 0.232, 2.97, 0.54, 0.025, 2.9, 0.025, steel);
     c.box(s * 2.23, 2.07, 0.34, 0.26, 3.85, 0.4, lime);
-    c.box(s * 1.64, 1.78, 0.377, 0.94, 3.1, 0.13, "#31444a");
-    c.box(s * 0.57, 1.67, 0.445, 1.06, 2.84, 0.095, "#243338");
-    c.box(s * 0.136, 1.76, 0.525, 0.041, 0.71, 0.066, steel);
-    c.box(s * 1.13, 2.07, 0.5, 0.106, 3.7, 0.14, steel);
+    c.box(s * 1.98, 1.66, -0.42, 0.128, 2.82, 1.58, "#36545d");
+    c.box(s * 1.88, 1.52, -0.88, 0.067, 0.72, 0.083, steel);
+    c.solid(s * 2.02, -0.4, 0.24, 1.72, 3.14);
   }
-  c.solid(0, 0.4, 4.72, 0.2, 4.24);
+  nanguangRooms(c, doorway);
   c.box(0, 4.2, 0.37, 4.79, 0.28, 0.62, lime);
   c.box(0, 3.52, 0.423, 4.21, 0.9, 0.12, "#344044");
   c.sign("入 口", 0, 3.52, 0.514, 1.93, 0.84, "#b13323", "#ffdc80");

@@ -1,3 +1,4 @@
+import { walks } from "./walk-surfaces";
 import { stepProfile } from "./college-steps";
 import * as T from "three";
 import { Campus, disk } from "./campus";
@@ -121,6 +122,21 @@ export function plinth(
   c.support(x, (top + bottom) / 2, z, w, top - bottom, d, color);
 }
 
+// Only the open platforms in front of doors carry feet. Raised planters
+// and the base of a sculpture also use plinth(), but are not landings.
+export function entrancePlinth(
+  c: Campus,
+  x: number,
+  z: number,
+  w: number,
+  d: number,
+  top: number,
+  color: string,
+) {
+  plinth(c, x, z, w, d, top, color);
+  walks(c).landing(c, x, z, w, d, c.base! + top);
+}
+
 // Paving follows the walking mesh even on the steep path below Huang Yihong.
 // Keep the construction frame unchanged while the vertex heights follow the hill.
 export function pave(
@@ -180,15 +196,19 @@ export function steps(
   stoneColor = "#a39c8c",
   maxRise = 0.175,
 ) {
-  const { top, courses, rise, depth } = stepProfile(
+  const { top, courses, rise, depth, first, run, flare } = stepProfile(
     count,
     (d) => ground(c, x, z + d) - c.base!,
     maxRise,
   );
+  walks(c).flight(c, x, z + depth(courses - 1), width, run, courses, c.base! + top, rise, 0, {
+    first,
+    flare,
+  });
   for (let i = 0; i < courses; i++) {
     const h = top - i * rise,
       d = depth(i);
-    const w = width + 0.12 * i;
+    const w = width + 2 * flare * i;
     plinth(c, x, z + d / 2, w, d, h, stoneColor);
     c.box(x, h - 0.022, z + d, w + 0.09, 0.05, 0.11, "#d9cebd");
   }

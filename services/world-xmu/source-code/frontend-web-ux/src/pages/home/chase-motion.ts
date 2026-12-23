@@ -37,13 +37,15 @@ export function ridingTarget(
 // checks the shorter fallback after easing the boom.
 export function cameraReach(
   ideal: number,
-  ground: "bike" | "walk" | undefined,
+  ground: "bike" | "walk" | "stairs" | undefined,
   blocked: (back: number) => boolean,
 ) {
-  let clear = 0.48;
-  for (let back = 0.5; back < ideal; back += 0.24) {
+  // A coarse step can miss a stair rail or lose the last clear shoulder view.
+  const stairs = ground === "stairs";
+  let clear = stairs ? 0.22 : 0.48;
+  for (let back = stairs ? 0.32 : 0.5; back < ideal; back += stairs ? 0.1 : 0.24) {
     if (blocked(back)) {
-      if (ground === "walk") return clear;
+      if (ground === "walk" || stairs) return clear;
       return ground === "bike" ? back - 0.26 : Math.max(0.48, back - 0.22);
     }
     clear = back;

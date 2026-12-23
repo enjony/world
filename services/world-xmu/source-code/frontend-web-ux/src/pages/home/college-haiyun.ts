@@ -1,9 +1,19 @@
+import { terrainHeight } from "./relief";
 import * as T from "three";
 import { Campus, disk, post } from "./campus";
 import { canopy } from "./plants";
 import { phaseTwoColleges } from "./college-haiyun-phase-two";
 import { collegeFrames } from "./college-scenes";
-import { pave, plinth, placeCollege, doors, inscription, jade, steps } from "./college-kit";
+import {
+  pave,
+  entrancePlinth,
+  plinth,
+  placeCollege,
+  doors,
+  inscription,
+  jade,
+  steps,
+} from "./college-kit";
 import { windowBay } from "./living-kit";
 
 const white = "#eeeadd",
@@ -38,7 +48,7 @@ function administration(c: Campus, maths: boolean) {
       for (let j = 0; j < 35; j++)
         c.box(x, 1.91 + j * 0.225, 12.794, 1.52, 0.018, 0.036, "#be806a");
   }
-  plinth(c, 0, 12.28, 13.4, 1.5, 0.6, gray);
+  entrancePlinth(c, 0, 12.28, 13.4, 1.5, 0.6, gray);
   steps(c, 0, 13.01, 13.5, 4);
   pave(c, 0, 16.1, 16, 6.1, "#cac1af");
   if (maths) {
@@ -145,7 +155,7 @@ function physics(c: Campus) {
   c.box(x, 4.32, 10.61, 12.36, 6.89, 0.51, steel);
   c.solid(x, 10.61, 12.34, 0.5, 7.8);
   doors(c, x, 0.9, 10.86, 4.06, 3.19);
-  plinth(c, x, 12.62, 14.15, 3.68, 0.94, gray);
+  entrancePlinth(c, x, 12.62, 14.15, 3.68, 0.94, gray);
   steps(c, x, 14.44, 14.21, 6);
   const bay = 2 * radius * Math.tan(sweep / 2);
   for (let j = -3; j <= 3; j++) {
@@ -219,6 +229,10 @@ function laboratories(c: Campus) {
     c.box(0, 3.52 + j * 3.72, 9.53, 17.24, 0.164, 1.88, white);
   }
   for (const s of [-1, 1]) c.box(s * 2.06, 9.41, 9.53, 0.39, 18.82, 1.58, white);
+  // The lane is over a metre above the model origin on this hillside.
+  // Set the sill and canopy from the approach, keeping upper windows fixed.
+  const lane = c.project(0, 10.73);
+  c.base = terrainHeight(lane.x, lane.z);
   doors(c, 0, 0.45, 9.25, 3.1, 2.89);
   steps(c, 0, 9.52, 4.17, 3);
   c.rooftop = true;

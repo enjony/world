@@ -24,6 +24,11 @@ try {
         await release.promise;
         await route.continue();
       });
+      // These checks hold back a prefetched transfer. A real 3G estimate
+      // intentionally parks it. release-loading.mjs covers those networks.
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, "connection", { value: { effectiveType: "4g" } });
+      });
       await page.goto(origin, { waitUntil: "commit" });
       await page.waitForFunction(() => performance.getEntriesByName("xmu-playable").length);
       await expect(world).toHaveAttribute("data-buildings", "gate");

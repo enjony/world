@@ -1,8 +1,9 @@
 import { Campus, disk, post, ridge } from "./campus";
 import { canopy, flowers } from "./plants";
+import { poolEntry } from "./landmark-stairs";
 import { artsSteps } from "./arts-plan";
 import { collegeFrames } from "./college-scenes";
-import { placeCollege, doors } from "./college-kit";
+import { placeCollege, doors, entrancePlinth } from "./college-kit";
 
 const ivory = "#e9e9de",
   metal = "#34434a",
@@ -44,26 +45,27 @@ function law(c: Campus) {
 
   // The new wing has its own entrance, with English lettering and lanterns.
   placeCollege(c, collegeFrames.lawEast);
+  // The court here is level. A single low sill covers both door leaves.
+  entrancePlinth(c, 0, 2.16, 7.88, 2.28, 0.115, "#9b503e");
   for (const s of [-1, 1]) {
     doors(c, s * 1.19, 0.099, 0.812, 2.18, 2.99);
     c.add(disk, s * 2.73, 2.82, 2.63, 0.337, 0.085, 0.337, gold);
     c.add(post, s * 2.73, 2.278, 2.63, 0.077, 0.19, 0.077, "#a73320");
     for (let j = 0; j < 5; j++)
       c.box(s * 2.01, 3.209, 0.77 + j * 0.91, 0.91, 0.036, 0.18, "#fff7e2");
-    c.box(s * 2.31, 0.069, 2.16, 3.26, 0.092, 2.28, "#9b503e");
   }
 }
 
 function swimming(c: Campus) {
   placeCollege(c, collegeFrames.pool);
+  const { sill, glass } = poolEntry;
   c.support(0, 2.01, 11.67, 9.86, 3.99, 0.16, metal);
   for (const s of [-1, 1]) {
-    doors(c, s * 1.748, 0.11, 11.84, 3.25, 3.24);
-    c.box(s * 4.19, 1.76, 11.79, 1.12, 3.42, 0.12, "#406072");
-    c.box(s * 4.19, 1.83, 11.92, 1.27, 0.096, 0.12, ivory);
+    doors(c, s * 1.748, sill, glass, 3.25, 3.43 - sill);
+    c.box(s * 4.19, (sill + 3.47) / 2, 11.79, 1.12, 3.47 - sill, 0.12, "#406072");
+    c.box(s * 4.19, 2.21, 11.92, 1.27, 0.096, 0.12, ivory);
   }
   for (let i = -4; i <= 4; i++) c.box(i * 1.061, 3.75, 11.79, 0.924, 0.495, 0.14, "#5a7885");
-  c.support(0, 0.066, 12.37, 9.87, 0.136, 1.65, "#aca598");
   c.box(0, 0.011, 15.48, 12.49, 0.049, 4.73, "#c0b6aa");
   for (let i = -4; i <= 4; i++) c.box(i * 1.31, 0.041, 15.48, 0.025, 0.012, 4.72, "#a09583");
 }

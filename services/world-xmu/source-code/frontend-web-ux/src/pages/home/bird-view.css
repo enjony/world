@@ -397,3 +397,13 @@
     display: none;
   }
 }
+/* Leave a clear view between the entrance card and the map controls. */
+@media (max-height: 540px) and (orientation: landscape) {
+  #bird:not(.searching) .birdFind,
+  #birdDetails {
+    max-width: 52vw;
+  }
+  #birdDetails {
+    max-height: calc(100dvh - var(--top) - var(--bottom) - 82px);
+  }
+}
