@@ -21,6 +21,10 @@ async function run() {
     });
     await page.goto((process.env.XIANGAN_BASE_URL || "http://127.0.0.1:3023") + "/campus");
     await page.waitForSelector("body[data-ready]");
+    // The tour loads ground textures. Compare the same detail level before and after it.
+    await page.locator("nav button").nth(1).click();
+    await page.waitForSelector('body[data-detail="ready"]');
+    await page.locator("nav button").first().click();
     // Exclude changing labels and focus indicators from the pixel comparison.
     await page.addStyleTag({ content: "body > :not(canvas){visibility:hidden!important}" });
     async function frame(size) {
