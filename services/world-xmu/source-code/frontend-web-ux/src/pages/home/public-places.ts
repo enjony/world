@@ -53,7 +53,7 @@ export const rows: Row[] = [
         u: -29,
         radius: 8.25,
         approach: 7.5,
-        aliases: ["工商银行", "工行", "工行三家村支行", "ICBC", "芙蓉5银行"],
+        aliases: ["工商银行", "工行", "工行厦门三家村支行", "ICBC", "芙蓉5银行"],
       },
       {
         key: "p391225",
@@ -143,6 +143,12 @@ export const rows: Row[] = [
   },
 ];
 
+// A fascia can be shorter than the official branch name on the map.
+export function storefront(row: Row, unit: Unit) {
+  if (unit.brand === "market" || unit.brand === "grocer") return row.label + "  ·  " + unit.sign;
+  return unit.sign + "  " + (unit.brand === "ccb" ? "厦门南光支行" : "三家村支行");
+}
+
 // Approach the common gallery when the visitor selected the building,
 // rather than jumping directly to one of the services inside it.
 export function galleryEntry(row: Row) {
@@ -180,6 +186,10 @@ export function shopEntrance(key: string) {
         hint: row.label + "底层。" + action + "室内为游戏还原。",
       },
       aliases: [
+        // Search the same labels players see over the door and on the HUD.
+        unit.title,
+        unit.sign,
+        storefront(row, unit),
         ...unit.aliases,
         row.label + "连廊",
         ...(grocery ? ["校园超市"] : ["校内银行", "校内的银行", "校园银行"]),

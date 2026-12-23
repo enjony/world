@@ -2,7 +2,7 @@ import type { Campus } from "./campus";
 import { approach } from "./campus-approaches";
 import { GradedPaving } from "./graded-paving";
 import { Finishes, fitOut, lettering } from "./interior-finish";
-import { along, galleryEntry, rows, type Row, type Unit } from "./public-places";
+import { along, galleryEntry, rows, storefront, type Row, type Unit } from "./public-places";
 import { bank, market } from "./shop-interiors";
 import { partition, rail, slab } from "./stairwell";
 import { walks } from "./walk-surfaces";
@@ -72,9 +72,7 @@ function shop(c: Campus, skin: Finishes, row: Row, unit: Unit) {
   c.box(u, 2.71, front + 0.182, 3.4, 0.14, 0.15, steel);
   c.box(u, 0.024, front, 3.09, 0.034, 0.35, grey);
   lettering(c, "出  口", u, 2.94, front - 0.155, 1.49, 0.37, "#276250", white, Math.PI);
-  const text = grocery
-    ? row.label + "  ·  " + sign
-    : sign + "  " + (brand === "ccb" ? "厦门南光支行" : "三家村支行");
+  const text = storefront(row, unit);
   const board = grocery ? 8.35 : 9.4;
   // Double fascia behind the eaves. The projecting blade is legible
   // when arriving along the covered walkway instead of from across the road.

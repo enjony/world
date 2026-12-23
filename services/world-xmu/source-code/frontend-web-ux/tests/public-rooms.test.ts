@@ -91,12 +91,28 @@ test("the official Siming service points retain their identities and searchable 
     ["工行", "p389959"],
     ["南光支行", "p389958"],
     ["中行", "p389957"],
+    ["中国银行 三家村支行", "p389957"],
+    ["中国建设银行 厦门南光支行", "p389958"],
+    ["中国工商银行 三家村支行", "p389959"],
+    ["芙蓉5号楼 · 芙蓉生活超市", "p391225"],
+    ["芙蓉6号楼 · 芙蓉生活超市", "p391226"],
     ["芙蓉五号楼超市", "p391225"],
     ["芙蓉六号楼超市", "p391226"],
     ["庄汉水楼教室", "b382462"],
     ["嘉庚五教室", "b382417"],
   ] as const)
     expect(searchPlaces(q, "")[0]?.key, q).toBe(id);
+  for (const row of rows)
+    for (const { title, sign, key } of row.shops) {
+      expect(
+        searchPlaces(title, "").map((p) => p.key),
+        title,
+      ).toEqual([key]);
+      expect(
+        searchPlaces(sign, "").map((p) => p.key),
+        sign,
+      ).toContain(key);
+    }
   for (const query of ["银行", "校内的银行", "校内银行"])
     expect(new Set(searchPlaces(query, "").map((s) => s.key))).toEqual(
       new Set(["p389959", "p389958", "p389957"]),
@@ -108,9 +124,10 @@ test("the official Siming service points retain their identities and searchable 
         .map((p) => p.key),
     ),
   ).toEqual(new Set(allSchools.map((s) => s.key)));
-  expect(new Set(searchPlaces("生活超市", "").map((s) => s.key))).toEqual(
-    new Set(["p391225", "p391226"]),
-  );
+  for (const query of ["生活超市", "芙蓉生活超市", "芙蓉楼群底部的生活超市"])
+    expect(new Set(searchPlaces(query, "").map((s) => s.key))).toEqual(
+      new Set(["p391225", "p391226"]),
+    );
 });
 
 for (const high of [false, true]) {
