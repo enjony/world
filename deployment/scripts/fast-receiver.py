@@ -19,10 +19,15 @@ import tempfile
 import threading
 import time
 
-SERVICE = "world-xmu-zhangzhou"
-HOST = SERVICE + ".leikunx.com"
-BASE = Path("/srv/world/releases") / SERVICE
-SITE = Path("/etc/nginx/sites-available") / HOST
+# This file is sent alone to the VM. Never accept paths, hostnames, CPU
+# settings or receiver names from an HTTP request or the control envelope.
+TRANSFER_SERVICES = ("world-xmu-zhangzhou", "world-suzhou", "world-changsha",
+                     "world-xmu-malaysia", "world-xmu-xiangan")
+SIMING = "world-xmu"
+SERVICES = (*TRANSFER_SERVICES, SIMING)
+RELEASES = Path("/srv/world/releases")
+LINKS = Path("/srv/world/services")
+SITES = Path("/etc/nginx/sites-available")
 LOCK = "/run/lock/world-xmu-deploy"
 BLOCK = 128 * 1024
 MAX_BYTES = 16 * 1024 * 1024
@@ -38,6 +43,18 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+class Target:
+    """Map the approved service to the existing receiver's private layout."""
+    def __init__(self, name):
+        require(name in SERVICES, "No verified staging protocol for this service")
+        self.name = name
+        self.host = name + ".leikunx.com"
+        self.base = RELEASES / name
+        self.site = SITES / self.host
+        self.quota = 3 if name == SIMING else 10
+        self.prefix = ".staged-" if name == SIMING else ".transfer-"
+
+
 def cpu():
     def counters():
         with open("/proc/stat") as f:
@@ -49,21 +66,30 @@ def cpu():
     a, b = counters()
     time.sleep(1)
     c, d = counters()
-    require(d > b and c >= a and (c - a) * 100 < 70 * (d - b), "CPU guard")
+    require(d > b and c >= a, "CPU data unavailable")
+    busy = (c - a) * 100 / (d - b)
+    print(f"VM_CPU {busy:.2f}%", flush=True)
+    require(busy < 70, "CPU guard")
 
 
 def validate(spec):
+    require(set(spec) == {"service", "action", "revision", "previous", "siming", "site",
+                          "id", "size", "digest", "tickets"}, "Unexpected transfer fields")
+    target = Target(spec["service"])
+    if target.name == SIMING:
+        require(spec["previous"] == spec["siming"], "Conflicting Siming pins")
     require(re.fullmatch("[a-f0-9]{24}", spec["id"]), "Unexpected transfer ID")
     for key in ("previous", "siming", "revision"):
         require(re.fullmatch("[a-f0-9]{40}", spec[key]), "Invalid Git pin")
     for key in ("digest", "site"):
         require(re.fullmatch("[a-f0-9]{64}", spec[key]), "Invalid digest")
-    require(0 < spec["size"] <= MAX_BYTES, "Invalid object size")
+    require(type(spec["size"]) is int and 0 < spec["size"] <= MAX_BYTES, "Invalid object size")
     require(spec["action"] in ("probe", "stage"), "Unknown request")
     tries = spec["tickets"]
     if spec["action"] == "stage":
         require(len(tries) == 1 and spec["previous"] != spec["revision"], "Stage once")
     else:
+        require(spec["revision"] == spec["previous"], "Probe must pin the current release")
         require(spec["size"] == 10 * 1024 * 1024 and 1 <= len(tries) <= 8, "Probe bound")
     seen = set()
     for row in tries:
@@ -71,6 +97,7 @@ def validate(spec):
         for item in row:
             require(re.fullmatch("[a-f0-9]{64}", item) and item not in seen, "Invalid ticket")
             seen.add(item)
+    return target
 
 
 def verify_file(fd, spec):
@@ -262,9 +289,10 @@ def stable(check, deadline):
 
 
 def observe(spec, enabled):
-    url = f"https://{HOST}/_world-transfer/{spec['id']}"
+    host = Target(spec["service"]).host
+    url = f"https://{host}/_world-transfer/{spec['id']}"
     def correct():
-        text = command("curl", "-qsS", "--noproxy", "*", "--resolve", HOST + ":443:127.0.0.1",
+        text = command("curl", "-qsS", "--noproxy", "*", "--resolve", host + ":443:127.0.0.1",
                        "--max-time", "3", "-I", url)
         status = text.splitlines()[0].split()[1]
         if enabled:
@@ -307,12 +335,17 @@ def temporary_route(site, spec, unix, reload_fn=reload_site, observe_fn=observe)
             print("ROUTE_RESTORED", spec["site"], flush=True)
 
 
+def vacant(base, digest):
+    for prefix in (".transfer-", ".staged-"):
+        require(not os.path.lexists(base / (prefix + digest)), "Reconcile the existing stage before retrying")
+
+
 def stage(fd, spec, base):
     """Atomic, offline-only handoff to the existing status and activation commands."""
     require(spec["action"] == "stage", "Probe cannot stage a release")
     verify_file(fd, spec)
-    target = base / (".transfer-" + spec["digest"])
-    require(not os.path.lexists(target), "Reconcile the existing stage before retrying")
+    target = base / (validate(spec).prefix + spec["digest"])
+    vacant(base, spec["digest"])
     with tempfile.TemporaryDirectory(dir=base, prefix=".pending-") as folder:
         for i, offset in enumerate(range(0, spec["size"], BLOCK)):
             data = os.pread(fd, BLOCK, offset)
@@ -321,29 +354,34 @@ def stage(fd, spec, base):
                 out.write(data)
                 out.flush()
                 os.fsync(out.fileno())
-        require(not os.path.lexists(target), "Stage appeared while transferring")
+        vacant(base, spec["digest"])
         os.rename(folder, target)
     print("STAGED", spec["digest"], flush=True)
 
 
 def pins(spec):
-    require(Path("/srv/world/services").resolve() == Path("/srv/world/services"), "Bad service root")
-    for svc, pin in [(SERVICE, spec["previous"]), ("world-xmu", spec["siming"])]:
-        correct = Path("/srv/world/releases") / svc / pin
-        link = Path("/srv/world/services") / svc
+    target = validate(spec)
+    require(LINKS.resolve(strict=True) == LINKS, "Bad service root")
+    for svc, pin in {target.name: spec["previous"], SIMING: spec["siming"]}.items():
+        correct = RELEASES / svc / pin
+        link = LINKS / svc
         require(link.is_symlink() and link.readlink() == correct and
                 link.resolve(strict=True) == correct, "Installed release moved")
         require(json.loads((correct / "version.json").read_bytes())["commitId"] == pin,
                 "Installed metadata changed")
         command("systemctl", "is-active", "--quiet", svc)
-    require((BASE / ".deploy" / spec["previous"] / HOST).read_bytes() == SITE.read_bytes(),
+    receipt = target.base / ".deploy" / spec["previous"]
+    require(receipt.resolve(strict=True) == receipt and
+            re.fullmatch(rb"[0-9a-f]{64}\n", (receipt / "archive.sha256").read_bytes()),
+            "Missing or invalid release receipt")
+    require((receipt / target.host).read_bytes() == target.site.read_bytes(),
             "Active Nginx site differs from receipt")
-    require(sha(SITE.read_bytes()) == spec["site"], "Unexpected live site")
+    require(sha(target.site.read_bytes()) == spec["site"], "Unexpected live site")
     command("systemctl", "is-active", "--quiet", "nginx")
     if spec["action"] == "stage":
-        require(not os.path.lexists(BASE / (".transfer-" + spec["digest"])), "Stage exists")
-        require(not os.path.lexists(BASE / spec["revision"]) and
-                not os.path.lexists(BASE / ".deploy" / spec["revision"]), "Target exists")
+        vacant(target.base, spec["digest"])
+        require(not os.path.lexists(target.base / spec["revision"]) and
+                not os.path.lexists(target.base / ".deploy" / spec["revision"]), "Target exists")
 
 
 def serve_as_guest(srv, lock):
@@ -363,14 +401,14 @@ def serve_as_guest(srv, lock):
 
 
 def run(spec):
-    validate(spec)
+    target = validate(spec)
     require(os.geteuid() == 0 and socket.gethostname().split(".")[0] == "vm-world-leikunx",
             "Unexpected guest")
     os.umask(0o077)
-    for folder in [BASE, BASE.parent, SITE.parent]:
+    for folder in [target.base, RELEASES, SITES]:
         require(folder.resolve(strict=True) == folder and folder.is_dir() and
                 folder.stat().st_uid == 0 and not folder.stat().st_mode & 0o022, "Unsafe root")
-    require((Path("/etc/nginx/sites-enabled") / HOST).resolve(strict=True) == SITE,
+    require((Path("/etc/nginx/sites-enabled") / target.host).resolve(strict=True) == target.site,
             "Unexpected enabled site")
     with open(os.open(LOCK, os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK), "r+b") as lock:
         meta = os.fstat(lock.fileno())
@@ -380,7 +418,7 @@ def run(spec):
         pins(spec)
         cpu()
         with tempfile.TemporaryDirectory(dir="/run", prefix="world-put-") as folder, \
-                tempfile.TemporaryFile(dir=BASE) as obj:
+                tempfile.TemporaryFile(dir=target.base) as obj:
             unix = Path(folder) / "http.sock"
             group = grp.getgrnam("www-data").gr_gid
             os.chown(folder, 0, group)
@@ -393,7 +431,7 @@ def run(spec):
                 serve_as_guest(srv, lock.fileno())
             srv.server_close()
             try:
-                with temporary_route(SITE, spec, unix):
+                with temporary_route(target.site, spec, unix):
                     _, status = os.waitpid(child, 0)
                     child = None
                     require(status == 0, "Upload rejected or expired")
@@ -406,7 +444,8 @@ def run(spec):
             pins(spec)
             if spec["action"] == "stage":
                 cpu()
-                stage(obj.fileno(), spec, BASE)
+                stage(obj.fileno(), spec, target.base)
+            print("TRANSFER_OK", target.name, spec["id"], flush=True)
             print("UPLOAD_VERIFIED", spec["digest"], len(spec["tickets"]), flush=True)
 
 

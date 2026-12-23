@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Opt-in, private transfer for large workstation-built Siming model updates.
+"""Stage large Siming updates or verify and promote an existing HTTPS stage.
 
-One authenticated Azure request per 128 KiB part. Staging never activates.
+Serial staging uses one authenticated Azure request per 128 KiB part.
+Use --from-https only for status, activate or clean. Staging never activates.
 The standard sender, receiver, release format and rollback path are unchanged.
 """
 import argparse
@@ -11,6 +12,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import re
 import runpy
 import socket
 import stat
@@ -48,17 +50,22 @@ echo "{digest(data)}  {name}" | sha256sum -c --quiet -
 
 
 class Release:
-    def __init__(self, path, revision, expected):
+    def __init__(self, path, revision, expected, *, from_https=False):
+        require(isinstance(from_https, bool), "Invalid transfer mode")
         require(path.name == f"world-xmu-{revision}.tar.gz" and
-                TX["AZURE_LIMIT"] < path.stat().st_size <= 128 * PART,
-                "This channel is for Siming archives over 2 MiB through 16 MiB")
+                not path.is_symlink() and path.is_file(), "Expected a regular Siming archive")
+        size = path.stat().st_size
+        require(0 < size <= 128 * PART, "Expected a nonempty Siming archive of at most 16 MiB")
+        require(from_https or size > TX["AZURE_LIMIT"],
+                "Serial model staging requires an archive over 2 MiB")
+        self.from_https = from_https
         checksum = path.with_name(path.name + ".sha256")
         require(checksum.is_file() and not checksum.is_symlink(), "Missing checksum")
         proof = checksum.read_text()
         self.sha = proof[:64]
         TX["validate"](path, self.sha, revision, expected)
         data = path.read_bytes()
-        require(digest(data) == self.sha and proof == f"{self.sha}  {path.name}\n",
+        require(len(data) == size and digest(data) == self.sha and proof == f"{self.sha}  {path.name}\n",
                 "Archive checksum mismatch")
         self.revision, self.expected = revision, expected
         self.parts = [data[i:i + PART] for i in range(0, len(data), PART)]
@@ -75,6 +82,11 @@ current={LINK}
 stage="$base/.staged-{self.sha}"
 test "$(realpath "$base")" = "$base"
 case "$(stat -c %u:%a "$base")" in 0:755|0:700|0:750) ;; *) exit 1 ;; esac
+other="$base/.transfer-{self.sha}"
+if [[ -e "$other" || -L "$other" ]]; then
+  echo 'Conflicting Siming transfer. Reconcile the original upload first.' >&2
+  exit 1
+fi
 """
         self.lock = """test -d "$stage" && test ! -L "$stage" || exit 1
 test "$(stat -c %u:%a "$stage")" = 0:700
@@ -128,6 +140,7 @@ echo 'END {self.sha}'""" + END
         return info
 
     def part(self, i):
+        require(not self.from_https, "An HTTPS transfer cannot send serial parts")
         require(0 <= i < len(self.parts), "Bad part number")
         data = self.parts[i]
         name = f"{i:04}"
@@ -226,6 +239,8 @@ def record(path, release, operation, state):
     entry = {"at": datetime.now(timezone.utc).isoformat(), "target": VM, "service": "world-xmu",
              "revision": release.revision, "expected": release.expected, "digest": release.sha,
              "operation": operation, "state": state}
+    if release.from_https:
+        entry["transport"] = "https"
     flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND | os.O_NOFOLLOW | os.O_NONBLOCK
     with os.fdopen(os.open(path, flags, 0o600), "ab", buffering=0) as log:
         info = os.fstat(log.fileno())
@@ -256,13 +271,23 @@ def dispatch(release, journal, operation, body, markers):
         return info
 
 
-def deliver(release, journal, action, start=0, stop=None, *, restored_previous=None):
-    count = len(release.parts)
-    last = count if stop is None else stop
+def validate_options(action, from_https, start, stop, restored_previous):
     require(action in ("status", "stage", "activate", "clean"), "Invalid action")
+    require(not from_https or action != "stage", "--from-https cannot stage serial parts")
+    require(action == "stage" or (start is None and stop is None),
+            "--start and --stop are only valid for serial staging")
     require(restored_previous is None or action == "activate", "Rollback retry only for activation")
-    require(0 <= start < last <= count and
-            (action == "stage" or (start == 0 and stop is None)), "Invalid part range")
+    require(restored_previous in (None, "none") or
+            (isinstance(restored_previous, str) and re.fullmatch("[0-9a-f]{40}", restored_previous)),
+            "Expected a restored full Git ID or none")
+
+
+def deliver(release, journal, action, start=None, stop=None, *, restored_previous=None):
+    validate_options(action, release.from_https, start, stop, restored_previous)
+    count = len(release.parts)
+    start = 0 if start is None else start
+    last = count if stop is None else stop
+    require(0 <= start < last <= count, "Invalid part range")
     info = dispatch(release, journal, "status", release.status(), [])
     if action == "status":
         return info
@@ -303,23 +328,29 @@ def deliver(release, journal, action, start=0, stop=None, *, restored_previous=N
 
 
 def main():
-    cli = argparse.ArgumentParser(description=__doc__)
+    cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     cli.add_argument("action", choices=("status", "stage", "activate", "clean"))
     cli.add_argument("revision")
     cli.add_argument("expected", help="Siming version immediately before promotion")
     cli.add_argument("archive", type=Path)
     cli.add_argument("journal", type=Path)
-    cli.add_argument("--start", type=int, default=0)
+    cli.add_argument("--from-https", action="store_true",
+                     help="Check or promote a private HTTPS stage, up to 16 MiB including small updates")
+    cli.add_argument("--start", type=int)
     cli.add_argument("--stop", type=int)
     cli.add_argument("--after-rollback", metavar="PREVIOUS",
                      help="Only after verified rollback, pass the restored previous Git ID or none")
     args = cli.parse_args()
+    try:
+        validate_options(args.action, args.from_https, args.start, args.stop, args.after_rollback)
+    except ValueError as error:
+        cli.error(str(error))
     os.umask(0o077)
     require(socket.gethostname().split(".")[0].lower() != VM and not ROOT.is_relative_to("/srv/world"),
             "Use a workstation")
     require(not args.journal.is_symlink() and not args.journal.resolve().is_relative_to(ROOT),
             "Journal must stay outside the checkout")
-    release = Release(args.archive, args.revision, args.expected)
+    release = Release(args.archive, args.revision, args.expected, from_https=args.from_https)
     sub = os.environ["AZURE_SUBSCRIPTION_ID"]
     group = os.environ["AZURE_RESOURCE_GROUP"]
     require(group.lower() == "vm-world-leikunx_group" and

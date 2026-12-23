@@ -36,6 +36,18 @@ class Transfer(unittest.TestCase):
         for command in ('bun install', 'bun run', 'git clone', 'npm install'):
             self.assertNotIn(command, script)
 
+    def test_vm_slot_serializes_other_worktrees_and_releases_on_exception(self):
+        sibling = runpy.run_path(str(scripts / 'send-release.py'))
+        with patch.object(tempfile, 'gettempdir', return_value=self.work.name):
+            with self.assertRaisesRegex(ValueError, 'interruption'):
+                with sender['command_slot']():
+                    with self.assertRaisesRegex(RuntimeError, 'command busy'):
+                        with sibling['command_slot']():
+                            self.fail("Concurrent VM command")
+                    raise ValueError('interruption')
+            with sibling['command_slot']():
+                self.assertEqual(len(list(Path(self.work.name).glob('*.lock'))), 1)
+
     def test_invalid_preconditions(self):
         for digest, new, old in [
             ('0' * 64, 'a' * 40, 'b' * 40),
@@ -57,6 +69,7 @@ class Transfer(unittest.TestCase):
             subprocess.run(['bash', '-n'], input=inner, check=True, text=True)
             self.assertLess(len(script), 180000)
             self.assertIn('CPUQuota=10%', script)
+            self.assertIn('.staged-' + self.digest, script)
             self.assertIn('IOSchedulingClass=idle', script)
             self.assertIn('readlink /srv/world/services/world-xmu', script)
             self.assertLess(script.index(sender['CPU_GUARD']), script.index('mkdir -m 700'))

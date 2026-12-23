@@ -1,17 +1,111 @@
 import { afterEach, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { brotliCompressSync, gzipSync } from "node:zlib";
-import { cityContents } from "../package-city";
+import { cityContents, cityPackageOptions } from "../package-city";
 import { buildPlan, root } from "../inventory";
+import { writeArchive } from "../release-archive";
 
 const revision = "a".repeat(40);
 const scratch: string[] = [];
 afterEach(() => {
   for (const path of scratch.splice(0)) rmSync(path, { recursive: true, force: true });
 });
+
+test("coordinated builds stay full and a baseline requires exactly one explicit service", () => {
+  const dir = mkdtempSync(join(tmpdir(), "city-options-"));
+  scratch.push(dir);
+  const name = "world-suzhou";
+  const other = "world-changsha";
+  const flag = "--previous-service";
+  const plan = (...args: string[]) => cityPackageOptions([revision, dir, ...args]);
+  expect(plan(name, other).cities).toEqual([name, other]);
+  expect(plan(name, other).previousRoot).toBeUndefined();
+  for (const args of [
+    [flag, dir],
+    [name, other, flag, dir],
+    [name, flag],
+    [name, flag, ""],
+    [name, flag, dir, other],
+    [name, flag, dir, flag, dir],
+    [name, name],
+    ["world-xmu", flag, dir],
+  ])
+    expect(() => plan(...args)).toThrow(/Usage/);
+
+  const service = join(dir, "services", name);
+  const assets = join(service, "dist/client/assets");
+  mkdirSync(assets, { recursive: true });
+  writeFileSync(join(service, "package.json"), JSON.stringify({ name }));
+  expect(plan(name, flag, service).previousRoot).toBe(realpathSync(service));
+  expect(() => plan(other, flag, service)).toThrow(/Wrong previous service/);
+  expect(() => plan(name, flag, assets)).toThrow();
+  const linked = join(dir, "linked");
+  symlinkSync(service, linked, "junction");
+  expect(() => plan(name, flag, linked)).toThrow(/previous service directory/);
+  rmSync(assets, { recursive: true });
+  expect(() => plan(name, flag, service)).toThrow();
+  symlinkSync(dir, assets, "junction");
+  expect(() => plan(name, flag, service)).toThrow(/previous service assets/);
+});
+
+async function checkDelta(dir: string, name: Parameters<typeof cityContents>[1]) {
+  const previous = join(dir, "old", "services", name);
+  const service = join(dir, "services", name);
+  const assets = join(previous, "dist/client/assets");
+  mkdirSync(assets, { recursive: true });
+  cpSync(join(service, "package.json"), join(previous, "package.json"));
+  cpSync(join(service, "dist/client/assets"), assets, { recursive: true });
+  const files = cityContents(dir, name, revision, 1_800_000_000);
+  const prefix = "release/dist/client/assets/";
+  const entry = [...files.keys()].find((key) => key.endsWith(".js"))!;
+  const script = join(assets, entry.slice(prefix.length));
+  // A changed or missing representation must be sent independently of its siblings.
+  writeFileSync(script, Buffer.alloc(files.get(entry)!().length));
+  unlinkSync(script + ".br");
+  const { cities, previousRoot, output } = cityPackageOptions([
+    revision,
+    join(dir, "delta"),
+    name,
+    "--previous-service",
+    previous,
+  ]);
+  const delta = await writeArchive(
+    files,
+    1_800_000_000,
+    output,
+    revision,
+    previousRoot,
+    cities[0]!,
+  );
+  const packed = await new Bun.Archive(readFileSync(delta.archive)).files();
+  const reused = [...files.keys()]
+    .filter((key) => key.startsWith(prefix) && key !== entry && key !== entry + ".br")
+    .sort();
+  expect(reused).toContain(entry + ".gz");
+  expect(await packed.get("REUSE")!.text()).toBe(reused.join("\n") + "\n");
+  for (const [key, data] of files) {
+    if (reused.includes(key)) expect(packed.has(key)).toBeFalse();
+    else expect(data().equals(Buffer.from(await packed.get(key)!.arrayBuffer()))).toBeTrue();
+  }
+  const sums = await packed.get("SHA256SUMS")!.text();
+  for (const key of reused)
+    expect(sums).toContain(
+      createHash("sha256").update(files.get(key)!()).digest("hex") + "  " + key + "\n",
+    );
+}
 
 for (const [name, port] of [
   ["world-suzhou", 3032],
@@ -50,7 +144,7 @@ for (const [name, port] of [
     },
   );
 
-  test(name + " keeps both entry points, lazy modules and verified model pieces only", () => {
+  test(name + " keeps both entry points, lazy modules and verified model pieces only", async () => {
     const dir = mkdtempSync(join(tmpdir(), "city-archive-"));
     scratch.push(dir);
     function put(path: string, data: Buffer | string) {
@@ -95,6 +189,7 @@ for (const [name, port] of [
     compress(client + part, name);
     const collect = () => cityContents(dir, name, revision, 1800000000);
     const files = collect();
+    await checkDelta(dir, name);
     expect(files.size).toBe(24);
     expect(files.has("deploy/activate-" + name + ".sh")).toBe(true);
     expect(files.has("deploy/" + host)).toBe(true);
@@ -126,7 +221,7 @@ for (const [name, port] of [
 }
 
 for (const name of ["world-xmu-malaysia", "world-xmu-xiangan"] as const)
-  test(name + " validates its entries, ordered parts, previews and WebP", () => {
+  test(name + " validates its entries, ordered parts, previews and WebP", async () => {
     const xiangan = name === "world-xmu-xiangan";
     const host = name + ".leikunx.com";
     const origin = "https://" + host + "/";
@@ -208,6 +303,7 @@ for (const name of ["world-xmu-malaysia", "world-xmu-xiangan"] as const)
       return cityContents(dir, name, revision, 1800000000);
     }
     const result = collect();
+    await checkDelta(dir, name);
     expect(result.has("deploy/activate-" + name + ".sh")).toBe(true);
     put(folder + ".env", "private");
     put(folder + "models/campus.blend", "private model");

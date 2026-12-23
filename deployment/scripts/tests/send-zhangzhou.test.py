@@ -249,6 +249,15 @@ class Transfer(unittest.TestCase):
         self.assertEqual(len(sent), 3)
         self.assertEqual(self.states(), ["in_flight", "confirmed"] * 3)
 
+    def test_cpu_requires_both_azure_measurements(self):
+        env = dict(AZURE_SUBSCRIPTION_ID="test", AZURE_RESOURCE_GROUP="vm-world-leikunx_group")
+        stamp = datetime.now(timezone.utc).isoformat()
+        with patch.dict(os.environ, env), redirect_stdout(io.StringIO()):
+            for sample in ({"maximum": 2}, {"average": 1}, {"maximum": 1, "average": 2}):
+                with patch.object(tx, "local", return_value=json.dumps([dict(sample, timeStamp=stamp)])):
+                    with self.assertRaisesRegex(ValueError, "CPU metrics"):
+                        tx.cpu()
+
     def test_cli_bounds_cpu_health_and_version_drift(self):
         body, marker = tx.Delivery(self.archive, NEW, OLD, SIMING).batch(1, 1)
         upload = Mock(return_value=marker)
@@ -266,7 +275,7 @@ class Transfer(unittest.TestCase):
             if cmd[:2] == ("az", "account"):
                 return "test-sub"
             if cmd[:2] == ("az", "monitor"):
-                return json.dumps([{"maximum": maximum, "timeStamp": stamp.isoformat()}])
+                return json.dumps([{"maximum": maximum, "average": 1, "timeStamp": stamp.isoformat()}])
             self.assertEqual(cmd[0], "curl")
             service = cmd[-1].split("//")[1].split(".")[0]
             if cmd[-1].endswith("/health"):

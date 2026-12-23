@@ -39,7 +39,7 @@ class City:
         }
 
     def allowed(self, path):
-        return path in self.required or path == core.MANIFEST or self.asset.fullmatch(path) is not None
+        return path in self.required or path in (core.MANIFEST, core.REUSE) or self.asset.fullmatch(path) is not None
 
     def validate(self, stage, digests, revision, epoch):
         names = digests.keys()
@@ -89,7 +89,18 @@ class City:
                         and (stage / path).stat().st_size <= limit, "Incorrect resource: " + path)
 
     def unpack(self, archive, stage, revision, old=None):
-        return core.unpack(archive, stage, revision, old, accepts=self.allowed, check=self.validate)
+        def accepts(path):
+            if path == core.REUSE:
+                # The installer pins the active link and commit. Also bind the
+                # baseline to this service before restoring any matching bytes.
+                require(old is not None, "Delta needs the current release")
+                core.trusted(old, directory=True)
+                package = old / "package.json"
+                core.trusted(package)
+                require(json.loads(package.read_bytes())["name"] == self.name, "Wrong previous service")
+            return self.allowed(path)
+
+        return core.unpack(archive, stage, revision, old, accepts=accepts, check=self.validate)
 
     def receive(self, path, checksum, revision, expected):
         installer.receive(path, checksum, revision, expected, service=self.name, extract=self.unpack)

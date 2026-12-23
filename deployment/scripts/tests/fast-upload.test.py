@@ -10,6 +10,7 @@ import runpy
 import socket
 import ssl
 import subprocess
+import tarfile
 import tempfile
 import threading
 import time
@@ -24,9 +25,14 @@ NGINX = os.environ.get("WORLD_TEST_NGINX")
 SIZE = 10 * 1024 * 1024
 
 
-def plan(data, streams=4, runs=1, probe=False, site=None):
+def plan(data, streams=4, runs=1, probe=False, site=None, service=TX["SERVICE"]):
     return TX["prepare"](data, streams, runs, "probe" if probe else "stage",
-                         ("b" if probe else "a") * 40, "b" * 40, "c" * 40, SHA(site or b"site"))
+                         ("b" if probe else "a") * 40, "b" * 40,
+                         ("b" if service == TX["SIMING"] else "c") * 40, SHA(site or b"site"), service)
+
+
+def transfer_ok(job):
+    return "TRANSFER_OK " + job["service"] + " " + job["id"]
 
 
 def consume(state, key, payload):
@@ -36,6 +42,156 @@ def consume(state, key, payload):
 
 
 class Checks(unittest.TestCase):
+    def test_inventory_and_sender_agree_on_sites_layout_and_receiver_limits(self):
+        inventory = json.loads((TX["ROOT"] / "nginx-routing/production.json").read_bytes())
+        self.assertEqual(set(RX["SERVICES"]), set(inventory["services"]))
+        self.assertEqual(RX["TRANSFER_SERVICES"], TX["OLD"]["SERVICES"])
+        data = os.urandom(RX["BLOCK"] + 7)
+        for service in RX["SERVICES"]:
+            with self.subTest(service=service), tempfile.TemporaryDirectory() as tmp, \
+                    tempfile.TemporaryFile() as f:
+                target = RX["Target"](service)
+                self.assertEqual(target.host, inventory["services"][service]["hostname"])
+                self.assertEqual(target.base, Path("/srv/world/releases") / service)
+                site = TX["ROOT"] / "nginx-routing/nginx/sites-available" / target.host
+                self.assertEqual(TX["reviewed_site"](target), SHA(site.read_bytes()))
+                job, _ = plan(data, site=site.read_bytes(), service=service)
+                request = TX["guest_script"](job)
+                siming = service == "world-xmu"
+                self.assertIn("CPUQuota=3%" if siming else "CPUQuota=10%", request)
+                self.assertIn("Nice=19", request)
+                self.assertIn("IOSchedulingClass=idle", request)
+                root = Path(tmp)
+                archive = root / f"{service}-{job['revision']}.tar.gz"
+                archive.write_bytes(data)
+                archive.with_name(archive.name + ".sha256").write_text(f"{SHA(data)}  {archive.name}\n")
+                if siming:
+                    official = TX["XMU"]["Release"](archive, job["revision"], job["previous"], from_https=True)
+                else:
+                    official = TX["OLD"]["Delivery"](archive, job["revision"], job["previous"],
+                                                        job["siming"], service)
+                f.write(data)
+                f.flush()
+                other = root / ((".transfer-" if siming else ".staged-") + job["digest"])
+                other.symlink_to(root / "absent")
+                with self.assertRaisesRegex(ValueError, "Reconcile"):
+                    RX["stage"](f.fileno(), job, root)
+                other.unlink()
+                RX["stage"](f.fileno(), job, root)
+                path = root / (target.prefix + job["digest"])
+                self.assertIn(str(target.base), official.status())
+                self.assertIn(path.name, official.status())
+                self.assertEqual([p.read_bytes() for p in sorted(path.iterdir())], official.parts)
+
+    def test_refuses_unregistered_target_conflicting_pins_and_cross_service_receipt(self):
+        job, _ = plan(b"abcdefgh", service="world-suzhou")
+        for name in ("", "../world-suzhou", "world-suzhou.leikunx.com", "world-issues",
+                     "xmu-xiangan", "world-xmu"):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                TX["guest_script"]({**job, "service": name})
+        for extra in [dict(host="world-issues.leikunx.com"), dict(path="/tmp"), dict(quota=100),
+                      dict(size=True), dict(size=RX["MAX_BYTES"] + 1)]:
+            with self.assertRaises(ValueError):
+                TX["guest_script"]({**job, **extra})
+        reply = "\n".join(("ROUTE_RESTORED " + job["site"], "STAGED " + job["digest"],
+                           "UPLOAD_VERIFIED " + job["digest"] + " 1", transfer_ok(job)))
+        TX["confirm"](reply, job)
+        for unexpected in (reply.replace("world-suzhou", "world-changsha"),
+                           reply.replace(job["id"], "0" * 24), reply + "\n" + transfer_ok(job)):
+            with self.assertRaises(ValueError):
+                TX["confirm"](unexpected, job)
+
+    def test_separate_tool_and_release_require_matching_clean_checkouts(self):
+        target = RX["Target"]("world-suzhou")
+        root = TX["ROOT"]
+        with tempfile.TemporaryDirectory() as tmp:
+            checkout = Path(tmp).resolve()
+            dirty = set()
+            def local(*args):
+                self.assertEqual(args[:2], ("git", "-C"))
+                if args[3] == "rev-parse":
+                    return args[2]
+                self.assertEqual(args[3], "status")
+                return "modified" if Path(args[2]) in dirty else ""
+            with patch.dict(TX["OLD"], local=local), \
+                    patch.dict(TX["check_checkout"].__globals__, reviewed_site=lambda *_: "site"):
+                self.assertEqual(TX["check_checkout"](checkout, target), "site")
+                for directory in (root, checkout):
+                    dirty.add(directory)
+                    with self.assertRaisesRegex(ValueError, "clean"):
+                        TX["check_checkout"](checkout, target)
+                    dirty.clear()
+            with patch.dict(TX["OLD"], local=local), \
+                    patch.dict(TX["check_checkout"].__globals__, reviewed_site=lambda _, folder=root: str(folder)):
+                with self.assertRaisesRegex(ValueError, "disagree"):
+                    TX["check_checkout"](checkout, target)
+
+    def test_selected_service_controls_load_threshold_and_release_pin(self):
+        for name in RX["SERVICES"]:
+            job, _ = plan(b"abcde", service=name)
+            calls = []
+            checkout = Path("/verified-release")
+            def pins(revision, previous, siming, service, **kwargs):
+                calls.append((revision, previous, siming, service, kwargs["checkout"]))
+            with patch.dict(TX["OLD"], check_pins=pins, local=lambda *_: "",
+                            cpu=lambda: calls.append("city")), \
+                    patch.dict(TX["XMU"], cpu=lambda: calls.append("siming")):
+                TX["healthy"](job, checkout)
+            self.assertEqual(calls, [(job["revision"], job["previous"], job["siming"], name, checkout),
+                                     "siming" if name == "world-xmu" else "city"])
+
+    def test_renamed_archive_cannot_cross_service_or_revision(self):
+        service = "world-suzhou"
+        revision = "a" * 40
+        with tempfile.TemporaryDirectory() as folder:
+            archive = Path(folder) / f"{service}-{revision}.tar.gz"
+            args = (archive, service, revision, "b" * 40, "c" * 40)
+            for name, pin in [(service, revision), (service, "b" * 40), ("world-changsha", revision)]:
+                with tarfile.open(archive, "w:gz") as out:
+                    for key, obj in [("package", {"name": name}), ("version", {"commitId": pin})]:
+                        data = json.dumps(obj).encode()
+                        item = tarfile.TarInfo("release/" + key + ".json")
+                        item.size = len(data)
+                        out.addfile(item, io.BytesIO(data))
+                digest = SHA(archive.read_bytes())
+                archive.with_name(archive.name + ".sha256").write_text(f"{digest}  {archive.name}\n")
+                if name == service and pin == revision:
+                    self.assertEqual(TX["reviewed_archive"](*args), archive.read_bytes())
+                else:
+                    with self.assertRaisesRegex(ValueError, "Wrong archive"):
+                        TX["reviewed_archive"](*args)
+
+    def test_guest_requires_matching_service_link_site_receipt_and_active_release(self):
+        job, _ = plan(b"abcdefgh", service="world-suzhou")
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            sites, links, releases = (root / name for name in ("sites", "links", "releases"))
+            sites.mkdir()
+            links.mkdir()
+            for service, pin in [(job["service"], job["previous"]), ("world-xmu", job["siming"])]:
+                release = releases / service / pin
+                release.mkdir(parents=True)
+                (release / "version.json").write_text(json.dumps({"commitId": pin}))
+                (links / service).symlink_to(release)
+            host = job["service"] + ".leikunx.com"
+            receipt = releases / job["service"] / ".deploy" / job["previous"]
+            receipt.mkdir(parents=True)
+            (receipt / "archive.sha256").write_text("d" * 64 + "\n")
+            (receipt / host).write_bytes(b"site")
+            (sites / host).write_bytes(b"site")
+            with patch.dict(RX["pins"].__globals__, RELEASES=releases, LINKS=links, SITES=sites,
+                            command=lambda *_: None):
+                RX["pins"](job)
+                with self.assertRaises(ValueError):
+                    RX["pins"]({**job, "previous": "e" * 40})
+                (sites / host).write_bytes(b"changed")
+                with self.assertRaisesRegex(ValueError, "differs"):
+                    RX["pins"](job)
+                (sites / host).write_bytes(b"site")
+                (receipt / "archive.sha256").write_text("incomplete")
+                with self.assertRaisesRegex(ValueError, "receipt"):
+                    RX["pins"](job)
+
     def test_azure_only_receives_grant_hashes(self):
         data = os.urandom(SIZE)
         job, tickets = plan(data, 8, 8, True)
@@ -149,7 +305,7 @@ class Checks(unittest.TestCase):
                       "\n".join((restored, verified, staged + "0"))):
             with self.assertRaises(ValueError):
                 TX["confirm"](reply, job)
-        TX["confirm"]("\n".join((restored, verified, staged)), job)
+        TX["confirm"]("\n".join((restored, verified, staged, transfer_ok(job))), job)
 
     def test_slowest_upload_and_unrounded_deadline_decide_success(self):
         job, _ = plan(b"x" * SIZE, 4, 5, True)
@@ -182,6 +338,41 @@ class Checks(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):
                 TX["record"](path, job, "confirmed")
 
+    def test_stage_requires_two_distinct_matching_benchmarks(self):
+        stage, _ = plan(b"abcd", service="world-suzhou")
+        with tempfile.TemporaryDirectory() as folder, redirect_stdout(io.StringIO()):
+            logs = [Path(folder) / name for name in ("one", "two")]
+            for path in logs:
+                job, _ = plan(os.urandom(SIZE), 4, 5, True, service="world-suzhou")
+                TX["record"](path, job, "in_flight")
+                TX["record"](path, job, "ready")
+                receipts = []
+                for i in range(5):
+                    row = dict(trial=i + 1, streams=4, bytes=SIZE, sha256=job["digest"],
+                               seconds=i + 1, withinLimit=True)
+                    TX["record"](path, job, "receipt", receipt=row)
+                    receipts.append(row)
+                TX["record"](path, job, "confirmed", **TX["summary"](job, receipts))
+            TX["check_probes"](logs, stage)
+            for bad in ([logs[0]], [logs[0], logs[0]]):
+                with self.assertRaises(ValueError):
+                    TX["check_probes"](bad, stage)
+            for key, value in [("service", "world-changsha"), ("site", "0" * 64),
+                               ("tickets", [["x", "y"]]), ("previous", "e" * 40)]:
+                with self.assertRaises(ValueError):
+                    TX["check_probes"](logs, {**stage, key: value})
+            original = logs[1].read_text()
+            for changed in [original.replace("confirmed", "uncertain"),
+                            original.replace('"seconds": 1', '"seconds": 11'),
+                            original.replace('"withinLimit": true', '"withinLimit": false')]:
+                logs[1].write_text(changed)
+                with self.assertRaises(ValueError):
+                    TX["check_probes"](logs, stage)
+            logs[1].write_text(original)
+            logs[1].chmod(0o644)
+            with self.assertRaises(ValueError):
+                TX["check_probes"](logs, stage)
+
     def test_no_cloud_request_for_incomplete_or_unauthorized_cli(self):
         for args in ([], ["--temporary-https-approved", "--trials", "4"],
                      ["--temporary-https-approved", "--archive", "unapproved"]):
@@ -193,7 +384,7 @@ class Checks(unittest.TestCase):
 
     def test_stage_stops_on_late_receipt_or_missing_cleanup(self):
         job, keys = plan(b"sample", 1)
-        response = f"UPLOAD_VERIFIED {job['digest']} 1\nSTAGED {job['digest']}\n"
+        response = f"UPLOAD_VERIFIED {job['digest']} 1\nSTAGED {job['digest']}\n{transfer_ok(job)}\n"
         for restored in (True, False):
             sent = threading.Event()
             def azure(_):
@@ -206,7 +397,7 @@ class Checks(unittest.TestCase):
             with tempfile.TemporaryDirectory() as folder, redirect_stdout(io.StringIO()), \
                     patch.dict(TX["OLD"]["COMMON"], azure=azure), \
                     patch.dict(TX["RX"], stable=lambda *_: None), \
-                    patch.dict(TX["deliver"].__globals__, healthy=lambda _: None,
+                    patch.dict(TX["deliver"].__globals__, healthy=lambda *_: None,
                                ready=lambda *_: next(answers), upload=upload):
                 answers = iter([False, True, False])
                 path = Path(folder) / "log"

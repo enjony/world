@@ -1,10 +1,13 @@
 """Workstation transport for a verified, public World XMU release."""
 import base64
+from contextlib import contextmanager
+import fcntl
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
+import stat
 import subprocess
 import sys
 import tempfile
@@ -100,6 +103,7 @@ base=/srv/world/releases/world-xmu
 test "$(readlink /srv/world/services/world-xmu)" = "$base/{expected}"
 {CPU_GUARD}
 stage="$base/.transfer-{digest}"
+test ! -e "$base/.staged-{digest}" && test ! -L "$base/.staged-{digest}" || exit 1
 if [[ ! -e $stage ]]; then mkdir -m 700 -- "$stage"; fi
 test "$(realpath -- "$stage")" = "$stage"
 test "$(stat -c '%u:%a' -- "$stage")" = 0:700
@@ -147,17 +151,36 @@ def check_before_activation(revision, expected):
         raise ValueError("GitHub main or production changed during transfer")
 
 
+@contextmanager
+def command_slot():
+    # Azure's action Run Command permits one operation per VM. Share the lock
+    # across this user's worktrees. Do not queue a release with stale pins.
+    path = Path(tempfile.gettempdir()) / f"world-{os.getuid()}-{VM}.lock"
+    flags = os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK
+    with os.fdopen(os.open(path, flags, 0o600), "r+b") as lock:
+        info = os.fstat(lock.fileno())
+        if not (stat.S_ISREG(info.st_mode) and info.st_uid == os.getuid() and
+                info.st_nlink == 1 and stat.S_IMODE(info.st_mode) == 0o600):
+            raise ValueError("Unsafe Azure CLI lock")
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as error:
+            raise RuntimeError("World VM command busy. Recheck status and pins before retrying.") from error
+        yield
+
+
 def azure(script):
     subscription = os.environ["AZURE_SUBSCRIPTION_ID"]
     group = os.environ["AZURE_RESOURCE_GROUP"]
     if group.lower() != "vm-world-leikunx_group":
         raise ValueError("Unexpected Azure resource group")
     target = ["--subscription", subscription, "-g", group, "-n", VM]
-    reply = subprocess.check_output([
-        "az", "vm", "run-command", "invoke", *target,
-        "--command-id", "RunShellScript", "--scripts", "@" + str(script),
-        "--query", "value[].message", "--output", "json",
-    ])
+    with command_slot():
+        reply = subprocess.check_output([
+            "az", "vm", "run-command", "invoke", *target,
+            "--command-id", "RunShellScript", "--scripts", "@" + str(script),
+            "--query", "value[].message", "--output", "json",
+        ])
     return "\n".join(json.loads(reply))
 
 

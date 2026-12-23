@@ -78,16 +78,18 @@ def cpu():
         "--interval", "PT1M", "--aggregation", "Average", "Maximum", "--offset", "12m",
         "--query", "value[0].timeseries[0].data", "--only-show-errors", "-o", "json"))
     latest = next((p for p in reversed(points) if p.get("maximum") is not None), None)
-    require(latest, "Missing VM CPU metrics")
+    require(latest and latest.get("average") is not None, "Missing VM CPU metrics")
     stamp = datetime.fromisoformat(latest["timeStamp"].replace("Z", "+00:00"))
     age = (datetime.now(timezone.utc) - stamp).total_seconds()
     print("Azure CPU", latest, flush=True)
-    require(-60 < age < 600 and latest["maximum"] < 70, "Busy VM or stale VM CPU metrics")
+    require(-60 < age < 600 and 0 <= latest["average"] <= latest["maximum"] < 70,
+            "Busy VM or stale VM CPU metrics")
 
 
-def check_pins(revision, expected, siming, service=SERVICE):
-    require(local("git", "rev-parse", "HEAD") == revision and
-            not local("git", "status", "--porcelain", "--untracked-files=all"), "Dirty or wrong checkout")
+def check_pins(revision, expected, siming, service=SERVICE, *, checkout=ROOT):
+    git = ["git"] if checkout == ROOT else ["git", "-C", str(checkout)]
+    require(local(*git, "rev-parse", "HEAD") == revision and
+            not local(*git, "status", "--porcelain", "--untracked-files=all"), "Dirty or wrong checkout")
     remote = local("git", "ls-remote", "https://github.com/leikunx/world.git", "refs/heads/main")
     require(remote.split() == [revision, "refs/heads/main"], "GitHub main changed")
     require(live("world-xmu") == siming, "Siming release changed")

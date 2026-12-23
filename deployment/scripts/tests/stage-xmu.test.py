@@ -1,6 +1,6 @@
 """Local checks for the protected large-model transfer. No external services."""
 import base64
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from datetime import datetime, timezone, timedelta
 import importlib.util
 import io
@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -110,6 +111,124 @@ class Transfer(unittest.TestCase):
                 f.truncate(size)
             with self.assertRaises(ValueError):
                 tx.Release(self.archive, NEW, OLD)
+
+    def https_release(self, data):
+        self.archive.write_bytes(data)
+        self.check.write_text(f"{tx.digest(data)}  {self.archive.name}\n")
+        self.release = tx.Release(self.archive, NEW, OLD, from_https=True)
+        self.stage = self.base / (".staged-" + self.release.sha)
+        return self.release
+
+    def test_https_size_and_transport_scope(self):
+        for size in (1, tx.PART, tx.PART + 1, tx.TX["AZURE_LIMIT"], tx.PART * 128):
+            with self.subTest(size=size):
+                d = self.https_release(bytes(size))
+                self.assertEqual(len(d.parts), (size + tx.PART - 1) // tx.PART)
+                self.assertIn(".staged-" + d.sha, d.status())
+                if size <= tx.TX["AZURE_LIMIT"]:
+                    with self.assertRaises(ValueError):
+                        tx.Release(self.archive, NEW, OLD)
+                with self.assertRaises(ValueError):
+                    d.part(0)
+                with patch.object(tx, "dispatch") as dispatch:
+                    with self.assertRaises(ValueError):
+                        tx.deliver(d, self.journal, "stage")
+                    dispatch.assert_not_called()
+        for size in (0, tx.PART * 128 + 1):
+            with self.assertRaises(ValueError):
+                self.https_release(bytes(size))
+        self.https_release(b"small update")
+        with self.assertRaises(ValueError):
+            tx.Release(self.archive, NEW, OLD, from_https="yes")
+        self.archive.write_bytes(b"altered")
+        with self.assertRaises(ValueError):
+            tx.Release(self.archive, NEW, OLD, from_https=True)
+
+    def test_https_cli_scope(self):
+        d = self.https_release(b"small update")
+        for action in ("status", "activate", "clean"):
+            argv = ["stage-xmu.py", action, NEW, OLD, str(self.archive), str(self.journal), "--from-https"]
+            previous = "none" if action == "activate" else None
+            if previous:
+                argv.extend(["--after-rollback", previous])
+            with self.subTest(action=action), patch.object(sys, "argv", argv), \
+                    patch.dict(os.environ, AZURE_SUBSCRIPTION_ID="sub-id",
+                               AZURE_RESOURCE_GROUP="VM-WORLD-LEIKUNX_GROUP"), \
+                    patch.object(tx, "local", side_effect=["sub-id", "192.0.2.1"]), \
+                    patch.object(tx.socket, "gethostbyname", return_value="192.0.2.1"), \
+                    patch.object(tx, "deliver") as deliver, redirect_stdout(io.StringIO()):
+                tx.main()
+                release = deliver.call_args.args[0]
+                self.assertTrue(release.from_https)
+                self.assertEqual(release.sha, d.sha)
+                deliver.assert_called_once_with(release, self.journal, action, None, None,
+                                                restored_previous=previous)
+
+    def test_https_cli_rejects_invalid_combinations_before_identity_check(self):
+        for action, options in (
+            ("stage", ["--from-https"]),
+            ("stage", ["--from-https", "--start", "1"]),
+            ("status", ["--from-https", "--start", "0"]),
+            ("clean", ["--from-https", "--stop", "1"]),
+            ("clean", ["--from-https", "--after-rollback", "none"]),
+            ("activate", ["--from-https", "--after-rollback", "short"]),
+            ("activate", ["--from-ht"]),
+        ):
+            argv = ["stage-xmu.py", action, NEW, OLD, str(self.archive), str(self.journal), *options]
+            with self.subTest(argv=argv), patch.object(sys, "argv", argv), \
+                    patch.object(tx, "local") as local, redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit) as error:
+                    tx.main()
+                self.assertEqual(error.exception.code, 2)
+                local.assert_not_called()
+
+    def test_https_handoff_and_cleanup(self):
+        d = self.https_release(b"x" * tx.PART + b"tail")
+        with patch.dict(tx.TX, azure=lambda script: self.guest(script.read_text())), \
+                patch.object(tx, "cpu"), patch.object(tx, "pins"), redirect_stdout(io.StringIO()):
+            self.assertEqual(tx.deliver(d, self.journal, "status")["PARTS"], "00")
+            self.stage.mkdir(mode=0o700)
+            (self.stage / "0000").write_bytes(d.parts[0])
+            with self.assertRaisesRegex(ValueError, "Missing parts"):
+                tx.deliver(d, self.journal, "activate")
+            (self.stage / "0001").write_bytes(b"wrong")
+            with self.assertRaisesRegex(ValueError, "corrupt staging"):
+                tx.deliver(d, self.journal, "activate")
+            (self.stage / "0001").write_bytes(d.parts[1])
+            self.assertEqual(tx.deliver(d, self.journal, "status")["PARTS"], "11")
+            self.guest(d.activate()[0], fail=True, busy=70)
+            self.assertEqual(self.link.readlink(), self.base / OLD)
+            tx.deliver(d, self.journal, "activate")
+            info = tx.deliver(d, self.journal, "status")
+            self.assertEqual(info["RECEIPT"], d.sha)
+            self.assertEqual(info["CURRENT"], tx.BASE + "/" + NEW)
+            self.assertEqual(info["PREVIOUS"], tx.BASE + "/" + OLD)
+            self.assertEqual(info["PARTS"], "11")
+            with self.assertRaisesRegex(ValueError, "Unexpected live release"):
+                tx.deliver(d, self.journal, "activate")
+            tx.deliver(d, self.journal, "clean")
+            self.assertFalse(self.stage.exists())
+            self.assertEqual(tx.deliver(d, self.journal, "status")["PARTS"], "00")
+            self.assertTrue(all(json.loads(line)["transport"] == "https"
+                                for line in self.journal.read_text().splitlines()))
+
+    def test_https_refuses_other_transport_even_if_dangling(self):
+        d = self.https_release(b"small")
+        other = self.base / (".transfer-" + d.sha)
+        other.mkdir(mode=0o700)
+        self.guest(d.status(), fail=True)
+        self.stage.mkdir(mode=0o700)
+        part = self.stage / "0000"
+        part.write_bytes(d.parts[0])
+        self.guest(d.status(), fail=True)
+        self.guest(d.activate()[0], fail=True)
+        self.assertEqual(self.link.readlink(), self.base / OLD)
+        other.rmdir()
+        self.guest(d.activate()[0])
+        other.symlink_to(self.root / "missing")
+        self.guest(d.clean()[0], fail=True)
+        self.assertEqual(part.read_bytes(), b"small")
+        self.assertTrue(other.is_symlink())
 
     def test_largest_allowed(self):
         self.archive.write_bytes(self.data[:tx.PART * 16] * 8)

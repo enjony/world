@@ -2,7 +2,7 @@
 // The root build also verifies reconstruction against the source assets.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { realpathSync } from "node:fs";
+import { lstatSync, realpathSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { brotliDecompressSync, gunzipSync } from "node:zlib";
 import {
@@ -187,25 +187,52 @@ export function cityContents(directory: string, name: City, revision: string, ep
   return contents;
 }
 
-if (import.meta.main) {
-  const [revision, output, ...cities] = process.argv.slice(2);
+// A baseline is a local service build. Validate its identity before starting
+// the clean build. The shared archive writer compares each asset byte for byte.
+export function cityPackageOptions(args: string[]) {
+  const flag = args.indexOf("--previous-service");
+  const [revision, output, ...cities] = flag === -1 ? args : args.slice(0, flag);
+  const previous = flag === -1 ? undefined : args[flag + 1];
   if (
     !revision ||
     !output ||
     !cities.length ||
     cities.length !== new Set(cities).size ||
+    (flag !== -1 &&
+      (cities.length !== 1 ||
+        args.length !== flag + 2 ||
+        !previous ||
+        previous.startsWith("--"))) ||
     !cities.every(isCity)
   )
     throw new Error(
-      "Usage: bun deployment/scripts/package-city.ts <commit> <output> <world-suzhou|world-changsha|world-xmu-malaysia|world-xmu-xiangan> [service...]",
+      "Usage: bun deployment/scripts/package-city.ts <commit> <output> <service> [service... | --previous-service <previousRoot>]\n" +
+        "Services: " +
+        Object.keys(ports).join(", "),
     );
+  let previousRoot: string | undefined;
+  if (previous !== undefined) {
+    const path = resolve(previous);
+    assert(lstatSync(path).isDirectory(), "Expected a previous service directory");
+    previousRoot = realpathSync(path);
+    const pkg = JSON.parse(read(previousRoot, "package.json").toString());
+    assert(pkg?.name === cities[0], "Wrong previous service");
+    const assets = join(previousRoot, "dist/client/assets");
+    assert(
+      lstatSync(assets).isDirectory() && realpathSync(assets) === assets,
+      "Invalid previous service assets",
+    );
+  }
+  return { revision, output: resolve(output), cities, previousRoot };
+}
+
+if (import.meta.main) {
+  const { revision, output, cities, previousRoot } = cityPackageOptions(process.argv.slice(2));
   await withReleaseBuild(revision, async (root, epoch) => {
     for (const name of cities) {
       const files = cityContents(root, name, revision, epoch);
       console.log(
-        JSON.stringify(
-          await writeArchive(files, epoch, resolve(output), revision, undefined, name),
-        ),
+        JSON.stringify(await writeArchive(files, epoch, output, revision, previousRoot, name)),
       );
     }
   });

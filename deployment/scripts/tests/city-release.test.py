@@ -3,6 +3,7 @@ import base64
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import runpy
 import subprocess
@@ -60,6 +61,59 @@ class Release(unittest.TestCase):
     def unpack(self, city, files):
         with tempfile.TemporaryDirectory() as root:
             return city.unpack(io.BytesIO(archive(files)), Path(root), REVISION)
+
+    def test_delta_restores_only_verified_assets_of_the_active_service(self):
+        self.addCleanup(os.umask, os.umask(0o022))
+        for name in (*CITIES, "world-xmu-malaysia", "world-xmu-xiangan"):
+            with self.subTest(service=name), tempfile.TemporaryDirectory() as directory:
+                city = City(name)
+                files = fixture(city)
+                if city.campus:
+                    photo = b"verified texture"
+                    key = base64.urlsafe_b64encode(hashlib.sha256(photo).digest()).decode()[:8]
+                    files[CLIENT + f"assets/photo-{key}.webp"] = photo
+                reuse = sorted(k for k in files if k.startswith(CLIENT + "assets/") and not k.endswith(".br"))
+                delta = archive(files, reuse)
+                old = Path(directory).resolve() / "previous"
+                old.mkdir()
+                package = old / "package.json"
+                package.write_bytes(files["release/package.json"])
+                for key in reuse:
+                    target = old / key.removeprefix("release/")
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(files[key])
+
+                def replay(blob=delta, previous=old):
+                    with tempfile.TemporaryDirectory(dir=directory) as tmp:
+                        stage = Path(tmp).resolve()
+                        digests = city.unpack(io.BytesIO(blob), stage, REVISION, previous)
+                        self.assertEqual(digests, {k: digest(v) for k, v in files.items()})
+                        expected = "".join(f"{digest(files[k])}  {k}\n" for k in sorted(files))
+                        self.assertEqual((stage / "SHA256SUMS").read_text(), expected)
+                        for key in reuse:
+                            self.assertEqual((stage / key).read_bytes(), files[key])
+                            self.assertFalse((stage / key).samefile(old / key.removeprefix("release/")))
+
+                replay()
+                with self.assertRaisesRegex(ValueError, "needs the current release"):
+                    replay(previous=None)
+                with self.assertRaisesRegex(ValueError, "Invalid reused asset"):
+                    replay(archive(files, ["release/package.json"]))
+                other = "world-changsha" if name == "world-suzhou" else "world-suzhou"
+                package.write_bytes(json.dumps({"name": other}).encode())
+                with self.assertRaisesRegex(ValueError, "Wrong previous service"):
+                    replay()
+                package.write_bytes(files["release/package.json"])
+                target = old / reuse[0].removeprefix("release/")
+                target.write_bytes(b"changed")
+                with self.assertRaisesRegex(ValueError, "Previous asset mismatch"):
+                    replay()
+                target.unlink()
+                with self.assertRaises(FileNotFoundError):
+                    replay()
+                target.symlink_to(package)
+                with self.assertRaisesRegex(ValueError, "Unsafe release path"):
+                    replay()
 
     def test_xiangan_requires_the_single_campus_entry_and_its_own_unit(self):
         city = City("world-xmu-xiangan")

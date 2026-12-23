@@ -2,6 +2,8 @@
 
 This workstation-only transfer is available for a reviewed World XMU archive over 2 MiB through 16 MiB when a verified SSH route is unavailable. A change to one relief can change every compressed chunk of a large Blender scene. The default sender keeps its 2 MiB archive limit. This option uses one private directory keyed by the full archive digest and the original Siming receiver. It sends a single 128 KiB part per authenticated Azure Run Command. Staging cannot change the running service.
 
+For an approved [HTTPS upgrade](fast-upload.md), use the same private layout and 3% CPU limit. During status, activation and cleanup add `--from-https` to `stage-xmu.py`. This accepts an already staged archive of up to 16 MiB, including small deltas. Use the HTTPS sender for the stage itself. Confirm `EXPECTED` and `SIMING` both equal the current Siming revision. A competing regular transfer for the same digest must be reconciled first.
+
 ## Before sending
 
 Follow the [World runbook](../../nginx-routing/README.md) and [deployment checklist](../../.agents/skills/deploy-services/SKILL.md). Verify the account, DNS, VM, space, active and previous links, installed manifest, health, CPU history and availability of the shared deployment lock. Coordinate with other uploads. Use the exact reviewed commit and tested archive from the clean workstation build. Verify local reconstruction, compare its base with the installed release and check the checksum file. Keep the archive, journal and evidence private and outside Git. Only public release contents may enter the package. Do not pass keys, signed URLs, data, credentials or source checkouts to the VM.
