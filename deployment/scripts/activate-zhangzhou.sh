@@ -20,6 +20,7 @@ case "${0##*/}" in
   activate-zhangzhou.sh) name=world-xmu-zhangzhou; port=3024; atlas=campus; hook_file=reload-zhangzhou.sh ;;
   activate-world-suzhou.sh) name=world-suzhou; port=3032; atlas=map; hook_file=reload-city.sh ;;
   activate-world-changsha.sh) name=world-changsha; port=3030; atlas=map; hook_file=reload-city.sh ;;
+  activate-world-xmu-xiangan.sh) name=world-xmu-xiangan; port=3023; atlas=campus; hook_file=reload-city.sh ;;
   activate-world-xmu-malaysia.sh) name=world-xmu-malaysia; port=3026; atlas=sky-view; hook_file=reload-city.sh ;;
   *) reject "Unknown activation target." ;;
 esac
@@ -115,6 +116,7 @@ service = sys.argv[4]
 identity = {
     "world-xmu-zhangzhou": {"campus": 377509},
     "world-xmu-malaysia": {"campus": 377510},
+    "world-xmu-xiangan": {"campus": 377508},
     "world-suzhou": {"city": "苏州"},
     "world-changsha": {"city": "长沙"},
 }
@@ -154,7 +156,12 @@ check_site() {
     return 0
   fi
   fetch "https://$host/$atlas" "$work/atlas" && cmp "$work/atlas" "$home" || return 1
-  if [[ $atlas == map ]]; then
+  if [[ $name == world-xmu-xiangan ]]; then
+    local view
+    for view in 'campus?mode=sandbox' sky-view 'sky-view?mode=sandbox'; do
+      fetch "https://$host/$view" "$work/sky" && cmp "$work/sky" "$home" || return 1
+    done
+  elif [[ $atlas == map ]]; then
     local view
     for view in sky-view 'sky-view?mode=sandbox' 'sky-view?mode=whitebox'; do
       fetch "https://$host/$view" "$work/sky" && cmp "$work/sky" "$releases/$1/dist/client/white.html" || return 1

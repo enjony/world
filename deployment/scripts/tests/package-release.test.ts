@@ -16,7 +16,7 @@ import { tmpdir } from "node:os";
 import { brotliCompressSync, gzipSync } from "node:zlib";
 import { packGeometry } from "../../../services/world-xmu/source-code/frontend-web-ux/src/shared/geometry-transfer";
 import { requireLocalBuild } from "../local-build";
-import { checkRevision, releaseContents, xianganContents } from "../package-release";
+import { checkRevision, releaseContents } from "../package-release";
 import { writeArchive } from "../release-archive";
 
 const commit = "6".repeat(40);
@@ -197,29 +197,6 @@ function fixture() {
     contents: () => releaseContents(root, commit, epoch),
   };
 }
-
-test("Xiang’an packages only its own runtime and rejects stale output", async () => {
-  const { root, put } = fixture();
-  const base = "services/xmu-xiangan/";
-  put(base + "package.json", '{"name":"xmu-xiangan"}');
-  put(base + "source-code/backend-service/index.ts", 'import "node:path";');
-  put(base + ".env", "private");
-  put(base + "models/campus.blend", "source");
-  put("nginx-routing/nginx/sites-available/xmu-xiangan.leikunx.com", "site");
-  put("nginx-routing/systemd/xmu-xiangan.service", "unit");
-  for (const file of ["campus.glb", "campus.js", "index.html"])
-    put(base + "dist/client/" + file, file);
-  const { files, sha256 } = xianganContents(root);
-  expect(files.size).toBe(7);
-  expect(files.has("release/dist/client/campus.glb")).toBe(true);
-  expect([...files.keys()].join(" ")).not.toMatch(/world-xmu|\.env|\.blend/);
-  const result = await writeArchive(files, epoch, join(root, "out"), commit, undefined, "xmu-xiangan");
-  expect(result.archive.endsWith("xmu-xiangan-" + commit + ".tar.gz")).toBe(true);
-  put(base + "dist/client/campus.js", "changed");
-  expect(xianganContents(root).sha256).not.toBe(sha256);
-  put(base + "dist/client/stale.js", "old");
-  expect(() => xianganContents(root)).toThrow("Unexpected campus files");
-});
 
 test("release output is deterministic, checksummed and contains only the static client, API and deploy files", async () => {
   const { root, contents } = fixture();

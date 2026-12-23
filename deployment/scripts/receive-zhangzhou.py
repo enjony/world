@@ -85,7 +85,8 @@ def receive(path, checksum, revision, expected, *, service=SERVICE, extract=unpa
     # Pin the directory and activation file together, independently of tar contents.
     scripts = {SERVICE: SCRIPT, "world-suzhou": "activate-world-suzhou.sh",
                "world-changsha": "activate-world-changsha.sh",
-               "world-xmu-malaysia": "activate-world-xmu-malaysia.sh"}
+               "world-xmu-malaysia": "activate-world-xmu-malaysia.sh",
+               "world-xmu-xiangan": "activate-world-xmu-xiangan.sh"}
     require(service in scripts, "Unsupported destination")
     require(path.is_absolute(), "Expected an absolute archive path")
     require(re.fullmatch("[a-f0-9]{64}", checksum), "Expected a SHA-256")

@@ -31,6 +31,17 @@ bun run dev
 
 Open [the game](http://127.0.0.1:5298/) or [the campus viewer](http://127.0.0.1:5298/sky-view?mode=sandbox) in a WebGL 2 browser. Vite forwards API requests to Bun on port 3022. Click the scene to look around with the mouse. Press **Esc** to release it, then **Esc** again to open the map. Use **WASD** to move, **E** for the electric sports car and **F** to fly or land. Use **B** to switch between the jetpack and the winged motorcycle in flight. The canopy opens automatically during landing.
 
+### Xiamen University Xiang’an
+
+[Explore the Xiang’an sandbox](https://world-xmu-xiangan.leikunx.com/campus?mode=sandbox). Pick a location and press **到此漫游** to fly there, or choose **从南门出发** to start walking. Use **W/S** to move, **A/D** to turn, **E** to drive, **F** to fly and **Esc** to return to the map. Saves stay in the browser.
+
+```sh
+bun install --cwd services/world-xmu-xiangan --frozen-lockfile
+bun run --cwd services/world-xmu-xiangan dev
+```
+
+Open the [local sandbox](http://127.0.0.1:3023/campus?mode=sandbox). The [release guide](deployment/docs/xiangan.md) covers the dedicated hostname, TLS and API.
+
 ### Xiamen University Zhangzhou
 
 [Walk through the gate](https://world-xmu-zhangzhou.leikunx.com/), [inspect the whitebox](https://world-xmu-zhangzhou.leikunx.com/sky-view), [explore the sandbox](https://world-xmu-zhangzhou.leikunx.com/sky-view?mode=sandbox) or [follow the six-bridge trail](https://world-xmu-zhangzhou.leikunx.com/?tour=bridges) on the [Zhangzhou campus](services/world-xmu-zhangzhou/not-code/README.md). The game defaults to 30 fps while moving. To switch to 60 fps, press **H** and choose the higher frame rate in settings. Both modes stop rendering when the view settles.
@@ -92,7 +103,7 @@ Both development and preview start their own API process. Production Nginx serve
 
 | Path | Purpose |
 | --- | --- |
-| [services/xmu-xiangan](services/xmu-xiangan/not-code/README.md) | Nginx serves the Xiang’an campus at `/campus`. Bun serves the health API on port 3023. Run `bun run --cwd services/xmu-xiangan dev` locally. |
+| [services/world-xmu-xiangan](services/world-xmu-xiangan/not-code/README.md) | Xiang’an sandbox, campus landmarks, tours and saved walks |
 | [services/world-xmu](services/world-xmu/) | Bun package and lockfile, frontend, backend, development scripts, models and survey inputs |
 | [services/world-xmu-zhangzhou](services/world-xmu-zhangzhou/not-code/README.md) | Independent Zhangzhou campus walk, atlas, models and tests |
 | [services/world-xmu-malaysia](services/world-xmu-malaysia/not-code/README.md) | Malaysia campus walk, whitebox, sandbox and verification tools |

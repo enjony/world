@@ -16,7 +16,7 @@ spec = importlib.util.spec_from_file_location("installer", Path(__file__).with_n
 installer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(installer)
 core, require, CLIENT = installer.core, installer.require, installer.CLIENT
-PORTS = {"world-suzhou": 3032, "world-changsha": 3030, "world-xmu-malaysia": 3026}
+PORTS = {"world-suzhou": 3032, "world-changsha": 3030, "world-xmu-malaysia": 3026, "world-xmu-xiangan": 3023}
 ASSET = re.compile(CLIENT + r"assets/[\w-]+-([\w-]{8})\.(?:js|css|glb|bin)(?:\.gz|\.br)?", re.ASCII)
 
 
@@ -26,8 +26,11 @@ class City:
         self.name = name
         self.host = name + ".leikunx.com"
         self.malaysia = name == "world-xmu-malaysia"
-        self.asset = installer.ASSET if self.malaysia else ASSET
+        self.campus = name in ("world-xmu-malaysia", "world-xmu-xiangan")
+        self.asset = installer.ASSET if self.campus else ASSET
         self.pages = ("index.html", "whitebox.html", "sandbox.html") if self.malaysia else ("index.html", "white.html")
+        if name == "world-xmu-xiangan":
+            self.pages = ("index.html",)
         self.required = {
             "release/package.json", "release/version.json", "release/source-code/backend-service/index.ts",
             "deploy/activate-" + name + ".sh", "deploy/reload-city.sh", "deploy/" + self.host,
@@ -79,9 +82,9 @@ class City:
                 require({base, base + ".br", base + ".gz"} <= names, "Missing encoding: " + base)
             if path.endswith((".bin", ".glb", ".webp")):
                 checksum = digests[path]
-                if self.malaysia:
+                if self.campus:
                     checksum = base64.urlsafe_b64encode(bytes.fromhex(checksum)).decode("ascii")
-                limit = 99_499 if self.malaysia else 96_000
+                limit = 99_499 if self.campus else 96_000
                 require(checksum.startswith(self.asset.fullmatch(path)[1])
                         and (stage / path).stat().st_size <= limit, "Incorrect resource: " + path)
 

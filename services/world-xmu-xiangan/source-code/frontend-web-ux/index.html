@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="canonical" href="%SITE%/" />
+    <meta
+      name="description"
+      content="探索厦门大学翔安校区三维沙盘，选择校园地点，从南门、德旺图书馆或湖岸开始漫游。"
+    />
+    <title>厦门大学翔安校区 · 三维沙盘</title>
+    <style>
+      body {
+        margin: 0;
+        background: #e0efe9;
+        color: #163f39;
+        font: 14px system-ui;
+        overflow: hidden;
+      }
+      header,
+      footer {
+        position: fixed;
+        left: 4vw;
+        right: 4vw;
+        pointer-events: none;
+      }
+      header {
+        top: 5vh;
+      }
+      footer {
+        bottom: 5vh;
+        text-align: center;
+      }
+      h1 {
+        font-size: clamp(22px, 3vw, 38px);
+        margin: 6px 0;
+      }
+      small {
+        font-weight: 700;
+        letter-spacing: 0.2em;
+      }
+      nav,
+      button {
+        pointer-events: auto;
+      }
+      nav {
+        display: inline-flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px;
+        background: #fffcf3ee;
+        padding: 6px;
+        border-radius: 22px;
+        box-shadow: 0 6px 25px #163f3924;
+      }
+      button {
+        cursor: pointer;
+        border: 0;
+        border-radius: 18px;
+        background: transparent;
+        padding: 10px 14px;
+        color: inherit;
+        font: inherit;
+      }
+      button:hover,
+      button[aria-pressed="true"],
+      #tour {
+        background: #15554c;
+        color: white;
+      }
+      #tourActions {
+        display: flex;
+        gap: 6px;
+        position: absolute;
+        right: 0;
+        top: 0;
+      }
+      #status,
+      header span {
+        background: #fffcf3e6;
+        padding: 5px 10px;
+        border-radius: 12px;
+        font-size: 12px;
+        display: inline-block;
+      }
+      @media (max-width: 620px) {
+        button {
+          padding: 8px;
+          font-size: 12px;
+        }
+        header {
+          top: 3vh;
+        }
+        footer {
+          bottom: 3vh;
+        }
+      }
+
+      #entry {
+        pointer-events: auto;
+        margin-top: 12px;
+        display: flex;
+        gap: 6px;
+      }
+      #entry button,
+      #play button {
+        background: #15554c;
+        color: white;
+      }
+      .playing header,
+      .playing nav {
+        display: none;
+      }
+      .playing footer {
+        bottom: auto;
+        top: 2vh;
+      }
+      #play {
+        position: fixed;
+        bottom: 5vh;
+        left: 3vw;
+        right: 3vw;
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      #play[hidden],
+      #resume[hidden] {
+        display: none;
+      }
+      #play button {
+        touch-action: none;
+        user-select: none;
+        min-width: 42px;
+        min-height: 42px;
+      }
+      #play button:active {
+        background: #973e23;
+      }
+      #pad {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+      }
+      #pad button:first-child {
+        grid-column: 2;
+      }
+      #pad button:nth-child(2) {
+        grid-column: 1;
+      }
+      #actions {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+        justify-content: end;
+      }
+      body.playing[data-mode="car"] canvas {
+        box-shadow: inset 0 -30px #233;
+      }
+      nav {
+        max-width: 88vw;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        justify-content: flex-start;
+      }
+      nav button {
+        flex: none;
+      }
+      #places {
+        display: flex;
+        gap: 6px;
+        pointer-events: auto;
+        margin-top: 8px;
+        width: fit-content;
+      }
+      #places select,
+      #places button {
+        font: inherit;
+        color: #15554c;
+        background: #fffcf3f5;
+        border: 0;
+        border-radius: 16px;
+        padding: 7px 12px;
+        max-width: min(230px, 50vw);
+      }
+      #places button:disabled {
+        display: none;
+      }
+      @media (max-width: 620px) {
+        #places {
+          font-size: 12px;
+        }
+      }
+      #entry #contours[aria-pressed="true"] {
+        background: #934621;
+      }
+      #reliefKey {
+        margin-top: 6px;
+        background: #fffcf3f2;
+        width: fit-content;
+        font-size: 12px;
+        padding: 6px 10px;
+        border-radius: 12px;
+      }
+      #reliefKey span {
+        padding: 0;
+        vertical-align: middle;
+        width: 72px;
+        height: 10px;
+        background: linear-gradient(90deg, #69ad97, #dfdc90, #c48150);
+      }
+      /* Keep the campus title readable against trees and the sky at any angle. */
+      header > small,
+      header > h1 {
+        width: fit-content;
+        display: block;
+        color: #123d35;
+        text-shadow:
+          0 0 4px #fff,
+          0 0 10px #fffcf3;
+      }
+      header::before {
+        position: absolute;
+        content: "";
+        inset: -6vh auto auto -5vw;
+        width: min(580px, 100vw);
+        height: 255px;
+        background: radial-gradient(
+          ellipse at 29% 28%,
+          #fffcf3ea 0,
+          #fffcf3b8 30%,
+          transparent 70%
+        );
+        z-index: -1;
+      }
+      header {
+        isolation: isolate;
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #d87c36;
+        outline-offset: 2px;
+      }
+      #tour:disabled,
+      #start:disabled {
+        opacity: 0.7;
+        cursor: progress;
+      }
+      #places select {
+        text-overflow: ellipsis;
+      }
+      #tourActions {
+        pointer-events: none;
+      }
+      #play {
+        pointer-events: none;
+      }
+      #play button {
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+      }
+      @media (max-width: 620px) {
+        header > span {
+          font-size: 11px;
+        }
+        #tourActions {
+          position: static;
+          margin-top: 8px;
+          width: fit-content;
+        }
+        #places,
+        #entry {
+          margin-top: 6px;
+        }
+        #places select {
+          font-size: 16px;
+          padding: 7px 10px;
+        }
+        #entry button,
+        #tourActions button,
+        #visit {
+          min-height: 36px;
+          padding: 8px 10px;
+        }
+        #reliefKey {
+          font-size: 11px;
+        }
+        #play #actions {
+          max-width: 46vw;
+        }
+        #play button {
+          min-width: 44px;
+          min-height: 44px;
+        }
+      }
+      @media (max-height: 470px) and (orientation: landscape) {
+        header {
+          top: 3vh;
+        }
+        header > small,
+        header > span {
+          display: none;
+        }
+        header > h1 {
+          font-size: 20px;
+          margin: 0 0 4px;
+        }
+        #entry,
+        #places {
+          margin-top: 5px;
+        }
+        #tourActions {
+          position: absolute;
+          top: 0;
+          margin: 0;
+        }
+        #places select,
+        button {
+          font-size: 12px;
+          padding: 8px 10px;
+        }
+        footer {
+          bottom: 2vh;
+        }
+        #status {
+          margin: 4px 0;
+        }
+        nav {
+          padding: 4px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <small>WORLD / XIANG’AN　 02</small>
+      <h1>厦门大学翔安校区</h1>
+      <span>全校沙盘 · 2024 校图 · Copernicus GLO-30 高程估算</span>
+      <div id="tourActions">
+        <button hidden id="exitTour" style="background: #fffcf3; color: #15554c">退出漫游</button>
+        <button disabled id="tour">▷ 路线漫游</button>
+      </div>
+      <div id="entry">
+        <button id="contours" aria-pressed="false">等高线</button
+        ><button disabled id="start">从南门出发</button><button hidden id="resume">继续上次</button>
+      </div>
+      <div id="places">
+        <select id="site" aria-label="定位校园地点">
+          <option value="">定位校园地点</option></select
+        ><button id="visit" disabled>到此漫游</button>
+      </div>
+      <div hidden id="reliefKey">低　5 m　<span></span>　70 m　高 · 等高距 5 米</div>
+    </header>
+    <div hidden id="play">
+      <output
+        id="altimeter"
+        style="
+          position: fixed;
+          left: 3vw;
+          bottom: calc(5vh + 108px);
+          padding: 5px 10px;
+          background: #fffcf3eb;
+          border-radius: 15px;
+          font-size: 12px;
+          pointer-events: none;
+        "
+      ></output>
+      <div id="pad">
+        <button aria-label="前进" data-key="KeyW">↑</button
+        ><button aria-label="左转" data-key="KeyA">↶</button
+        ><button aria-label="后退" data-key="KeyS">↓</button
+        ><button aria-label="右转" data-key="KeyD">↷</button>
+      </div>
+      <div id="actions">
+        <button id="car">驾驶 E</button><button id="fly">飞行 F</button
+        ><button id="map">沙盘 Esc</button>
+      </div>
+    </div>
+    <footer>
+      <p id="status">正在加载三维模型…</p>
+      <br />
+      <nav aria-label="地点"></nav>
+    </footer>
+    <script type="module" src="/campus.ts"></script>
+  </body>
+</html>

@@ -13,7 +13,12 @@ import {
 } from "./package-release";
 import { writeArchive, type Contents } from "./release-archive";
 
-const ports = { "world-suzhou": 3032, "world-changsha": 3030, "world-xmu-malaysia": 3026 } as const;
+const ports = {
+  "world-suzhou": 3032,
+  "world-changsha": 3030,
+  "world-xmu-malaysia": 3026,
+  "world-xmu-xiangan": 3023,
+} as const;
 type City = keyof typeof ports;
 function isCity(name: string): name is City {
   return Object.hasOwn(ports, name);
@@ -21,9 +26,13 @@ function isCity(name: string): name is City {
 const api = "source-code/backend-service/index.ts";
 function clientFiles(service: string, origin: string, contents: Contents, name: City) {
   const malaysia = name === "world-xmu-malaysia";
-  const pages = malaysia
-    ? ["index.html", "whitebox.html", "sandbox.html"]
-    : ["index.html", "white.html"];
+  const xiangan = name === "world-xmu-xiangan";
+  const campus = malaysia || xiangan;
+  const pages = xiangan
+    ? ["index.html"]
+    : malaysia
+      ? ["index.html", "whitebox.html", "sandbox.html"]
+      : ["index.html", "white.html"];
   const top = new Set([...pages, "favicon.svg", "robots.txt", "sitemap.xml"]);
   const client = join(service, "dist/client");
   const files = new Map<string, Buffer>();
@@ -36,10 +45,11 @@ function clientFiles(service: string, origin: string, contents: Contents, name: 
   for (const file of top) assert(files.has(file), "Missing entry: " + file);
   assert(
     files.get("index.html")!.includes('<link rel="canonical" href="' + origin + '"') &&
-      files.get(pages[1]!)!.includes('<link rel="canonical" href="' + origin + 'sky-view"') &&
+      (xiangan ||
+        files.get(pages[1]!)!.includes('<link rel="canonical" href="' + origin + 'sky-view"')) &&
       files.get("robots.txt")!.includes(origin + "sitemap.xml") &&
       files.get("sitemap.xml")!.includes("<loc>" + origin + "</loc>") &&
-      files.get("sitemap.xml")!.includes("<loc>" + origin + "sky-view</loc>"),
+      (xiangan || files.get("sitemap.xml")!.includes("<loc>" + origin + "sky-view</loc>")),
     "Unexpected production origin",
   );
   const pending = new Set<string>();
@@ -47,18 +57,16 @@ function clientFiles(service: string, origin: string, contents: Contents, name: 
     const sandbox = origin + "sky-view?mode=sandbox";
     assert(files.get("sandbox.html")!.includes('<link rel="canonical" href="' + sandbox + '"'));
     assert(files.get("sitemap.xml")!.includes("<loc>" + sandbox + "</loc>"));
+  }
+  if (campus) {
     // The walk and map choose compact and full assets at run time. Check
     // the ordered resource table and leave the table itself off the host.
     const manifest: { name: string; preview: boolean; hash: string; urls: string[] }[] = JSON.parse(
       read(service, "dist/resources.json").toString(),
     );
-    for (const source of [
-      "architecture.glb",
-      "casting.glb",
-      "cladding.bin",
-      "parcels.bin",
-      "planting.bin",
-    ])
+    for (const source of xiangan
+      ? ["campus.glb", "bench.glb"]
+      : ["architecture.glb", "casting.glb", "cladding.bin", "parcels.bin", "planting.bin"])
       assert(
         manifest.some((item) => item.name === source && !item.preview),
         "Missing resource: " + source,
@@ -91,15 +99,15 @@ function clientFiles(service: string, origin: string, contents: Contents, name: 
   for (const file of pending) {
     const data = files.get(file);
     assert(data, "Missing client file: " + file);
-    const part = malaysia
+    const part = campus
       ? /^assets\/[\w-]+-([\w-]{8})\.(bin|glb|webp)$/.exec(file)
       : /^assets\/[\w-]+-([0-9a-f]{8})\.(bin|glb)$/.exec(file);
     if (part) {
       assert(
-        data.length <= (malaysia ? 99_499 : 96_000) &&
+        data.length <= (campus ? 99_499 : 96_000) &&
           createHash("sha256")
             .update(data)
-            .digest(malaysia ? "base64url" : "hex")
+            .digest(campus ? "base64url" : "hex")
             .startsWith(part[1]!),
         "Resource digest or size: " + file,
       );
@@ -189,7 +197,7 @@ if (import.meta.main) {
     !cities.every(isCity)
   )
     throw new Error(
-      "Usage: bun deployment/scripts/package-city.ts <commit> <output> <world-suzhou|world-changsha|world-xmu-malaysia> [service...]",
+      "Usage: bun deployment/scripts/package-city.ts <commit> <output> <world-suzhou|world-changsha|world-xmu-malaysia|world-xmu-xiangan> [service...]",
     );
   await withReleaseBuild(revision, async (root, epoch) => {
     for (const name of cities) {

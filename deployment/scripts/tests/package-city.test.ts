@@ -125,90 +125,101 @@ for (const [name, port] of [
   });
 }
 
-test("Malaysia packages three separate pages and checks ordered parts, previews and WebP", () => {
-  const name = "world-xmu-malaysia";
-  const host = name + ".leikunx.com";
-  const origin = "https://" + host + "/";
-  const dir = mkdtempSync(join(tmpdir(), "malaysia-archive-"));
-  scratch.push(dir);
-  function put(path: string, data: string | Buffer) {
-    const full = join(dir, path);
-    mkdirSync(dirname(full), { recursive: true });
-    writeFileSync(full, data);
-  }
-  const folder = "services/" + name + "/";
-  const client = folder + "dist/client/";
-  function asset(path: string, data: string) {
-    put(client + path, data);
-    if (!path.endsWith(".webp")) {
-      put(client + path + ".br", brotliCompressSync(data));
-      put(client + path + ".gz", gzipSync(data));
+for (const name of ["world-xmu-malaysia", "world-xmu-xiangan"] as const)
+  test(name + " validates its entries, ordered parts, previews and WebP", () => {
+    const xiangan = name === "world-xmu-xiangan";
+    const host = name + ".leikunx.com";
+    const origin = "https://" + host + "/";
+    const dir = mkdtempSync(join(tmpdir(), name + "-archive-"));
+    scratch.push(dir);
+    function put(path: string, data: string | Buffer) {
+      const full = join(dir, path);
+      mkdirSync(dirname(full), { recursive: true });
+      writeFileSync(full, data);
     }
-  }
-  for (const path of [
-    "nginx-routing/production.json",
-    "nginx-routing/nginx/sites-available/" + host,
-    "nginx-routing/systemd/" + name + ".service",
-    "deployment/scripts/reload-city.sh",
-    "deployment/scripts/activate-zhangzhou.sh",
-    folder + "package.json",
-    folder + "source-code/backend-service/index.ts",
-  ])
-    put(path, readFileSync(join(root, path)));
-  const pages = { index: "", whitebox: "sky-view", sandbox: "sky-view?mode=sandbox" };
-  for (const [key, path] of Object.entries(pages))
+    const folder = "services/" + name + "/";
+    const client = folder + "dist/client/";
+    function asset(path: string, data: string) {
+      put(client + path, data);
+      if (!path.endsWith(".webp")) {
+        put(client + path + ".br", brotliCompressSync(data));
+        put(client + path + ".gz", gzipSync(data));
+      }
+    }
+    for (const path of [
+      "nginx-routing/production.json",
+      "nginx-routing/nginx/sites-available/" + host,
+      "nginx-routing/systemd/" + name + ".service",
+      "deployment/scripts/reload-city.sh",
+      "deployment/scripts/activate-zhangzhou.sh",
+      folder + "package.json",
+      folder + "source-code/backend-service/index.ts",
+    ])
+      put(path, readFileSync(join(root, path)));
+    const pages = xiangan
+      ? { index: "" }
+      : { index: "", whitebox: "sky-view", sandbox: "sky-view?mode=sandbox" };
+    for (const [key, path] of Object.entries(pages))
+      put(
+        client + key + ".html",
+        `<link rel="canonical" href="${origin}${path}"><script src="/assets/main-abcdABCD.js"></script>`,
+      );
     put(
-      client + key + ".html",
-      `<link rel="canonical" href="${origin}${path}"><script src="/assets/main-abcdABCD.js"></script>`,
+      client + "sitemap.xml",
+      Object.values(pages)
+        .map((path) => `<loc>${origin}${path}</loc>`)
+        .join(""),
     );
-  put(
-    client + "sitemap.xml",
-    Object.values(pages)
-      .map((path) => `<loc>${origin}${path}</loc>`)
-      .join(""),
-  );
-  put(client + "robots.txt", origin + "sitemap.xml");
-  put(client + "favicon.svg", "<svg/>");
-  asset("assets/main-abcdABCD.js", "export {}");
-  const digest = (value: string) => createHash("sha256").update(value).digest("base64url");
-  const manifest = [
-    "architecture.glb",
-    "casting.glb",
-    "cladding.bin",
-    "planting.bin",
-    "parcels.bin",
-    "palm.webp",
-    "palm.webp",
-  ].map((source, i) => {
-    const preview = i === 6;
-    const parts = i === 0 ? ["part-a", "part-b"] : [source + i];
-    const urls = parts.map((data, j) => {
-      const path =
-        "assets/resource-" +
-        i +
-        "-" +
-        j +
-        "-" +
-        digest(data).slice(0, 8) +
-        (source.endsWith(".webp") ? ".webp" : ".bin");
-      asset(path, data);
-      return path;
+    put(client + "robots.txt", origin + "sitemap.xml");
+    put(client + "favicon.svg", "<svg/>");
+    asset("assets/main-abcdABCD.js", "export {}");
+    const digest = (value: string) => createHash("sha256").update(value).digest("base64url");
+    const manifest = (
+      xiangan
+        ? ["campus.glb", "bench.glb", "palm.webp", "palm.webp"]
+        : [
+            "architecture.glb",
+            "casting.glb",
+            "cladding.bin",
+            "planting.bin",
+            "parcels.bin",
+            "palm.webp",
+            "palm.webp",
+          ]
+    ).map((source, i) => {
+      const preview = i === (xiangan ? 3 : 6);
+      const parts = i === 0 ? ["part-a", "part-b"] : [source + i];
+      const urls = parts.map((data, j) => {
+        const path =
+          "assets/resource-" +
+          i +
+          "-" +
+          j +
+          "-" +
+          digest(data).slice(0, 8) +
+          (source.endsWith(".webp") ? ".webp" : ".bin");
+        asset(path, data);
+        return path;
+      });
+      return { name: source, preview, hash: digest(parts.join("")), urls };
     });
-    return { name: source, preview, hash: digest(parts.join("")), urls };
+    function collect() {
+      put(folder + "dist/resources.json", JSON.stringify(manifest));
+      return cityContents(dir, name, revision, 1800000000);
+    }
+    const result = collect();
+    expect(result.has("deploy/activate-" + name + ".sh")).toBe(true);
+    put(folder + ".env", "private");
+    put(folder + "models/campus.blend", "private model");
+    expect([...collect().keys()].some((k) => /\.env|\.blend|node_modules/.test(k))).toBe(false);
+    expect(result.has("release/dist/resources.json")).toBe(false);
+    expect(result.has("release/dist/client/sandbox.html")).toBe(!xiangan);
+    manifest[0]!.urls.reverse();
+    expect(collect).toThrow(/Resource mismatch/);
+    manifest[0]!.urls.reverse();
+    unlinkSync(join(dir, client + manifest.at(-1)!.urls[0]!));
+    expect(collect).toThrow(/Missing part/);
+    asset(manifest.at(-1)!.urls[0]!, xiangan ? "palm.webp3" : "palm.webp6");
+    put(client + "sandbox.html", '<link rel="canonical" href="' + origin + 'sky-view">');
+    expect(collect).toThrow();
   });
-  function collect() {
-    put(folder + "dist/resources.json", JSON.stringify(manifest));
-    return cityContents(dir, name, revision, 1800000000);
-  }
-  const result = collect();
-  expect(result.has("deploy/activate-world-xmu-malaysia.sh")).toBe(true);
-  expect(result.has("release/dist/resources.json")).toBe(false);
-  expect(result.has("release/dist/client/sandbox.html")).toBe(true);
-  manifest[0]!.urls.reverse();
-  expect(collect).toThrow(/Resource mismatch/);
-  manifest[0]!.urls.reverse();
-  unlinkSync(join(dir, client + manifest[6]!.urls[0]!));
-  expect(collect).toThrow(/Missing part/);
-  put(client + "sandbox.html", '<link rel="canonical" href="' + origin + 'sky-view">');
-  expect(collect).toThrow();
-});

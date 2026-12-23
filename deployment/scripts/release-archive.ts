@@ -92,8 +92,7 @@ function* tar(contents: Contents, epoch: number, previous?: string) {
 }
 
 const releaseNames = [
-  "xmu-xiangan",
-  "xmu-xiangan-preview",
+  "world-xmu-xiangan",
   "world-xmu",
   "world-xmu-zhangzhou",
   "world-xmu-malaysia",

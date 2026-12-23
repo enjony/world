@@ -72,6 +72,9 @@ curl() {
       [[ $expected_page == sky-view ]] || return 1
       status="308$web/sky-view?$query" ;;
     "$web/index.html?$query") status="308$web/?$query" ;;
+    "$web/campus?mode=sandbox")
+      [[ $name == world-xmu-xiangan ]] || return 1
+      cp "$current/dist/client/index.html" "$out" ;;
     "$web/white.html"|"$web/sky-view"|"$web/sky-view?mode=sandbox"|"$web/sky-view?mode=whitebox")
       if [[ $broken == sky && $url == "$web/sky-view?mode=sandbox" ]]; then
         status=404
@@ -81,6 +84,8 @@ curl() {
         cp "$current/dist/client/$page.html" "$out"
       elif [[ $expected_page == map ]]; then
         cp "$current/dist/client/white.html" "$out"
+      elif [[ $name == world-xmu-xiangan ]]; then
+        cp "$current/dist/client/index.html" "$out"
       elif grep -Fq 'href="/sky-view?' "$current/dist/client/index.html"; then
         cp "$current/dist/client/index.html" "$out"
       else
@@ -125,11 +130,12 @@ class Activation(unittest.TestCase):
         self.base = base = Path(tmp.name).resolve()
         self.lock = base / "lock"
         malaysia = self.name == "world-xmu-malaysia"
-        city = "city" in self.identity or malaysia
+        xiangan = self.name == "world-xmu-xiangan"
+        city = "city" in self.identity or malaysia or xiangan
         self.host = self.name + ".leikunx.com"
         self.activate = "activate-" + (self.name if city else "zhangzhou") + ".sh"
         self.reload = "reload-city.sh" if city else "reload-zhangzhou.sh"
-        self.page = "sky-view" if malaysia else "map" if city else "campus"
+        self.page = "sky-view" if malaysia else "map" if "city" in self.identity else "campus"
         (base / "health").write_text(json.dumps(dict(self.identity, service=self.name, status="ok")))
         self.current = base / "root/services" / self.name
         self.releases = base / "root/releases" / self.name
@@ -178,7 +184,7 @@ class Activation(unittest.TestCase):
             if malaysia:
                 for page in ("whitebox", "sandbox"):
                     (target / f"dist/client/{page}.html").write_text(page + rev)
-            elif city:
+            elif city and not xiangan:
                 (target / "dist/client/white.html").write_text("white " + rev)
             (controls / self.host).write_text(f"server_name {self.host};\n# {rev}")
             (controls / self.unit.name).write_text("unit " + rev)
@@ -277,6 +283,12 @@ class Activation(unittest.TestCase):
                 self.assertFalse(events.exists())
         self.assertEqual([line.split("/")[-1] for line in events.read_text().splitlines()],
                          ["nginx -t", "systemctl reload nginx"])
+
+
+class XianganActivation(Activation):
+    name = "world-xmu-xiangan"
+    port = 3023
+    identity = {"campus": 377508}
 
 
 class MalaysiaActivation(Activation):

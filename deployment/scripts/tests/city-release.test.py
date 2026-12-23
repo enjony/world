@@ -39,7 +39,7 @@ def fixture(city):
     files[CLIENT + "robots.txt"] = (origin + "sitemap.xml").encode()
     files[CLIENT + "sitemap.xml"] = origin.encode()
     model = b"model data"
-    checksum = base64.urlsafe_b64encode(hashlib.sha256(model).digest()).decode() if city.malaysia else digest(model)
+    checksum = base64.urlsafe_b64encode(hashlib.sha256(model).digest()).decode() if city.campus else digest(model)
     part = "assets/model-" + checksum[:8] + ".glb"
     files[CLIENT + part] = model
     for entry in city.pages:
@@ -60,6 +60,18 @@ class Release(unittest.TestCase):
     def unpack(self, city, files):
         with tempfile.TemporaryDirectory() as root:
             return city.unpack(io.BytesIO(archive(files)), Path(root), REVISION)
+
+    def test_xiangan_requires_the_single_campus_entry_and_its_own_unit(self):
+        city = City("world-xmu-xiangan")
+        files = fixture(city)
+        self.assertEqual(city.pages, ("index.html",))
+        self.assertEqual(self.unpack(city, files), {k: digest(data) for k, data in files.items()})
+        with self.assertRaises(ValueError):
+            self.unpack(city, {**files, CLIENT + "campus.glb": b"stale"})
+        with self.assertRaises(ValueError):
+            self.unpack(city, {**files, "deploy/" + city.name + ".service": b"wrong unit"})
+        with self.assertRaises(ValueError):
+            self.unpack(City("world-xmu-malaysia"), files)
 
     def test_malaysia_requires_both_modes_and_exact_resource_hashes(self):
         city = City("world-xmu-malaysia")
@@ -111,7 +123,8 @@ class Release(unittest.TestCase):
 
     def test_azure_requests_never_use_the_other_service(self):
         with tempfile.TemporaryDirectory() as directory:
-            for name, other in (CITIES, CITIES[::-1], ("world-xmu-malaysia", "world-suzhou")):
+            for name, other in (CITIES, CITIES[::-1], ("world-xmu-malaysia", "world-suzhou"),
+                            ("world-xmu-xiangan", "world-xmu-malaysia")):
                 pkg = Path(directory) / f"{name}-{REVISION}.tar.gz"
                 data = archive(fixture(City(name)))
                 pkg.write_bytes(data)

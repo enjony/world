@@ -61,15 +61,15 @@
       "health": "/api/health",
       "data": "/var/lib/world-xmu-malaysia"
     },
-    "xmu-xiangan": {
+    "world-xmu-xiangan": {
       "mode": "api",
-      "staticRoot": "/srv/world/services/xmu-xiangan/dist/client",
-      "hostname": "xmu-xiangan.leikunx.com",
+      "staticRoot": "/srv/world/services/world-xmu-xiangan/dist/client",
+      "hostname": "world-xmu-xiangan.leikunx.com",
       "port": 3023,
-      "unit": "xmu-xiangan.service",
-      "originVariable": "XMU_XIANGAN_ORIGIN",
+      "unit": "world-xmu-xiangan.service",
+      "originVariable": "WORLD_XMU_XIANGAN_ORIGIN",
       "health": "/api/health",
-      "data": "/var/lib/xmu-xiangan"
+      "data": "/var/lib/world-xmu-xiangan"
     }
   },
   "jobs": {}
