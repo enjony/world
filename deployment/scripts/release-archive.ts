@@ -94,6 +94,7 @@ function* tar(contents: Contents, epoch: number, previous?: string) {
 const releaseNames = [
   "world-xmu",
   "world-xmu-zhangzhou",
+  "world-xmu-malaysia",
   "world-suzhou",
   "world-changsha",
 ] as const;

@@ -1,4 +1,5 @@
-"""Exercise the exact Azure payload and receivers offline for the two independent services."""
+"""Exercise the exact Azure payload and receivers offline for the independent services."""
+import base64
 import hashlib
 import io
 import json
@@ -38,12 +39,15 @@ def fixture(city):
     files[CLIENT + "robots.txt"] = (origin + "sitemap.xml").encode()
     files[CLIENT + "sitemap.xml"] = origin.encode()
     model = b"model data"
-    part = "assets/model-" + digest(model)[:8] + ".glb"
+    checksum = base64.urlsafe_b64encode(hashlib.sha256(model).digest()).decode() if city.malaysia else digest(model)
+    part = "assets/model-" + checksum[:8] + ".glb"
     files[CLIENT + part] = model
-    for page in ("index", "white"):
+    for entry in city.pages:
+        page = entry.removesuffix(".html")
+        suffix = {"whitebox": "sky-view", "sandbox": "sky-view?mode=sandbox"}.get(page, "")
         script = "assets/" + page + "-12345678.js"
         files[CLIENT + page + ".html"] = (
-            f'<link rel="canonical" href="{origin}"><script src="/{script}"></script>'
+            f'<link rel="canonical" href="{origin}{suffix}"><script src="/{script}"></script>'
         ).encode()
         files[CLIENT + script] = f'export default "/{part}"'.encode()
     for name in list(files):
@@ -56,6 +60,25 @@ class Release(unittest.TestCase):
     def unpack(self, city, files):
         with tempfile.TemporaryDirectory() as root:
             return city.unpack(io.BytesIO(archive(files)), Path(root), REVISION)
+
+    def test_malaysia_requires_both_modes_and_exact_resource_hashes(self):
+        city = City("world-xmu-malaysia")
+        files = fixture(city)
+        photo = b"texture"
+        key = base64.urlsafe_b64encode(hashlib.sha256(photo).digest()).decode()[:8]
+        image = CLIENT + f"assets/roof-{key}.webp"
+        files[image] = photo
+        self.assertEqual(self.unpack(city, files), {key: digest(data) for key, data in files.items()})
+        for other in CITIES:
+            with self.assertRaises(ValueError):
+                self.unpack(City(other), files)
+        for page in ("whitebox.html", "sandbox.html"):
+            with self.assertRaises(ValueError):
+                self.unpack(city, {k: v for k, v in files.items() if k != CLIENT + page})
+            with self.assertRaises(ValueError):
+                self.unpack(city, {**files, CLIENT + page: files[CLIENT + "index.html"]})
+        with self.assertRaises(ValueError):
+            self.unpack(city, {**files, image: b"changed"})
 
     def test_target_is_explicit_and_receivers_are_disjoint(self):
         for name in ("world-xmu", "world-changsha-mingde", "../world-suzhou", ""):
@@ -88,7 +111,7 @@ class Release(unittest.TestCase):
 
     def test_azure_requests_never_use_the_other_service(self):
         with tempfile.TemporaryDirectory() as directory:
-            for name, other in (CITIES, CITIES[::-1]):
+            for name, other in (CITIES, CITIES[::-1], ("world-xmu-malaysia", "world-suzhou")):
                 pkg = Path(directory) / f"{name}-{REVISION}.tar.gz"
                 data = archive(fixture(City(name)))
                 pkg.write_bytes(data)

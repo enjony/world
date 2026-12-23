@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>马来西亚分校 · 逐格复核</title>
+    <style>
+      :root {
+        font:
+          15px/1.55 -apple-system,
+          BlinkMacSystemFont,
+          "PingFang SC",
+          "Microsoft YaHei",
+          sans-serif;
+        color: #152f2a;
+        background: #f1f4f1;
+        --muted: #536961;
+        --green: #006956;
+        --line: #d6e0d9;
+        --low: #a44219;
+        font-variant-numeric: tabular-nums;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body,
+      h1,
+      h2,
+      p,
+      figure {
+        margin: 0;
+      }
+      main {
+        max-width: 1280px;
+        margin: auto;
+        padding: 24px clamp(14px, 3vw, 42px);
+      }
+      .row,
+      header,
+      .summary,
+      .legend,
+      .step,
+      .switch {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        padding: 0 0 20px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .mark {
+        width: 42px;
+        height: 42px;
+        color: var(--green);
+      }
+      h1 {
+        font-size: clamp(21px, 2vw, 27px);
+        font-weight: 650;
+        letter-spacing: -0.04em;
+      }
+      h2 {
+        font-size: 17px;
+        font-weight: 630;
+      }
+      .kicker,
+      small,
+      label,
+      footer,
+      .hint,
+      figcaption,
+      .rank,
+      dt {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .kicker {
+        font-weight: 600;
+        letter-spacing: 0.14em;
+      }
+      .summary {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+      }
+      .summary strong {
+        display: block;
+        font-size: 18px;
+      }
+      .columns {
+        display: grid;
+        grid-template-columns: 44fr 56fr;
+        gap: 18px;
+        align-items: start;
+      }
+      section {
+        min-width: 0;
+        padding: clamp(16px, 1.8vw, 24px);
+        border-radius: 17px;
+        background: white;
+        border: 1px solid var(--line);
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+        margin: 0;
+      }
+      button,
+      select,
+      input[type="text"] {
+        border: 1px solid #b9c9c1;
+        border-radius: 8px;
+        padding: 7px 10px;
+        min-height: 37px;
+        background: white;
+        font-size: 14px;
+        color: #173e33;
+      }
+      select {
+        width: 100%;
+        text-overflow: ellipsis;
+      }
+      button,
+      select,
+      input[type="range"],
+      input[type="checkbox"] {
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 3px solid #3288b9;
+        outline-offset: 3px;
+      }
+      button:hover:enabled {
+        background: #e7f2ed;
+        border-color: #7b998a;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      #mode[aria-pressed="true"] {
+        background: #075748;
+        color: white;
+      }
+      .chart {
+        position: relative;
+        margin: 16px 0 12px;
+        aspect-ratio: 38/24;
+        border-radius: 8px;
+        background: #dfe8e1;
+      }
+      #campus {
+        width: 100%;
+        height: 100%;
+        display: block;
+        opacity: 0.72;
+        border-radius: inherit;
+        filter: saturate(0.45);
+      }
+      #grid {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template-columns: repeat(38, 1fr);
+        grid-template-rows: repeat(24, 1fr);
+      }
+      #grid button {
+        min-width: 0;
+        min-height: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: var(--tone);
+        box-shadow: inset 0 0 0 0.6px #ffffff8c;
+      }
+      #grid button:disabled {
+        opacity: 0.12;
+      }
+      #grid button:hover:enabled,
+      #grid [aria-current] {
+        position: relative;
+        z-index: 1;
+        outline: 2px solid #112721;
+        box-shadow: inset 0 0 0 2px #fff;
+      }
+      #grid [aria-current] {
+        outline-offset: 0;
+      }
+      .legend {
+        font-size: 12px;
+        color: var(--muted);
+        gap: 6px;
+        justify-content: flex-start;
+      }
+      .sample {
+        display: inline-block;
+        background: #d56934;
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+      }
+      .scale {
+        height: 8px;
+        border-radius: 2px;
+        width: 78px;
+        background: linear-gradient(to right, #94cdb9, #005148);
+      }
+      .rule {
+        border-top: 1px solid var(--line);
+        margin-top: 17px;
+        padding-top: 16px;
+      }
+      .filters {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+        gap: 9px;
+      }
+      label {
+        display: block;
+        min-width: 0;
+      }
+      label select {
+        margin-top: 5px;
+      }
+      .filterbar {
+        margin-top: 13px;
+        gap: 8px;
+      }
+      input {
+        accent-color: var(--green);
+      }
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: #1e3f33;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      input[type="checkbox"] {
+        width: 17px;
+        height: 17px;
+      }
+      form {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      input[type="text"] {
+        width: 92px;
+      }
+      .hint {
+        margin-top: 13px;
+      }
+      .bad,
+      [data-pass="false"] {
+        color: var(--low);
+      }
+      .step {
+        gap: 7px;
+      }
+      .step button {
+        font-size: 19px;
+        min-width: 38px;
+        padding: 1px 6px;
+      }
+      .rank {
+        min-width: 64px;
+        text-align: center;
+      }
+      #key {
+        font:
+          600 24px/1.2 ui-monospace,
+          "SF Mono",
+          monospace;
+        letter-spacing: -0.05em;
+        margin-left: 8px;
+      }
+      .scoreline {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 14px 0;
+      }
+      #score {
+        font-size: clamp(22px, 2.1vw, 30px);
+        font-weight: 650;
+        letter-spacing: -0.03em;
+      }
+      #status {
+        background: #e4f3eb;
+        color: #00614e;
+        border-radius: 6px;
+        padding: 3px 8px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      #status[data-pass="false"] {
+        color: var(--low);
+        background: #fbede4;
+      }
+      #mode {
+        margin-left: auto;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        --cut: 50%;
+      }
+      .pair figure {
+        min-width: 0;
+      }
+      .crop {
+        position: relative;
+        aspect-ratio: 1/1;
+        background: #e6eeea;
+      }
+      .crop img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        image-rendering: pixelated;
+      }
+      figcaption {
+        text-align: center;
+        margin-top: 5px;
+      }
+      .pair.overlay {
+        position: relative;
+        display: block;
+        max-width: 400px;
+        margin: auto;
+      }
+      .overlay figure:last-child {
+        position: absolute;
+        inset: 0;
+        clip-path: inset(0 0 0 var(--cut));
+      }
+      .overlay figcaption {
+        display: none;
+      }
+      .overlay:after {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 var(--cut);
+        width: 2px;
+        margin-left: -1px;
+        background: white;
+        box-shadow: 0 0 3px #122a22;
+      }
+      #wipe {
+        margin: 6px auto 0;
+        max-width: 400px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        white-space: nowrap;
+      }
+      input[type="range"] {
+        width: 100%;
+        min-width: 0;
+      }
+      #stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        margin: 15px 0;
+      }
+      #stats strong {
+        font-size: 16px;
+        display: block;
+      }
+      #stats small {
+        display: block;
+      }
+      .bar {
+        height: 4px;
+        background: #e1ebe6;
+        border-radius: 2px;
+        margin-top: 4px;
+      }
+      .bar span {
+        display: block;
+        height: 100%;
+        background: #008572;
+        border-radius: 2px;
+      }
+      [data-pass="false"] .bar span {
+        background: #d56934;
+      }
+      #origin {
+        font:
+          12px/1.7 ui-monospace,
+          "SF Mono",
+          monospace;
+        overflow-wrap: anywhere;
+        color: var(--muted);
+      }
+      #members {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      #members button {
+        font-size: 13px;
+        min-height: 30px;
+        padding: 3px 8px;
+      }
+      #empty {
+        padding: 60px 0;
+        text-align: center;
+        color: var(--muted);
+      }
+      #missing {
+        color: var(--low);
+      }
+      #back {
+        display: none;
+      }
+      footer {
+        padding: 17px 5px 0;
+      }
+      summary {
+        cursor: pointer;
+        color: var(--green);
+      }
+      details {
+        margin-top: 9px;
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 900px) {
+        main {
+          max-width: 670px;
+        }
+        .columns {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .summary {
+          width: 100%;
+          gap: 8px;
+        }
+        header {
+          gap: 14px;
+        }
+        #comparison {
+          scroll-margin-top: 10px;
+        }
+        #back {
+          display: block;
+          margin-top: 12px;
+        }
+      }
+      @media (max-width: 500px) {
+        main {
+          padding: 16px 10px;
+        }
+        section {
+          padding: 13px;
+        }
+        .columns {
+          gap: 12px;
+        }
+        .summary strong {
+          font-size: 15px;
+        }
+        .summary small {
+          font-size: 12px;
+        }
+        .legend {
+          gap: 4px;
+        }
+        .scale {
+          width: 48px;
+        }
+        .step {
+          gap: 5px;
+        }
+        #stats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .scoreline {
+          gap: 6px;
+          flex-wrap: wrap;
+        }
+        #mode {
+          padding: 6px 8px;
+        }
+        #key {
+          font-size: 21px;
+          margin-left: 4px;
+        }
+        .filterbar {
+          gap: 10px;
+        }
+        .mark {
+          width: 35px;
+          height: 35px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <svg class="mark" viewBox="0 0 44 44" aria-hidden="true" fill="none">
+            <rect x="1" y="1" width="42" height="42" rx="9" fill="currentColor" />
+            <path
+              d="M7 14 22 7l15 7-15 7zM7 22l15 7 15-7M7 30l15 7 15-7"
+              stroke="#fff"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <div>
+            <p class="kicker">厦门大学 · 马来西亚分校</p>
+            <h1>校园地图逐格复核</h1>
+          </div>
+        </div>
+        <div class="summary">
+          <div><small>综合达标</small><strong id="passed"></strong></div>
+          <div><small>最低综合分</small><strong id="minimum"></strong></div>
+          <div><small id="nativeLabel"></small><strong id="native"></strong></div>
+        </div>
+      </header>
+      <div class="columns">
+        <section id="coverage" aria-labelledby="mapTitle">
+          <div class="row">
+            <h2 id="mapTitle">全校覆盖</h2>
+            <small id="survey"></small>
+          </div>
+          <div class="chart">
+            <img id="campus" alt="三维地图俯视图" />
+            <div id="grid" role="group" aria-label="选择网格"></div>
+          </div>
+          <div class="legend">
+            <i class="sample"></i><span id="under"></span><span>　达标</span><i class="scale"></i
+            ><span>100%</span><span> · 浅灰为范围外</span>
+          </div>
+          <div class="rule filters">
+            <label
+              >由低到高排序<select id="sort">
+                <option value="score">综合得分</option>
+                <option value="native">原像素得分</option>
+              </select></label
+            >
+            <label
+              >地点筛选<select id="site">
+                <option value="">全部地点</option>
+              </select></label
+            >
+          </div>
+          <div class="row filterbar">
+            <label class="check"
+              ><input type="checkbox" id="failures" /><span id="failText"></span
+            ></label>
+            <form id="jump">
+              <input
+                id="query"
+                type="text"
+                placeholder="如 14-27"
+                aria-label="网格编号"
+                maxlength="8"
+              /><button>定位</button>
+            </form>
+          </div>
+          <p id="notice" class="bad" role="status"></p>
+          <p id="scope" class="hint"></p>
+          <p class="hint">点选色块或输入网格编号查看细节。用 ← 和 → 切换，Home 和 End 跳到首尾。</p>
+        </section>
+        <section id="comparison" aria-labelledby="cellTitle">
+          <div class="row">
+            <h2 id="cellTitle" aria-live="polite">网格 <span id="key"></span></h2>
+            <div class="step">
+              <button id="previous" aria-label="上一格">←</button>
+              <span id="rank" class="rank"></span>
+              <button id="next" aria-label="下一格">→</button>
+            </div>
+          </div>
+          <div id="empty" hidden>
+            没有符合筛选条件的网格。<br /><button id="reset">清除筛选</button>
+          </div>
+          <div id="detail">
+            <div class="scoreline">
+              <small>综合</small><strong id="score"></strong><span id="status"></span
+              ><button id="mode" aria-pressed="false">叠加对照</button>
+            </div>
+            <div class="pair" id="pair">
+              <figure>
+                <div class="crop"><img id="reference" alt="校方原图" /></div>
+                <figcaption>校方原图 · Z19</figcaption>
+              </figure>
+              <figure>
+                <div class="crop"><img id="render" alt="三维地图渲染" /></div>
+                <figcaption>三维地图渲染</figcaption>
+              </figure>
+            </div>
+            <label id="wipe" hidden
+              >校方原图<input
+                type="range"
+                min="0"
+                max="100"
+                value="50"
+                id="slider"
+                aria-label="移动对比分界线"
+              />三维地图</label
+            >
+            <p id="missing" role="alert" hidden>图像无法读取，请重新生成复核文件。</p>
+            <div id="stats"></div>
+            <p id="origin"></p>
+            <div id="members"></div>
+          </div>
+          <button id="back">↑ 返回覆盖图</button>
+        </section>
+      </div>
+      <footer>
+        <p id="method"></p>
+        <details>
+          <summary>查看来源与复核范围</summary>
+          <p id="provenance"></p>
+          <p>
+            校方地图版权归原作者。此文件包含原图，仅供本地复核。地点筛选来自建筑编号图层，覆盖范围始终按完整网格计算。
+          </p>
+        </details>
+      </footer>
+    </main>
+    <script id="metadata" type="application/json">
+      __REVIEW_DATA__
+    </script>
+    <script id="frames" type="application/json">
+      __IMAGE_PAIRS__
+    </script>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const { results, details, sites, scales, tiles, size, manifest, capture, overview } =
+        JSON.parse($("metadata").textContent);
+      const frames = JSON.parse($("frames").textContent);
+      $("frames").remove();
+      const { cells, threshold, count, passed, nativePassed, min, zoom, campus } = results;
+      const percent = (n) => (n * 100).toFixed(3) + "%";
+      const limit = Number((threshold * 100).toFixed(6)) + "%";
+      const buttons = new Map();
+      const siteByCode = new Map(sites.map((site) => [site.code, site]));
+      const native = () => $("sort").value === "native";
+      const value = (cell) => (native() ? cell.scales[0] : cell.score);
+      const under = (cell) => (native() ? value(cell) < threshold : !cell.passed);
+      const siteName = (site) => site.name + " · " + site.code;
+      function button(label, click) {
+        const el = document.createElement("button");
+        el.type = "button";
+        el.textContent = label;
+        el.onclick = click;
+        return el;
+      }
+      $("passed").textContent = passed + " / " + count;
+      $("minimum").textContent = percent(min);
+      $("nativeLabel").textContent = "原像素 ≥ " + limit;
+      $("native").textContent = nativePassed + " / " + count;
+      $("campus").src = "data:image/png;base64," + overview;
+      $("survey").textContent = "Z" + zoom + " · " + size + " × " + size + " px / 格";
+      $("under").textContent = "低于 " + limit;
+      $("method").textContent =
+        "逐格验收线为 " +
+        limit +
+        "。综合得分取 " +
+        scales.join("、") +
+        " px 四种分块尺度的 sRGB 相似度均值，原像素一栏仅显示 1 px 的结果。排序与筛选只改变浏览顺序和范围。地图分数无法衡量地面视角的照片真实感。";
+      $("provenance").textContent =
+        "厦门大学校园地图 · 校区 " +
+        campus +
+        " · Z" +
+        zoom +
+        " · " +
+        tiles +
+        " 张原始图块，" +
+        count +
+        " 个网格。图块清单 SHA-256 " +
+        manifest +
+        "。" +
+        (capture
+          ? "Chrome " + capture.browser + " · 构建入口 SHA-256 " + capture.html + "。"
+          : "此批次未附带浏览器版本。");
+      for (const site of sites) $("site").add(new Option(siteName(site), site.code));
+      $("site").disabled = !sites.length;
+      if (!sites.length) $("site").options[0].textContent = "未附地点图层";
+      $("back").onclick = () => $("coverage").scrollIntoView({ block: "nearest" });
+      for (const cell of cells) {
+        const el = button("", () => {
+          select(cell);
+          if (matchMedia("(max-width:900px)").matches)
+            $("comparison").scrollIntoView({ block: "nearest" });
+        });
+        const label =
+          cell.cell + " · 综合 " + percent(cell.score) + " · 原像素 " + percent(cell.scales[0]);
+        el.setAttribute("aria-label", label);
+        el.title = label;
+        el.dataset.cell = cell.cell;
+        el.style.gridArea = cell.v / size + 1 + " / " + (cell.u / size + 1);
+        buttons.set(cell.cell, el);
+        $("grid").append(el);
+      }
+      const metrics = scales.map((scale) => {
+        const item = document.createElement("div");
+        const name = document.createElement("small");
+        name.textContent = scale === 1 ? "1 px · 原像素" : scale + " px";
+        const score = document.createElement("strong");
+        const bar = document.createElement("div"),
+          level = document.createElement("span");
+        bar.className = "bar";
+        bar.append(level);
+        item.append(name, score, bar);
+        $("stats").append(item);
+        return (n) => {
+          score.textContent = percent(n);
+          item.dataset.pass = String(n >= threshold);
+          level.style.width = n * 100 + "%";
+        };
+      });
+      let scope = [],
+        current;
+      function select(cell) {
+        const old = current && buttons.get(current.cell);
+        const focus = old === document.activeElement;
+        if (old) {
+          old.removeAttribute("aria-current");
+          old.tabIndex = -1;
+        }
+        current = cell;
+        $("key").textContent = cell?.cell ?? "—";
+        $("rank").textContent = scope.indexOf(cell) + 1 + " / " + scope.length;
+        $("detail").hidden = !cell;
+        $("empty").hidden = !!cell;
+        $("next").disabled = $("previous").disabled = scope.length < 2;
+        if (!cell) return;
+        const el = buttons.get(cell.cell);
+        el.setAttribute("aria-current", "true");
+        el.tabIndex = 0;
+        if (focus) el.focus({ preventScroll: true });
+        $("score").textContent = percent(cell.score);
+        $("status").textContent = cell.passed ? "达标" : "未达标";
+        $("status").dataset.pass = String(cell.passed);
+        $("missing").hidden = true;
+        const [reference, render] = frames[cell.cell];
+        $("reference").src = "data:image/png;base64," + reference;
+        $("render").src = "data:image/png;base64," + render;
+        metrics.forEach((set, index) => set(cell.scales[index]));
+        const info = details[cell.cell];
+        $("origin").textContent =
+          "校方图块 " +
+          info.tile +
+          " · 偏移 (" +
+          info.offset.join(", ") +
+          ") · 渲染 (" +
+          cell.u +
+          ", " +
+          cell.v +
+          ")";
+        $("members").replaceChildren();
+        for (const code of info.sites) {
+          $("members").append(
+            button(siteName(siteByCode.get(code)), () => {
+              $("site").value = code;
+              filter(cell);
+            }),
+          );
+        }
+      }
+      function filter(preferred) {
+        const site = siteByCode.get($("site").value);
+        const failures = $("failures").checked;
+        const metric = native() ? "原像素" : "综合";
+        $("failText").textContent = "只看" + metric + "未达标";
+        $("notice").textContent = "";
+        scope = [];
+        for (const cell of cells) {
+          const el = buttons.get(cell.cell);
+          el.tabIndex = -1;
+          const show =
+            (!site || details[cell.cell].sites.includes(site.code)) && (!failures || under(cell));
+          el.disabled = !show;
+          el.dataset.low = String(under(cell));
+          if (show) scope.push(cell);
+          const t = Math.max(0, (value(cell) - threshold) / Math.max(1 - threshold, 0.000001));
+          el.style.setProperty(
+            "--tone",
+            under(cell) ? "rgb(207 76 16 / .76)" : "hsl(167 54% " + (69 - t * 52) + "% / .64)",
+          );
+        }
+        scope.sort((a, b) => value(a) - value(b) || a.v - b.v || a.u - b.u);
+        $("scope").textContent =
+          metric +
+          "视图 · 当前 " +
+          scope.length +
+          " 格，低于 " +
+          limit +
+          " 的有 " +
+          scope.filter(under).length +
+          " 格。" +
+          (site
+            ? "该地点的编号图层共覆盖 " + site.pixels.toLocaleString("zh-CN") + " 个像素。"
+            : "");
+        select(scope.includes(preferred) ? preferred : scope[0]);
+      }
+      function reset(preferred) {
+        $("site").value = "";
+        $("failures").checked = false;
+        filter(preferred);
+      }
+      $("reset").onclick = () => reset();
+      for (const id of ["sort", "site", "failures"]) $(id).onchange = () => filter();
+      for (const id of ["reference", "render"])
+        $(id).onerror = () => {
+          $("missing").hidden = false;
+        };
+      $("jump").onsubmit = (e) => {
+        e.preventDefault();
+        const found = cells.find((c) => c.cell === $("query").value.trim());
+        if (!found) {
+          $("notice").textContent = "没有这个网格，请输入范围内的编号。";
+          return;
+        }
+        $("notice").textContent = "";
+        if (scope.includes(found)) select(found);
+        else reset(found);
+        $("query").blur();
+        $("comparison").scrollIntoView({ block: "nearest" });
+      };
+      function step(delta) {
+        if (scope.length)
+          select(scope[(scope.indexOf(current) + delta + scope.length) % scope.length]);
+      }
+      $("previous").onclick = () => step(-1);
+      $("next").onclick = () => step(1);
+      document.addEventListener("keydown", (e) => {
+        if (e.target.matches("input,select") || e.metaKey || e.altKey || e.ctrlKey || !scope.length)
+          return;
+        switch (e.key) {
+          case "ArrowLeft":
+            step(-1);
+            break;
+          case "ArrowRight":
+            step(1);
+            break;
+          case "Home":
+            select(scope[0]);
+            break;
+          case "End":
+            select(scope.at(-1));
+            break;
+          default:
+            return;
+        }
+        e.preventDefault();
+      });
+      $("mode").onclick = () => {
+        const overlay = $("pair").classList.toggle("overlay");
+        $("wipe").hidden = !overlay;
+        $("mode").setAttribute("aria-pressed", String(overlay));
+        $("mode").textContent = overlay ? "并排对照" : "叠加对照";
+      };
+      $("slider").oninput = () => $("pair").style.setProperty("--cut", $("slider").value + "%");
+      filter();
+    </script>
+  </body>
+</html>

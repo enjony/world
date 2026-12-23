@@ -42,6 +42,17 @@ bun run --cwd services/world-xmu-zhangzhou dev
 
 Open the [first-person walk](http://127.0.0.1:5300/), the [lotus pond](http://127.0.0.1:5300/?place=lotus) or the [3D map](http://127.0.0.1:5300/sky-view). The map defaults to [whitebox](http://127.0.0.1:5300/sky-view?mode=whitebox). Switching to [sandbox](http://127.0.0.1:5300/sky-view?mode=sandbox) keeps your viewpoint and selection. The [routing inventory](nginx-routing/production.json) routes `world-xmu-zhangzhou.leikunx.com`, with static files served by Nginx and API requests forwarded to port 3024.
 
+### Xiamen University Malaysia
+
+[Start at the campus gate](https://world-xmu-malaysia.leikunx.com/) or [walk to Ling Yun dining hall at dusk](https://world-xmu-malaysia.leikunx.com/?place=LY3&time=dusk). Use the [whitebox](https://world-xmu-malaysia.leikunx.com/sky-view) or [full-color sandbox](https://world-xmu-malaysia.leikunx.com/sky-view?mode=sandbox) to find a landmark and enter the walk there. The [game guide](services/world-xmu-malaysia/not-code/gameplay.md) covers cycling, flight and the seven postcards.
+
+```sh
+bun install --cwd services/world-xmu-malaysia --frozen-lockfile
+bun run --cwd services/world-xmu-malaysia dev
+```
+
+Open the [local walk](http://127.0.0.1:5302/) or [3D map](http://127.0.0.1:5302/sky-view). The API listens on port 3026. Each browser origin has its own save.
+
 ### Suzhou and Changsha
 
 [Walk along Pingjiang Road](https://world-suzhou.leikunx.com/), [enter the Humble Administrator’s Garden](https://world-suzhou.leikunx.com/?place=garden) or [visit the Suzhou Museum forecourt](https://world-suzhou.leikunx.com/?place=museum). See the [Suzhou guide](services/world-suzhou/not-code/README.md), [map](https://world-suzhou.leikunx.com/map), [white model](https://world-suzhou.leikunx.com/sky-view) and [sandbox](https://world-suzhou.leikunx.com/sky-view?mode=sandbox).
@@ -83,6 +94,7 @@ Both development and preview start their own API process. Production Nginx serve
 | --- | --- |
 | [services/world-xmu](services/world-xmu/) | Bun package and lockfile, frontend, backend, development scripts, models and survey inputs |
 | [services/world-xmu-zhangzhou](services/world-xmu-zhangzhou/not-code/README.md) | Independent Zhangzhou campus walk, atlas, models and tests |
+| [services/world-xmu-malaysia](services/world-xmu-malaysia/not-code/README.md) | Malaysia campus walk, whitebox, sandbox and verification tools |
 | [services/world-suzhou](services/world-suzhou/not-code/README.md) | Pingjiang Road, the garden and the museum forecourt |
 | [services/world-changsha](services/world-changsha/not-code/README.md) | Xiangjiang waterfront, old streets and Orange Isle |
 | [services-libraries](services-libraries/) | Local `@libraries/*` packages shared across services |

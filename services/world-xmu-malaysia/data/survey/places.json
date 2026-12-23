@@ -1,0 +1,152 @@
+[
+  {
+    "code": "A1",
+    "id": 384826,
+    "name": "杨忠礼楼",
+    "en": "Yeoh Tiong Lay Academic Building"
+  },
+  {
+    "code": "A2",
+    "id": 384828,
+    "name": "李深静楼",
+    "en": "Lee Shin Cheng Academic Building"
+  },
+  {
+    "code": "A3",
+    "id": 384697,
+    "name": "百姓大楼",
+    "en": "People’s Great Hall"
+  },
+  {
+    "code": "A4",
+    "id": 384830,
+    "name": "尤钰涵楼",
+    "en": "You Yuhan Academic Building"
+  },
+  {
+    "code": "A5",
+    "id": 384831,
+    "name": "戴良业楼",
+    "en": "Ter Leong Yap Academic Building"
+  },
+  {
+    "code": "B",
+    "id": 384824,
+    "name": "国际学术交流中心",
+    "en": "International Academic Exchange Centre"
+  },
+  {
+    "code": "concert",
+    "id": 384825,
+    "name": "陈华春音乐厅",
+    "en": "Tan Hua Choon Auditorium"
+  },
+  {
+    "code": "activity",
+    "id": 377600,
+    "name": "学生活动中心",
+    "en": "Student Activity Centre"
+  },
+  {
+    "code": "field",
+    "id": 384835,
+    "name": "综合运动场",
+    "en": "Sports Complex"
+  },
+  {
+    "code": "island",
+    "id": 384734,
+    "name": "水上音乐广场",
+    "en": "Music Island"
+  },
+  {
+    "code": "LY1",
+    "id": 384844,
+    "name": "凌云1",
+    "en": "Ling Yun 1"
+  },
+  {
+    "code": "LY2",
+    "id": 384845,
+    "name": "凌云2",
+    "en": "Ling Yun 2"
+  },
+  {
+    "code": "LY3",
+    "id": 384853,
+    "name": "凌云餐厅",
+    "en": "Ling Yun Cafeteria"
+  },
+  {
+    "code": "LY4",
+    "id": 384846,
+    "name": "凌云4",
+    "en": "Ling Yun 4"
+  },
+  {
+    "code": "LY5",
+    "id": 384847,
+    "name": "凌云5",
+    "en": "Ling Yun 5"
+  },
+  {
+    "code": "LY6",
+    "id": 384848,
+    "name": "凌云6",
+    "en": "Ling Yun 6"
+  },
+  {
+    "code": "LY7",
+    "id": 384849,
+    "name": "凌云7",
+    "en": "Ling Yun 7"
+  },
+  {
+    "code": "LY8",
+    "id": 384851,
+    "name": "凌云8",
+    "en": "Ling Yun 8"
+  },
+  {
+    "code": "LY9",
+    "id": 384852,
+    "name": "凌云9",
+    "en": "Ling Yun 9"
+  },
+  {
+    "code": "D1",
+    "id": 384837,
+    "name": "芙蓉1",
+    "en": "Furong 1"
+  },
+  {
+    "code": "D2",
+    "id": 384836,
+    "name": "芙蓉2",
+    "en": "Furong 2"
+  },
+  {
+    "code": "D3",
+    "id": 384838,
+    "name": "芙蓉3",
+    "en": "Furong 3"
+  },
+  {
+    "code": "D4",
+    "id": 384839,
+    "name": "芙蓉4",
+    "en": "Furong 4"
+  },
+  {
+    "code": "D5",
+    "id": 384840,
+    "name": "芙蓉5",
+    "en": "Furong 5"
+  },
+  {
+    "code": "D6",
+    "id": 384843,
+    "name": "芙蓉餐厅",
+    "en": "Furong Cafeteria"
+  }
+]

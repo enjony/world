@@ -20,7 +20,7 @@ COMMON = runpy.run_path(str(SCRIPTS / "send-release.py"))
 PART = COMMON["AZURE_PART"]
 VM = COMMON["VM"]
 SERVICE = "world-xmu-zhangzhou"
-SERVICES = (SERVICE, "world-suzhou", "world-changsha")
+SERVICES = (SERVICE, "world-suzhou", "world-changsha", "world-xmu-malaysia")
 HEX = re.compile("[0-9a-f]{40}")
 END = "\nZZ_RECEIPT\n"
 

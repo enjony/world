@@ -68,7 +68,24 @@ curl() {
     "http://$host/$expected_page?$query"|"$web/$expected_page.html?$query")
       status="308$web/$expected_page?$query"
       if [[ $broken == redirect ]]; then status="308$web/$expected_page"; fi ;;
+    "$web/campus?$query"|"$web/campus.html?$query"|"$web/sky-view/?$query")
+      [[ $expected_page == sky-view ]] || return 1
+      status="308$web/sky-view?$query" ;;
     "$web/index.html?$query") status="308$web/?$query" ;;
+    "$web/white.html"|"$web/sky-view"|"$web/sky-view?mode=sandbox"|"$web/sky-view?mode=whitebox")
+      if [[ $broken == sky && $url == "$web/sky-view?mode=sandbox" ]]; then
+        status=404
+      elif [[ $expected_page == sky-view ]]; then
+        local page=whitebox
+        if [[ $url == *sandbox ]]; then page=sandbox; fi
+        cp "$current/dist/client/$page.html" "$out"
+      elif [[ $expected_page == map ]]; then
+        cp "$current/dist/client/white.html" "$out"
+      elif grep -Fq 'href="/sky-view?' "$current/dist/client/index.html"; then
+        cp "$current/dist/client/index.html" "$out"
+      else
+        status=404
+      fi ;;
     "$web/"|"$web/$expected_page")
       if [[ $broken == stale || -e $base/lag ]]; then
         echo stale > "$out"
@@ -77,16 +94,6 @@ curl() {
         cp "$current/dist/client/index.html" "$out"
       fi ;;
     "http://$host/sky-view?mode=sandbox") status="308$web/sky-view?mode=sandbox" ;;
-    "$web/white.html"|"$web/sky-view"|"$web/sky-view?mode=sandbox"|"$web/sky-view?mode=whitebox")
-      if [[ $broken == sky && $url == "$web/sky-view?mode=sandbox" ]]; then
-        status=404
-      elif [[ $expected_page == map ]]; then
-        cp "$current/dist/client/white.html" "$out"
-      elif grep -Fq 'href="/sky-view?' "$current/dist/client/index.html"; then
-        cp "$current/dist/client/index.html" "$out"
-      else
-        status=404
-      fi ;;
     "$web/api/health"|http://127.0.0.1:$expected_port/api/health)
       if [[ $broken == campus ]]; then
         echo '{"service":"world-xmu-zhangzhou","campus":377507,"status":"ok"}' > "$out"
@@ -117,11 +124,12 @@ class Activation(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.base = base = Path(tmp.name).resolve()
         self.lock = base / "lock"
-        city = "city" in self.identity
+        malaysia = self.name == "world-xmu-malaysia"
+        city = "city" in self.identity or malaysia
         self.host = self.name + ".leikunx.com"
         self.activate = "activate-" + (self.name if city else "zhangzhou") + ".sh"
         self.reload = "reload-city.sh" if city else "reload-zhangzhou.sh"
-        self.page = "map" if city else "campus"
+        self.page = "sky-view" if malaysia else "map" if city else "campus"
         (base / "health").write_text(json.dumps(dict(self.identity, service=self.name, status="ok")))
         self.current = base / "root/services" / self.name
         self.releases = base / "root/releases" / self.name
@@ -167,7 +175,10 @@ class Activation(unittest.TestCase):
             (target / "version.json").write_text(json.dumps(dict(version, timestampSource="git-commit")))
             link = '<a href="/sky-view?mode=sandbox">Sky</a>' if not city and rev == SECOND else ""
             (target / "dist/client/index.html").write_text("home " + rev + link)
-            if city:
+            if malaysia:
+                for page in ("whitebox", "sandbox"):
+                    (target / f"dist/client/{page}.html").write_text(page + rev)
+            elif city:
                 (target / "dist/client/white.html").write_text("white " + rev)
             (controls / self.host).write_text(f"server_name {self.host};\n# {rev}")
             (controls / self.unit.name).write_text("unit " + rev)
@@ -266,6 +277,12 @@ class Activation(unittest.TestCase):
                 self.assertFalse(events.exists())
         self.assertEqual([line.split("/")[-1] for line in events.read_text().splitlines()],
                          ["nginx -t", "systemctl reload nginx"])
+
+
+class MalaysiaActivation(Activation):
+    name = "world-xmu-malaysia"
+    port = 3026
+    identity = {"campus": 377510}
 
 
 class SuzhouActivation(Activation):

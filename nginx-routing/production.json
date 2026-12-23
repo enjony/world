@@ -50,6 +50,16 @@
       "originVariable": "WORLD_CHANGSHA_ORIGIN",
       "health": "/api/health",
       "data": "/var/lib/world-changsha"
+    },
+    "world-xmu-malaysia": {
+      "mode": "api",
+      "staticRoot": "/srv/world/services/world-xmu-malaysia/dist/client",
+      "hostname": "world-xmu-malaysia.leikunx.com",
+      "port": 3026,
+      "unit": "world-xmu-malaysia.service",
+      "originVariable": "WORLD_XMU_MALAYSIA_ORIGIN",
+      "health": "/api/health",
+      "data": "/var/lib/world-xmu-malaysia"
     }
   },
   "jobs": {}

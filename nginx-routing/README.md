@@ -4,6 +4,10 @@
 
 The [city release guide](../deployment/docs/cities.md) covers [Suzhou](https://world-suzhou.leikunx.com/) and [Changsha](https://world-changsha.leikunx.com/), their independent Nginx sites, private transfers, verification and rollback.
 
+## Xiamen University Malaysia
+
+Use the [Malaysia release guide](../deployment/docs/malaysia.md) for [the walk](https://world-xmu-malaysia.leikunx.com/), [whitebox](https://world-xmu-malaysia.leikunx.com/sky-view) and [sandbox](https://world-xmu-malaysia.leikunx.com/sky-view?mode=sandbox). The [site](nginx/sites-available/world-xmu-malaysia.leikunx.com) serves three static entries. Only `/api/` reaches the [Bun unit](systemd/world-xmu-malaysia.service) on `127.0.0.1:3026`.
+
 ## Zhangzhou
 
 Follow the [Zhangzhou release and recovery guide](../deployment/docs/zhangzhou.md) for `world-xmu-zhangzhou.leikunx.com`, including first-time DNS and TLS setup, private Azure transfer and rollback.

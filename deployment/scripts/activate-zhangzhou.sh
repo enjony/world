@@ -20,6 +20,7 @@ case "${0##*/}" in
   activate-zhangzhou.sh) name=world-xmu-zhangzhou; port=3024; atlas=campus; hook_file=reload-zhangzhou.sh ;;
   activate-world-suzhou.sh) name=world-suzhou; port=3032; atlas=map; hook_file=reload-city.sh ;;
   activate-world-changsha.sh) name=world-changsha; port=3030; atlas=map; hook_file=reload-city.sh ;;
+  activate-world-xmu-malaysia.sh) name=world-xmu-malaysia; port=3026; atlas=sky-view; hook_file=reload-city.sh ;;
   *) reject "Unknown activation target." ;;
 esac
 host=$name.leikunx.com
@@ -113,6 +114,7 @@ release = json.loads(Path(sys.argv[2]).read_bytes())
 service = sys.argv[4]
 identity = {
     "world-xmu-zhangzhou": {"campus": 377509},
+    "world-xmu-malaysia": {"campus": 377510},
     "world-suzhou": {"city": "苏州"},
     "world-changsha": {"city": "长沙"},
 }
@@ -137,6 +139,20 @@ check_site() {
   local home=$releases/$1/dist/client/index.html query='check=release&v=1'
   check_api "https://$host" "$1" || return 1
   fetch "https://$host/" "$work/home" && cmp "$work/home" "$home" || return 1
+  if [[ $name == world-xmu-malaysia ]]; then
+    local view page legacy
+    for view in sky-view 'sky-view?mode=whitebox' 'sky-view?mode=sandbox'; do
+      page=whitebox
+      if [[ $view == *sandbox ]]; then page=sandbox; fi
+      fetch "https://$host/$view" "$work/sky" && cmp "$work/sky" "$releases/$1/dist/client/$page.html" || return 1
+    done
+    for legacy in campus campus.html sky-view/; do
+      fetch "https://$host/$legacy?$query" "$work/redirect" "308https://$host/sky-view?$query" || return 1
+    done
+    fetch "http://$host/sky-view?$query" "$work/redirect" "308https://$host/sky-view?$query" || return 1
+    fetch "https://$host/index.html?$query" "$work/redirect" "308https://$host/?$query" || return 1
+    return 0
+  fi
   fetch "https://$host/$atlas" "$work/atlas" && cmp "$work/atlas" "$home" || return 1
   if [[ $atlas == map ]]; then
     local view

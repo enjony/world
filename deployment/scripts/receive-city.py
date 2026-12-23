@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Validate the selected city's release before using the shared locked installer."""
 from datetime import datetime, timezone
+import base64
 import importlib.util
 import json
 import os
@@ -15,7 +16,7 @@ spec = importlib.util.spec_from_file_location("installer", Path(__file__).with_n
 installer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(installer)
 core, require, CLIENT = installer.core, installer.require, installer.CLIENT
-PORTS = {"world-suzhou": 3032, "world-changsha": 3030}
+PORTS = {"world-suzhou": 3032, "world-changsha": 3030, "world-xmu-malaysia": 3026}
 ASSET = re.compile(CLIENT + r"assets/[\w-]+-([\w-]{8})\.(?:js|css|glb|bin)(?:\.gz|\.br)?", re.ASCII)
 
 
@@ -24,15 +25,18 @@ class City:
         require(name in PORTS, "Unknown city")
         self.name = name
         self.host = name + ".leikunx.com"
+        self.malaysia = name == "world-xmu-malaysia"
+        self.asset = installer.ASSET if self.malaysia else ASSET
+        self.pages = ("index.html", "whitebox.html", "sandbox.html") if self.malaysia else ("index.html", "white.html")
         self.required = {
             "release/package.json", "release/version.json", "release/source-code/backend-service/index.ts",
             "deploy/activate-" + name + ".sh", "deploy/reload-city.sh", "deploy/" + self.host,
             "deploy/" + name + ".service",
-            *(CLIENT + leaf for leaf in ("index.html", "white.html", "favicon.svg", "robots.txt", "sitemap.xml")),
+            *(CLIENT + leaf for leaf in (*self.pages, "favicon.svg", "robots.txt", "sitemap.xml")),
         }
 
     def allowed(self, path):
-        return path in self.required or path == core.MANIFEST or ASSET.fullmatch(path) is not None
+        return path in self.required or path == core.MANIFEST or self.asset.fullmatch(path) is not None
 
     def validate(self, stage, digests, revision, epoch):
         names = digests.keys()
@@ -59,10 +63,11 @@ class City:
         require(origin in (client / "sitemap.xml").read_text(encoding="utf-8")
                 and origin + "sitemap.xml" in (client / "robots.txt").read_text(encoding="utf-8"),
                 "Wrong site origin")
-        for page in ("index.html", "white.html"):
+        for page in self.pages:
             html = (client / page).read_text(encoding="utf-8")
-            if page == "index.html":
-                require(f'<link rel="canonical" href="{origin}"' in html, "Wrong canonical origin")
+            if page == "index.html" or self.malaysia:
+                suffix = {"index.html": "", "whitebox.html": "sky-view", "sandbox.html": "sky-view?mode=sandbox"}
+                require(f'<link rel="canonical" href="{origin}{suffix[page]}"' in html, "Wrong canonical origin")
             require(re.search(r'<script\s[^>]*src="/assets/[^"]+\.js"', html), "Missing client entry")
             for ref in re.findall(r"""(?:src|href)=["']/(assets/[^"'?#]+)["']""", html):
                 require(CLIENT + ref in names, "Missing asset: " + ref)
@@ -70,10 +75,15 @@ class City:
             if not path.startswith(CLIENT + "assets/"):
                 continue
             base = re.sub(r"\.(br|gz)$", "", path)
-            require({base, base + ".br", base + ".gz"} <= names, "Missing encoding: " + base)
-            if path.endswith((".bin", ".glb")):
-                require(digests[path].startswith(ASSET.fullmatch(path)[1])
-                        and (stage / path).stat().st_size <= 96_000, "Incorrect resource: " + path)
+            if not base.endswith(".webp"):
+                require({base, base + ".br", base + ".gz"} <= names, "Missing encoding: " + base)
+            if path.endswith((".bin", ".glb", ".webp")):
+                checksum = digests[path]
+                if self.malaysia:
+                    checksum = base64.urlsafe_b64encode(bytes.fromhex(checksum)).decode("ascii")
+                limit = 99_499 if self.malaysia else 96_000
+                require(checksum.startswith(self.asset.fullmatch(path)[1])
+                        and (stage / path).stat().st_size <= limit, "Incorrect resource: " + path)
 
     def unpack(self, archive, stage, revision, old=None):
         return core.unpack(archive, stage, revision, old, accepts=self.allowed, check=self.validate)

@@ -1,0 +1,27 @@
+[Unit]
+Description=World XMU Malaysia campus API
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+User=world-xmu-malaysia
+StateDirectory=world-xmu-malaysia
+StateDirectoryMode=0750
+WorkingDirectory=/srv/world/services/world-xmu-malaysia
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=3026
+Environment=WORLD_XMU_MALAYSIA_DATA_DIRECTORY=/var/lib/world-xmu-malaysia
+Environment=BACKEND_VERSION_FILE=/srv/world/services/world-xmu-malaysia/version.json
+ExecStart=/usr/local/bin/bun --no-env-file --smol source-code/backend-service/index.ts --api-only
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

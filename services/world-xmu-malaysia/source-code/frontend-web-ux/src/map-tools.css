@@ -1,0 +1,661 @@
+#atlas {
+  --atlas-left: calc(var(--l) + 287px);
+  --atlas-top: var(--t);
+}
+.map-display,
+.map-bearing,
+.map-scale,
+#inspection,
+#layers,
+#drag-mode,
+.sky-actions button {
+  position: absolute;
+  background: #fffdf6f5;
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  border: 1px solid #fff8;
+}
+.sky-actions,
+.map-navigation,
+#drag-mode {
+  display: flex;
+  align-items: center;
+}
+.sky-actions {
+  position: absolute;
+  top: var(--t);
+  right: var(--r);
+  gap: 9px;
+}
+.sky-actions button {
+  position: static;
+  height: 46px;
+  min-width: 46px;
+  border-radius: 24px;
+}
+.sky-actions .resume {
+  background: #154b3e;
+  color: #fffbed;
+  gap: 6px;
+}
+.sky-actions .resume svg {
+  width: 19px;
+}
+.directory {
+  bottom: calc(var(--b) + 59px);
+}
+.directory h2 {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  column-gap: 10px;
+  padding: 18px 14px 16px;
+  font-size: 17px;
+  line-height: 1.3;
+  letter-spacing: 0.025em;
+}
+.directory h2::before {
+  content: "";
+  grid-row: span 2;
+  background: url("/favicon.svg") center/contain no-repeat;
+}
+.directory h2 small {
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  font-weight: 620;
+  color: #567369;
+}
+.directory #query {
+  min-width: 0;
+}
+#dismiss-search {
+  display: none;
+}
+.directory label:focus-within,
+#atlas .directory button:focus-visible {
+  outline: 2px solid #24725c;
+  outline-offset: -2px;
+}
+.map-navigation {
+  position: absolute;
+  bottom: var(--b);
+  left: var(--l);
+  gap: 12px;
+  justify-content: space-between;
+  width: 270px;
+}
+#drag-mode {
+  position: static;
+  padding: 4px;
+  border-radius: 25px;
+  gap: 2px;
+}
+#drag-mode button {
+  height: 36px;
+  min-width: 76px;
+  border-radius: 20px;
+  gap: 5px;
+  font-weight: 620;
+  font-size: 14px;
+}
+#drag-mode svg {
+  width: 18px;
+  height: 18px;
+}
+#atlas
+  :is(.map-display, .map-bearing, #inspection, #layers, .sky-actions, #drag-mode)
+  button:focus-visible,
+#atlas .map-bearing:focus-visible {
+  outline-color: #24725c;
+}
+.map-display {
+  top: var(--atlas-top);
+  left: var(--atlas-left);
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 24px;
+  gap: 2px;
+}
+.map-display button {
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 19px;
+  height: 36px;
+  padding: 0 14px;
+  gap: 5px;
+  white-space: nowrap;
+}
+.map-display button[aria-pressed="true"],
+#map-layers[aria-expanded="true"],
+#drag-mode button[aria-pressed="true"] {
+  background: #154b3e;
+  color: #fffbed;
+}
+.map-display svg,
+#layers svg,
+#inspection svg {
+  width: 18px;
+  height: 18px;
+}
+.map-display [aria-busy="true"] svg {
+  display: none;
+}
+.map-display [aria-busy="true"]::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  flex: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .map-display [aria-busy="true"]::before {
+    animation: map-loading 0.85s linear infinite;
+  }
+  @keyframes map-loading {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+}
+.map-display #map-layers {
+  padding: 0;
+  width: 36px;
+}
+#retry-map {
+  position: absolute;
+  top: calc(var(--atlas-top) + 56px);
+  left: var(--atlas-left);
+  padding: 10px 14px;
+  min-height: 42px;
+  border-radius: 15px;
+  font-size: 14px;
+  font-weight: 650;
+  color: #fffbed;
+  background: #86431e;
+  box-shadow: var(--shadow);
+}
+.searching #retry-map {
+  display: none;
+}
+.map-bearing {
+  bottom: calc(var(--b) + 276px);
+  right: var(--r);
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+}
+.map-bearing span {
+  display: grid;
+  place-items: center;
+  height: 36px;
+  width: 36px;
+  gap: 0;
+  transform: rotate(var(--north));
+}
+.map-bearing svg {
+  stroke: none;
+  width: 18px;
+  height: 23px;
+  margin-bottom: 4px;
+}
+.map-bearing b {
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 750;
+  color: #953826;
+}
+.map-scale {
+  position: static;
+  padding: 6px;
+  text-align: center;
+  border-radius: 10px;
+  pointer-events: none;
+  font-size: 11px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.map-scale i {
+  display: block;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px;
+  height: 5px;
+}
+#layers {
+  top: calc(var(--atlas-top) + 53px);
+  left: var(--atlas-left);
+  min-width: 212px;
+  padding: 6px;
+  border-radius: 17px;
+  z-index: 4;
+  pointer-events: auto;
+}
+#layers button {
+  width: 100%;
+  height: 42px;
+  border-radius: 12px;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 11px;
+  font-weight: 570;
+  font-size: 14px;
+}
+#layers i {
+  width: 33px;
+  height: 19px;
+  border-radius: 11px;
+  background: #768580;
+  display: flex;
+  align-items: center;
+  padding: 2px;
+}
+#layers i::before {
+  content: "";
+  width: 15px;
+  height: 15px;
+  background: white;
+  border-radius: 50%;
+}
+#layers [aria-pressed="true"] i {
+  background: #1c684d;
+  justify-content: flex-end;
+}
+#link-text {
+  background: #f4f1e7;
+  color-scheme: light;
+  width: 100%;
+  max-width: 210px;
+  padding: 5px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#inspection {
+  bottom: var(--b);
+  left: var(--atlas-left);
+  width: min(332px, calc(100% - var(--atlas-left) - var(--r) - 56px));
+  padding: 15px 16px;
+  border-radius: 19px;
+  display: grid;
+  gap: 3px;
+  pointer-events: auto;
+}
+#inspection small {
+  font-size: 12px;
+  font-weight: 500;
+  color: #496859;
+}
+#site-title {
+  font-size: 20px;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+  margin-right: 24px;
+}
+#site-english {
+  font-size: 13px;
+  color: #4a665b;
+  line-height: 1.25;
+}
+#inspection div {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+#inspection button {
+  border-radius: 13px;
+  height: 40px;
+  padding: 0 11px;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+  background: #dde8df;
+  flex: 1;
+}
+#inspection #visit-site {
+  background: #154b3e;
+  color: #fffbed;
+  gap: 4px;
+}
+#inspection #unselect {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  background: transparent;
+}
+#inspection #frame-site {
+  flex: none;
+}
+.inspecting .map-tip {
+  display: none;
+}
+@media (hover: hover) {
+  #layers button:hover,
+  .map-display button:not([aria-pressed="true"]):hover,
+  .map-bearing:hover,
+  .sky-actions button:not(.resume):hover,
+  #drag-mode button:not([aria-pressed="true"]):hover {
+    background: #deebe0;
+  }
+  .sky-actions .resume:hover {
+    background: #236855;
+  }
+  #inspection button:hover {
+    filter: brightness(0.96);
+  }
+}
+@media (max-width: 940px) {
+  .map-tip {
+    display: none;
+  }
+  .sky-actions {
+    gap: 6px;
+  }
+  .sky-actions button {
+    min-width: 41px;
+    height: 41px;
+  }
+  .sky-actions .resume {
+    padding: 0;
+    width: 41px;
+  }
+  .sky-actions .resume span {
+    display: none;
+  }
+}
+@media (pointer: coarse), (max-width: 740px) {
+  #atlas {
+    --atlas-left: var(--l);
+    --atlas-top: calc(var(--t) + 50px);
+  }
+  .directory {
+    bottom: auto;
+    width: min(245px, calc(100% - var(--l) - var(--r) - 190px));
+  }
+  .directory h2 {
+    display: none;
+  }
+  .directory.searching,
+  .searching .directory {
+    width: min(345px, calc(100% - var(--l) - var(--r)));
+  }
+  .searching .sky-actions {
+    visibility: hidden;
+  }
+  .inspecting .map-navigation,
+  .guiding .map-navigation {
+    display: none;
+  }
+  .map-navigation {
+    width: auto;
+    gap: 9px;
+  }
+  #drag-mode {
+    padding: 3px;
+  }
+  #drag-mode button {
+    min-width: 67px;
+    height: 36px;
+    font-size: 13px;
+  }
+  .map-display {
+    border-radius: 20px;
+    padding: 3px;
+  }
+  .map-display button {
+    font-size: 13px;
+    height: 35px;
+    padding: 0 11px;
+  }
+  .map-display #map-layers {
+    width: 35px;
+  }
+  .map-bearing {
+    width: 43px;
+    height: 43px;
+    right: calc(var(--r) + 1.5px);
+  }
+  .searching .map-display,
+  .searching #layers {
+    display: none;
+  }
+  .searching .directory {
+    z-index: 5;
+  }
+  .searching .directory label {
+    margin-right: 56px;
+    border-radius: 15px 8px 8px 0;
+  }
+  .searching #dismiss-search {
+    position: absolute;
+    display: flex;
+    top: 0;
+    right: 0;
+    width: 54px;
+    height: 41px;
+    color: #16634e;
+    font-size: 14px;
+    font-weight: 650;
+    border-radius: 11px;
+  }
+  .searching .map-bearing {
+    display: none;
+  }
+  #layers {
+    top: calc(var(--atlas-top) + 48px);
+    min-width: 190px;
+  }
+  #inspection {
+    padding: 12px 11px;
+    border-radius: 16px;
+  }
+  #site-title {
+    font-size: 17px;
+  }
+  #inspection small,
+  #site-english {
+    font-size: 11px;
+  }
+  #site-meta,
+  #site-title {
+    margin-right: 32px;
+    text-wrap: balance;
+  }
+  #inspection button {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+  #inspection div {
+    margin-top: 6px;
+    gap: 4px;
+  }
+}
+@media (max-width: 400px) {
+  .sky-actions {
+    gap: 4px;
+  }
+  .sky-actions button,
+  .sky-actions .resume {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+  }
+  .directory {
+    width: calc(100% - var(--l) - var(--r) - 172px);
+  }
+  .directory label {
+    gap: 4px;
+    padding: 0 9px;
+    height: 38px;
+  }
+  .directory label svg {
+    width: 15px;
+  }
+  .directory #query {
+    height: 100%;
+  }
+  .directory #query::placeholder {
+    font-size: 13px;
+  }
+}
+@media (max-width: 365px) {
+  #visit-site svg {
+    display: none;
+  }
+  #inspection #route-site,
+  #inspection #visit-site {
+    padding-inline: 4px;
+  }
+  .map-display svg {
+    display: none;
+  }
+  .map-display #map-layers svg {
+    display: block;
+  }
+  .map-navigation {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+}
+@media (max-height: 470px) {
+  .map-bearing {
+    top: calc(var(--t) + 51px);
+    bottom: auto;
+  }
+}
+/* A row of six camera tools needs more height than a short desktop
+   window leaves below the compass. Retain the full button targets. */
+@media (pointer: fine) and (max-height: 470px) {
+  .tools {
+    display: grid;
+    grid-template-columns: repeat(2, 44px);
+  }
+  #inspection {
+    width: min(332px, calc(100% - var(--atlas-left) - var(--r) - 100px));
+  }
+  #itinerary {
+    max-width: calc(100% - 494px);
+  }
+}
+@media (pointer: fine) and (max-height: 470px) and (max-width: 740px) {
+  #itinerary {
+    max-width: calc(100% - var(--l) - var(--r) - 100px);
+  }
+}
+@media (pointer: coarse) and (max-height: 470px) {
+  #inspection {
+    width: min(290px, calc(100% - var(--l) - var(--r) - 274px));
+  }
+  #inspection button {
+    padding: 0 8px;
+  }
+  #inspection #visit-site svg {
+    display: none;
+  }
+  #inspection #site-english {
+    max-height: 2.5em;
+    overflow: hidden;
+  }
+  #layers {
+    max-height: calc(100dvh - var(--atlas-top) - var(--b) - 51px);
+    overflow: auto;
+  }
+  .directory {
+    width: min(245px, calc(100% - var(--l) - var(--r) - 407px));
+  }
+  .map-display {
+    top: var(--t);
+    left: min(calc(var(--l) + 255px), calc(100% - var(--r) - 397px));
+  }
+  #layers {
+    top: var(--atlas-top);
+    left: min(calc(var(--l) + 255px), calc(100% - var(--r) - 397px));
+  }
+}
+@media (pointer: coarse) and (max-height: 470px) and (max-width: 499px) {
+  .directory {
+    width: min(245px, calc(100% - var(--l) - var(--r) - 190px));
+  }
+  .map-display {
+    left: var(--atlas-left);
+    top: var(--atlas-top);
+  }
+  #layers {
+    top: calc(var(--atlas-top) + 48px);
+    left: var(--atlas-left);
+  }
+}
+@media (pointer: coarse) and (max-height: 470px) and (max-width: 695px) {
+  #inspection {
+    width: min(290px, calc(100% - var(--l) - var(--r) - 98px));
+  }
+  .inspecting .tools {
+    display: grid;
+    grid-template-columns: repeat(2, 44px);
+  }
+}
+@media (max-height: 470px) and (max-width: 695px) {
+  .map-navigation {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+}
+/* On short phones keep the model tabs beside search, clear of the
+   northern edge of the campus. The buttons keep their full height. */
+@media (pointer: coarse) and (min-width: 500px) and (max-height: 470px) and (max-width: 695px) {
+  .directory {
+    width: min(245px, calc(100% - var(--l) - var(--r) - 346px));
+  }
+  .map-display,
+  #layers {
+    left: min(calc(var(--l) + 255px), calc(100% - var(--r) - 336px));
+  }
+  .map-display button:not(#map-layers) svg {
+    display: none;
+  }
+}
+@media (pointer: coarse) and (min-width: 500px) and (max-height: 470px) and (max-width: 590px) {
+  .map-navigation {
+    flex-direction: row;
+  }
+}
+#departure[open] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: min(92vw, 420px);
+  padding: 10px 10px 10px 18px;
+  background: #fffcf5;
+  color: #163b36;
+  border-radius: 22px;
+  font-size: 14px;
+  font-weight: 650;
+}
+#departure::backdrop {
+  background: #0a242740;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+#departure button {
+  flex: none;
+  min-width: 66px;
+  min-height: 44px;
+  border-radius: 15px;
+  background: #17473f;
+  color: #fff;
+}
+#departure button:focus-visible {
+  outline: 2px solid #458476;
+  outline-offset: 2px;
+}
+@media (pointer: coarse) and (min-width: 500px) and (max-width: 695px) and (max-height: 260px) {
+  #inspection {
+    padding-block: 8px;
+    width: min(290px, calc(100% - var(--l) - var(--r) - 142px));
+  }
+  .tools,
+  .inspecting .tools {
+    grid-template-columns: repeat(3, 44px);
+  }
+}
