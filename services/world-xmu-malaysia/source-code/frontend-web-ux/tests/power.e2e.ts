@@ -113,7 +113,7 @@ test("a late bicycle module repaints the parked bike and the notice expires at r
   await idle(page);
 });
 
-test("bridge water resumes after visibility returns and rests with reduced motion", async ({
+test("bridge ripples resume after visibility returns, settle and honor reduced motion", async ({
   page,
 }) => {
   await open(page, "bridge");
@@ -136,6 +136,7 @@ test("bridge water resumes after visibility returns and rests with reduced motio
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await redraw(page, reduced);
   await redraw(page, await work(page));
+  await idle(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
   await expect(page.locator("body")).toHaveAttribute("data-ready", "yes");
@@ -206,7 +207,9 @@ test.describe("touch", () => {
   });
 });
 
-test("the upward LY4 view rests while low bridge water keeps moving", async ({ page }) => {
+test("the upward LY4 view rests and low bridge water animates briefly on arrival", async ({
+  page,
+}) => {
   await open(page, "LY4");
   await expect(page.locator("body")).toHaveAttribute("data-place", "LY4");
   await idle(page);
@@ -215,4 +218,5 @@ test("the upward LY4 view rests while low bridge water keeps moving", async ({ p
   await expect(page.locator("body")).toHaveAttribute("data-place", "bridge");
   await redraw(page, await work(page));
   await redraw(page, await work(page));
+  await idle(page);
 });

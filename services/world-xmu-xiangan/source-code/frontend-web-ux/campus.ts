@@ -15,6 +15,7 @@ import { Sky } from "three/addons/objects/Sky.js";
 import { nearPlane, overviewScale, farPlane } from "./camera-depth";
 import { createTourView } from "./tour-view";
 import { TourClock } from "./tour-clock";
+import { SceneFrames } from "./scene-frames";
 
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -77,12 +78,6 @@ async function init() {
   eastBank(model);
   const displayContours = gradeCampus(model);
   const contours = document.querySelector<HTMLButtonElement>("#contours")!;
-  contours.onclick = () => {
-    const enabled = contours.getAttribute("aria-pressed") !== "true";
-    contours.setAttribute("aria-pressed", String(enabled));
-    document.querySelector<HTMLElement>("#reliefKey")!.hidden = !enabled;
-    draw();
-  };
   stadium(model);
   courts(model);
   lakeside(model);
@@ -139,7 +134,6 @@ async function init() {
       new T.Vector3(x, 10 + elevation(x, z), z),
       name === "西南山地" ? new T.Vector3(268, 83, 136) : new T.Vector3(60, 235, 230),
     ]);
-  let frame;
   const tour = document.querySelector<HTMLButtonElement>("#tour")!;
   const exitTour = document.querySelector<HTMLButtonElement>("#exitTour")!;
   const savedPosition = new T.Vector3();
@@ -151,12 +145,20 @@ async function init() {
   const nav = document.querySelector("nav");
   scene.add(sun.target);
   const lightOffset = sun.position.clone();
+  const overviewCenter = new T.Vector3(-210, 0, -380);
+  const frames = new SceneFrames(draw);
+  contours.onclick = () => {
+    const enabled = contours.getAttribute("aria-pressed") !== "true";
+    contours.setAttribute("aria-pressed", String(enabled));
+    document.querySelector<HTMLElement>("#reliefKey")!.hidden = !enabled;
+    frames.request();
+  };
   function draw() {
     const near = document.body.classList.contains("playing");
     if (document.body.dataset.ready && (near || camera.position.distanceTo(controls.target) < 420))
-      textures.detail(draw);
+      textures.detail(frames.request);
     const radius = near ? 105 : 1500;
-    const center = near ? camera.position : new T.Vector3(-210, 0, -380);
+    const center = near ? camera.position : overviewCenter;
     if (
       !compact &&
       (sun.shadow.camera.right !== radius || sun.target.position.distanceTo(center) > 38)
@@ -175,10 +177,7 @@ async function init() {
       sun.shadow.normalBias = near ? 0.07 : 0.6;
       renderer.shadowMap.needsUpdate = true;
     }
-    displayContours(
-      contours.getAttribute("aria-pressed") === "true" &&
-        !document.body.classList.contains("playing"),
-    );
+    displayContours(contours.getAttribute("aria-pressed") === "true" && !near);
     camera.near = nearPlane(camera.position.y - elevation(camera.position.x, camera.position.z));
     camera.far = Math.max(farPlane, camera.position.length() + 2700);
     camera.updateProjectionMatrix();
@@ -197,7 +196,7 @@ async function init() {
       camera,
       controls,
       renderer.domElement,
-      draw,
+      frames,
       stop,
       focus,
       status,
@@ -227,7 +226,7 @@ async function init() {
     tour.textContent = tourLabel;
     action++;
     player?.();
-    cancelAnimationFrame(frame);
+    frames.cancel();
     controls.enabled = true;
     status.textContent = matchMedia("(pointer: coarse)").matches
       ? "拖动旋转 · 双指缩放"
@@ -254,7 +253,7 @@ async function init() {
     else camera.position.copy(offset).add(target);
     controls.update();
     [...nav.children].forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
-    draw();
+    frames.draw();
   }
   views.forEach(([name], i) => {
     const button = document.createElement("button");
@@ -291,7 +290,7 @@ async function init() {
       sitePicker.selectedOptions[0].textContent + " · 地面海拔约 " + Math.round(ground) + " 米";
     visit.disabled = false;
     visit.onclick = () => play((game) => game.visit(t.x, t.z));
-    draw();
+    frames.draw();
   };
   const updateView = createTourView(v);
   function restoreView() {
@@ -303,7 +302,7 @@ async function init() {
     controls.target.copy(savedTarget);
     savedPlace?.setAttribute("aria-pressed", "true");
     controls.update();
-    draw();
+    frames.draw();
     tour.focus({ preventScroll: true });
   }
   exitTour.onclick = restoreView;
@@ -312,7 +311,7 @@ async function init() {
   });
   tour.onclick = () => {
     if (tourState === "running") {
-      cancelAnimationFrame(frame);
+      frames.cancel();
       tourState = "paused";
       tour.textContent = "▷ 继续漫游";
       status.textContent = "已暂停 · " + Math.round(clock.progress * 100) + "%";
@@ -333,20 +332,27 @@ async function init() {
     for (const b of nav.children) b.setAttribute("aria-pressed", "false");
     const now = performance.now();
     clock.resume(now);
+    let percent = -1;
     function tick(now) {
       const t = clock.advance(now);
-
       updateView(t, camera.position, controls.target);
       camera.lookAt(controls.target);
-      draw();
-      status.textContent = "路线预览 " + Math.round(100 * t) + "% · 再次点击暂停";
-      if (t < 1) frame = requestAnimationFrame(tick);
+      frames.draw();
+      if (percent !== Math.round(100 * t)) {
+        percent = Math.round(100 * t);
+        status.textContent = "路线预览 " + percent + "% · 再次点击暂停";
+      }
+      if (t < 1) frames.animate(tick, 30);
       else stop();
     }
     tick(now);
   };
+  function pauseTour() {
+    if (tourState === "running") tour.click();
+  }
+  window.addEventListener("pagehide", pauseTour);
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden && tourState === "running") tour.click();
+    if (document.hidden) pauseTour();
   });
   function fitOverview() {
     const [, target, offset] = views[0];
@@ -359,13 +365,12 @@ async function init() {
       fitOverview();
       controls.update();
     }
-    camera.updateProjectionMatrix();
-    draw();
+    frames.request();
   }
   window.addEventListener("resize", resize);
   controls.addEventListener("change", () => {
     if (interacting) autoOverview = false;
-    draw();
+    frames.request();
   });
   resize();
   focus(0);
@@ -373,7 +378,7 @@ async function init() {
     button.disabled = false;
   if (location.hostname === "127.0.0.1" && location.search.includes("audit=1")) {
     const { capture } = await import("./capture");
-    await textures.detail(draw);
+    await textures.detail(frames.draw);
     Object.assign(window, { captureGrid: capture(renderer, scene, sky) });
   }
   document.body.dataset.ready = "true";

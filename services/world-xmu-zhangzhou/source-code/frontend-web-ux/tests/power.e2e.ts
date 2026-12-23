@@ -97,7 +97,21 @@ test("visibility pauses flight and clears held input without a catch-up jump", a
   await still(page);
 });
 
-test("a resting stopwatch advances without repeated draws", async ({ page }) => {
+test("a resting stopwatch advances without frames, pauses with help and wakes on input", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const frame = window.requestAnimationFrame.bind(window);
+    let callbacks = 0;
+    window.requestAnimationFrame = (callback) =>
+      frame((now) => {
+        callbacks++;
+        callback(now);
+      });
+    Object.defineProperty(window, "raceFrames", { get: () => callbacks });
+  });
+  const frames = () =>
+    page.evaluate(() => (window as Window & typeof globalThis & { raceFrames: number }).raceFrames);
   await open(page);
   await page.keyboard.press("m");
   await page.locator("#browse").click();
@@ -107,7 +121,23 @@ test("a resting stopwatch advances without repeated draws", async ({ page }) => 
   await page.waitForTimeout(450);
   await page.keyboard.up("w");
   await page.waitForTimeout(2000);
-  const time = await page.locator("#timing span").textContent();
+  const label = page.locator("#timing span");
+  const time = await label.textContent();
+  const before = await frames();
   await still(page);
-  expect(await page.locator("#timing span").textContent()).not.toBe(time);
+  expect(await frames()).toBe(before);
+  expect(await label.textContent()).not.toBe(time);
+  await page.keyboard.press("h");
+  await expect(page.locator("#help")).toBeVisible();
+  await page.waitForTimeout(200);
+  const paused = await label.textContent();
+  await still(page);
+  expect(await label.textContent()).toBe(paused);
+  await page.keyboard.press("Escape");
+  await expect.poll(() => label.textContent()).not.toBe(paused);
+  const scene = page.locator("#scene");
+  const pose = await scene.getAttribute("data-pose");
+  await page.keyboard.down("w");
+  await expect.poll(() => scene.getAttribute("data-pose")).not.toBe(pose);
+  await page.keyboard.up("w");
 });

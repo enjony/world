@@ -533,26 +533,38 @@ async function main() {
     }
     hud.update(evening, guide);
     const d = document.body.dataset;
-    canvas.dataset.model = scene === "map" ? (game.atlas.white ? "whitebox" : "sandbox") : "walk";
-    d.ride = player.ride;
-    d.x = player.x.toFixed(2);
-    d.z = player.z.toFixed(2);
-    d.y = player.feet.toFixed(2);
-    d.yaw = player.yaw.toFixed(3);
-    d.pitch = player.pitch.toFixed(3);
-    d.place = nearby(player).code;
-    d.dusk = dusk.toFixed(2);
-    d.zoom = atlas.view.zoom.toFixed(3);
-    d.turn = atlas.view.turn.toFixed(4);
-    d.elevation = atlas.view.elevation.toFixed(4);
-    d.photos = String(journal.album.size);
-    d.landing = String(player.landing);
-    d.blocked = String(player.blocked);
-    d.door = player.door.toFixed(3);
-    d.guiding = guide.target?.code ?? "";
-    d.remaining = guide.path?.remaining.toFixed(1) ?? "";
+    const model = scene === "map" ? (game.atlas.white ? "whitebox" : "sandbox") : "walk";
+    if (canvas.dataset.model !== model) canvas.dataset.model = model;
+    function publish(key: string, value: string) {
+      if (d[key] !== value) d[key] = value;
+    }
+    publish("ride", player.ride);
+    publish("x", player.x.toFixed(2));
+    publish("z", player.z.toFixed(2));
+    publish("y", player.feet.toFixed(2));
+    publish("yaw", player.yaw.toFixed(3));
+    publish("pitch", player.pitch.toFixed(3));
+    publish("place", nearby(player).code);
+    publish("dusk", dusk.toFixed(2));
+    publish("zoom", atlas.view.zoom.toFixed(3));
+    publish("turn", atlas.view.turn.toFixed(4));
+    publish("elevation", atlas.view.elevation.toFixed(4));
+    publish("photos", String(journal.album.size));
+    publish("landing", String(player.landing));
+    publish("blocked", String(player.blocked));
+    publish("door", player.door.toFixed(3));
+    publish("guiding", guide.target?.code ?? "");
+    publish("remaining", guide.path?.remaining.toFixed(1) ?? "");
   }
-  function loop(t: number, dt: number): "active" | "water" | "still" {
+  function loop(t: number, dt: number, waterOnly: boolean): "active" | "water" | "still" {
+    // Only an uninterrupted ripple interval reaches here. An input, model
+    // swap, resize or preference change wakes the full update below.
+    if (waterOnly) {
+      sceneTime += dt;
+      const rider = player.ride === "bike" && !custom ? player : undefined;
+      game.render(custom ?? player.eye, null, sceneTime, dusk, rider, true);
+      return game.ripples ? "water" : "still";
+    }
     const map = scene === "map";
     const input = controls.intent();
     let active = false;
@@ -583,10 +595,7 @@ async function main() {
         mapMaterials();
       const x = input.strafe - input.turn,
         y = input.forward + input.tilt;
-      if (x || y) {
-        atlas.pan(-x * dt * 427, y * dt * 427);
-        active = true;
-      }
+      if (x || y) active = !dt || atlas.pan(-x * dt * 427, y * dt * 427);
     }
     const now = clean ? read("clock", 0) : sceneTime;
     if (redraw || (map && atlas.dirty) || (hud.panel === "walk" && !clean)) {

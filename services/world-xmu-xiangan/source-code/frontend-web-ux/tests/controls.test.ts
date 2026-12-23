@@ -1,6 +1,8 @@
 ﻿import { expect, test } from "bun:test";
 import { BoxGeometry, Mesh, PerspectiveCamera } from "three";
 import { setupPlay } from "../play";
+import { SceneFrames } from "../scene-frames";
+import { TourClock } from "../tour-clock";
 
 function withControls(check: (controls: ReturnType<typeof harness>) => void) {
   const previous = new Map<string, PropertyDescriptor | undefined>();
@@ -34,6 +36,17 @@ function harness(install: (name: string, value: unknown) => void) {
     fly = button("fly");
   const start = button("start"),
     resume = button("resume");
+  let writes = 0;
+  const meter = {
+    value: "",
+    get textContent() {
+      return this.value;
+    },
+    set textContent(text) {
+      this.value = text;
+      writes++;
+    },
+  };
   const panel = {
     querySelectorAll: () => [forward, car, fly],
     querySelector: (id: string) => (id === "#car" ? car : fly),
@@ -41,10 +54,13 @@ function harness(install: (name: string, value: unknown) => void) {
   const doc = Object.assign(new EventTarget(), {
     hidden: false,
     body: { dataset: {}, classList: { add() {}, remove() {} } },
-    querySelector: (id: string) => (id === "#play" ? panel : id === "#start" ? start : resume),
+    querySelector: (id: string) =>
+      id === "#play" ? panel : id === "#start" ? start : id === "#altimeter" ? meter : resume,
   });
   const storage = new Map<string, string>();
   let frame: FrameRequestCallback | undefined;
+  let time = 0;
+  install("performance", { now: () => time });
   install("window", win);
   install("document", doc);
   install("localStorage", {
@@ -56,15 +72,17 @@ function harness(install: (name: string, value: unknown) => void) {
     frame = fn;
     return 1;
   });
-  install("cancelAnimationFrame", () => { frame = undefined; });
+  install("cancelAnimationFrame", () => {
+    frame = undefined;
+  });
   const camera = new PerspectiveCamera();
   const ground = new Mesh(new BoxGeometry(1000, 1, 1000));
   ground.position.y = -0.5;
   const noop = () => {};
   let draws = 0;
-  const exit = setupPlay(ground, camera, {}, canvas, () => draws++, noop, noop, {});
+  const frames = new SceneFrames(() => draws++);
+  const exit = setupPlay(ground, camera, {}, canvas, frames, noop, noop, {});
   start.onclick();
-  let time = performance.now();
   return {
     ground,
     load: (mode: unknown, x = 10, z = 20) => {
@@ -81,18 +99,135 @@ function harness(install: (name: string, value: unknown) => void) {
     exit,
     resume,
     saved: () => JSON.parse(storage.get("xmu-xiangan:route:v1") ?? "null"),
+    frames,
+    writes: () => writes,
     draws: () => draws,
     pending: () => frame !== undefined,
-    tick: () => {
+    tick: (elapsed = 50) => {
       const callback = frame;
       frame = undefined;
-      time += 50;
+      time += elapsed;
       callback?.(time);
     },
     pointer: (type: string, pointerId: number, clientX: number) =>
       canvas.dispatchEvent(Object.assign(new Event(type), { pointerId, clientX, clientY: 100 })),
   };
 }
+
+test("overview changes share one paint, including the last high-rate drag event", () => {
+  withControls(({ frames, tick, draws, pending }) => {
+    for (let i = 0; i < 8; i++) frames.request();
+    tick();
+    expect(draws()).toBe(2);
+    frames.request();
+    tick(8);
+    frames.request();
+    tick(8);
+    tick(8);
+    expect(draws()).toBe(2);
+    tick(10);
+    expect(draws()).toBe(3);
+    expect(pending()).toBe(false);
+    frames.request();
+    frames.draw();
+    expect(draws()).toBe(4);
+    expect(pending()).toBe(false);
+  });
+});
+
+test("walking covers five metres per second at 30, 60 and 120 Hz", () => {
+  for (const hz of [30, 60, 120]) {
+    withControls(({ forward, camera, tick, draws, pending }) => {
+      const start = camera.position.z;
+      forward.onpointerdown({ pointerId: 1 });
+      for (let i = 0; i < hz; i++) tick(1000 / hz);
+      // At key release the last displayed frame can be a fraction of
+      // one presentation interval behind the end of the input.
+      expect(Math.abs(start - camera.position.z - 5)).toBeLessThan(5 / 60);
+      expect(draws() - 1).toBe(Math.min(hz, 60));
+      forward.onlostpointercapture({ pointerId: 1 });
+      tick();
+      expect(pending()).toBe(false);
+    });
+  }
+});
+
+test("the 42 second tour reaches the endpoint within one presentation interval", () => {
+  for (const hz of [30, 60, 120]) {
+    withControls(({ frames, tick, draws, pending }) => {
+      const clock = new TourClock();
+      clock.resume(0);
+      let ended = 0;
+      function advance(now: number) {
+        if (clock.advance(now) < 1) frames.animate(advance, 30);
+        else ended = now;
+        frames.draw();
+      }
+      advance(0);
+      for (let i = 0; i < hz * 42 + hz / 30; i++) tick(1000 / hz);
+      expect(ended).toBeGreaterThanOrEqual(42000);
+      expect(ended).toBeLessThan(42034);
+      expect(Math.abs(draws() - 2 - 42 * 30)).toBeLessThanOrEqual(1);
+      expect(pending()).toBe(false);
+    });
+  }
+});
+
+test("late detail and player motion share one draw and the meter only changes by metre", () => {
+  withControls(({ frames, forward, tick, draws, ground, writes }) => {
+    ground.userData.elevation = () => 0;
+    forward.onpointerdown({ pointerId: 1 });
+    frames.request();
+    tick();
+    expect(draws()).toBe(2);
+    tick();
+    tick();
+    expect(writes()).toBe(1);
+  });
+});
+
+test("blocked movement sleeps and the next turn starts it again", () => {
+  withControls(({ forward, ground, tick, camera, win, pending, draws }) => {
+    ground.material.name = "51baba";
+    forward.onpointerdown({ pointerId: 1 });
+    tick(0);
+    expect(pending()).toBe(true);
+    tick();
+    expect(draws()).toBe(1);
+    expect(pending()).toBe(false);
+    ground.material.name = "";
+    win.dispatchEvent(Object.assign(new Event("keydown"), { code: "KeyD" }));
+    tick();
+    expect(camera.position.z).toBeLessThan(350);
+    expect(draws()).toBe(2);
+  });
+});
+
+test("hiding cancels flight easing and a pending texture repaint until return", () => {
+  withControls(({ fly, frames, doc, win, tick, camera, pending, draws }) => {
+    fly.onclick();
+    tick();
+    const height = camera.position.y;
+    const before = draws();
+    doc.hidden = true;
+    doc.dispatchEvent(new Event("visibilitychange"));
+    win.dispatchEvent(new Event("pagehide"));
+    frames.request();
+    expect(pending()).toBe(false);
+    tick(10000);
+    expect(camera.position.y).toBe(height);
+    expect(draws()).toBe(before);
+    doc.hidden = false;
+    doc.dispatchEvent(new Event("visibilitychange"));
+    expect(pending()).toBe(false);
+    win.dispatchEvent(new Event("pageshow"));
+    tick(10);
+    expect(camera.position.y).toBeCloseTo(height + (84 - height) * (1 - Math.exp(-0.05)));
+    for (let i = 0; i < 60; i++) tick();
+    expect(camera.position.y).toBe(84);
+    expect(pending()).toBe(false);
+  });
+});
 
 test("only the first canvas finger controls yaw while moving", () => {
   withControls(({ forward, pointer, tick, camera }) => {
@@ -282,4 +417,3 @@ test("turning and flight skip terrain queries until a landing is requested", () 
     expect(queries).toBe(2);
   });
 });
-

@@ -365,13 +365,29 @@ export async function createWorld(
   let bike: ReturnType<typeof import("./bicycle").bicycle> | undefined;
   let loadingBike: Promise<void> | undefined,
     failedMount = false;
+  let lastSetup = -Infinity;
   function render(
     eye: Eye,
     view: View | null,
     now: number,
     dusk: number,
     rider?: import("./bicycle").Rider,
+    waterOnly = false,
   ) {
+    light.uniforms.uTime.value = now;
+    // The still lake, grass and leaves move in their shaders. Reuse camera,
+    // transforms and visibility between the usual 5 Hz mirror refreshes.
+    // A bicycle has moving parts even as the rider settles to a stop.
+    if (waterOnly && !rider && now - lastSetup < 0.2) {
+      scene.matrixWorldAutoUpdate = false;
+      try {
+        draw(walk, dusk);
+      } finally {
+        scene.matrixWorldAutoUpdate = true;
+      }
+      return;
+    }
+    lastSetup = now;
     // Exclude the rider from the cached shadow and all reflection passes.
     if (bike) bike.group.visible = false;
     if (!rider) failedMount = false;
@@ -425,7 +441,6 @@ export async function createWorld(
       ? coverage * (1 - 0.93 * T.MathUtils.smoothstep(px * view.zoom, 3.45, 8.5))
       : 0;
     light.uniforms.uSelected.value = view ? Math.max(0, atlas.codes.indexOf(atlas.selection)) : 0;
-    light.uniforms.uTime.value = now;
     light.uniforms.uNight.value = dusk;
     light.sky.visible = !view;
     decoration?.update(cam.position, !!view);
@@ -471,8 +486,13 @@ export async function createWorld(
             redraw();
           });
     }
-    const ambient = !view && (layer === 0 || layer === 6) ? compose : undefined;
-    if (!view) plants.multisample((ambient ? renderer.capabilities.maxSamples : canvasSamples) > 1);
+    draw(cam, dusk);
+  }
+  function draw(cam: T.Camera, dusk: number) {
+    const layer = light.uniforms.uLayer.value;
+    const ambient = cam === walk && (layer === 0 || layer === 6) ? compose : undefined;
+    if (cam === walk)
+      plants.multisample((ambient ? renderer.capabilities.maxSamples : canvasSamples) > 1);
     if (ambient) {
       light.uniforms.uPost.value = 1;
       try {

@@ -173,13 +173,15 @@ export class Atlas {
     this.dirty = true;
   }
   orbit(turn: number, pitch = 0, x = (innerWidth + this.side) / 2, y = innerHeight / 2) {
-    this.moved = true;
     const v = this.view;
+    const elevation = clamp(v.elevation + pitch, -0.17, Math.PI / 2 - tilt);
+    if (!turn && elevation === v.elevation) return;
+    this.moved = true;
     const du = (x - innerWidth / 2) / v.zoom,
       dv = (y - innerHeight / 2) / v.zoom;
     const pivot = this.location(x, y);
     v.turn = Math.atan2(Math.sin(v.turn + turn), Math.cos(v.turn + turn));
-    v.elevation = clamp(v.elevation + pitch, -0.17, Math.PI / 2 - tilt);
+    v.elevation = elevation;
     this.axes = projection(v.turn, v.elevation);
     const [u, t] = this.axes.project(pivot.x, pivot.z, support(pivot.x, pivot.z));
     v.u = u - du;
@@ -230,8 +232,9 @@ export class Atlas {
   }
   pan(dx: number, dy: number) {
     this.moved = true;
-    const x = this.view.u - dx / this.view.zoom,
-      y = this.view.v - dy / this.view.zoom;
+    const { u: priorU, v: priorV, zoom } = this.view;
+    const x = priorU - dx / zoom,
+      y = priorV - dy / zoom;
     const p = this.axes.ground(x, y);
     const [u, v] = project(p.x, p.z);
     if (u < -800 || u > 5200 || v < -360 || v > 3350) {
@@ -241,7 +244,11 @@ export class Atlas {
       this.view.u = x;
       this.view.v = y;
     }
+    // The inverse projection can leave a tiny round-off error at a limit.
+    // A zero offset also commits changes made by zoom, restore and orbit.
+    if ((dx || dy) && Math.hypot(this.view.u - priorU, this.view.v - priorV) < 1e-8) return false;
     this.dirty = true;
+    return true;
   }
   writeView(params: URLSearchParams) {
     // String(number) preserves the camera, including true north, across reloads.
@@ -341,7 +348,7 @@ export class Atlas {
     const line = this.path.map(xy);
     const path = line.map((p, i) => (i ? "L" : "M") + p.join(",")).join("");
     for (const stroke of element("route-line").querySelectorAll("path"))
-      stroke.setAttribute("d", path);
+      if (stroke.getAttribute("d") !== path) stroke.setAttribute("d", path);
     const end = line.at(-1);
     const dot = element("route-end");
     dot.toggleAttribute("hidden", !end);
@@ -383,7 +390,8 @@ export class Atlas {
       used.push([x + width / 2, y + height / 2, width / 2, height / 2]);
       if (a > x - 22 && a < x + width + 22 && b > y - 22 && b < y + height + 22) covered = true;
     }
-    here.hidden = covered;
+    if (here.hidden !== covered) here.hidden = covered;
+    const side = this.side;
     const selected = this.selected ?? this.active;
     const markers = Array.from(this.labels).sort(
       ([a], [b]) => Number(b === selected) - Number(a === selected),
@@ -394,7 +402,7 @@ export class Atlas {
         (!this.showNames && !(this.path.length && p === this.active)) ||
         (zoom < 0.32 && !featured && !overviewPlaces.has(p.code))
       ) {
-        pin.hidden = true;
+        if (!pin.hidden) pin.hidden = true;
         continue;
       }
       const goal =
@@ -404,8 +412,8 @@ export class Atlas {
       const [rawX, base] = xy(goal);
       const [w, h] = this.dims.get(p)!;
       const x =
-        featured && this.path.length && rawX > this.side && rawX < innerWidth
-          ? clamp(rawX, this.side + w + 7, innerWidth - w - 7)
+        featured && this.path.length && rawX > side && rawX < innerWidth
+          ? clamp(rawX, side + w + 7, innerWidth - w - 7)
           : rawX;
       const offset =
         featured && this.path.length
@@ -416,13 +424,13 @@ export class Atlas {
       const positions = featured ? [base - offset, base + 40, base - 44] : [base - offset];
       const y = positions.find(
         (y) =>
-          x - w >= this.side + 6 &&
+          x - w >= side + 6 &&
           x + w <= innerWidth - 6 &&
           y >= h + 6 &&
           y <= innerHeight - h - 6 &&
           !used.some(([u, v, r, s]) => Math.abs(x - u) < r + w + 5 && Math.abs(y - v) < s + h + 5),
       );
-      pin.hidden = y === undefined;
+      if (pin.hidden !== (y === undefined)) pin.hidden = y === undefined;
       if (y === undefined) continue;
       used.push([x, y, w, h]);
       pin.toggleAttribute("data-featured", featured);

@@ -1,4 +1,5 @@
 import { onStairs } from "./south-axis";
+import type { SceneFrames } from "./scene-frames";
 import * as T from "three";
 
 const key = "xmu-xiangan:route:v1";
@@ -100,7 +101,7 @@ export function surface(model) {
   };
 }
 
-export function setupPlay(model, camera, controls, canvas, draw, stop, focus, status) {
+export function setupPlay(model, camera, controls, canvas, frames: SceneFrames, stop, focus, status) {
   const base = model.userData.elevation ?? (() => 0);
   let sample: ReturnType<typeof surface> | undefined;
   function ground(x: number, z: number) {
@@ -111,7 +112,6 @@ export function setupPlay(model, camera, controls, canvas, draw, stop, focus, st
   let groundHeight: number | null = null;
   let p = { ...spawn },
     active = false,
-    frame: number | undefined,
     last,
     altitude = 0,
     pitch = 0,
@@ -132,6 +132,7 @@ export function setupPlay(model, camera, controls, canvas, draw, stop, focus, st
     return false;
   }
   const panel = document.querySelector("#play");
+  const meter = document.querySelector("#altimeter");
   const start = document.querySelector("#start");
   const resume = document.querySelector("#resume");
   function inBounds(x: number, z: number) {
@@ -171,8 +172,7 @@ export function setupPlay(model, camera, controls, canvas, draw, stop, focus, st
     if (!active) return;
     resetInput();
     active = false;
-    if (frame !== undefined) cancelAnimationFrame(frame);
-    frame = undefined;
+    frames.cancel();
     document.body.classList.remove("playing");
     panel.hidden = true;
     camera.fov = 44;
@@ -220,12 +220,11 @@ export function setupPlay(model, camera, controls, canvas, draw, stop, focus, st
     return p.mode === "fly" ? base(p.x, p.z) + 84 : (h ?? 0) + (p.mode === "car" ? 1.55 : 1.9);
   }
   function wake() {
-    if (!active || frame !== undefined) return;
+    if (!active || !frames.visible || frames.animating) return;
     last = performance.now();
-    frame = requestAnimationFrame(tick);
+    frames.animate(tick, 60);
   }
   function tick(now) {
-    frame = undefined;
     const dt = T.MathUtils.clamp((now - last) / 1000, 0, 0.08);
     last = now;
     const axis = (a, b) => Number(pressed(a)) - Number(pressed(b));
@@ -233,12 +232,13 @@ export function setupPlay(model, camera, controls, canvas, draw, stop, focus, st
       throttle = axis("KeyW", "KeyS");
     if (!turn && !throttle && !needsDraw) return;
     p.yaw += turn * dt * 1.55;
-    if (turn || throttle) dirty = true;
     const running = keys.has("ShiftLeft") || keys.has("ShiftRight");
     const d = throttle * dt * { walk: running ? 8 : 5, car: 20, fly: 43 }[p.mode];
+    const steps = Math.ceil(Math.abs(d) / 0.5);
+    let moved = false;
     let h = groundHeight;
-    for (let i = 0; i < Math.ceil(Math.abs(d) / 0.5); i++) {
-      const step = d / Math.ceil(Math.abs(d) / 0.5);
+    for (let i = 0; i < steps; i++) {
+      const step = d / steps;
       if (p.mode === "fly" && altitude < base(p.x, p.z) + 65) break;
       const x = p.x + step * Math.sin(p.yaw),
         z = p.z - step * Math.cos(p.yaw);
@@ -247,8 +247,16 @@ export function setupPlay(model, camera, controls, canvas, draw, stop, focus, st
       if (p.mode !== "fly" && (next == null || h == null || Math.abs(h - next) > 1.1)) break;
       p.x = x;
       p.z = z;
+      moved = true;
       h = next;
     }
+    // A held key against a static wall changes nothing. A turn, gesture or
+    // mode change wakes us again. A zero-time first frame still needs a step.
+    if (!turn && !moved && !needsDraw) {
+      if (!dt && throttle) frames.animate(tick, 60);
+      return;
+    }
+    if (turn || moved) dirty = true;
     groundHeight = h;
     const target = cameraHeight(h);
     altitude = T.MathUtils.lerp(altitude, target, 1 - Math.exp(-dt * 5));
@@ -256,12 +264,12 @@ export function setupPlay(model, camera, controls, canvas, draw, stop, focus, st
     if (!needsDraw) altitude = target;
     camera.position.set(p.x, altitude, p.z);
     camera.rotation.set(pitch, -p.yaw, 0, "YXZ");
-    if (model.userData.elevation) {
-      const meter = document.querySelector("#altimeter");
-      if (meter) meter.textContent = "地面海拔约 " + Math.round(base(p.x, p.z)) + " 米";
+    if (meter && model.userData.elevation) {
+      const text = "地面海拔约 " + Math.round(base(p.x, p.z)) + " 米";
+      if (meter.textContent !== text) meter.textContent = text;
     }
-    draw();
-    if (turn || throttle || needsDraw) frame = requestAnimationFrame(tick);
+    frames.draw();
+    if (turn || throttle || needsDraw) frames.animate(tick, 60);
   }
   function enter(s) {
     stop();
@@ -297,8 +305,13 @@ export function setupPlay(model, camera, controls, canvas, draw, stop, focus, st
   });
   window.addEventListener("blur", resetInput);
   window.addEventListener("pagehide", resetInput);
+  function resumeMotion() {
+    if (needsDraw) wake();
+  }
+  window.addEventListener("pageshow", resumeMotion);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) resetInput();
+    else resumeMotion();
   });
   for (const b of panel.querySelectorAll("button")) {
     const code = b.dataset.key;

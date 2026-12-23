@@ -3,6 +3,34 @@ import * as T from "three";
 import { ground, project, projection, azimuth, tilt, px } from "../src/survey";
 import { places } from "../src/places";
 import { support } from "../src/landform";
+import { Atlas } from "../src/atlas";
+import { navigation } from "../src/navigation";
+import { Explorer } from "../src/player";
+
+test("panning and tilting stop waking the renderer at map limits and resume in reverse", () => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "window");
+  Object.defineProperty(globalThis, "window", { configurable: true, value: new EventTarget() });
+  try {
+    let wakes = 0;
+    const atlas = new Atlas(new Map(), new Explorer(navigation()), () => wakes++);
+    expect(atlas.pan(3000, 0)).toBe(true);
+    expect(atlas.view.u).toBeCloseTo(-800);
+    atlas.dirty = false;
+    expect(atlas.pan(5, 0)).toBe(false);
+    expect(atlas.dirty).toBe(false);
+    expect(wakes).toBe(1);
+    expect(atlas.pan(-5, 0)).toBe(true);
+    expect(wakes).toBe(2);
+    atlas.restore({ ...atlas.view, elevation: Math.PI / 2 - tilt });
+    atlas.dirty = false;
+    atlas.orbit(0, 0.5, 100, 100);
+    expect(atlas.dirty).toBe(false);
+    expect(wakes).toBe(3);
+  } finally {
+    if (previous) Object.defineProperty(globalThis, "window", previous);
+    else Reflect.deleteProperty(globalThis, "window");
+  }
+});
 
 test("pins, inverse picks and headings follow the orthographic camera through a full orbit", () => {
   const c = new T.OrthographicCamera(-86, 86, 55, -55, 0.5, 3500);

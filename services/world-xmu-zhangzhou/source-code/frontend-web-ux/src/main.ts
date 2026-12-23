@@ -160,6 +160,7 @@ async function start() {
   window.addEventListener("pageshow", resize);
   function pause() {
     loop.stop();
+    stopClock?.(performance.now());
     prev = balance = motionUntil = 0;
     save();
   }
@@ -308,6 +309,7 @@ async function start() {
   async function switchScene(message: string, load: () => Promise<void>) {
     input.reset();
     opening = true;
+    stopClock?.(performance.now());
     const notice = el("#transfer");
     const panel = map.active ? el("#atlas") : game;
     panel.inert = canvas.inert = true;
@@ -571,13 +573,34 @@ async function start() {
   let priorMode = "",
     priorLight = -1,
     priorSound = -1;
+  function showTime(index: number, seconds: number) {
+    const timing = el("#timing span");
+    const text = index + 1 + "/4  " + clock(seconds);
+    if (timing.textContent !== text) timing.textContent = text;
+  }
+  // A stopped runner only needs a readable stopwatch. Use elapsed time, not
+  // interval counts, and leave physics, route finding and the radar asleep.
+  let stopClock: ((now: number) => void) | undefined;
+  function restClock(now: number) {
+    const race = j.race;
+    if (!race?.started || map.active || document.hidden) return;
+    const elapsed = (at: number) => Math.max(0, at - now) / 1000;
+    const timer = window.setInterval(() => {
+      if (race === j.race) showTime(race.index, race.time + elapsed(performance.now()));
+    }, 100);
+    stopClock = (at) => {
+      clearInterval(timer);
+      race.time += elapsed(at);
+      stopClock = undefined;
+    };
+  }
   function hud(now: number) {
     // A read-only pose for route replay. The observer drives the same mouse,
     // touch and keyboard inputs as a visitor and cannot set a position.
     if (observe)
       canvas.dataset.pose = JSON.stringify([j.eye.x, j.feet, j.eye.z, j.eye.yaw, j.eye.pitch]);
     const next = j.next;
-    if (j.race) el("#timing span").textContent = j.race.index + 1 + "/4  " + clock(j.race.time);
+    if (j.race) showTime(j.race.index, j.race.time);
     if (j.trail !== undefined) {
       const timing = el("#timing span");
       const stage = "寻桥 " + j.bridgesVisited + "/6";
@@ -701,6 +724,7 @@ async function start() {
   tip.textContent = touch ? "左侧摇杆移动　滑动画面环顾" : "拖动环顾　·　单击画面锁定鼠标";
   function tick(now: number): boolean {
     if (opening || help.open || skyHelp.open || postcard.open) {
+      stopClock?.(now);
       prev = balance = 0;
       if (changed) hud(now);
       return false;
@@ -714,7 +738,10 @@ async function start() {
       const current = input.intent();
       const held = !!(current.forward || current.right || (j.inAir && current.up));
       const physics = held || j.inMotion;
-      if (physics || j.race?.started) {
+      // The first physics step accounts for the end of the idle interval.
+      if (stopClock) stopClock(physics ? now - stepTime * 1000 : now);
+      else if (!physics && j.race?.started) j.race.time += delta;
+      if (physics) {
         balance += delta;
         while (balance >= stepTime) {
           j.tick(current);
@@ -743,12 +770,13 @@ async function start() {
         }
       }
       dirty = false;
-      active ||=
-        !!j.race?.started || follow.settling || !!(player?.root.visible && player.settling);
+      active ||= follow.settling || !!(player?.root.visible && player.settling);
     }
     hud(now);
+    const awake = active || !!guide?.pending || (map.active && map.dirty);
     if (!active) prev = balance = 0;
-    return active || !!guide?.pending || (map.active && map.dirty);
+    if (!awake) restClock(now);
+    return awake;
   }
   if (directMap) {
     await map.prepare(world, small, initialMap, mass);
