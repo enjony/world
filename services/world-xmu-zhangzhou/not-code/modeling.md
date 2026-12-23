@@ -2,6 +2,8 @@
 
 默认使用 [Sculta 和本地 MCP](../../../.agents/skills/create-new-world-service/references/sculta.md)。在本服务运行 `bun run models` 从 [源模型](../models/campus.sculta) 输出浏览器用构件，并用 `bun test source-code/sculta` 复核。运行 `bun run test:mcp` 验证真实 stdio 会话，无需改动客户端配置。建模器只在开发机离线使用。
 
+[十五栋建筑](landmarks.md)单独维护地图白模和精细模型。白模由 Sculta 生成，精细外观由 Blender 按楼翼参数和逐栋参考重建。两套都输出米制 GLB。网页只接收经过校验和拆分的模型数据，无需运行建模器。
+
 ## 参照与尺度
 
 [官方地图](https://map.xmu.edu.cn/#/home?campus=377509) 是斜视插画。校区选择器从思明 377507 切至漳州 377509。2026 年 12 月 22 日复核，放大两次从 17 到 19 级，再放大三次没有更高层级。地名辅以公开校区边界数据和[校区风光](https://zzxq.xmu.edu.cn/xqgk/xyfg.htm)。[照片索引](../data/survey/photographs.json) 按相册顺序编号，原图版权归原作者，拍摄时间未统一标明。公开页面用于本地观察，未随游戏打包原图。
@@ -23,6 +25,12 @@
 - 照片 22 中体育馆屋面起伏，外柱直抵檐下，南侧有红色楼梯和白色遮阳百叶。模型的屋面、外柱和檐口使用同一条高度曲线。照片 40 的连廊有曲面天花、红色拱带、低墙和吊灯。通道保留横向出口，端头玻璃门不能穿越。
 - [材料清单](../data/survey/materials.json)列出 Poly Haven 的 CC0 1.0 作者、源文件链接与校验值。日景、晚霞从 HDR 天空的上部裁切。地平线以下使用场景地形。石材、瓦面、沥青、草地、树皮和枝叶分别取样。叶片边缘扩展颜色以减少缩小时的深色边线。
 - [远山](../source-code/sculta/relief.py)使用 [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) 的 Skadi 数据，主要来源为 USGS SRTM、GMTED2010 和 NOAA ETOPO1。两张相邻 HGT 各有 3601 × 3601 个高程点，合并时剔除共享边。按东经 118.043°、北纬 24.370° 附近的近似中心，生成 251 × 251 个间距 48 米的高程点。此网格只控制远处地平线。步行地面单独建模，楼基、运动场及主要路径保持可通行。
+
+## 人物与自行车
+
+两套装束使用仓库内思明校区的原创 Lanyu 骨骼、[海盐橙](../../world-xmu/source-code/blender/hero.py)和[白鹭机甲](../../world-xmu/source-code/blender/egret.py)。在服务目录用 `node source-code/development-automation/player-models.mjs` 从思明站的源 GLB 重建漳州站版本。加 `--check` 可逐字节核对。源模型保留在所属服务。漳州版本合并相近的材质，用顶点颜色区分布面、甲片和细节，分别保留高光、信号灯和透明罩的外观。保留待机、跑步、骑行、悬停和滑翔，删去乘船等未用动作。游戏在需要第三视角时只读取当前装束。
+
+[人物控制](../source-code/frontend-web-ux/src/player.ts)按距离推进步频。[曲柄、脚踏和车把](../source-code/frontend-web-ux/src/cycle-pose.ts)共用车架局部坐标，四肢按实际骨长解算，手腕与踝关节留出掌心和鞋底厚度。转向和压弯由车与人共同使用。镜头与人物碰撞各自计算，镜头变换不会改写人物位置、赛程或地图落点。
 
 ## 湖岸、步桥和倒影
 

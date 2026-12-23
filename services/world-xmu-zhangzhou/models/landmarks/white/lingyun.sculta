@@ -1,0 +1,6 @@
+# XMU 377509 / lingyun / 385059 / metres, Z up
+units("m")
+lingyun_1_body = box(28.504386,17.3,50.9,z0=0) | move(0,0,0) | rot(0,0,-88.994914) | move(1033.65,280.15,0) | mat("lime",color=(.945,.932,.895),roughness=.84)
+lingyun_1_left = box(0.55,17.3,5.34,z0=0) | move(-13.977193,0,50.9) | rot(0,0,-88.994914) | move(1033.65,280.15,0) | mat("lime",color=(.945,.932,.895),roughness=.84)
+lingyun_1_right = box(0.55,17.3,5.34,z0=0) | move(13.977193,0,50.9) | rot(0,0,-88.994914) | move(1033.65,280.15,0) | mat("lime",color=(.945,.932,.895),roughness=.84)
+lingyun_1_cap = box(29.084386,17.9,0.36,z0=0) | move(0,0,56.24) | rot(0,0,-88.994914) | move(1033.65,280.15,0) | mat("lime",color=(.945,.932,.895),roughness=.84)

@@ -1,5 +1,5 @@
 import { lakeTrail, trailStart } from "./lake-trail";
-import { circuit, origin, places, placeFor, type Place } from "./places";
+import { circuit, origin, places, placeFor, towerForecourt, type Place } from "./places";
 import { distance, type Point } from "./survey";
 import { Navigation } from "./navigation";
 import type { Eye } from "./world";
@@ -16,8 +16,12 @@ const pond = placeFor("lotus")!;
 // Hold a natural portrait of the lake at the overlook. Walking back to
 // the path gently opens the lens again without a fixed camera cut.
 function walkingFov(p: Point) {
-  const reach = Math.max(0, Math.min(1, (distance(p, pond) - 1.3) / 8));
-  return distance(origin, p) < 3 ? 52.8 : 35 + 23 * reach * reach * (3 - 2 * reach);
+  if (distance(origin, p) < 3) return 52.8;
+  // Fit the full height of the biochemistry tower from its small forecourt.
+  const tower = clamp((distance(p, towerForecourt) - 1.3) / 9, 0, 1);
+  if (tower < 1) return 70 - 12 * tower * tower * (3 - 2 * tower);
+  const reach = clamp((distance(p, pond) - 1.3) / 8, 0, 1);
+  return 35 + 23 * reach * reach * (3 - 2 * reach);
 }
 type Event = (text: string, success?: boolean) => void;
 export function clock(seconds: number) {
@@ -57,6 +61,8 @@ export class Journey {
   private walked = 0;
   bikeSteer = 0;
   wheelAngle = 0;
+  crankAngle = 0;
+  heading = origin.yaw;
   private horizon = 0;
   private pos: Point = { x: origin.x, z: origin.z };
   constructor(
@@ -111,7 +117,8 @@ export class Journey {
     this.goal = undefined;
     this.lastGround = p;
     this.mode = "walk";
-    this.bikeSteer = this.wheelAngle = this.horizon = 0;
+    this.heading = yaw;
+    this.crankAngle = this.bikeSteer = this.wheelAngle = this.horizon = 0;
     this.walked = this.dx = this.dy = this.dz = this.phase = this.bob = this.launch = 0;
     this.feet = p.y;
     this.pos = { x: p.x, z: p.z };
@@ -352,6 +359,11 @@ export class Journey {
     if (cycling) {
       const forward = (e.x - this.pos.x) * s - (e.z - this.pos.z) * c;
       this.wheelAngle = angle(this.wheelAngle - forward / 0.335);
+      this.crankAngle = angle(this.crankAngle - forward / 1.04);
+      this.heading = e.yaw;
+    } else if (travel > 0.0001) {
+      const heading = Math.atan2(e.x - this.pos.x, this.pos.z - e.z);
+      this.heading = angle(this.heading + angle(heading - this.heading) * (1 - Math.exp(-17 * dt)));
     }
     this.pos.x = e.x;
     this.pos.z = e.z;
@@ -399,6 +411,7 @@ export class Journey {
         yaw: angle(s.yaw),
         pitch: clamp(s.pitch, -1.49, 1.46),
       });
+      this.heading = this.eye.yaw;
       this.mode =
         s.mode === "bike" && ground - this.nav.land.ground(s.x, s.z) < 0.2 ? "bike" : "walk";
       if (this.mode === "bike") this.eye.y = ground + 1.61;

@@ -367,7 +367,8 @@ kbd {
   #location {
     font-size: 14px;
   }
-  #collection span {
+  #collection span,
+  #campus-name span {
     display: none;
   }
   #game #collection {
@@ -440,5 +441,68 @@ kbd {
   }
   #game #tip {
     bottom: calc(var(--bottom) + 48px);
+  }
+}
+#perspective {
+  position: absolute;
+  top: calc(var(--top) + var(--tool) + var(--spacing));
+  right: var(--right);
+  min-height: 44px;
+  padding: 6px 15px;
+  font-size: 14px;
+  gap: 6px;
+}
+#perspective i {
+  display: flex;
+}
+@media (hover: hover) {
+  #game #perspective:hover {
+    color: #113449;
+    background: white;
+  }
+}
+@media (max-width: 850px), (max-height: 510px), (pointer: coarse) {
+  #perspective {
+    font-size: 12px;
+    padding: 4px 12px;
+    min-height: 44px;
+  }
+  #perspective svg {
+    width: 18px;
+  }
+}
+@media (max-width: 660px) {
+  #game.guiding #waypoint {
+    top: calc(var(--top) + 96px);
+  }
+  #game.guiding #timing {
+    top: calc(var(--top) + 132px);
+  }
+}
+
+/* Keep the centre clear of the avatar, even on a short landscape screen. */
+@media (max-height: 510px) and (min-width: 520px) {
+  #game #nearby {
+    left: var(--left);
+    right: auto;
+    top: calc(var(--top) + var(--radius) + 7px);
+    bottom: auto;
+    translate: none;
+  }
+  #game:not(.guiding) #tip,
+  #game:not(.guiding):not([hidden]) ~ #toast {
+    top: var(--top);
+    bottom: auto;
+    min-width: 0;
+    width: max-content;
+    max-width: calc(100vw - 412px);
+    white-space: normal;
+    text-align: center;
+    padding: 7px 12px;
+  }
+}
+@media (min-width: 661px) and (max-width: 1050px) and (min-height: 511px) and (pointer: fine) {
+  #game #tip {
+    bottom: calc(var(--bottom) + 121px);
   }
 }

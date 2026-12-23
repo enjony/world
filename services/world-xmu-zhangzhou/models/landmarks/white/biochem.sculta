@@ -1,0 +1,3 @@
+# XMU 377509 / biochem / 385041 / metres, Z up
+units("m")
+biochem_tower_1_body = box(37.71273,14,32.6,z0=0) | move(0,0,0) | rot(0,0,-96.088528) | move(-17.1,487.65,0) | mat("lime",color=(.945,.932,.895),roughness=.84)

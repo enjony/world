@@ -15,13 +15,18 @@
     "test:e2e": "playwright test --config source-code/development-automation/playwright.config.ts",
     "test:ios": "bun source-code/frontend-web-ux/tests/ios/run.ts",
     "survey:panels": "node source-code/sculta/panels.mjs",
+    "models:white": "bun source-code/sculta/whiteboxes.ts",
     "models": "bun source-code/sculta/compile.ts",
     "test:mcp": "bun source-code/sculta/tests/mcp.ts",
     "test:views": "node source-code/frontend-web-ux/tests/views.mjs",
     "test:review": "node source-code/frontend-web-ux/tests/verify-review.mjs",
-    "test:grid": "node source-code/frontend-web-ux/tests/grid.mjs"
+    "test:grid": "node source-code/frontend-web-ux/tests/grid.mjs",
+    "models:fine": "sh source-code/blender/build.sh && bun run models:pack",
+    "models:cycles": "sh source-code/blender/build.sh --white-studio",
+    "models:pack": "bun source-code/blender/pack.ts"
   },
   "dependencies": {
+    "meshoptimizer": "1.1.1",
     "three": "0.187.0"
   },
   "devDependencies": {

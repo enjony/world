@@ -1,0 +1,6 @@
+interface:
+  display_name: "World 漫游性能与省电"
+  short_description: "排查 Three.js 漫游的静止高占用、风扇噪声、移动帧率和后台恢复"
+  default_prompt: "用 $knowledge-world-performance 测量这条路线静止、移动和停稳时的 CPU 与绘制次数，找出瓶颈并验证输入唤醒和画质恢复。"
+policy:
+  allow_implicit_invocation: false

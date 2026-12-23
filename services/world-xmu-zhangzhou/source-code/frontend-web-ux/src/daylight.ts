@@ -1,6 +1,6 @@
 import { first } from "./first-textures";
 import { finishesCode } from "./surfaces";
-import { canPrefetch, readImage, resources, type Source } from "./resources";
+import { readImage, resources, type Source } from "./resources";
 import { attributes, faces } from "./finishes";
 import * as T from "three";
 import sunset from "./assets/evening.webp?url&chunks";
@@ -63,7 +63,12 @@ export function daylight(renderer: T.WebGLRenderer, scene: T.Scene, small: boole
   // surface with a late preview, or stall a foreground load behind idle work.
   const pending = new Map<Source, Promise<void>>();
   const quality = new Map<Surface, number>();
-  let progressive = false;
+  // A slow connection or Data Saver must not turn off the compact first
+  // frame. The network policy only decides whether higher tiers follow.
+  const progressive = import.meta.env.PROD;
+  // The full panorama takes tens of milliseconds to upload on some GPUs.
+  // Decode it in the background, then commit it on the next still walk frame.
+  let skyUpgrade: (() => void) | undefined;
   function paint(key: Surface, source: Source, level: number, extra = false) {
     if ((quality.get(key) ?? 0) >= level) return;
     const existing = pending.get(source);
@@ -73,20 +78,31 @@ export function daylight(renderer: T.WebGLRenderer, scene: T.Scene, small: boole
     }
     const task = readImage(source, extra)
       .then((image) => {
-        if ((quality.get(key) ?? 0) >= level) return;
-        const map = uniforms[key].value;
-        if (map.image) map.dispose();
-        map.image = image;
-        map.needsUpdate = true;
-        quality.set(key, level);
-        lastAngle = -100;
+        if ((quality.get(key) ?? 0) >= level) {
+          if ("close" in image) image.close();
+          return;
+        }
+        const apply = () => {
+          const map = uniforms[key].value;
+          if (map.image) {
+            map.dispose();
+            if (typeof ImageBitmap !== "undefined" && map.image instanceof ImageBitmap)
+              map.image.close();
+          }
+          map.image = image;
+          map.needsUpdate = true;
+          quality.set(key, level);
+          // Opaque colour and sky changes have no influence on occluders.
+          if (key === "palmMap" || key === "leafMap" || key === "branchMap") lastAngle = -100;
+        };
+        if (extra && key === "heavens" && level === 3) skyUpgrade = apply;
+        else apply();
       })
       .finally(() => pending.delete(source));
     pending.set(source, task);
     return task;
   }
   function prepare(plan: boolean) {
-    if (!plan) progressive = import.meta.env.PROD && canPrefetch();
     const quick = !plan && progressive;
     const sources = quick ? first : walk;
     return Promise.all(
@@ -108,11 +124,12 @@ export function daylight(renderer: T.WebGLRenderer, scene: T.Scene, small: boole
         evening = undefined;
       })); // Keep the analytic horizon if the optional sky is unavailable.
   }
-  async function refine() {
+  async function refine(invalidate: () => void) {
     if (small && !progressive) return false;
     const sources = small ? walk : { leafMap: leaf, ...(await import("./fine-textures")).detail };
     for (const key of Object.keys(sources) as Surface[]) {
       await paint(key, sources[key], small ? 2 : 3, true)?.catch(() => {});
+      if (key === "heavens" && skyUpgrade) invalidate();
     }
     return true;
   }
@@ -176,6 +193,10 @@ export function daylight(renderer: T.WebGLRenderer, scene: T.Scene, small: boole
     prepare,
     prepareEvening,
     refine,
+    settle() {
+      skyUpgrade?.();
+      skyUpgrade = undefined;
+    },
     refresh() {
       lastAngle = -100;
     },

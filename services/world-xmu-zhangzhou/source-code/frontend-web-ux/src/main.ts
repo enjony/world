@@ -1,3 +1,5 @@
+import { readMassing } from "./massing";
+import { FollowCamera, preference, remember, type Suit, type Viewpoint } from "./perspective";
 import { radar } from "./radar";
 import { byPlace } from "./campus/catalog";
 import { FrameLoop } from "./frame-loop";
@@ -60,14 +62,15 @@ async function start() {
   let ready = false,
     dirty = false,
     motionUntil = 0,
-    reduced = false;
+    wasMoving = false;
   function invalidate() {
     dirty = true;
     if (ready) loop.wake();
   }
-  const [world, initialMap] = await Promise.all([
+  const [world, initialMap, mass] = await Promise.all([
     createWorld(canvas, small, undefined, undefined, invalidate, !directMap),
     directMap ? import("./campus/model") : undefined,
+    directMap && query.get("mode") !== "sandbox" ? readMassing().catch(() => undefined) : undefined,
   ]);
   const nav = new Navigation(world.land, world.trees);
   const j = new Journey(nav, tell);
@@ -168,6 +171,61 @@ async function start() {
       if (ready && walking && !map.active) prefetch();
     }
   });
+  const follow = new FollowCamera();
+  const clothes = el<HTMLSelectElement>("#suit");
+  let suit = preference<Suit>("suit", "egret", "lanyu");
+  clothes.value = suit;
+  const requestedView = query.get("view");
+  let viewpoint: Viewpoint =
+    requestedView === "first" || requestedView === "third"
+      ? requestedView
+      : preference<Viewpoint>("perspective", "third", "first");
+  function viewButton() {
+    const first = viewpoint === "first";
+    const button = act("view"),
+      next = first ? "第三视角" : "第一视角";
+    button.title = "切换到" + next + " (V)";
+    button.setAttribute("aria-label", "切换到" + next);
+    button.querySelector("i")!.innerHTML = icon(first ? "person" : "eye");
+    button.querySelector("span")!.textContent = next;
+    game.dataset.view = viewpoint;
+  }
+  viewButton();
+  type Player = Awaited<ReturnType<typeof import("./traveller").loadSuit>>;
+  let player: Player | undefined, activeSuit: Suit | undefined;
+  let submitted = 0;
+  const models = new Map<Suit, Promise<Player>>();
+  async function preparePlayer() {
+    if (viewpoint !== "third") return;
+    const choice = suit;
+    let request = models.get(choice);
+    if (!request) {
+      request = import("./traveller").then(({ loadSuit }) => loadSuit(choice));
+      models.set(choice, request);
+    }
+    try {
+      const loaded = await request;
+      if (choice !== suit || loaded === player) return;
+      player?.root.removeFromParent();
+      player = loaded;
+      activeSuit = choice;
+      player.root.visible = false;
+      world.scene.add(player.root);
+      invalidate();
+    } catch {
+      models.delete(choice);
+      if (choice !== suit || viewpoint !== "third") return;
+      viewpoint = "first";
+      viewButton();
+      tell("人物加载失败，已切到第一视角。切回第三视角可重试");
+      invalidate();
+    }
+  }
+  clothes.onchange = () => {
+    suit = clothes.value === "lanyu" ? "lanyu" : "egret";
+    remember("suit", suit);
+    if (!map.active) void preparePlayer();
+  };
   let bike: ReturnType<(typeof import("./bicycle"))["bicycle"]> | undefined;
   let preparingBike: Promise<void> | undefined;
   function prepareBike() {
@@ -190,14 +248,28 @@ async function start() {
       bike.root.visible = j.mode === "bike" && !map.active && !postcard;
       if (bike.root.visible) bike.update(j);
     }
-    if (observe) canvas.dataset.bicycle = String(!!bike?.root.visible);
+    const third = !postcard && !map.active && viewpoint === "third";
+    const eye = third ? follow.view(j, elapsed) : j.eye;
+    if (!third) follow.reset();
+    const visible = !!player && third && eye !== j.eye;
+    let pose = "";
+    if (player) {
+      player.root.visible = visible;
+      if (visible) pose = player.update(j, elapsed);
+    }
+    if (observe) {
+      canvas.dataset.bicycle = String(!!bike?.root.visible);
+      canvas.dataset.player = pose;
+      canvas.dataset.suit = pose ? (activeSuit ?? "") : "";
+      canvas.dataset.frames = String(++submitted);
+      canvas.dataset.camera = JSON.stringify([eye.x, eye.y, eye.z, eye.yaw, eye.pitch]);
+    }
     if (map.active) {
       if (map.dirty || postcard) {
         map.paint(world, postcard);
       }
       return;
     }
-    const eye = j.eye;
     const fov = eye.fov;
     if (innerWidth < innerHeight) {
       const portrait = 1 - innerWidth / innerHeight;
@@ -205,7 +277,7 @@ async function start() {
       const wide = 1 - Math.min(1, distance(eye, origin) / 14);
       eye.fov = Math.min(96, fov + portrait * (46 + 36 * wide));
     }
-    world.draw(eye, elapsed, lighting, "scene", moving);
+    world.draw(eye, elapsed, lighting, "scene", moving, loop.rate);
     eye.fov = fov;
   }
   function prefetch() {
@@ -299,6 +371,7 @@ async function start() {
   function back() {
     input.reset();
     map.leave();
+    if (viewpoint === "third" && !player) void preparePlayer();
     prefetch();
     world.refresh();
     changed = true;
@@ -431,6 +504,19 @@ async function start() {
         j.dusk = !j.dusk;
         if (j.dusk) void world.prepareEvening();
         save();
+        break;
+      case "view":
+        if (map.active) return;
+        viewpoint = viewpoint === "first" ? "third" : "first";
+        remember("perspective", viewpoint);
+        if (query.has("view")) {
+          query.delete("view");
+          updateAddress();
+        }
+        viewButton();
+        follow.reset();
+        if (viewpoint === "third") void preparePlayer();
+        tell(viewpoint === "third" ? "第三视角 · 拖动可环顾人物" : "第一视角");
         break;
       case "straight":
         j.look(0, 0.045 - j.eye.pitch);
@@ -638,26 +724,34 @@ async function start() {
       }
       const diff = Number(j.dusk) - lighting;
       if (diff) lighting += Math.sign(diff) * Math.min(Math.abs(diff), delta * 1.55);
-      active = held || j.inMotion || lighting !== Number(j.dusk) || now < motionUntil;
+      active =
+        held ||
+        j.inMotion ||
+        lighting !== Number(j.dusk) ||
+        now < motionUntil ||
+        follow.settling ||
+        !!(player?.root.visible && player.settling);
       // Route planning and the stopwatch can run without submitting a new 3D frame.
-      if (dirty || physics || active || reduced || diff) {
+      if (dirty || physics || active || wasMoving || diff) {
         elapsed += delta;
-        reduced = active && loop.rate === 30;
-        draw(false, reduced);
+        // Both rates need one final still frame to publish deferred detail.
+        wasMoving = active;
+        draw(false, active);
         if (!active || now - lastSave > 1600) {
           save();
           lastSave = now;
         }
       }
       dirty = false;
-      active ||= !!j.race?.started;
+      active ||=
+        !!j.race?.started || follow.settling || !!(player?.root.visible && player.settling);
     }
     hud(now);
     if (!active) prev = balance = 0;
     return active || !!guide?.pending || (map.active && map.dirty);
   }
   if (directMap) {
-    await map.prepare(world, small, initialMap);
+    await map.prepare(world, small, initialMap, mass);
     map.enter(query);
   } else {
     await enterWalk();
@@ -670,8 +764,10 @@ async function start() {
   performance.mark("zhangzhou-interactive");
   if (map.active) performance.mark("campus-interactive");
   document.body.dataset.ready = "true";
-  if (!map.active) prefetch();
-  else if (query.get("drawing") === "1") openDrawing();
+  if (!map.active) {
+    void preparePlayer();
+    prefetch();
+  } else if (query.get("drawing") === "1") openDrawing();
   ready = true;
   setTimeout(
     () => {

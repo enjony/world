@@ -1,3 +1,4 @@
+import { sites } from "../landmark-sites";
 import { directory, type Entry, landmarks, parts, topics } from "./catalog";
 import { distance } from "../survey";
 import type { Journey } from "../journey";
@@ -35,12 +36,21 @@ export class Directory {
       this.category,
       directory.map((p) => p.category),
     );
-    for (const p of landmarks) this.feature.add(new Option(p.name, p.place!.id));
-    const featured = new Set(landmarks.map((p) => p.name));
+    const group = document.createElement("optgroup");
+    group.label = "精细建筑 · " + sites.length + " 栋";
+    for (const site of sites) {
+      group.append(new Option(site.name, "wing-" + site.main.id));
+    }
+    this.feature.append(group);
+    const other = document.createElement("optgroup");
+    other.label = "校园地标与楼翼";
+    this.feature.append(other);
+    for (const p of landmarks) other.append(new Option(p.name, p.place!.id));
+    const featured = new Set([...landmarks.map((p) => p.name), ...sites.map((s) => s.main.name)]);
     for (const p of parts) {
       if (featured.has(p.name)) continue;
       featured.add(p.name);
-      this.feature.add(new Option(p.name, "wing-" + p.wing!.id));
+      other.append(new Option(p.name, "wing-" + p.wing!.id));
     }
     for (const t of topics) this.topics.add(new Option(t.name, t.id));
     this.feature.onchange = () => {

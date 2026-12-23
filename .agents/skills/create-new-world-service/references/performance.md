@@ -1,8 +1,10 @@
 # 先复现玩家看到的延迟
 
+若游戏已经能走，停下后 CPU 仍高或风扇持续响，先用[绘制与唤醒检查](rendering.md)分清空转、持续绘制和移动负担。项目内的 `$knowledge-world-performance` 说明如何按测量结果调整主循环。
+
 ### 在仓库根目录测量
 
-用 Bun 1.4.2、Node.js 22+、已安装的 Chrome 和服务自身的 Playwright。先完成工作站构建，等压缩结束。保留上一个压缩包。同机按相同路由、网络和浏览器版本串行复跑两版，避开并发构建和模拟器抢占。下例针对思明。
+用 Bun 1.4.2、Node.js 22+、已安装的 Chrome 和服务自身的 Playwright。先完成工作站构建，等压缩结束。保留上一个压缩包。同机按相同路由、网络和浏览器版本串行复跑两版，避开并发构建和模拟器抢占。先在所选服务的 `source-code/frontend-web-ux/tests/` 查找下表中的文件。下例适用于三个本地测试均已提供的思明版本。缺少某项时只测已实现的模式。其他服务可直接运行自己的 `bun run test:e2e` 并记录首段移动和分区切换。
 
 ```sh
 bun run build --service world-xmu
@@ -10,6 +12,17 @@ bun .agents/skills/create-new-world-service/scripts/bench.ts world-xmu all 3
 ```
 
 [脚本](../scripts/bench.ts)的 `all` 模式在随机回环端口提供预压缩资源，退出即停。无需登录或访问线上 API。把 `all` 换成 `desktop`、`cold` 或 `streaming` 可单测，最后一项每版只跑一次。Windows 与 macOS 使用同一个仓库根目录入口。新服务先适配自己 `source-code/frontend-web-ux/tests/` 下的测试、标记、资源和操作。
+
+校园项目单独运行 `bun .agents/skills/create-new-world-service/scripts/bench.ts world-changsha-mingde campus 3`，替换为目标服务名。`campus` 独立于 `all`，每轮分别冷开桌面与触屏上的 `/sky-view` 白模和 `/sky-view?mode=sandbox` 彩色沙盘。按[校园沙盘验收](campus.md)适配随包的 [campus-load.mjs](../assets/campus-load.mjs)，另用 `--routes` 复核显式 `?mode=whitebox` 及旧 `/campus` 深链。用 `--zoom` 单测 DPR 2 下首次缩放，另测四角操作、正常缓存下重访和 Safari 实操。下表中的上车与行驶指标只用于相应的游戏路线。
+
+有步行入口时独立测第一段路。漳州的 `walk-load.mjs` 在桌面按 W，在触屏模拟中推摇杆，检查实际位移、绘制和下载。两种模型再用[绘制检查](rendering.md#校园鸟瞰也要单测)确认停稳和再次输入。新服务先适配本服务的测试，以下命令各跑三轮。
+
+```sh
+bun .agents/skills/create-new-world-service/scripts/bench.ts world-xmu-zhangzhou walk 3
+bun .agents/skills/create-new-world-service/scripts/bench.ts world-xmu-zhangzhou campus 3
+```
+
+若网络瀑布显示入口被材质阻塞，先从原素材生成首帧贴图。按屏幕占比保留天空等大面积细节，缩小重复铺设的路面、墙面和植被。两条入口都用的地形和建筑可以并行加载。就绪后按设备与网络条件精化近景，固定机位复核首帧和精化后的清晰度。检查白模和沙盘直达时没有提前请求漫游专用材质，关闭预取仍可从地图进入目标地点。
 
 怀疑回退时，在命令末尾加上同服务上一版的静态目录，如 `../previous/dist/client`。两版用相同测试，逐轮交换先后顺序。表中保留失败数据，任一版失败都返回非零。设 `WORLD_BENCH_VERBOSE=1` 可看原始数据。两版同时变慢时，先查本机 GPU 占用，再按网络瀑布和最慢帧时间分清入口、校区切换和新模型首次绘制。
 
@@ -24,11 +37,13 @@ bun .agents/skills/create-new-world-service/scripts/bench.ts world-xmu all 3
 
 ### 公网慢，先定位时间花在哪
 
-明确检查已发布的服务时，运行 `bun .agents/skills/create-new-world-service/scripts/bench.ts world-xmu live 3`。仅 `live` 访问生产清单里的站点。[`live-load.mjs`](../../../../services/world-xmu/source-code/frontend-web-ux/tests/live-load.mjs) 在默认网络下用 1–5 对全新 Chrome 进程实测键盘和触摸上车，禁用缓存和统计，前后核对提交。可操作或上车超时、页面异常、意外存档或统计请求均报失败。版本变化要重测。
+明确检查已发布的服务时，运行 `bun .agents/skills/create-new-world-service/scripts/bench.ts world-xmu live 3`。仅 `live` 访问生产清单里的站点。仅在服务提供 `live-load.mjs` 时使用。该脚本 在默认网络下用 1–5 对全新 Chrome 进程实测键盘和触摸上车，禁用缓存和统计，前后核对提交。可操作或上车超时、页面异常、意外存档或统计请求均报失败。版本变化要重测。
 
 读表时 `connect` 包含 `tls`，`ttfb` 从请求发出起算。`assets` 从 HTML 收完到可操作前最后一个已完成的站内资源结束，`afterAssets` 是到可操作的余下时间，单位毫秒。下载与执行可能重叠，未完成的请求另查瀑布。勿把连接波动归因于模型。
 
 另测直达地点、读档和进入鸟瞰。Mac 上用专用 iOS 模拟器的 Safari 验证旋转、触控、移动、加载较久后的贴图与恢复。记录浏览器是否为模拟，勿承诺任意网络均达标。
+
+地图打开慢时，分别测首次点开、同页重开和刷新后重开。记录从点击到目录可用的时间、分片数、传输字节和缓存命中。关闭预取后复测。若超时时仍显示加载，保留那次失败，再单独延长诊断等待，查明资源是否到齐。漳州一次 Safari 模拟器实测约 16 秒才出现目录，超过原有 15 秒等待。延长等待只帮助观察，不能计作提速。用正常缓存策略测重访，上面的 `bench.ts` 本地冷启动服务发送 `no-store`。
 
 ### 根据最慢的一段选文件
 

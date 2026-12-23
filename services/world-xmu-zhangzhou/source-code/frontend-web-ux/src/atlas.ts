@@ -1,3 +1,5 @@
+import { siteOf } from "./landmark-sites";
+import type { BufferGeometry } from "three";
 import { act, el } from "./elements";
 import { project, px, distance, wings, type Point } from "./survey";
 import { type Journey } from "./journey";
@@ -81,10 +83,25 @@ export class Atlas {
       else if (this.active) this.resize();
     });
   }
-  async prepare(world: World, small: boolean, initial?: typeof import("./campus/model")) {
+  async prepare(
+    world: World,
+    small: boolean,
+    initial?: typeof import("./campus/model"),
+    mass?: BufferGeometry,
+  ) {
     if (this.detail) return;
     const { campusModel } = initial ?? (await import("./campus/model"));
-    this.detail = campusModel(world.land, world.trees, world.structures, small);
+    this.detail = campusModel(
+      world.land,
+      world.trees,
+      world.structures,
+      small,
+      world.landmarks,
+      () => {
+        if (this.active && !this.sheet) this.invalidate();
+      },
+      mass,
+    );
   }
   route(line: Point[] | undefined) {
     if (this.active && this.line?.[0] !== line?.[0]) this.invalidate();
@@ -228,10 +245,11 @@ export class Atlas {
     if (this.selected) {
       const p = this.selected;
       const w = p.wing;
-      el("#selected h2").textContent = p.name;
-      el("#selected small").textContent =
+      const site = siteOf.get(p.owner);
+      el("#selected h2").textContent = site && site.main === w && !p.place ? site.name : p.name;
+      el("#selected small .district").textContent =
         p.district + " · " + Math.round(distance(p, this.journey.eye)) + " 米";
-      el("#selected p").textContent = p.note;
+      el("#selected p").textContent = site && !p.place ? site.reason : p.note;
       el("#model-info").hidden = !w;
       if (w) {
         el("#wing-id").textContent = w.id;
@@ -318,13 +336,17 @@ export class Atlas {
       : p.place?.id === "gate"
         ? 145
         : 220;
-    this.view.focus(
-      p,
-      w ? w.h * 0.54 : 0,
-      span,
-      this.sheet ? drawingYaw : (shot?.yaw ?? 0) + 0.32,
-      this.sheet ? drawingPitch : 0.71,
-    );
+    const site = siteOf.get(p.owner);
+    if (site && site.main === w && !this.sheet)
+      this.view.focusSite(site, (shot?.yaw ?? 0) + 0.32, 0.63);
+    else
+      this.view.focus(
+        p,
+        w ? w.h * 0.54 : 0,
+        span,
+        this.sheet ? drawingYaw : (shot?.yaw ?? 0) + 0.32,
+        this.sheet ? drawingPitch : 0.71,
+      );
     this.touched = this.sheet;
     this.sync();
     this.invalidate();
@@ -338,6 +360,7 @@ export class Atlas {
   drawing() {
     this.layers.color = true;
     this.sheet = true;
+    el("#selected small .detail").textContent = "";
     this.view.align(drawingYaw, drawingPitch);
     this.touched = true;
     this.updatePanel();
@@ -459,7 +482,26 @@ export class Atlas {
       world.draw({ ...project(p.x, p.z), scale: view.frame.scale / px }, 0, 0, "scene", moving);
     } else {
       world.resolution(moving);
-      this.detail!.draw(world.renderer, view, this.layers, this.selected?.owner ?? 0);
+      const detail = this.detail!.draw(
+        world.renderer,
+        view,
+        this.layers,
+        this.selected?.owner ?? 0,
+        moving,
+      );
+      if (new URLSearchParams(location.search).has("inspect")) this.canvas.dataset.detail = detail;
+      const status = el("#selected small .detail");
+      const site = siteOf.get(this.selected?.owner ?? 0);
+      const tag = site
+        ? detail === site.id
+          ? "精细模型"
+          : detail === "massing"
+            ? "地图白模"
+            : this.layers.color
+              ? "全景沙盘"
+              : "建筑白模"
+        : "";
+      if (status.textContent !== tag) status.textContent = tag;
     }
     this.canvas.dataset.model = this.sheet ? "drawing" : this.layers.color ? "sandbox" : "whitebox";
     if (new URLSearchParams(location.search).has("inspect"))

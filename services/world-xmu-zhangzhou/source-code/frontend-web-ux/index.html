@@ -25,7 +25,7 @@
         </button>
         <div id="place">
           <h1 id="location">正大门</h1>
-          <div id="campus-name">厦门大学 · 漳州校区</div>
+          <div id="campus-name"><span>厦门大学 · </span>漳州校区</div>
           <button id="collection" data-action="discover" aria-label="查看纪念章">
             <span>探索进度</span><b>0 / 15</b>
           </button>
@@ -62,6 +62,16 @@
           aria-label="操作与设置"
         ></button>
       </nav>
+      <button
+        class="glass"
+        id="perspective"
+        data-action="view"
+        aria-keyshortcuts="V"
+        title="切换到第一视角 (V)"
+        aria-label="切换到第一视角"
+      >
+        <i data-icon="eye"></i><kbd>V</kbd><span>第一视角</span>
+      </button>
       <div id="waypoint" hidden><i data-icon="arrow"></i><span></span></div>
       <div id="timing" class="glass" hidden>
         <span></span
@@ -280,7 +290,7 @@
       </aside>
       <aside class="campus-panel" id="selected" aria-live="polite" hidden>
         <button data-action="clear" data-icon="close" aria-label="取消选择"></button>
-        <small></small>
+        <small><span class="district"></span><span class="detail"></span></small>
         <h2></h2>
         <button id="more-info" data-action="moreInfo" aria-expanded="false">详情</button>
         <p></p>
@@ -397,7 +407,7 @@
         <dt>移动</dt>
         <dd>W A S D 或方向键，按住 Shift 加速</dd>
         <dt>视角</dt>
-        <dd>拖动环顾，单击锁定鼠标，Esc 释放</dd>
+        <dd>V 切换第一、第三视角。拖动环顾，单击锁定鼠标，Esc 释放</dd>
         <dt>出行</dt>
         <dd>B 骑行，A / D 转向，S 刹车或倒车。F 起降，空格上升，Q 下降</dd>
         <dt>校园</dt>
@@ -407,7 +417,7 @@
         <dt>移动</dt>
         <dd>拖左侧摇杆，按住「冲刺」加速</dd>
         <dt>视角</dt>
-        <dd>在画面右侧滑动，双指缩放地图</dd>
+        <dd>滑动画面环顾。点右上方视角按钮，在第一和第三视角间切换</dd>
         <dt>出行</dt>
         <dd>骑行时左右转向，向后刹车。飞行时长按上下箭头调整高度</dd>
       </dl>
@@ -421,6 +431,13 @@
         <a href="/sky-view?mode=whitebox">建筑白模 ↗</a>
         <a href="/sky-view?mode=sandbox">全景沙盘 ↗</a>
       </nav>
+      <label class="frame-rate">
+        人物装束
+        <select id="suit">
+          <option value="egret">白鹭机甲</option>
+          <option value="lanyu">海盐橙</option>
+        </select>
+      </label>
       <label class="frame-rate">
         漫游帧率
         <select id="frame-rate">

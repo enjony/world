@@ -1,10 +1,11 @@
+import { approach } from "./approaches";
 import { origin, places, placeFor, type Place } from "../places";
 import { gateZ, local, wings, type Wing, type Point, type Pose, type Kind } from "../survey";
 import type { Navigation } from "../navigation";
 import { Surface } from "../land";
 import { clamp } from "../journey";
 
-export type Viewpoint = Pose & { pitch: number; label: string };
+export type Viewpoint = Pose & { pitch: number; label: string; aim?: Point };
 export type Entry = Point & {
   name: string;
   district: string;
@@ -158,6 +159,9 @@ export function viewpoints(entry: Entry, nav: Navigation): Viewpoint[] {
   }
   const w = entry.wing;
   if (!w) return views;
+  const panorama = !entry.place && approach(w);
+  if (panorama && open(nav, panorama, panorama.yaw, 5)) views.push(panorama);
+  const initialCount = views.length;
   const sides = [
     [0, 1],
     [0, -1],
@@ -165,7 +169,7 @@ export function viewpoints(entry: Entry, nav: Navigation): Viewpoint[] {
     [1, 0],
   ] as const;
   for (const [sx, sz] of sides) {
-    if (views.length === 3) break;
+    if (views.length >= (views[0]?.aim ? 4 : 3)) break;
     const half = (sx ? w.w : w.d) * 0.5;
     const span = (sx ? w.d : w.w) * 0.5;
     let found = false;
@@ -185,7 +189,7 @@ export function viewpoints(entry: Entry, nav: Navigation): Viewpoint[] {
           ...p,
           yaw,
           pitch: clamp(Math.atan2(w.h * 0.39 - 1.68, d), 0.055, 0.72),
-          label: "楼前机位 " + (views.length + 1),
+          label: "楼前机位 " + (views.length - initialCount + 1),
         });
         found = true;
         break;

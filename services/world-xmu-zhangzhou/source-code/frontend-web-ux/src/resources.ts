@@ -121,7 +121,21 @@ export class Resources {
 export const resources = new Resources();
 export async function readImage(asset: Source, background = false) {
   const bytes = await resources.read(asset, background);
-  const blob = URL.createObjectURL(new Blob([bytes], { type: "image/webp" }));
+  const data = new Blob([bytes], { type: "image/webp" });
+  // Pre-orient upgrades while decoding. The WebGL upload of a large HTML
+  // image would otherwise have to flip the entire panorama on a draw frame.
+  if (background && typeof createImageBitmap === "function") {
+    try {
+      return await createImageBitmap(data, {
+        imageOrientation: "flipY",
+        premultiplyAlpha: "none",
+        colorSpaceConversion: "none",
+      });
+    } catch {
+      // Some WebKit versions reject these bitmap conversion options.
+    }
+  }
+  const blob = URL.createObjectURL(data);
   const image = new Image();
   try {
     image.src = blob;
