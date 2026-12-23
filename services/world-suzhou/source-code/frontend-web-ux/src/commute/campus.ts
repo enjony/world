@@ -2,7 +2,7 @@ import { Display, Glass, Grass, TowerGlass } from "../finishes";
 import { frame, tone, type Batch } from "../mesh";
 import type { Landmark, Sign } from "../region/landmark";
 import { addSolids, type Kit } from "../region/sculta-parts";
-import { interiors, lobbySigns } from "./lobby";
+import { dropOff, interiors, lobbySigns } from "./lobby";
 import { offices, point, rect, obstruction, type Office } from "./offices";
 import { signage } from "./signage";
 import type { Point } from "../geography";
@@ -459,7 +459,7 @@ function campus(o: Office): Landmark {
     signs,
     lettering: signage,
     draw,
-    paving(b, white) {
+    paving(b, white, detail) {
       const { box } = frame(b, o.x, o.z, o.angle);
       b.surface = 40;
       box(0, 0.019, 26, 115, 0.024, 111, white ? 0xeeeeea : 0xbab5a6);
@@ -477,6 +477,7 @@ function campus(o: Office): Landmark {
           );
       }
       b.surface = 0;
+      if (detail && !white) dropOff(b, o);
     },
   };
 }

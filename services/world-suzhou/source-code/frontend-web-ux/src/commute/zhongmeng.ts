@@ -3,9 +3,9 @@ import { frame, type Batch } from "../mesh";
 import { addSolids, type Kit } from "../region/sculta-parts";
 import type { Landmark, Sign } from "../region/landmark";
 import { offices, point, rect, obstruction, type Block } from "./offices";
-import { interiors, lobbySigns } from "./lobby";
+import { dropOff, interiors, lobbySigns } from "./lobby";
 import { signage } from "./signage";
-import type { Point } from "../geography";
+import { transform, type Point } from "../geography";
 
 // In the rotated entrance frame +v is west and +u is south. The large L
 // and the smaller north block have independent roofs. Breaks between
@@ -79,19 +79,27 @@ const solid = [
   rect(site, 23, -14, 8.4, 14.2),
 ];
 const signs: Sign[] = lobbySigns(site);
+// Face the low monument towards the drop-off. Hold the first planting bed
+// behind the lettering and leave a clear view from across the drive.
+const [baseX, baseZ] = point(site, 17.7, 52.5);
+const boardAngle = site.angle + 0.4;
+const corner = (u: number, v: number) => transform(baseX, baseZ, boardAngle, u, v);
+solid.push([corner(-5.85, -0.87), corner(5.85, -0.87), corner(5.85, 0.87), corner(-5.85, 0.87)]);
 const trees: Point[] = [];
+function plant(u: number, v: number) {
+  trees.push(point(site, u, v));
+  solid.push(rect(site, u, v, 1.3, 1.3));
+}
 for (const s of [-1, 1])
   for (let i = 0; i < 6; i++) {
     const u = site.door + s * (10 + i * 4.56);
-    for (const v of [53.8, 70.6]) {
-      trees.push(point(site, u, v));
-      solid.push(rect(site, u, v, 1.3, 1.3));
-    }
+    plant(u, s > 0 && i < 3 ? 48 + i * 1.45 : 53.8);
+    plant(u + (s > 0 ? 4.56 : 0), 70.6);
   }
-const [logoX, logoZ] = point(site, 17.7, 52.01);
+const [logoX, logoZ] = corner(0, 0.52);
 signs.push({
   at: [logoX, 1.28, logoZ],
-  angle: site.angle,
+  angle: boardAngle,
   w: 10,
   h: 1.69,
   title: "中盟科技大厦",
@@ -288,8 +296,8 @@ function draw(b: Batch, detail: boolean, parts?: Kit) {
       b.pole(u, 35.39, v, 0.52, 0.121, 0x3c5559, 12);
     }
   }
-  box(17.7, 1.12, 51.5, 10.96, 2.23, 0.97, 0x434c4d);
-  box(17.7, 0.17, 51.5, 11.7, 0.34, 1.74, 0x797e75);
+  b.box(baseX, 1.12, baseZ, 10.96, 2.23, 0.97, 0x434c4d, boardAngle);
+  b.box(baseX, 0.17, baseZ, 11.7, 0.34, 1.74, 0x797e75, boardAngle);
   interiors(b, o, detail);
 }
 export const zhongmeng: Landmark = {
@@ -306,14 +314,14 @@ export const zhongmeng: Landmark = {
   draw,
   lettering: signage,
   signs,
-  paving(b, white) {
+  paving(b, white, detail) {
     const { box } = frame(b, site.x, site.z, site.angle);
     b.surface = 40;
     box(0, 0.019, 3, 105, 0.027, 135, white ? 0xe6e6e0 : 0xbcbba9);
-    box(0, 0.039, 61, 104, 0.013, 8.25, white ? 0xffffff : 0x586065);
+    box(0, 0.039, site.park + 2, 104, 0.013, 8.25, white ? 0xffffff : 0x586065);
     box(-47, 0.045, 70, 8.26, 0.016, 18.5, white ? 0xffffff : 0x586065);
     box(47, 0.045, 70, 8.26, 0.016, 18.5, white ? 0xffffff : 0x586065);
-    for (let i = 0; i < 14; i++) box(i * 0.76 - 3.97, 0.059, 61, 0.42, 0.012, 7.8, 0xe7e7de);
     b.surface = 0;
+    if (detail && !white) dropOff(b, site);
   },
 };

@@ -1,7 +1,10 @@
 import { expect, test, beforeAll } from "bun:test";
 import { fileURLToPath } from "node:url";
 import { surveyFiles } from "../../development-automation/region-assets";
-import { type Pose } from "../src/geography";
+import { closest, local, transform, type Point, type Pose } from "../src/geography";
+import { Batch } from "../src/mesh";
+import { phaseOne, phaseTwo } from "../src/commute/campus";
+import { zhongmeng } from "../src/commute/zhongmeng";
 import { Surface } from "../src/region/surface";
 import { sites } from "../src/region/sites";
 import { range, unpack, type Cell } from "../src/region/survey";
@@ -157,6 +160,63 @@ test("drive each branch on the game floor without jumping between poses or cutti
     }
   expect(covered.size).toBeGreaterThan(170);
 }, 30000);
+
+test("Zhongmeng’s name is visible from the parking bay and approach, with a solid plinth", () => {
+  const sign = zhongmeng.signs!.find((s) => s.title === "中盟科技大厦")!;
+  const [x, , z] = sign.at;
+  const [sx, sz] = zhongmeng.spawn;
+  const origins: Point[] = [parking(offices.zhongmeng), [sx, sz]];
+  for (const start of origins) {
+    let clearance = Infinity;
+    for (let i = 0; i <= 10; i++) {
+      const target = transform(x, z, sign.angle, sign.w * (i / 10 - 0.5), 0);
+      for (const [u, v] of zhongmeng.trees!)
+        clearance = Math.min(clearance, closest(u, v, start, target));
+    }
+    expect(clearance).toBeGreaterThan(1.45);
+  }
+  expect(world.sample(...transform(x, z, sign.angle, 0, -0.5)).clear).toBe(false);
+  expect(world.sample(...transform(x, z, sign.angle, 0, 1.2)).clear).toBe(true);
+});
+
+test("rendered drop-off bays are centred on the stopped car and the zebra crossing clears it", () => {
+  for (const site of [phaseOne, phaseTwo, zhongmeng]) {
+    const o = offices[site.id as keyof typeof offices];
+    const [x, z] = parking(o);
+    const plan = new Batch();
+    site.paving!(plan, false, false);
+    const road = new Batch();
+    site.paving!(road, false, true);
+    const mesh = road.finish(site.name);
+    const pos = mesh.geometry.getAttribute("position");
+    const paint = [];
+    // The detailed overlay is made of flat quads in world coordinates.
+    for (let i = plan.count * 2; i < pos.count; i += 4) {
+      const vertices = [0, 1, 2, 3].map((j) =>
+        local(pos.getX(i + j), pos.getZ(i + j), { x, z }, o.angle),
+      );
+      const u = vertices.map((p) => p[0]),
+        v = vertices.map((p) => p[1]);
+      paint.push({
+        left: Math.min(...u),
+        right: Math.max(...u),
+        near: Math.min(...v),
+        far: Math.max(...v),
+      });
+    }
+    mesh.geometry.dispose();
+    const bay = paint.find((q) => q.left < -3 && q.right > 3 && q.near < -1.4 && q.far > 1.4)!;
+    expect(bay).toBeDefined();
+    expect(bay.left + bay.right).toBeCloseTo(0, 2);
+    expect(bay.near + bay.far).toBeCloseTo(0, 2);
+    const stripes = paint.filter((q) => q.far - q.near > 7);
+    expect(stripes.length).toBe(site === zhongmeng ? 5 : 0);
+    for (const stripe of stripes) {
+      expect(stripe.left - bay.right).toBeGreaterThan(1.4);
+      expect(stripe.right).toBeLessThan(9);
+    }
+  }
+});
 
 for (const id of ids)
   test(

@@ -1,7 +1,40 @@
 import { Display, Flags, Glass, Wood } from "../finishes";
 import { frame, type Batch } from "../mesh";
-import { desk, lobby, seat, type Office } from "./offices";
+import { desk, lobby, parking, seat, type Office } from "./offices";
 import type { Sign } from "../region/landmark";
+
+// Align the paint with the same stopping point used by the driver. In this
+// frame the car faces along u and the pedestrian exit is towards negative v.
+export function dropOff(b: Batch, o: Office) {
+  const { at } = frame(b, ...parking(o), o.angle);
+  const y = o.id === "zhongmeng" ? 0.057 : 0.081;
+  const paint = (u: number, v: number, w: number, d: number, color: number, h = y + 0.009) => {
+    const x = w / 2,
+      z = d / 2;
+    b.quad(
+      at(u - x, h, v + z),
+      at(u + x, h, v + z),
+      at(u + x, h, v - z),
+      at(u - x, h, v - z),
+      color,
+    );
+  };
+  const line = 0xffdf92;
+  paint(0, 0, 7.4, 3.2, 0x376965, y);
+  for (const side of [-1, 1]) {
+    paint(side * 3.61, 0, 0.12, 3.1, line);
+    // The interrupted border opens towards the lobby.
+    paint(side * 2.28, -1.5, 2.54, 0.11, line);
+  }
+  for (let i = -2; i <= 2; i++) paint(i * 1.49, 1.5, 1.09, 0.11, line);
+  // Keep pedestrians beyond both bumpers, in the gap between the entrance
+  // and the first tree. The west drive is 8.25 m wide.
+  if (o.id === "zhongmeng") {
+    for (let i = -2; i <= 2; i++) paint(7 + 0.78 * i, 2, 0.42, 7.8, 0xeeeede);
+  }
+}
+
+const canopySignHeight = 5.26;
 
 // The three lobbies have fictional desk arrangements. All furniture is in
 // the entrance frame, so the desk and screen stay aligned with the seat.
@@ -70,7 +103,7 @@ export function interiors(b: Batch, o: Office, detail: boolean) {
   box(0, 4.51, 4.17, 6.64, 0.128, 8.74, 0x769bab);
   b.surface = 0;
   box(0, 4.58, 8.62, 6.74, 0.405, 0.31, alloy);
-  box(0, 5.003, 8.66, 5.29, 0.976, 0.213, 0x273e45);
+  box(0, canopySignHeight, 8.66, 5.29, 0.976, 0.213, 0x273e45);
   for (let j = -3; j <= 3; j++) box(j * 1.07, 4.37, 4.22, 0.138, 0.187, 8.62, 0xc0c8c6);
   for (let j = 0; j < 7; j++) box(0, 4.27, j * 1.25 + 0.39, 6.56, 0.12, 0.14, alloy);
   for (const s of [-1, 1]) {
@@ -209,7 +242,7 @@ export function lobbySigns(o: Office): Sign[] {
   };
   return [
     {
-      at: at(0, 5.005, 8.774),
+      at: at(0, canopySignHeight, 8.8),
       angle: o.angle,
       w: 5.21,
       h: 0.93,
