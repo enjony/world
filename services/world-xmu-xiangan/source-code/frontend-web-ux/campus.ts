@@ -59,7 +59,36 @@ async function init() {
   renderer.shadowMap.autoUpdate = false;
   const frames = new SceneFrames(draw);
   const textures = campusTextures(compact);
-  const model = (await new GLTFLoader().parseAsync(await modelBytes("campus.glb"), "")).scene;
+  const gameFactory = (cmd: Action) => import("./game").then((m) => m.prepareGame(cmd));
+  const colorModules = () => {
+    textures.previewsForColor();
+    return Promise.all([
+      import("./materials"),
+      import("./grove"),
+      import("three/addons/objects/Sky.js"),
+    ]);
+  };
+  let makeGame: ReturnType<typeof gameFactory> | undefined;
+  let maps: Promise<typeof import("./atlas")> | undefined;
+  let colors: ReturnType<typeof colorModules> | undefined;
+  // The route is already known. Fetch its controls, appearance and preview
+  // materials in parallel with the required mesh, including on a cold visit.
+  function prepare(next: MapMode | "game", cmd: Action) {
+    const controls =
+      next === "game" ? (makeGame ??= gameFactory(cmd)) : (maps ??= import("./atlas"));
+    return Promise.all([controls, next === "whitebox" ? undefined : (colors ??= colorModules())]);
+  }
+  function request() {
+    const r = route(new URL(location.href));
+    const place = findPlace(r.place);
+    const next: MapMode | "game" = r.map ? (r.color ? "sandbox" : "whitebox") : "game";
+    return [next, place, place ? "walk" : "resume"] as const;
+  }
+  const [entry, , command] = request();
+  const [{ scene: model }] = await Promise.all([
+    modelBytes("campus.glb").then((bytes) => new GLTFLoader().parseAsync(bytes, "")),
+    prepare(entry, command),
+  ]);
   model.traverse((object) => {
     if (object instanceof T.Mesh) {
       object.material.flatShading = !object.geometry.attributes.normal;
@@ -138,7 +167,7 @@ async function init() {
     showTrees = true,
     relief = false,
     dusk = false;
-  let actor: ReturnType<typeof import("./game").game> | undefined;
+  let actor: ReturnType<Awaited<ReturnType<typeof gameFactory>>> | undefined;
   let atlas: ReturnType<typeof import("./atlas").atlas> | undefined;
   let action = 0,
     lightDirty = true;
@@ -172,11 +201,7 @@ async function init() {
     frames.request();
   }
   async function color() {
-    const [{ finish }, { grove }, { Sky }] = await Promise.all([
-      import("./materials"),
-      import("./grove"),
-      import("three/addons/objects/Sky.js"),
-    ]);
+    const [{ finish }, { grove }, { Sky }] = await colors!;
     grove(trees, model);
     plantCampus(trees);
     await finish(model, textures.loader);
@@ -336,10 +361,12 @@ async function init() {
     near = next === "game";
     relief = false;
     try {
+      await prepare(next, cmd);
+      if (token !== action) return;
       if (!white) await (colored ??= color());
       if (token !== action) return;
       if (near) {
-        const { game } = await import("./game");
+        const game = await makeGame!;
         if (token !== action) return;
         actor ??= game(world);
         byId("atlas").hidden = true;
@@ -351,7 +378,7 @@ async function init() {
           history.replaceState(null, "", url);
         }
       } else {
-        const map = await import("./atlas");
+        const map = await maps!;
         if (token !== action) return;
         atlas ??= map.atlas(world);
         if (white) whitebox(true);
@@ -380,15 +407,7 @@ async function init() {
       if (token === action) failed(e);
     }
   }
-  const current = () => {
-    const r = route(new URL(location.href)),
-      place = findPlace(r.place);
-    return transition(
-      r.map ? (r.color ? "sandbox" : "whitebox") : "game",
-      place,
-      place ? "walk" : "resume",
-    );
-  };
+  const current = () => transition(...request());
   window.addEventListener("popstate", () => void current());
   await current();
   if (

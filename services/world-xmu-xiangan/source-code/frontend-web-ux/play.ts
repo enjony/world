@@ -452,7 +452,9 @@ export function setupPlay(
     KeyJ: "progress",
   };
   window.addEventListener("keydown", (e) => {
-    if (!active || paused || e.altKey || e.ctrlKey || e.metaKey) return;
+    // A cached scene can finish switching between window listeners on one
+    // keydown. Never claim M or Escape again in the newly active scene.
+    if (e.defaultPrevented || !active || paused || e.altKey || e.ctrlKey || e.metaKey) return;
     const code = bindings[e.code] ?? e.code;
     if (directions.includes(code)) {
       e.preventDefault();

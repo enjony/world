@@ -28,7 +28,7 @@ import {
 import { atDoor } from "./entrance-floor";
 import { elevation } from "./elevation";
 import { Run, gates, seconds, isProgress, shuttle, type JourneyData } from "./journeys";
-import { traveler } from "./traveler";
+import { traveler, openingActor } from "./traveler";
 import { radar } from "./radar";
 import type { World, Action } from "./campus";
 
@@ -41,7 +41,11 @@ function label(id: string, name: string) {
   const title = name + (controlKey[id] ? " " + controlKey[id] : "");
   if (b.getAttribute("aria-label") !== title) b.setAttribute("aria-label", title);
 }
-export function game(world: World) {
+export async function prepareGame(action: Action) {
+  const opening = await openingActor(action);
+  return (world: World) => game(world, opening);
+}
+function game(world: World, opening: Awaited<ReturnType<typeof openingActor>>) {
   const { model, camera, frames, canvas } = world;
   model.userData.foyer = true;
   let active = false,
@@ -94,7 +98,7 @@ export function game(world: World) {
       passenger: () => ride >= 0,
     },
   );
-  const person = traveler(world, control);
+  const person = traveler(world, control, opening);
   const body = document.body.dataset;
   const progressText = () => write(el("count"), data.stamps.length + " / " + landmarks.length);
   function save() {

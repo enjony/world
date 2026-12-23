@@ -3,7 +3,8 @@ import type { Journey } from "@libraries/xmu-traveler/journey";
 import { nearPath } from "./footpaths";
 import { modelBytes } from "./resources";
 import { storage, persist, toast } from "./ui";
-import type { World } from "./campus";
+import type { Action, World } from "./campus";
+import { getSaved } from "./places";
 import type { Motion, setupPlay } from "./play";
 
 type Model = Awaited<ReturnType<typeof import("@libraries/xmu-traveler/player").playerModel>>;
@@ -12,18 +13,44 @@ type Cart = ReturnType<typeof import("./cart").campusCart>;
 type Room = ReturnType<typeof import("./foyer").readingRoom>;
 type Suit = "egret" | "lanyu";
 type View = "first" | "third";
-export function traveler(world: World, control: ReturnType<typeof setupPlay>) {
+async function loadPlayer(id: Suit) {
+  const [module, bytes] = await Promise.all([
+    import("@libraries/xmu-traveler/player"),
+    modelBytes(id === "egret" ? "egret.glb" : "lanyu.glb"),
+  ]);
+  return module.playerModel(bytes);
+}
+
+// Load only the necessary body for the first playable frame. A first-person
+// save or a driver does not need a walking rig, even on a fast connection.
+export async function openingActor(action: Action) {
+  const query = new URLSearchParams(location.search).get("view");
+  const view: View =
+    query === "first" || query === "third"
+      ? query
+      : storage<View>("view", "third", (v) => v === "first" || v === "third");
+  const suit = storage<Suit>("suit", "egret", (v) => v === "lanyu" || v === "egret");
+  const mode = action === "resume" || action === "guide" ? getSaved()?.mode : undefined;
+  if (view === "first" || mode === "car" || action === "shuttle") return { view, suit };
+  try {
+    return { view, suit, player: await loadPlayer(suit) };
+  } catch {
+    return { view: "first" as const, suit, fallback: true };
+  }
+}
+export function traveler(
+  world: World,
+  control: ReturnType<typeof setupPlay>,
+  opening: Awaited<ReturnType<typeof openingActor>>,
+) {
   const { scene, camera } = world;
   const models = new Map<Suit, Model>(),
     loading = new Set<string>();
   let crowd: ReturnType<typeof import("./visitors").visitors> | undefined;
   let bike: Bicycle | undefined, cart: Cart | undefined, room: Room | undefined;
-  const query = new URLSearchParams(location.search).get("view");
-  let view: View =
-    query === "first" || query === "third"
-      ? query
-      : storage<View>("view", "third", (v) => v === "first" || v === "third");
-  let suit = storage<Suit>("suit", "egret", (v) => v === "lanyu" || v === "egret");
+  let { view, suit } = opening;
+  if (opening.player) attach(suit, opening.player);
+  if (opening.fallback) toast("人物资源暂时不可用，已转到第一视角");
   let active = false,
     travelled = 0,
     spin = 0,
@@ -54,24 +81,21 @@ export function traveler(world: World, control: ReturnType<typeof setupPlay>) {
       })
       .catch(() => {
         if (id === suit) {
+          loading.delete(id);
           view = "first";
           toast("人物资源暂时不可用，已转到第一视角");
         } else toast("近景资源加载失败，请重试");
         control.redraw();
       });
   }
+  function attach(id: Suit, player: Model) {
+    player.root.name = id === "egret" ? "白鹭" : "蓝羽";
+    player.root.visible = false;
+    models.set(id, player);
+    scene.add(player.root);
+  }
   function requestModel(id: Suit) {
-    load(id, async () => {
-      const [module, bytes] = await Promise.all([
-        import("@libraries/xmu-traveler/player"),
-        modelBytes((id + ".glb") as "egret.glb" | "lanyu.glb"),
-      ]);
-      const player = await module.playerModel(bytes);
-      player.root.name = id === "egret" ? "白鹭" : "蓝羽";
-      player.root.visible = false;
-      models.set(id, player);
-      scene.add(player.root);
-    });
+    load(id, async () => attach(id, await loadPlayer(id)));
   }
   function hide() {
     for (const player of models.values()) player.root.visible = false;
@@ -115,7 +139,8 @@ export function traveler(world: World, control: ReturnType<typeof setupPlay>) {
     travelled += Math.abs(f.step);
     spin -= f.step;
     const actor = models.get(suit);
-    const requested = view === "third" && (drive ? !!cart : !!actor);
+    // Keep the camera in place while a ride or a new costume streams in.
+    const requested = view === "third";
     const body = document.body.dataset;
     let third = false,
       easing = false;
@@ -192,7 +217,7 @@ export function traveler(world: World, control: ReturnType<typeof setupPlay>) {
     const effective = third ? "third" : "first";
     if (body.camera !== effective) body.camera = effective;
     if (body.view !== view) body.view = view;
-    const shown = third ? (drive ? "cart" : suit) : "none";
+    const shown = third && (drive ? cart : actor) ? (drive ? "cart" : suit) : "none";
     if (body.actor !== shown) body.actor = shown;
     return easing;
   }

@@ -87,6 +87,22 @@ async function open(path, mobile = false, network) {
         }),
       network,
     );
+  // Capture the first *visible* camera rather than a later settled frame.
+  if (path === "/")
+    await page.addInitScript(() => {
+      const observer = new MutationObserver(() => {
+        const d = document.body?.dataset;
+        if (d?.ready && d.scene === "game" && !d.busy) {
+          window.firstWalk = [d.camera, d.actor];
+          observer.disconnect();
+        }
+      });
+      observer.observe(document, {
+        attributes: true,
+        subtree: true,
+        attributeFilter: ["data-ready", "data-busy"],
+      });
+    });
   await page.goto(new URL(path, origin).href);
   await ready(page);
   return page;
@@ -113,7 +129,15 @@ try {
   assert.equal(await page.locator("#site option").count(), 137);
   const cold = await resources(page);
   const first = await mark(page);
-  assert(first > 0 && cold.filter((r) => r.path.includes("/campus-")).length >= 2);
+  const mesh = cold.filter((r) => r.path.includes("/campus-"));
+  assert(first > 0 && mesh.length >= 2);
+  assert.equal(
+    new Set(mesh.map((r) => r.path)).size,
+    mesh.length,
+    "Each campus part transfers once",
+  );
+  const controls = cold.find((r) => r.path.includes("/atlas-"));
+  assert(controls && controls.started < first, "Map controls ready for the first frame");
   assert.equal(
     cold.filter(
       (r) =>
@@ -292,6 +316,7 @@ try {
 
   const phone = await open("/", true);
   await phone.waitForSelector('body[data-scene="game"][data-camera="third"]');
+  assert.deepEqual(await phone.evaluate(() => window.firstWalk), ["third", "egret"]);
   assert.equal(await save(phone), null);
   await shot(phone, "portrait");
   await phone.tap("#view");
@@ -425,6 +450,9 @@ try {
   await recovery.waitForTimeout(500);
   await recovery.keyboard.up("w");
   const repaired = await save(recovery);
+  // Do not interrupt the cold, repaired visit's four detail workers when
+  // preparing the independent distant-save case on a slower public link.
+  await recovery.waitForSelector('body[data-detail="ready"]');
   assert(repaired.x === -50 && repaired.z < 350 && repaired.z > 338);
   // A distant first-person save does not need the south-gate props or a suit.
   await recovery.evaluate((k) => {

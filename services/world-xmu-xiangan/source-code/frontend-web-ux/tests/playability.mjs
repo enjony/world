@@ -52,6 +52,18 @@ const wait = (selector) => page.waitForSelector(selector);
 const scene = async (n) => {
   await wait('body[data-ready][data-scene="' + n + '"]:not([data-busy])');
 };
+// Exercise both listener registration orders, with both scenes cached on
+// the second round. Each M press must produce exactly one history entry.
+async function roundTrip() {
+  const before = await pose();
+  for (const next of ["sandbox", "game", "sandbox", "game"]) {
+    const count = await page.evaluate(() => history.length);
+    await press("m");
+    await scene(next);
+    assert.equal(await page.evaluate(() => history.length), count + 1);
+  }
+  assert.deepEqual(await pose(), before);
+}
 async function shot(id) {
   await page.waitForTimeout(190);
   const file = join(out, id + ".png");
@@ -211,6 +223,7 @@ try {
   const start = await pose();
   assert.equal(start.z, 350);
   await shot("walk-day");
+  await roundTrip();
   await click("sound");
   await page.waitForFunction(() => window.notes.length >= 2);
   const compass = () => page.locator("#radar").evaluate((c) => c.toDataURL());
@@ -238,10 +251,12 @@ try {
   await button("继续漫游");
   await wait('body[data-camera="third"][data-actor="lanyu"]');
   assert.equal(await data("xiangan:rate"), 60);
+  await wait('body[data-detail="ready"]');
   await shot("costume");
   await page.reload();
   await scene("game");
   await wait('body[data-actor="lanyu"]');
+  await roundTrip();
   await press("j");
   await button("乘观光车");
   await wait('body[data-journey="shuttle"]');
@@ -299,6 +314,7 @@ try {
   await hold("w", 2100);
   await wait('body[data-indoor="true"]');
   const room = await pose();
+  await wait('body[data-detail="ready"]');
   await shot("reading-room");
   await page.reload();
   await scene("game");

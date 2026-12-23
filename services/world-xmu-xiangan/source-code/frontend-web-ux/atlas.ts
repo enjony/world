@@ -604,7 +604,9 @@ export function atlas(world: World) {
     if (document.hidden) pause();
   });
   window.addEventListener("keydown", (e) => {
-    if (!active || keyTarget(e)) return;
+    // A cached scene can finish switching between window listeners on one
+    // keydown. Never claim M or Escape again in the newly active scene.
+    if (e.defaultPrevented || !active || keyTarget(e)) return;
     const arrows: Record<string, number[]> = {
       ArrowUp: [0, -1],
       KeyW: [0, -1],

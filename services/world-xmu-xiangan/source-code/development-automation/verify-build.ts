@@ -71,6 +71,15 @@ try {
   ])
     assert.equal((await request(path)).status, 404, path);
   const manifest: Resource[] = await Bun.file("dist/resources.json").json();
+  const icon = (await get("/favicon.svg")).arrayBuffer();
+  assert(page.includes("data:image/svg+xml;base64," + Buffer.from(await icon).toString("base64")));
+  const starts = [
+    ...page.matchAll(/<link rel="preload" as="fetch" href="\/([^"]+)" crossorigin>/g),
+  ];
+  assert.deepEqual(
+    starts.map((m) => m[1]),
+    manifest.find((r) => r.name === "campus.glb")!.urls,
+  );
   const required = new Set(["campus.glb", "bench.glb", "egret.glb", "lanyu.glb"]);
   for (const source of await readdir("models/materials")) {
     if (!source.endsWith("_1k.jpg")) continue;

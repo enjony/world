@@ -49,12 +49,23 @@ export function campusTextures(compact: boolean) {
   const context = neutral.getContext("2d")!;
   context.fillStyle = "#8080ff";
   context.fillRect(0, 0, 1, 1);
+  const previews = new Map<string, HTMLImageElement>();
+  function previewsForColor() {
+    // Only colored scenes use the eight tiny day textures. Start them with
+    // the terrain parse and keep the image itself for loadAsync to decode.
+    for (const [key, urls] of Object.entries(assets)) {
+      if (key.startsWith("preview/")) previews.set(key.slice(8), image(urls[0], "high"));
+    }
+  }
   const loader = {
     async loadAsync(path: string) {
       const name = path.slice("/materials/".length).replace("_1k.jpg", ".webp");
       const normal = name.endsWith("_nor_gl.webp");
       if (normal && compact) return null;
-      const source = normal ? neutral : image(assets["preview/" + name][0], "high");
+      const source = normal
+        ? neutral
+        : (previews.get(name) ?? image(assets["preview/" + name][0], "high"));
+      previews.delete(name);
       if (source instanceof HTMLImageElement) await source.decode();
       const texture = new Texture(source);
       texture.needsUpdate = true;
@@ -152,5 +163,5 @@ export function campusTextures(compact: boolean) {
     });
     return work;
   }
-  return { loader, prefetch, detail, pause: () => stopWarming?.() };
+  return { loader, previewsForColor, prefetch, detail, pause: () => stopWarming?.() };
 }
