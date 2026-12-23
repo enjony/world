@@ -10,6 +10,7 @@ export type Place = Point & {
   d: number;
   angle?: number;
   landing?: Point;
+  framing?: { yaw: number; pitch: number };
   aliases?: string;
 };
 export const spawn = { x: -50, z: 350, yaw: 0, mode: "walk" as const };
@@ -70,9 +71,10 @@ export const options: Place[] = [...sites]
             : "教学科研";
     return { ...site, name, key: String(site.id) + (suffix === "（南）" ? "s" : ""), category };
   });
-function site(name: string, x: number, z: number, aliases = ""): Place {
+function site(name: string, x: number, z: number, aliases = "", framing?: Place["framing"]): Place {
   const p = options.find((o) => o.name.startsWith(name))!;
   p.landing = { x, z };
+  p.framing = framing;
   p.aliases = aliases;
   return p;
 }
@@ -91,19 +93,19 @@ function special(
 export const landmarks: Place[] = [
   special("gate", "南门", -50, 310, 62, 14, "south gate 正门"),
   special("steps", "南门台阶", -67, 187, 34, 25, "axis 中轴"),
-  site("德旺图书馆", -67 + 16 * Math.tan(0.075), 155, "library dewang"),
+  site("德旺图书馆", -67 + 16 * Math.tan(0.075), 155, "library dewang", { yaw: -0.075, pitch: 0 }),
   special("shore", "湖岸", -25, -4, 22, 20, "lake lakeside"),
   special("bridge", "湖心桥", 50, -95, 16, 65, "bridge"),
-  site("航空航天学院", -115, -216, "aerospace"),
+  site("航空航天学院", -142, -198, "aerospace", { yaw: 0.54, pitch: 0.28 }),
   site("学生广场", 147, -188, "plaza"),
   site("林积灿楼", 356, -231, "activity"),
-  site("一期运动场", 586, -292, "stadium"),
+  site("一期运动场", 617, -292, "stadium", { yaw: 1.81, pitch: 0.02 }),
   special("east", "东门", 715, -158, 38, 35, "east gate"),
   site("金泉楼", 330, 6, "jinquan"),
   site("希平楼", 537, 168, "xiping"),
   site("爱秋体育馆", -141, -488, "gym"),
-  site("二期运动场", -859, -349, "track"),
-  site("国际学术交流中心", -637, 417, "conference"),
+  site("二期运动场", -890, -349, "track", { yaw: -0.6, pitch: 0 }),
+  site("国际学术交流中心", -637, 435, "conference", { yaw: 0, pitch: 0.17 }),
 ];
 export const places = [...landmarks, ...options.filter((s) => !landmarks.includes(s))];
 export function findPlace(raw: string | null) {

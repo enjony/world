@@ -624,9 +624,9 @@ export function setupPlay(
     pose: () => p,
     getHeading: () => heading,
     clearance: (start: T.Vector3, end: T.Vector3) => mesh().clearance(start, end),
-    face: (angle: number) => {
+    face: (angle: number, tilt = 0) => {
       p.yaw = heading = angle;
-      pitch = p.mode === "fly" ? -0.5 : 0;
+      pitch = p.mode === "fly" ? -0.5 : tilt;
       dirty = true;
       redraw();
       save();
@@ -638,9 +638,11 @@ export function setupPlay(
         enter({ x: place.x, z: place.z, yaw: 0, mode: "fly" }, true);
         return;
       }
-      const yaw =
-        place.key === "383086" ? -0.075 : distance(place, to) < 1 ? 0 : bearing(to, place);
-      enter({ ...to, yaw, mode: "walk" }, true);
+      const yaw = distance(place, to) < 1 ? 0 : bearing(to, place);
+      // A curated view is valid only on the checked approach, never on a
+      // fallback point beyond another face of the building.
+      const framing = to === place.landing ? place.framing : undefined;
+      enter({ ...to, yaw, ...framing, mode: "walk" }, true);
     },
     visit(x: number, z: number) {
       enter({ x, z: Math.min(509, z + 54), yaw: 0, mode: "fly" }, true);

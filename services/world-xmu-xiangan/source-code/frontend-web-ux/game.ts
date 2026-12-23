@@ -285,7 +285,11 @@ export function game(world: World) {
       while (path.length > 1 && distance(p, path[0]) < (p.mode === "walk" ? 0.46 : 1.25))
         path.shift();
       if (p.mode !== "fly" && distance(p, goal) < 4) {
-        if (assist) control.halt();
+        if (assist) {
+          control.halt();
+          if (guided.framing && guided.landing === goal)
+            control.face(guided.framing.yaw, guided.framing.pitch);
+        }
         toast("抵达 " + short(guided));
         sound?.bell();
         clear();

@@ -100,6 +100,22 @@ try {
   await page.goto(base + "/sky_view");
   await scene("whitebox");
   await shot("map-default");
+  await download(() => click("aerial"), "white-first");
+  await click("sandbox");
+  await scene("sandbox");
+  await click("whitebox");
+  await scene("whitebox");
+  await download(() => click("aerial"), "white-again");
+  const photo = async (name) =>
+    sharp(join(out, name + ".jpg"))
+      .raw()
+      .toBuffer();
+  const first = await photo("white-first"),
+    again = await photo("white-again");
+  assert.equal(first.length, again.length);
+  const change = first.reduce((sum, v, i) => sum + Math.abs(v - again[i]), 0) / first.length;
+  console.log("Whitebox mean channel change", change);
+  assert(change < 0.12, "Returning to the same white model should preserve all road materials");
   await page.locator("#markers button:visible").filter({ hasText: "图书馆" }).first().click();
   await wait("#card");
   assert.match(await page.innerText("#cardName"), /德旺/);

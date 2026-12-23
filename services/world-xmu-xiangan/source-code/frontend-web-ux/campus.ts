@@ -93,38 +93,43 @@ async function init() {
     }
   });
   scene.add(model, joinery, trees, fixtures);
-  const original = new Map<T.Mesh, T.Material>();
+  const original = new Map<T.Mesh, T.Mesh["material"]>();
   const clay = new Map<number, T.MeshStandardMaterial>();
+  // Snapshot the source palette before finish() can replace materials.
+  // Returning to the white model must never leave textured road sections.
+  const palette = new Map<T.Mesh, number>();
+  model.traverse((o) => {
+    if (!(o instanceof T.Mesh) || !o.visible) return;
+    const name = o.name,
+      id = o.material.name;
+    const grass =
+      name === "CampusTerrain" || /bfd593|leafy_grass|679751|407b63|91b55b|347361/.test(id);
+    const water = id === "51baba" || id === "65a9bd";
+    const building = /^(Building|XA0[1246789]|XA1[0126]|Wenxuan|Kunluan|Xuewu|GateMarker)/.test(
+      name,
+    );
+    const color = water
+      ? 0x80bfc7
+      : grass
+        ? 0x9fbda7
+        : building
+          ? 0xf4f4f0
+          : /^(Roads|College|XA05|Ground|SouthAxis|Square|Lakeside)/.test(name)
+            ? 0xdedbca
+            : null;
+    palette.set(o, color ?? o.material.color?.getHex() ?? 0xf4f4f0);
+  });
   function whitebox(on: boolean) {
     if (!on) {
       for (const [mesh, material] of original) mesh.material = material;
       original.clear();
       return;
     }
-    model.traverse((o) => {
-      if (!(o instanceof T.Mesh) || !o.visible) return;
-      const name = o.name,
-        id = o.material.name;
-      const grass =
-        name === "CampusTerrain" || /bfd593|leafy_grass|679751|407b63|91b55b|347361/.test(id);
-      const water = id === "51baba" || id === "65a9bd";
-      const building = /^(Building|XA0[1246789]|XA1[0126]|Wenxuan|Kunluan|Xuewu|GateMarker)/.test(
-        name,
-      );
-      const color = water
-        ? 0x80bfc7
-        : grass
-          ? 0x9fbda7
-          : building
-            ? 0xf4f4f0
-            : /^(Roads|College|XA05|Ground|SouthAxis|Square|Lakeside)/.test(name)
-              ? 0xdedbca
-              : null;
-      if (!color) return;
+    for (const [o, color] of palette) {
       original.set(o, o.material);
       if (!clay.has(color)) clay.set(color, new T.MeshStandardMaterial({ color, roughness: 1 }));
       o.material = clay.get(color);
-    });
+    }
   }
   let sky: import("three/addons/objects/Sky.js").Sky | undefined;
   let colored: Promise<void> | undefined, benches: Promise<void> | undefined;
