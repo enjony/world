@@ -56,11 +56,20 @@ function clientFiles(service: string, contents: Contents) {
   const parser = new Bun.Transpiler({ loader: "js" });
   for (const file of reachable) {
     if (!file.endsWith(".js")) continue;
-    for (const { path } of parser.scanImports(files.get(file)!)) {
+    const code = files.get(file)!;
+    for (const { path } of parser.scanImports(code)) {
       assert(/^\.\/[\w-]+\.js$/.test(path), "Unexpected client import: " + path);
       const target = "assets/" + path.slice(2);
       assert(files.has(target), "Missing client module: " + target);
       reachable.add(target);
+    }
+    // Vite emits module workers as static URL constructors, outside scanImports.
+    // Follow only the landmark worker from an already reachable module.
+    const worker =
+      /\bnew Worker\(new URL\(["']\/(assets\/landmark-worker-[\w-]{8}\.js)["'],\s*import\.meta\.url\)/g;
+    for (const [, target] of code.toString().matchAll(worker)) {
+      assert(files.has(target!), "Missing client worker: " + target);
+      reachable.add(target!);
     }
   }
 

@@ -104,6 +104,21 @@ test("Zhangzhou release contains only its game, API and activation controls, sup
   expect(readFileSync(delta.archive).length).toBeLessThan(readFileSync(full.archive).length);
 });
 
+test("Zhangzhou follows the bundled landmark worker and its imports only from reachable code", () => {
+  const { packed, collect } = fixture();
+  const worker = "assets/landmark-worker-CEXVA7dW.js";
+  const url = 'new URL("/' + worker + '",import.meta.url)';
+  const start = "new Worker(" + url + ',{type:"module"})';
+  packed(client + "assets/atlas-12345678.js", start);
+  expect(collect).toThrow(/Missing client worker/);
+  packed(client + worker, 'import "./decode-12345678.js"');
+  expect(collect).toThrow(/Missing client module/);
+  packed(client + "assets/decode-12345678.js", "export {}");
+  expect(collect().has("release/dist/client/" + worker)).toBe(true);
+  packed(client + "assets/atlas-12345678.js", url);
+  expect(collect).toThrow(/Unreferenced client module/);
+});
+
 test("Zhangzhou rejects private files, linked API, stale modules, sidecars, origin and inventory", () => {
   const { folder, collect, put, packed } = fixture();
   const remove = (file: string) => unlinkSync(join(folder, file));
