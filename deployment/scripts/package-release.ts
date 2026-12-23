@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { lstatSync, mkdtempSync, readFileSync, realpathSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { delimiter, dirname, join, resolve } from "node:path";
 import { brotliDecompressSync, gunzipSync, zstdDecompressSync } from "node:zlib";
 import { unpackGeometry } from "../../services/world-xmu/source-code/frontend-web-ux/src/shared/geometry-transfer";
 import { landmarkFiles } from "../../services/world-xmu/source-code/development-automation/landmark-files";
@@ -332,6 +333,36 @@ export function checkRevision(directory: string, revision: string) {
   assert(!git(directory, "status", "--porcelain", "--untracked-files=all"), "Dirty checkout");
 }
 
+export function xianganContents(directory: string) {
+  const base = realpathSync(directory);
+  const service = join(base, "services/xmu-xiangan");
+  const files: Contents = new Map();
+  const digest = createHash("sha256");
+  function add(name: string, bytes: Buffer) {
+    assert(bytes.length, "Empty file: " + name);
+    digest.update(JSON.stringify([name, bytes.length])).update(bytes);
+    files.set(name, () => bytes);
+  }
+  const pkg = read(service, "package.json");
+  assert.equal(JSON.parse(pkg.toString()).name, "xmu-xiangan");
+  add("release/package.json", pkg);
+  const api = "source-code/backend-service/index.ts";
+  const source = read(service, api);
+  for (const dep of new Bun.Transpiler({ loader: "ts" }).scanImports(source))
+    assert(dep.path.startsWith("node:"), "Unexpected API dependency: " + dep.path);
+  add("release/" + api, source);
+  const client = "dist/client/";
+  const names = ["campus.glb", "campus.js", "index.html"];
+  assert.deepEqual(readdirSync(join(service, client)).sort(), names, "Unexpected campus files");
+  for (const name of names) add("release/" + client + name, read(service, client + name));
+  for (const path of [
+    "nginx-routing/nginx/sites-available/xmu-xiangan.leikunx.com",
+    "nginx-routing/systemd/xmu-xiangan.service",
+  ])
+    add("deploy/" + path.split("/").pop(), read(base, path));
+  return { files, sha256: digest.digest("hex") };
+}
+
 export async function packageRelease(
   revision: string,
   output: string,
@@ -377,7 +408,7 @@ export async function withReleaseBuild<T>(
     checkRevision(checkout, revision);
     const epoch = Number(git(checkout, "show", "-s", "--format=%ct", revision));
     const env = {
-      PATH: dirname(process.execPath) + ":" + process.env.PATH,
+      PATH: dirname(process.execPath) + delimiter + process.env.PATH,
       HOME: process.env.HOME,
       TMPDIR: scratch,
       TZ: "UTC",
@@ -411,9 +442,44 @@ export async function withReleaseBuild<T>(
 
 if (import.meta.main) {
   const args = process.argv.slice(2);
-  if (![2, 3].includes(args.length) || !args[1] || args[2] === "")
-    throw new Error(
-      "Usage: bun deployment/scripts/package-release.ts <full-commit-id> <output-directory> [previous-release-root]",
+  if (args[0] === "--xiangan-preview") {
+    assert(args.length === 2 && args[1], "Expected preview output directory");
+    requireLocalBuild(realpathSync(root));
+    assert.equal(Bun.version, "1.4.2");
+    execFileSync(process.execPath, ["run", "build", "--verify", "--service", "xmu-xiangan"], {
+      cwd: root,
+      stdio: "inherit",
+    });
+    const { files, sha256 } = xianganContents(root);
+    files.set("release/version.json", () =>
+      Buffer.from(JSON.stringify({ preview: true, sha256 }) + "\n"),
     );
-  console.log(JSON.stringify(await packageRelease(args[0]!, resolve(args[1]!), args[2])));
+    const result = await writeArchive(
+      files,
+      0,
+      resolve(args[1]),
+      sha256.slice(0, 40),
+      undefined,
+      "xmu-xiangan-preview",
+    );
+    console.log(JSON.stringify(result));
+  } else if (args[0] === "--xiangan") {
+    assert(args.length === 3 && args[2], "Expected full commit ID and output directory");
+    console.log(JSON.stringify(await packageRelease(args[1]!, resolve(args[2]), undefined, {
+      name: "xmu-xiangan",
+      collect(directory, revision) {
+        const { files } = xianganContents(directory);
+        files.set("release/version.json", () =>
+          Buffer.from(JSON.stringify({ commitId: revision }) + "\n"),
+        );
+        return files;
+      },
+    })));
+  } else {
+    if (![2, 3].includes(args.length) || !args[1] || args[2] === "")
+      throw new Error(
+        "Usage: bun deployment/scripts/package-release.ts <full-commit-id> <output-directory> [previous-release-root]",
+      );
+    console.log(JSON.stringify(await packageRelease(args[0]!, resolve(args[1]!), args[2])));
+  }
 }

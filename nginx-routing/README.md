@@ -22,6 +22,17 @@ The board uses a separate TLS virtual host in the same site file, with its own c
 
 The game loads the feedback form on demand. During promotion, `/srv/world/services/world-xmu-previous` points to the outgoing release. When an open tab asks for a missing, content-hashed JavaScript or CSS file, Nginx checks that one release for the same filename. Keep both linked releases installed. HTML, models and API requests always use the active version. A failed promotion restores both links. An explicit rollback clears the extra link so a withdrawn version stops serving files.
 
+## Xiang’an workstation archives
+
+From the repository root with Bun 1.4.2, run the following commands separately. The preview uses local files and records a content digest. The release command takes a reviewed full commit ID and runs the root verification in an isolated checkout. Use a fresh output directory for each build.
+
+```sh
+bun --no-env-file deployment/scripts/package-release.ts --xiangan-preview services/xmu-xiangan/dist/packages
+bun --no-env-file deployment/scripts/package-release.ts --xiangan "$(git rev-parse HEAD)" "$(mktemp -d)"
+```
+
+Verify the archive against its adjacent `.sha256` file and the extracted tree against `SHA256SUMS`. The archive contains the static client, Bun API, package and version metadata, Nginx site and systemd unit. Keep previews local. The receiver, activation and rollback procedures below target world-xmu only. Do not pass Xiang’an archives to them.
+
 ## Build on the workstation
 
 Use a clean checkout of the reviewed commit, Bun 1.4.2 and Python 3. Run these commands from the repository root. Pushing source and activating a release are separate actions. Never run builds or dependency installation on the Azure host.

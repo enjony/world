@@ -1,0 +1,26 @@
+[Unit]
+Description=XMU Xiangan campus service
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+User=xmu-xiangan
+StateDirectory=xmu-xiangan
+StateDirectoryMode=0750
+WorkingDirectory=/srv/world/services/xmu-xiangan
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=3023
+Environment=XMU_XIANGAN_DATA_DIRECTORY=/var/lib/xmu-xiangan
+ExecStart=/usr/local/bin/bun --no-env-file --smol source-code/backend-service/index.ts
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

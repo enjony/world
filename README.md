@@ -92,6 +92,7 @@ Both development and preview start their own API process. Production Nginx serve
 
 | Path | Purpose |
 | --- | --- |
+| [services/xmu-xiangan](services/xmu-xiangan/not-code/README.md) | Nginx serves the Xiang’an campus at `/campus`. Bun serves the health API on port 3023. Run `bun run --cwd services/xmu-xiangan dev` locally. |
 | [services/world-xmu](services/world-xmu/) | Bun package and lockfile, frontend, backend, development scripts, models and survey inputs |
 | [services/world-xmu-zhangzhou](services/world-xmu-zhangzhou/not-code/README.md) | Independent Zhangzhou campus walk, atlas, models and tests |
 | [services/world-xmu-malaysia](services/world-xmu-malaysia/not-code/README.md) | Malaysia campus walk, whitebox, sandbox and verification tools |
