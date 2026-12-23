@@ -261,7 +261,7 @@ for (const name of ["world-xmu-malaysia", "world-xmu-xiangan"] as const)
       );
     put(
       client + "sitemap.xml",
-      Object.values(pages)
+      (xiangan ? ["", "sky_view", "sky_view?mode=sandsandbox"] : Object.values(pages))
         .map((path) => `<loc>${origin}${path}</loc>`)
         .join(""),
     );
@@ -271,7 +271,7 @@ for (const name of ["world-xmu-malaysia", "world-xmu-xiangan"] as const)
     const digest = (value: string) => createHash("sha256").update(value).digest("base64url");
     const manifest = (
       xiangan
-        ? ["campus.glb", "bench.glb", "palm.webp", "palm.webp"]
+        ? ["campus.glb", "bench.glb", "egret.glb", "lanyu.glb", "palm.webp", "palm.webp"]
         : [
             "architecture.glb",
             "casting.glb",
@@ -282,7 +282,7 @@ for (const name of ["world-xmu-malaysia", "world-xmu-xiangan"] as const)
             "palm.webp",
           ]
     ).map((source, i) => {
-      const preview = i === (xiangan ? 3 : 6);
+      const preview = i === (xiangan ? 5 : 6);
       const parts = i === 0 ? ["part-a", "part-b"] : [source + i];
       const urls = parts.map((data, j) => {
         const path =
@@ -310,12 +310,17 @@ for (const name of ["world-xmu-malaysia", "world-xmu-xiangan"] as const)
     expect([...collect().keys()].some((k) => /\.env|\.blend|node_modules/.test(k))).toBe(false);
     expect(result.has("release/dist/resources.json")).toBe(false);
     expect(result.has("release/dist/client/sandbox.html")).toBe(!xiangan);
+    if (xiangan) {
+      manifest[2]!.preview = true;
+      expect(collect).toThrow(/Missing resource: egret.glb/);
+      manifest[2]!.preview = false;
+    }
     manifest[0]!.urls.reverse();
     expect(collect).toThrow(/Resource mismatch/);
     manifest[0]!.urls.reverse();
     unlinkSync(join(dir, client + manifest.at(-1)!.urls[0]!));
     expect(collect).toThrow(/Missing part/);
-    asset(manifest.at(-1)!.urls[0]!, xiangan ? "palm.webp3" : "palm.webp6");
+    asset(manifest.at(-1)!.urls[0]!, xiangan ? "palm.webp5" : "palm.webp6");
     put(client + "sandbox.html", '<link rel="canonical" href="' + origin + 'sky-view">');
     expect(collect).toThrow();
   });

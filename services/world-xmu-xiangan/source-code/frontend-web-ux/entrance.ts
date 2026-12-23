@@ -1,4 +1,5 @@
 ﻿import * as T from "three";
+import { drape } from "./terrain";
 import { elevation } from "./elevation";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 export function plaqueTexture() {
@@ -23,6 +24,15 @@ export function plaqueTexture() {
   return map;
 }
 export function entrance(scene: T.Scene, model: T.Group, map: T.Texture | null = plaqueTexture()) {
+  // Bridge the narrow grass median between the two paved sections. The
+  // same draped strip supports vehicle wheels, footsteps and cast shadows.
+  const approach = new T.Mesh(
+    drape(new T.BoxGeometry(29, 0.48, 14, 12, 1, 10).translate(-50, 0.128, 350)),
+    new T.MeshStandardMaterial({ color: 0xb8b4a7, name: "eee5ce", roughness: 0.86 }),
+  );
+  approach.name = "SouthEntryPavers";
+  approach.receiveShadow = true;
+  model.add(approach);
   const height = elevation(-50, 310);
   const plaque = new T.Mesh(
     new T.PlaneGeometry(9, 1.5),

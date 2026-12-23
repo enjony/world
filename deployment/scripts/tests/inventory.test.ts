@@ -65,7 +65,7 @@ test("Xiang’an serves campus aliases and assets directly and proxies only the 
     join(root, "nginx-routing/nginx/sites-available", service!.hostname),
   ).text();
   expect(site).toContain("root " + service!.staticRoot + ";");
-  for (const path of ["/", "/campus", "/sky-view"])
+  for (const path of ["/", "/campus", "/sky-view", "/sky_view"])
     expect(site).toContain("location = " + path + " { try_files /index.html =404; }");
   expect(site).toContain("location = /campus.html { return 308 /campus$is_args$args; }");
   expect(site).toContain("location / { return 404; }");

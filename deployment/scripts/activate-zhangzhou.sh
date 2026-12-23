@@ -158,7 +158,11 @@ check_site() {
   fetch "https://$host/$atlas" "$work/atlas" && cmp "$work/atlas" "$home" || return 1
   if [[ $name == world-xmu-xiangan ]]; then
     local view
-    for view in 'campus?mode=sandbox' sky-view 'sky-view?mode=sandbox'; do
+    local views=('campus?mode=sandbox' sky-view 'sky-view?mode=sandbox')
+    if grep -Fq 'location = /sky_view ' "$releases/.deploy/$1/$host"; then
+      views+=(sky_view 'sky_view?mode=sandsandbox' 'sky-view?mode=whitebox')
+    fi
+    for view in "${views[@]}"; do
       fetch "https://$host/$view" "$work/sky" && cmp "$work/sky" "$home" || return 1
     done
   elif [[ $atlas == map ]]; then

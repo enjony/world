@@ -24,7 +24,7 @@ The game loads the feedback form on demand. During promotion, `/srv/world/servic
 
 ## Xiamen University Xiang’an
 
-Follow the [Xiang’an release guide](../deployment/docs/xiangan.md) to publish the [campus sandbox and first-person walk](https://world-xmu-xiangan.leikunx.com/campus?mode=sandbox). The [site](nginx/sites-available/world-xmu-xiangan.leikunx.com) serves the same client on `/`, `/campus` and `/sky-view`. Only `/api/` reaches the [Bun service](systemd/world-xmu-xiangan.service) on `127.0.0.1:3023`.
+[Walk through Xiang’an](https://world-xmu-xiangan.leikunx.com/), [inspect the white model](https://world-xmu-xiangan.leikunx.com/sky_view) or [open the full-color sandbox](https://world-xmu-xiangan.leikunx.com/sky_view?mode=sandsandbox). The [Xiang’an site](nginx/sites-available/world-xmu-xiangan.leikunx.com) serves one client with route-specific modules. Existing `/sky-view` and `/campus?mode=sandbox` links remain available. Only `/api/` reaches the [Bun service](systemd/world-xmu-xiangan.service) on `127.0.0.1:3023`. Follow the [Xiang’an release guide](../deployment/docs/xiangan.md).
 
 ## Build on the workstation
 

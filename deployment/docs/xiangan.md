@@ -1,8 +1,8 @@
 # Xiamen University Xiang’an releases
 
-[Campus](https://world-xmu-xiangan.leikunx.com/) · [Sandbox](https://world-xmu-xiangan.leikunx.com/campus?mode=sandbox) · [Site](../../nginx-routing/nginx/sites-available/world-xmu-xiangan.leikunx.com) · [Unit](../../nginx-routing/systemd/world-xmu-xiangan.service)
+[Walk](https://world-xmu-xiangan.leikunx.com/) · [White model](https://world-xmu-xiangan.leikunx.com/sky_view) · [Sandbox](https://world-xmu-xiangan.leikunx.com/sky_view?mode=sandsandbox) · [Site](../../nginx-routing/nginx/sites-available/world-xmu-xiangan.leikunx.com) · [Unit](../../nginx-routing/systemd/world-xmu-xiangan.service)
 
-Use the [deployment checklist](../../.agents/skills/deploy-services/SKILL.md) and the [city release guide](cities.md). The service name is `world-xmu-xiangan`. Use only its own package and the shared city receiver. The single page opens the campus model. First-person walking, flight and driving run inside it. Saves stay in browser storage.
+Use the [deployment checklist](../../.agents/skills/deploy-services/SKILL.md) and the [city release guide](cities.md). Select only `world-xmu-xiangan` with its own archive and the shared city receiver. The three [playable routes](../../services/world-xmu-xiangan/not-code/play.md) share a WebGL context. Movement, view, progress and postcards live in browser storage.
 
 ## Prepare and build
 
@@ -28,6 +28,6 @@ Replay the archive with `receive-city.py` locally and compare the extracted clie
 ## Verify and recover
 
 - Verify `/api/health` identifies `world-xmu-xiangan`, campus 377508 and status `ok`. Compare `/api/version` with the full Git ID. Only API requests reach Bun.
-- Open `/`, `/sky-view` and `/campus?mode=sandbox`. Check the query-preserving redirects from HTTP, `/index.html`, `/sky-view/` and `/campus.html`, immutable assets, compression and missing-file responses.
-- In an isolated profile select a place, enter and exit the flight, walk from the south gate, move and resume after reloading. Check the touch controls, cold and repeat loads, and on-demand loading with `prefetch=0`.
+- Open `/`, `/sky_view` and `/sky_view?mode=sandsandbox`. The first opens the walk, the second the white model and the third the color map. Also verify `/sky-view`, both legacy mode names, and `/campus?mode=sandbox`. Check query-preserving redirects from HTTP, `/index.html`, `/sky_view/`, `/sky-view/` and `/campus.html`, immutable assets, compression and missing files.
+- Run `test:e2e` and `test:play` from the service with `XIANGAN_BASE_URL=https://world-xmu-xiangan.leikunx.com` after activation. Use isolated profiles. Check both cameras, movement and reload, navigation, touch controls, the library and the time trial. Check cold and cached resources and on-demand loading with `prefetch=0`. Run `test:ios` against the local build on a Mac with an iOS 26 or newer simulator runtime.
 - For recovery inspect the live API, active link, receipt, lock and private stage before any retry. The installer restores the first-install gate or previous active release on failure. Confirm `ROLLBACK_OK` and public responses. For an authorized rollback between compatible installed revisions, use [city recovery](cities.md#recovery) with `CITY=world-xmu-xiangan`. Preserve certificates, saved data and both releases.

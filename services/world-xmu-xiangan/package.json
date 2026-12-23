@@ -12,22 +12,27 @@
     "build": "bun source-code/development-automation/build.ts",
     "preview": "bun run start",
     "start": "bun --smol source-code/backend-service/index.ts",
-    "check": "bun build source-code/backend-service/index.ts --target=bun --no-bundle --outdir=dist/check",
+    "check": "tsc -p tsconfig.json && bun build source-code/backend-service/index.ts --target=bun --no-bundle --outdir=dist/check",
     "test": "bun test source-code",
     "build:dev": "bun run check && bun run build && bun run test && bun source-code/development-automation/verify-build.ts",
     "format": "prettier --write source-code",
     "test:e2e": "node source-code/frontend-web-ux/tests/release.mjs",
+    "test:play": "node source-code/frontend-web-ux/tests/playability.mjs",
     "test:ios": "bun source-code/frontend-web-ux/tests/ios/run.ts"
   },
   "devDependencies": {
     "@libraries/development-automation": "file:../../services-libraries/development-automation",
     "@playwright/test": "1.66.0",
+    "@types/bun": "1.4.2",
+    "@types/three": "0.187.0",
     "pngjs": "7.0.0",
     "prettier": "3.6.2",
     "sharp": "0.34.5",
+    "typescript": "5.9.3",
     "vite": "7.3.6"
   },
   "dependencies": {
+    "@libraries/xmu-traveler": "file:../../services-libraries/xmu-traveler",
     "three": "0.187.0"
   }
 }

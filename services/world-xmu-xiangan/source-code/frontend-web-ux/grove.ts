@@ -25,14 +25,22 @@ export function grove(scene: T.Scene, model: T.Group) {
     scene.add(floor);
   }
   model.traverse((mesh: T.Mesh) => {
-    if (mesh.isMesh && /^Roads/.test(mesh.name) && !Array.isArray(mesh.material) &&
-        mesh.material.name==="73583e") {
+    if (
+      mesh.isMesh &&
+      /^Roads/.test(mesh.name) &&
+      !Array.isArray(mesh.material) &&
+      mesh.material.name === "73583e"
+    ) {
       // Instanced trunks and crowns are generated as pairs below.
-      mesh.visible=false;
-      mesh.userData.visualProxy=true;
+      mesh.visible = false;
+      mesh.userData.visualProxy = true;
       return;
     }
-    if (!mesh.isMesh || !["679751", "407b63", "91b55b", "347361"].includes(mesh.material.name))
+    if (
+      !mesh.isMesh ||
+      Array.isArray(mesh.material) ||
+      !["679751", "407b63", "91b55b", "347361"].includes(mesh.material.name)
+    )
       return;
     const p = mesh.geometry.attributes.position,
       seen = new Set<string>();
@@ -143,13 +151,13 @@ export function coreTrees() {
       trees.push([x, z, 8 + Math.sin(z)]);
   trees.push(...bankTrees());
   // Plant the strips between classroom entrances and the north-south roads.
-  for(let i=0;i<12;i++){
-    const z=23+i*10;
-    for(const x of [14,110-z*.094,138-z*.094,225-z*.086]){
-      if(Math.abs(z-85)>9) trees.push([x,z,7+rnd()*3]);
+  for (let i = 0; i < 12; i++) {
+    const z = 23 + i * 10;
+    for (const x of [14, 110 - z * 0.094, 138 - z * 0.094, 225 - z * 0.086]) {
+      if (Math.abs(z - 85) > 9) trees.push([x, z, 7 + rnd() * 3]);
     }
   }
-  for(const x of [-117,-100,-38,-20])
-    for(const z of [151,154])if(!nearCollegeRoad(x,z))trees.push([x,z,6+rnd()*2]);
+  for (const x of [-117, -100, -38, -20])
+    for (const z of [151, 154]) if (!nearCollegeRoad(x, z)) trees.push([x, z, 6 + rnd() * 2]);
   return trees.filter(([x, z]) => !nearCollegeRoad(x, z));
 }

@@ -32,9 +32,11 @@ export async function resources(models: string) {
     entries.push(entry);
     for (const [path, data] of parts) files.set(path, data);
   }
-  const campus = gzipSync(await readFile(resolve(models, "campus.glb")), { level: 9 });
-  campus[9] = 3;
-  add("campus.glb", campus);
+  for (const source of ["campus.glb", "egret.glb", "lanyu.glb"]) {
+    const bytes = gzipSync(await readFile(resolve(models, source)), { level: 9 });
+    bytes[9] = 3;
+    add(source, bytes);
+  }
   add("bench.glb", await readFile(resolve(models, "bench.glb")));
   const dir = resolve(models, "materials");
   for (const source of (await readdir(dir)).filter((s) => s.endsWith("_1k.jpg")).sort()) {

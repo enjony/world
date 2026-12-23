@@ -76,6 +76,8 @@ server {
     location = /index.html { return 308 /$is_args$args; }
     location = /campus { try_files /index.html =404; }
     location = /campus.html { return 308 /campus$is_args$args; }
+    location = /sky_view { try_files /index.html =404; }
+    location = /sky_view/ { return 308 /sky_view$is_args$args; }
     location = /sky-view { try_files /index.html =404; }
     location = /sky-view/ { return 308 /sky-view$is_args$args; }
     location ~ ^/(favicon\.svg|robots\.txt|sitemap\.xml)$ {

@@ -44,7 +44,7 @@ export async function finish(
       if (name === "leafy_grass") material.color.setHex(0x55bd62);
       if (name === "clay_roof_tiles") material.color.multiplyScalar(1.65);
       model.traverse((o: T.Mesh) => {
-        if (!o.isMesh) return;
+        if (!o.isMesh || !(o.material instanceof T.MeshStandardMaterial)) return;
         if (name === "xa_granite" && !o.name.startsWith("XA02_")) return;
         if (o.name.startsWith("XA01") && name === "bark_brown_02") return;
         if (o.name !== "CampusTerrain" && !colors.split(" ").includes(o.material.name)) return;
@@ -73,7 +73,7 @@ export async function finish(
     }),
   );
   model.traverse((o: T.Mesh) => {
-    if (!o.isMesh) return;
+    if (!o.isMesh || !(o.material instanceof T.MeshStandardMaterial)) return;
     if (o.material.name === "51baba") {
       o.material.color.setHex(0x338c9e);
       o.material.roughness = 0.19;

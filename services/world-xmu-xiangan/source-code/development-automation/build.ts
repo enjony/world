@@ -21,6 +21,7 @@ export async function build() {
     envFile: false,
     appType: "mpa",
     resolve: {
+      dedupe: ["three"],
       alias: [{ find: /^three$/, replacement: resolve(root, "node_modules/three/src/Three.js") }],
     },
     define: {
@@ -56,9 +57,11 @@ export async function build() {
   );
   await writeFile(
     resolve(client, "sitemap.xml"),
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>' +
-      site +
-      "/</loc></url></urlset>\n",
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+      ["/", "/sky_view", "/sky_view?mode=sandsandbox"]
+        .map((path) => "<url><loc>" + site + path + "</loc></url>")
+        .join("") +
+      "</urlset>\n",
   );
   await compressAssets(resolve(client, "assets"));
 }

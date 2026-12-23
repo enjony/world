@@ -1,4 +1,4 @@
-// Use a disposable simulator and a loopback server. The Xcode scheme, results,
+// Use a disposable simulator and, by default, a loopback server. The Xcode scheme, results,
 // and Safari storage never share a user device or the checked-out project.
 import { cp, mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -7,7 +7,9 @@ import { createApp } from "../../../backend-service/index";
 
 if (process.platform !== "darwin") throw Error("This test needs Xcode and iOS Simulator on macOS.");
 const client = resolve(import.meta.dir, "../../../../dist/client");
-if (!(await Bun.file(join(client, "index.html")).exists())) throw Error("Build Xiang’an first.");
+const publicTest = process.env.XIANGAN_IOS_PUBLIC === "1";
+if (!publicTest && !(await Bun.file(join(client, "index.html")).exists()))
+  throw Error("Build Xiang’an first.");
 const work = await mkdtemp(join(process.env.XIANGAN_TEST_OUTPUT ?? tmpdir(), "xiangan-ios-"));
 const developer = process.env.DEVELOPER_DIR ?? "/Applications/Xcode.app/Contents/Developer";
 const env = {
@@ -84,19 +86,22 @@ let connected!: () => void;
 const opened = new Promise<void>((resolve) => {
   connected = resolve;
 });
-const service = Bun.serve({
-  hostname: "127.0.0.1",
-  port: 0,
-  fetch(request) {
-    const url = new URL(request.url);
-    if (request.method === "GET" && url.pathname === "/campus") {
-      console.log("Safari visit", ++visits, url.pathname + url.search);
-      connected();
-    }
-    return serve(request);
-  },
-});
-console.log("Test service", service.url.origin);
+const service = publicTest
+  ? undefined
+  : Bun.serve({
+      hostname: "127.0.0.1",
+      port: 0,
+      fetch(request) {
+        const url = new URL(request.url);
+        if (request.method === "GET" && url.pathname === "/sky_view") {
+          console.log("Safari visit", ++visits, url.pathname + url.search);
+          connected();
+        }
+        return serve(request);
+      },
+    });
+const url = new URL("/sky_view", service?.url ?? "https://world-xmu-xiangan.leikunx.com");
+console.log("Test service", url.href);
 let device = "";
 try {
   device = await run(
@@ -113,10 +118,11 @@ try {
   await run(["simctl", "bootstatus", device, "-b"]);
   for (let attempt = 1; attempt <= 3 && !visits; attempt++) {
     if (attempt > 1) await run(["simctl", "launch", device, "com.apple.mobilesafari"]);
-    await run(["simctl", "openurl", device, service.url.href + "campus?mode=sandbox&prefetch=0"]);
+    await run(["simctl", "openurl", device, url.href]);
+    if (publicTest) break;
     await Promise.race([opened, Bun.sleep(10000 * attempt)]);
   }
-  if (!visits) throw Error("Safari did not reach the Xiang’an preview");
+  if (!publicTest && !visits) throw Error("Safari did not reach the Xiang’an preview");
   await run([
     "xcodebuild",
     "-scheme",
@@ -133,9 +139,9 @@ try {
     "Safari.xcresult",
     "test",
   ]);
-  if (visits < 2) throw Error("Safari must reload the campus after moving.");
+  if (!publicTest && visits < 2) throw Error("Safari must reload the campus after moving.");
 } finally {
-  await service.stop(true);
+  await service?.stop(true);
   if (device) {
     await run(["simctl", "shutdown", device]).catch(() => {});
     await run(["simctl", "delete", device]);

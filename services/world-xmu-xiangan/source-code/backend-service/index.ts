@@ -34,20 +34,26 @@ export async function createApp(root?: string, versionFile?: string) {
     if (api) return Response.json(api, { headers: { "Cache-Control": "no-store" } });
     if (root && path === "/campus.html")
       return new Response(null, { status: 308, headers: { Location: "/campus" + search } });
-    if (root && path === "/sky-view/")
-      return new Response(null, { status: 308, headers: { Location: "/sky-view" + search } });
+    if (root && (path === "/sky-view/" || path === "/sky_view/"))
+      return new Response(null, { status: 308, headers: { Location: path.slice(0, -1) + search } });
     if (root && path === "/index.html")
       return new Response(null, { status: 308, headers: { Location: "/" + search } });
     if (
       root &&
-      (["/", "/campus", "/sky-view", "/favicon.svg", "/robots.txt", "/sitemap.xml"].includes(
-        path,
-      ) ||
+      ([
+        "/",
+        "/campus",
+        "/sky-view",
+        "/sky_view",
+        "/favicon.svg",
+        "/robots.txt",
+        "/sitemap.xml",
+      ].includes(path) ||
         /^\/assets\/[\w.-]+\.(?:js|css|webp|bin|glb)$/.test(path))
     ) {
       const file = resolve(
         root,
-        ["/", "/campus", "/sky-view"].includes(path) ? "index.html" : path.slice(1),
+        ["/", "/campus", "/sky-view", "/sky_view"].includes(path) ? "index.html" : path.slice(1),
       );
       const original = Bun.file(file);
       if (await original.exists()) {

@@ -72,6 +72,14 @@ curl() {
       [[ $expected_page == sky-view ]] || return 1
       status="308$web/sky-view?$query" ;;
     "$web/index.html?$query") status="308$web/?$query" ;;
+    "$web/sky_view"|"$web/sky_view?mode=sandsandbox")
+      [[ $name == world-xmu-xiangan ]] || return 1
+      if [[ $broken == underscore && $url == *sandsandbox ]] ||
+         ! grep -Fq 'location = /sky_view ' "$base/served"; then
+        status=404
+      else
+        cp "$current/dist/client/index.html" "$out"
+      fi ;;
     "$web/campus?mode=sandbox")
       [[ $name == world-xmu-xiangan ]] || return 1
       cp "$current/dist/client/index.html" "$out" ;;
@@ -186,7 +194,8 @@ class Activation(unittest.TestCase):
                     (target / f"dist/client/{page}.html").write_text(page + rev)
             elif city and not xiangan:
                 (target / "dist/client/white.html").write_text("white " + rev)
-            (controls / self.host).write_text(f"server_name {self.host};\n# {rev}")
+            extra = "location = /sky_view { try_files /index.html =404; }\n" if xiangan and rev == SECOND else ""
+            (controls / self.host).write_text(f"server_name {self.host};\n{extra}# {rev}")
             (controls / self.unit.name).write_text("unit " + rev)
             (controls / self.reload).write_text("hook " + rev)
             (controls / self.activate).write_text(script)
@@ -289,6 +298,12 @@ class XianganActivation(Activation):
     name = "world-xmu-xiangan"
     port = 3023
     identity = {"campus": 377508}
+
+    def test_missing_new_map_restores_previous_site_without_underscore_routes(self):
+        self.run_script(FIRST, "none")
+        result = self.run_script(SECOND, FIRST, "underscore", fail=True)
+        self.assertIn("ROLLBACK_OK " + FIRST, result)
+        self.assert_state(FIRST)
 
 
 class MalaysiaActivation(Activation):

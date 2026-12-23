@@ -2,7 +2,7 @@ import { Texture } from "three";
 declare const XA_ASSETS: Record<string, string[]>;
 const assets = XA_ASSETS;
 
-export async function modelBytes(name: "campus.glb" | "bench.glb") {
+export async function modelBytes(name: "campus.glb" | "bench.glb" | "egret.glb" | "lanyu.glb") {
   const parts = await Promise.all(
     assets[name].map(async (url) => {
       const response = await fetch(url);
@@ -80,29 +80,39 @@ export function campusTextures(compact: boolean) {
     return decoded;
   }
   let explicit = false;
+  let stopWarming: (() => void) | undefined;
   function prefetch() {
-    if (disabled || explicit) return;
+    if (disabled || explicit || stopWarming) return;
     // Only warm the two most likely south-gate materials. Pause between loads.
-    const queue = ["granite_tile_diff.webp", "leafy_grass_diff.webp"].filter((n) => maps.has(n));
+    const queue = ["granite_tile_diff.webp", "leafy_grass_diff.webp"].filter(
+      (n) => maps.has(n) && !pending.has(n),
+    );
+    if (!queue.length) return;
     let busy = false;
+    // A map can switch layers while an idle callback or a download is pending.
+    // Keep decoded images available, but detach observers and drop the queue.
+    const stop = () => {
+      document.removeEventListener("visibilitychange", resume);
+      window.removeEventListener("online", resume);
+      connection?.removeEventListener("change", resume);
+      if (stopWarming === stop) stopWarming = undefined;
+    };
     const resume = async () => {
-      if (busy || !canPrefetch()) return;
+      if (busy || stopWarming !== stop || !canPrefetch()) return;
       busy = true;
-      while (!explicit && queue.length && canPrefetch()) {
+      while (stopWarming === stop && !explicit && queue.length && canPrefetch()) {
         const name = queue.shift()!;
         try {
           await request(name, "low");
         } catch {
+          stop();
           break;
         }
       }
       busy = false;
-      if (!queue.length || explicit) {
-        document.removeEventListener("visibilitychange", resume);
-        window.removeEventListener("online", resume);
-        connection?.removeEventListener("change", resume);
-      }
+      if (!queue.length || explicit) stop();
     };
+    stopWarming = stop;
     window.addEventListener("online", resume);
     connection?.addEventListener("change", resume);
     document.addEventListener("visibilitychange", resume);
@@ -113,6 +123,7 @@ export function campusTextures(compact: boolean) {
   function detail(draw: () => void) {
     if (work) return work;
     explicit = true;
+    stopWarming?.();
     const queue = [...maps.keys()]
       .filter((n) => !ready.has(n))
       .sort((a, b) => Number(a.endsWith("_nor_gl.webp")) - Number(b.endsWith("_nor_gl.webp")));
@@ -141,5 +152,5 @@ export function campusTextures(compact: boolean) {
     });
     return work;
   }
-  return { loader, prefetch, detail };
+  return { loader, prefetch, detail, pause: () => stopWarming?.() };
 }

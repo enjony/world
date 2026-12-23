@@ -1,4 +1,4 @@
-﻿# 厦门大学翔安校区 · 全校沙盘
+# 厦门大学翔安校区 · 校园漫游与三维地图
 
 使用 Bun 1.4.2，在 services/world-xmu-xiangan 运行：
 
@@ -8,17 +8,17 @@ bun run build:dev
 bun run dev
 ~~~
 
-打开 http://127.0.0.1:3023/campus?mode=sandbox 。拖动旋转、滚轮或双指缩放。底栏切换地点，路线漫游按预设轨迹运行 42 秒。健康检查位于 /api/health。部署预览可用 bun run start。
+打开 [本地漫游](http://127.0.0.1:3023/)、[建筑白模](http://127.0.0.1:3023/sky_view) 或 [全景沙盘](http://127.0.0.1:3023/sky_view?mode=sandsandbox)。在地图上拖动旋转、滚轮或双指缩放。底栏切换地点，路线漫游按预设轨迹运行 42 秒。健康检查位于 `/api/health`。用 `bun run start` 预览构建结果。
 
 ## 生产路由
 
-[线上沙盘](https://world-xmu-xiangan.leikunx.com/campus?mode=sandbox)与首页共用同一入口。本地预览时请保持 `NODE_ENV` 未设置。生产环境下，Nginx 从 `/srv/world/services/world-xmu-xiangan/dist/client` 读取页面和资源，只有 `/api/` 转给 127.0.0.1:3023 的 Bun 服务。`/api/health` 应返回校区编号 377508，`/api/version` 包含已发布的完整 Git 提交号。详情见[部署手册](../../../deployment/docs/xiangan.md)。
+[线上漫游](https://world-xmu-xiangan.leikunx.com/) 从南门或上次保存的位置开始。[建筑白模](https://world-xmu-xiangan.leikunx.com/sky_view) 和 [全景沙盘](https://world-xmu-xiangan.leikunx.com/sky_view?mode=sandsandbox) 共用同一个页面，旧的 `/sky-view` 和 `/campus?mode=sandbox` 链接继续可用。本地预览请保持 `NODE_ENV` 未设置。生产环境下，Nginx 从 `/srv/world/services/world-xmu-xiangan/dist/client` 读取页面和资源，只有 `/api/` 转给 127.0.0.1:3023 的 Bun 服务。`/api/health` 应返回校区编号 377508，`/api/version` 包含已发布的完整 Git 提交号。详情见[部署手册](../../../deployment/docs/xiangan.md)。
 
-工作站构建保留原模型和贴图，按内容哈希输出小于 100,000 字节的分块。浏览器拼接并解压校区 GLB，先用低分辨率贴图显示全景，靠近地面后加载精细贴图。触屏和小屏设备省略法线贴图和实时阴影。使用 `?prefetch=0` 可关闭空闲预取。运行 `bun run test:e2e` 验证沙盘、漫游和本地存档。在安装了 Xcode 和 iOS 26 或更新运行时的 Mac 上，运行 `bun run test:ios` 可在临时 iPhone 模拟器中验证 Safari。
+工作站构建保留原模型和贴图，按内容哈希输出小于 100,000 字节的分块。浏览器拼接并解压校区 GLB，先用低分辨率贴图显示全景，靠近地面后加载精细贴图。触屏和小屏设备省略法线贴图和实时阴影。使用 `?prefetch=0` 可关闭空闲预取。运行 `bun run test:e2e` 验证沙盘、漫游和本地存档。在安装了 Xcode 和 iOS 26 或更新运行时的 Mac 上，运行 `bun run test:ios` 可在临时 iPhone 模拟器中验证 Safari。默认访问本机预览，设置 `XIANGAN_IOS_PUBLIC=1` 可对翔安线上站点执行同一套只读验证。
 
 ## 全校扩建
 
-地点目录按中文名和楼号排列。选中地点可定位，点击“到此漫游”可飞到附近。新增区域与来源限制见[全校测绘记录](campus-survey.md)。Shift 可加速步行。沙盘点击“等高线”查看 5 米等高距的地形着色，地点定位和第一人称界面均显示估算地面海拔。
+地点目录按中文名和楼号排列。点“查地点”可以检索 136 个目录地点和 5 个额外地标。选中后可换机位、指路、飞到附近或在此步行。新增区域与来源限制见[全校测绘记录](campus-survey.md)。地图的“图层”可打开等高距 5 米的地形着色。地图和漫游均显示估算地面海拔。
 
 新构件默认使用 Sculta 0.4.7。将 models/bench.jsonl 复制到工作站临时目录，在该目录执行以下命令后检查四个部件及 GLB，再将确认过的文件放回 models。无需安装建模工具即可运行服务。
 
@@ -40,18 +40,18 @@ bun run build:dev
 
 ## 自由探索
 
-点击“从南门出发”。W/S 前进后退，A/D 转向，拖动环顾。E 切换步行与驾驶速度，F 切换随地面起伏的飞行和降落，Esc 返回沙盘。移动端可长按方向按钮。驾驶为第一人称简化操控，未模拟车身。移动后松键或退出时保存在当前浏览器的 xmu-xiangan:route:v1，回到首页点击“继续上次”。
+默认使用第三人称，按 V 可在移动中切换第一人称。W/S 前进后退，A/D 转向，拖动环顾。按 B 骑车，E 驾驶，F 飞行或降落，M 打开地图。触屏使用左侧摇杆、右侧滑动和动作按钮。位置沿用当前浏览器的 `xmu-xiangan:route:v1`。详见[操作与玩法](play.md)。
 
 路线单测使用模型向下投射，逐段检查地面高度、南门、湖岸和桥面。该检查不能替代现场通行核验。Edge 已试用驾驶、飞行、刷新恢复和返回沙盘。
 
 ## 全景取景回归测试
 
-轻点地图后旋转屏幕，全景仍会自动取景。拖动或缩放后保留手动视角。点击“全景”恢复自动取景。
+轻点空地可选落点，旋转屏幕时全景仍会自动取景。选建筑、拖动或缩放后保留手动视角。点击“全景”恢复自动取景。
 
-启动本地 3023 端口的校园预览后，在仓库根目录另开 PowerShell。以下示例复用已安装的 world-xmu Playwright 和本机 Edge，仅用于手动运行浏览器测试。测试隐藏控件，对比轻点、拖动、旋屏及退出漫游后的校园截图，不保存截图文件。
+在服务目录执行 `bun run test:e2e` 会启动临时服务。要复测完整游玩路线，先启动预览，再另开终端运行 `bun run test:play`。两者均可设置 `XIANGAN_BASE_URL` 指向已有站点，并用 `XIANGAN_TEST_OUTPUT` 指定仓库外的截图目录。以下两个独立脚本可在仓库根目录运行，默认使用本机 Edge，可设置 `BROWSER_CHANNEL=chrome`。
 
 ~~~powershell
-$env:NODE_PATH=(Resolve-Path services/world-xmu/node_modules).Path
+$env:XIANGAN_BASE_URL='http://127.0.0.1:3023'
 node services/world-xmu-xiangan/source-code/frontend-web-ux/tests/overview.browser.cjs
 node services/world-xmu-xiangan/source-code/frontend-web-ux/tests/sites.browser.cjs
 ~~~

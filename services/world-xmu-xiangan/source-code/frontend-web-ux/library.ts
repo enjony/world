@@ -1,14 +1,10 @@
 import { collegeParts } from "./college";
 import * as T from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { elevation } from "./elevation";
-declare const SCULTA_BAY: string;
 
 // XA02 local metres. North is -Z. The old library remains in the source GLB.
-export async function library(model: T.Group, scene: T.Scene, baySource = SCULTA_BAY) {
-  const data = Uint8Array.from(atob(baySource), (c) => c.charCodeAt(0));
-  const bay = (await new GLTFLoader().parseAsync(data.buffer, "")).scene;
+export async function library(model: T.Group, scene: T.Scene, baySource?: string | null) {
   const root = new T.Group();
   root.name = "XA02_Dewang";
   root.position.set(-67, elevation(-67, 89), 89);
@@ -42,7 +38,13 @@ export async function library(model: T.Group, scene: T.Scene, baySource = SCULTA
   function hall(x: number, z: number, w: number, d: number, floors: number, front = false) {
     const top = 1.2 + floors * 4.2;
     box(x, z, w + 1, d + 1, -0.28, 1.48, "bcb4a6");
-    box(x, z, w, d, 1.2, top - 1.2, "faf1da");
+    if (front) {
+      // Reserve the centre of the ground floor for the walkable entrance.
+      box(x, z, w, d, 6.6, top - 6.6, "faf1da");
+      for (const sign of [-1, 1])
+        box((sign * (w + 15)) / 4, z, (w - 15) / 2, d, 1.2, 5.4, "faf1da");
+      box(0, 30, 15, 12, 1.2, 5.4, "faf1da");
+    } else box(x, z, w, d, 1.2, top - 1.2, "faf1da");
     box(x, z, w + 1.1, d + 1.1, top - 0.35, 0.45, "efe1c2");
     box(x, z, w + 2.1, d + 2.1, top + 0.1, 0.36, "e8dfcf");
     if (z === 0) {
@@ -133,7 +135,10 @@ export async function library(model: T.Group, scene: T.Scene, baySource = SCULTA
   box(0, 0, 42, 46, 0, 0.08, "789254");
   put("d2c6ae", new T.CylinderGeometry(11.6, 11.6, 0.34, 48).translate(0, 0.2, 0));
   put("65a9bd", new T.CylinderGeometry(10.9, 10.9, 0.1, 48).translate(0, 0.39, 0));
-  box(0, 48.5, 16, 1.1, 1.2, 32, "e8dfcf");
+  box(0, 48.5, 16, 1.1, 6.6, 26.6, "e8dfcf");
+  for (const side of [-1, 1]) box(side * 5.05, 48.5, 5.9, 1.1, 1.2, 5.4, "e8dfcf");
+  box(0, 48.5, 4.2, 1.1, 4.68, 1.92, "e8dfcf");
+  box(0, 48, 15, 3, 0, 1.24, "ccc7b9");
   // Semicircular fanlight over the central glazed screen.
   box(0, 49.14, 10, 0.22, 10, 12, "405e69");
   put("405e69", new T.CircleGeometry(5, 48, 0, Math.PI).translate(0, 22, 49.25));
@@ -205,12 +210,14 @@ export async function library(model: T.Group, scene: T.Scene, baySource = SCULTA
   }
   for (const y of [1.32, 4.7, 6.96]) box(0, 49.36, 15, 0.18, y, 0.12, "acb1ab");
   for (let j = -4; j < 4; j++) {
+    if (j === -1 || j === 0) continue;
     const x = (j + 0.5) * 1.75;
     box(x, 49.38, 0.055, 0.12, 1.3, 3.4, "a5b4b5");
     for (const side of [-1, 1]) box(x + side * 0.14, 49.51, 0.055, 0.09, 2.14, 0.78, "c7b589");
   }
-  box(0, 49, 15, 0.35, 1.2, 6, "37515b");
-  for (let i = -4; i <= 4; i++) box(i * 1.75, 49.27, 0.13, 0.19, 1.2, 6, "c1b59e");
+  box(0, 49, 15, 0.35, 4.68, 2.52, "37515b");
+  for (const side of [-1, 1]) box(side * 4.625, 49, 5.75, 0.35, 1.2, 3.48, "37515b");
+  for (let i = -4; i <= 4; i++) if (i !== 0) box(i * 1.75, 49.27, 0.13, 0.19, 1.2, 6, "c1b59e");
   for (let i = 0; i < 8; i++)
     box(0, 54 + i * 0.64, 26 + i * 0.85, 0.65, 0, 1.24 - i * 0.15, "ccc7b9");
   for (let i = -2; i <= 2; i++) {
@@ -237,44 +244,9 @@ export async function library(model: T.Group, scene: T.Scene, baySource = SCULTA
       mesh.castShadow = mesh.receiveShadow = true;
       root.add(mesh);
     }
-  bay.updateMatrixWorld(true);
-  bay.traverse((m: T.Mesh) => {
-    if (!m.isMesh) return;
-    const glass = m.name === "glass",
-      stone = /lintel|sill/.test(m.name);
-    const mat = new T.MeshStandardMaterial({
-      color: glass ? 0x476571 : stone ? 0xe0d9cd : 0xa5acaa,
-      roughness: glass ? 0.18 : 0.72,
-      metalness: glass ? 0.22 : 0.04,
-    });
-    const instances = new T.InstancedMesh(m.geometry, mat, matrices.length);
-    matrices.forEach((v, i) => instances.setMatrixAt(i, v.clone().multiply(m.matrixWorld)));
-    if (glass) {
-      mat.onBeforeCompile = (shader) => {
-        shader.fragmentShader = shader.fragmentShader.replace(
-          "#include <opaque_fragment>",
-          `
-          vec3 worldRay=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
-          vec3 reflected=mix(vec3(.04,.085,.05),vec3(.43,.63,.81),smoothstep(-.12,.22,worldRay.y));
-          float fresnel=pow(1.-abs(dot(normalize(vViewPosition),normal)),4.);
-          outgoingLight=mix(outgoingLight,reflected,.23+.5*fresnel);
-          #include <opaque_fragment>`,
-        );
-      };
-    }
-    instances.receiveShadow = true;
-    instances.name = m.name;
-    detail.add(instances);
-  });
   const bounds = new T.Box3().setFromObject(root);
-  if (
-    bounds.min.x < -132 ||
-    bounds.max.x > -8 ||
-    bounds.min.z < 22 ||
-    bounds.max.z > 156 ||
-    detail.children.length !== 9
-  )
-    throw Error("XA02 footprint or window assembly mismatch");
+  if (bounds.min.x < -132 || bounds.max.x > -8 || bounds.min.z < 22 || bounds.max.z > 156)
+    throw Error("XA02 footprint mismatch");
   for (const m of [...model.children])
     if (/^(XA02|XA01|Wenxuan|Kunluan|Xuewu)/.test(m.name)) model.remove(m);
   // Separate batches keep the neighbouring colleges out of the XA02 footprint.
@@ -287,7 +259,7 @@ export async function library(model: T.Group, scene: T.Scene, baySource = SCULTA
     college.name = name;
     college.position.set(cx, elevation(cx, cz), cz);
     college.rotation.y = rotation + (name === "Wenxuan" ? 0.36 : -0.105);
-    const {parts,awning}=collegeParts(name,rotation);
+    const { parts, awning } = collegeParts(name, rotation);
     college.add(awning);
     for (const [color, geometries] of parts) {
       const mesh = new T.Mesh(
@@ -305,6 +277,13 @@ export async function library(model: T.Group, scene: T.Scene, baySource = SCULTA
     model.add(college);
   }
   model.add(root);
-  scene.add(detail);
   model.updateMatrixWorld(true);
+  const load = async () => {
+    const { assembleWindows } = await import("./joinery");
+    await assembleWindows(detail, matrices, baySource ?? undefined);
+    scene.add(detail);
+  };
+  // The workstation audits request complete assemblies immediately.
+  if (baySource !== null) await load();
+  return load;
 }

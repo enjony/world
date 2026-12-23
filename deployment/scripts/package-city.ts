@@ -53,6 +53,10 @@ function clientFiles(service: string, origin: string, contents: Contents, name: 
     "Unexpected production origin",
   );
   const pending = new Set<string>();
+  if (xiangan) {
+    for (const path of ["sky_view", "sky_view?mode=sandsandbox"])
+      assert(files.get("sitemap.xml")!.includes("<loc>" + origin + path + "</loc>"), "Missing Xiang’an map: " + path);
+  }
   if (malaysia) {
     const sandbox = origin + "sky-view?mode=sandbox";
     assert(files.get("sandbox.html")!.includes('<link rel="canonical" href="' + sandbox + '"'));
@@ -65,7 +69,7 @@ function clientFiles(service: string, origin: string, contents: Contents, name: 
       read(service, "dist/resources.json").toString(),
     );
     for (const source of xiangan
-      ? ["campus.glb", "bench.glb"]
+      ? ["campus.glb", "bench.glb", "egret.glb", "lanyu.glb"]
       : ["architecture.glb", "casting.glb", "cladding.bin", "parcels.bin", "planting.bin"])
       assert(
         manifest.some((item) => item.name === source && !item.preview),

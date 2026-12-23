@@ -34,18 +34,28 @@ try {
   };
   const page = await (await get("/campus?mode=sandbox")).text();
   assert.match(page, /厦门大学翔安校区/);
+  const sitemap = await (await get("/sitemap.xml")).text();
+  for (const path of ["/", "/sky_view", "/sky_view?mode=sandsandbox"])
+    assert(sitemap.includes(path + "</loc>"), "Missing sitemap entry " + path);
   const script = page.match(/src="(\/assets\/index-[\w-]{8}\.js)"/)?.[1];
   assert(script && !page.includes("%SITE%"));
   const js = await get(script);
   assert.match(js.headers.get("content-type") ?? "", /javascript/);
   assert.match(js.headers.get("cache-control") ?? "", /immutable/);
   const entry = await js.text();
-  for (const path of ["/", "/sky-view?mode=sandbox"])
+  for (const path of [
+    "/",
+    "/sky_view",
+    "/sky_view?mode=sandsandbox",
+    "/sky-view?mode=whitebox",
+    "/sky-view?mode=sandbox",
+  ])
     assert.equal(await (await get(path)).text(), page, path);
   for (const [path, target] of [
     ["/index.html", "/"],
     ["/campus.html", "/campus"],
     ["/sky-view/", "/sky-view"],
+    ["/sky_view/", "/sky_view"],
   ]) {
     const res = await request(path + "?mode=sandbox");
     assert.equal(res.status, 308);
@@ -61,7 +71,7 @@ try {
   ])
     assert.equal((await request(path)).status, 404, path);
   const manifest: Resource[] = await Bun.file("dist/resources.json").json();
-  const required = new Set(["campus.glb", "bench.glb"]);
+  const required = new Set(["campus.glb", "bench.glb", "egret.glb", "lanyu.glb"]);
   for (const source of await readdir("models/materials")) {
     if (!source.endsWith("_1k.jpg")) continue;
     const name = source.replace("_1k.jpg", ".webp");
@@ -88,7 +98,7 @@ try {
       );
       continue;
     }
-    const glb = item.name === "campus.glb" ? gunzipSync(buffer) : buffer;
+    const glb = item.name === "bench.glb" ? buffer : gunzipSync(buffer);
     assert(glb.equals(await readFile("models/" + item.name)), "Model mismatch " + key);
     const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(glb).buffer, "");
     assert(scene.children.length);

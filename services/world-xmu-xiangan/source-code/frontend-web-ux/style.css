@@ -1,0 +1,1269 @@
+:root {
+  font-family:
+    -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-size: 14px;
+  color: #183935;
+  --green: #09665e;
+  --foam: #e6efeb;
+  --paper: #fffefbef;
+  --ink: #102f41e6;
+  --shade: 0 2px 9px #102e3621, 0 1px 2px #102e360c;
+  --edge: clamp(14px, 2.2vw, 36px);
+  --l: max(var(--edge), env(safe-area-inset-left));
+  --r: max(var(--edge), env(safe-area-inset-right));
+  --b: max(var(--edge), env(safe-area-inset-bottom));
+  --t: max(var(--edge), env(safe-area-inset-top));
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+body {
+  background: #e6f1ed;
+  overflow: hidden;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+body > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+select,
+input {
+  appearance: none;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  margin: 0;
+}
+button,
+select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 15px;
+  background: white;
+  box-shadow: var(--shade);
+  border-radius: 12px;
+  min-height: 42px;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+select {
+  display: block;
+  max-width: 174px;
+  padding-right: 27px;
+  background: white
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23163935' stroke-width='1.8'%3E%3Cpath d='m3 5 4 4 4-4'/%3E%3C/svg%3E")
+    right 9px center/14px auto no-repeat;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 3px solid #f5a72d;
+  outline-offset: 2px;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+button[data-icon] {
+  width: 42px;
+  padding: 0;
+}
+i,
+svg {
+  display: block;
+  font-style: normal;
+  flex-shrink: 0;
+}
+i svg,
+button > svg {
+  width: 20px;
+  height: 20px;
+}
+button.solid,
+button[aria-pressed="true"],
+button.active {
+  background: var(--green);
+  color: white;
+}
+small {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  margin-top: 3px;
+}
+h2 {
+  font-size: 20px;
+  font-weight: 750;
+  line-height: 1.3;
+}
+.row,
+.tools,
+.switch,
+header,
+footer,
+.sheetTop {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.switch {
+  padding: 4px;
+  border-radius: 14px;
+  background: #e8efec;
+  gap: 2px;
+}
+.switch button {
+  min-height: 35px;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+}
+.switch button[aria-pressed="true"] {
+  background: var(--green);
+  box-shadow: 0 2px 5px #104b4628;
+}
+.paper {
+  padding: 16px;
+  background: var(--paper);
+  box-shadow: var(--shade);
+  border-radius: 17px;
+}
+#opening {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  background: linear-gradient(155deg, #edf6eb, #c7e6dd);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 13px;
+}
+#opening svg {
+  width: 68px;
+  height: 68px;
+  color: var(--green);
+}
+#opening h1 {
+  font-size: 22px;
+  letter-spacing: 0.12em;
+}
+#loading {
+  font-size: 13px;
+  color: #336559;
+}
+#atlas,
+#play {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+#atlas > *,
+#play > * {
+  position: absolute;
+}
+button,
+select,
+input,
+dialog,
+#pad,
+nav,
+.paper,
+header,
+footer {
+  pointer-events: auto;
+}
+header,
+footer {
+  left: 0;
+  right: 0;
+  justify-content: space-between;
+  padding: 0 var(--r) 0 var(--l);
+  background: #fffefbf5;
+  box-shadow: var(--shade);
+  z-index: 3;
+}
+header {
+  top: 0;
+  height: calc(68px + env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
+}
+header .switch {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 770;
+  font-size: 21px;
+  letter-spacing: 0.05em;
+  line-height: 1.15;
+}
+.brand svg {
+  width: 42px;
+  height: 42px;
+  color: var(--green);
+}
+.brand small {
+  font-size: 11px;
+  font-weight: 600;
+}
+.tools button,
+.sheetTop button,
+#dismiss {
+  border-radius: 50%;
+  background: var(--foam);
+  color: var(--green);
+  box-shadow: none;
+}
+#back {
+  border-radius: 25px;
+  color: #fff;
+  background: var(--green);
+}
+#finder {
+  top: calc(84px + env(safe-area-inset-top));
+  left: var(--l);
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  z-index: 2;
+}
+#layerPanel {
+  padding: 8px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+#reliefKey {
+  grid-column: 1/-1;
+}
+#layerPanel button {
+  box-shadow: none;
+  min-height: 34px;
+}
+#reliefKey {
+  padding: 7px 4px 2px;
+  font-size: 12px;
+}
+#reliefKey span {
+  display: inline-block;
+  width: 58px;
+  height: 9px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #568e70, #e6ce7a, #bf5546);
+}
+#tourActions button {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+#mapTools {
+  right: var(--r);
+  top: calc(84px + env(safe-area-inset-top));
+  bottom: calc(111px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 2;
+}
+#mapTools button {
+  padding: 0;
+  width: 44px;
+  min-height: 44px;
+}
+#north {
+  border-radius: 50%;
+}
+#north svg {
+  width: 32px;
+  height: 32px;
+}
+#locate {
+  margin-top: auto;
+}
+#card {
+  bottom: calc(110px + env(safe-area-inset-bottom));
+  left: var(--l);
+  max-width: min(385px, calc(100% - 110px));
+  z-index: 2;
+}
+#cardKind {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--green);
+  margin: 0 0 6px;
+}
+#card h2 {
+  font-size: 18px;
+  max-width: calc(100% - 32px);
+}
+#cardText {
+  margin: 6px 0 13px;
+  font-size: 12px;
+  color: #486861;
+}
+#card button {
+  padding: 0 10px;
+  min-height: 36px;
+  font-size: 12px;
+  background: var(--foam);
+  color: var(--green);
+  box-shadow: none;
+}
+#card #land {
+  color: white;
+  background: var(--green);
+}
+#card #dismiss {
+  width: 30px;
+  min-height: 30px;
+  position: absolute;
+  top: 13px;
+  right: 13px;
+}
+#card .row {
+  gap: 6px;
+}
+#trail {
+  inset: 0;
+  pointer-events: none;
+}
+#markers {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#markers button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  min-height: 27px;
+  border-radius: 20px;
+  border: 1px solid #ffffffc4;
+  background: #fffffff0;
+  box-shadow: 0 2px 8px #0c383f3b;
+  padding: 0 10px;
+  font-size: 12px;
+  color: #204b42;
+  gap: 5px;
+}
+#markers button:before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: #168171;
+  border-radius: 50%;
+}
+#markers button.active,
+#markers #me {
+  color: white;
+  background: var(--green);
+}
+#markers button.active:before {
+  background: #ffdb84;
+}
+#markers #me {
+  width: 34px;
+  height: 34px;
+  border: 2px solid white;
+  padding: 0;
+  z-index: 1;
+}
+#markers #me:before {
+  display: none;
+}
+#markers #me svg {
+  width: 22px;
+  height: 22px;
+}
+nav {
+  bottom: calc(60px + env(safe-area-inset-bottom));
+  left: var(--l);
+  right: var(--r);
+  overflow-x: auto;
+  display: flex;
+  gap: 6px;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to left, transparent, #000 36px);
+  padding: 4px 35px 4px 0;
+}
+nav button {
+  font-size: 12px;
+  min-height: 32px;
+  border-radius: 18px;
+  background: #fffefbed;
+  padding: 0 12px;
+}
+footer {
+  bottom: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  height: calc(54px + env(safe-area-inset-bottom));
+  font-size: 12px;
+}
+footer .switch {
+  padding: 3px;
+}
+footer .switch button {
+  min-height: 31px;
+}
+#scale {
+  height: 8px;
+  min-width: 45px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px;
+  text-align: center;
+  line-height: 0;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+#status {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+}
+#play {
+  color: white;
+  --button: 46px;
+  --pad: 128px;
+}
+#play button,
+.glass {
+  color: white;
+  background: var(--ink);
+  border: 1px solid #e1f6ff47;
+  box-shadow: 0 2px 6px #091f2726;
+  border-radius: 32px;
+  font-size: 13px;
+  font-weight: 650;
+}
+#play button {
+  min-height: var(--button);
+}
+#play button[data-icon] {
+  width: var(--button);
+}
+#here {
+  left: var(--l);
+  top: var(--t);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+#play #map {
+  width: clamp(98px, 10vw, 134px);
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid #fff9;
+  position: relative;
+  box-shadow: 0 4px 14px #0a192d30;
+}
+#map b {
+  position: absolute;
+  top: 2px;
+  font-size: 12px;
+  color: #fff;
+  text-shadow: 0 1px 4px #000;
+}
+#radar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: block;
+}
+#identity h2,
+#identity small {
+  font-weight: 780;
+  text-shadow:
+    0 2px 6px #091f27ed,
+    0 0 15px #091f2799;
+}
+#identity h2 {
+  font-size: 24px;
+  max-width: 30vw;
+}
+#play #progress {
+  margin-top: 10px;
+  font-size: 12px;
+  padding: 0 12px;
+  min-height: 30px;
+}
+#progress strong,
+#play #bearing {
+  color: #ffda83;
+  font-variant-numeric: tabular-nums;
+}
+#gameTools {
+  right: var(--r);
+  top: var(--t);
+  display: grid;
+  justify-items: end;
+  gap: 10px;
+}
+#play #view {
+  min-height: 40px;
+}
+#foot {
+  left: var(--l);
+  bottom: var(--b);
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+#altimeter {
+  font-size: 11px;
+  font-weight: 550;
+  padding: 6px 12px;
+}
+#keys {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  font-size: 11px;
+  border-radius: 14px;
+}
+kbd {
+  font: 600 11px system-ui;
+  border: 1px solid #c6dee781;
+  background: #f4faff14;
+  min-width: 20px;
+  text-align: center;
+  padding: 2px 4px;
+  border-radius: 5px;
+  line-height: 1.2;
+}
+#actions {
+  bottom: var(--b);
+  right: var(--r);
+  display: grid;
+  justify-items: end;
+  gap: 10px;
+}
+#actions .row:empty {
+  display: none;
+}
+#play #fly,
+#play #door,
+#play #depart {
+  color: #123b48;
+  background: #d7f8fd;
+}
+#play #light {
+  color: #352e20;
+  background: #ffda82;
+}
+#play #light[data-time="dusk"] {
+  background: #e8f0ff;
+  color: #244266;
+}
+#play #bearing {
+  min-height: 40px;
+  padding: 0 14px;
+}
+#play #bearing i,
+#me i {
+  transition: none;
+}
+#intro,
+#task,
+#toast {
+  padding: 10px 17px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  white-space: nowrap;
+}
+#intro {
+  bottom: calc(100px + var(--b));
+  font-size: 12px;
+}
+#task {
+  top: var(--t);
+  display: flex;
+  align-items: center;
+  padding: 4px 5px 4px 14px;
+  gap: 7px;
+  max-width: 38vw;
+  font-variant-numeric: tabular-nums;
+}
+#task span {
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#play #cancelTask {
+  width: 32px;
+  min-height: 32px;
+  background: #ffffff1d;
+}
+#course {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  text-align: center;
+  filter: drop-shadow(0 2px 4px #33260e55);
+}
+#course span {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #403117;
+  border-radius: 25px;
+  background: #ffda83;
+  padding: 6px 11px;
+}
+#course:after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 30px;
+  background: #ffda83;
+}
+#toast {
+  position: fixed;
+  top: 24%;
+  z-index: 4;
+  color: white;
+  background: #0e3239ed;
+  border-radius: 28px;
+  max-width: 85vw;
+  font-weight: 600;
+  font-size: 13px;
+  pointer-events: none;
+  white-space: normal;
+}
+#pad,
+.touch {
+  display: none;
+}
+#pad {
+  width: var(--pad);
+  height: var(--pad);
+  position: relative;
+  touch-action: none;
+  background: radial-gradient(circle, #132d4448, #102d4299);
+  border: 2px solid #ffffff80;
+  border-radius: 50%;
+}
+#pad button[data-key] {
+  position: absolute;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  width: 33%;
+  height: 33%;
+  min-height: 0;
+  touch-action: none;
+}
+#pad button:after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-left: 2px solid;
+  border-top: 2px solid;
+  transform: rotate(-45deg);
+}
+#pad [data-key="KeyW"] {
+  top: 0;
+  left: 33%;
+  transform: rotate(90deg);
+}
+#pad [data-key="KeyS"] {
+  bottom: 0;
+  left: 33%;
+  transform: rotate(-90deg);
+}
+#pad [data-key="KeyA"] {
+  left: 0;
+  top: 33%;
+}
+#pad [data-key="KeyD"] {
+  right: 0;
+  top: 33%;
+  transform: rotate(180deg);
+}
+#stick {
+  position: absolute;
+  pointer-events: none;
+  left: 32%;
+  top: 32%;
+  width: 36%;
+  height: 36%;
+  border-radius: 50%;
+  background: #f7fcfcf0;
+  box-shadow: 0 2px 8px #061b264d;
+}
+dialog {
+  width: min(480px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  border: none;
+  padding: 0;
+  border-radius: 22px;
+  background: #f8fbf9;
+  color: #153d39;
+  box-shadow: 0 20px 60px #0a222d33;
+}
+dialog::backdrop {
+  background: #0a252d66;
+}
+.sheetTop {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #f8fbf9;
+  justify-content: space-between;
+  padding: 17px 20px 12px;
+}
+#content {
+  padding: 0 20px 20px;
+  line-height: 1.65;
+}
+#content h3 {
+  font-size: 14px;
+  margin: 14px 0 6px;
+}
+#content p {
+  margin: 6px 0 12px;
+  color: #45665f;
+  font-size: 13px;
+}
+#content input {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid #b4c8c2;
+  background: white;
+  user-select: text;
+}
+#content .row {
+  flex-wrap: wrap;
+  margin: 9px 0;
+}
+#content .row button {
+  flex: 1;
+}
+#content button {
+  min-height: 40px;
+  white-space: normal;
+}
+#content .categories {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin: 10px 0;
+}
+#content .categories button {
+  padding: 0 5px;
+  font-size: 12px;
+}
+#content .list {
+  display: grid;
+  gap: 6px;
+  max-height: 46dvh;
+  overflow: auto;
+  padding: 3px;
+}
+#content .list button {
+  justify-content: space-between;
+  text-align: left;
+}
+#content .list small {
+  min-width: max-content;
+  opacity: 0.8;
+  letter-spacing: 0;
+}
+#content img {
+  display: block;
+  width: 100%;
+  max-height: 46dvh;
+  object-fit: contain;
+  border-radius: 10px;
+}
+#content .album {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+#content .album button {
+  display: grid;
+  padding: 5px;
+  gap: 2px;
+  font-size: 11px;
+}
+#content .album img {
+  height: 85px;
+  object-fit: cover;
+}
+@media (hover: hover) {
+  button:not(:disabled):hover,
+  select:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 2px 10px #061f363d !important;
+  }
+  button:not([aria-pressed="true"]):not(.solid):hover {
+    outline: 1px solid #54bda4;
+  }
+}
+@media (pointer: coarse), (max-width: 760px) {
+  #keys,
+  #intro,
+  kbd {
+    display: none;
+  }
+  #pad {
+    display: block;
+  }
+  .touch {
+    display: inline-flex;
+  }
+  #play button {
+    touch-action: none;
+  }
+  #gameTools .row,
+  .row,
+  .tools {
+    gap: 6px;
+  }
+  #actions button {
+    padding: 0 12px;
+  }
+  #play #sprint,
+  #play #jump {
+    min-height: 40px;
+  }
+  #play #door {
+    font-size: 12px;
+  }
+  #play #altimeter {
+    font-size: 10px;
+    padding: 5px 8px;
+  }
+}
+@media (max-width: 850px) {
+  .brand {
+    font-size: 16px;
+    gap: 6px;
+  }
+  .brand svg {
+    width: 33px;
+    height: 33px;
+  }
+  .brand small {
+    font-size: 10px;
+    letter-spacing: 0.05em;
+  }
+  .tools button[data-icon] {
+    width: 36px;
+    min-height: 36px;
+  }
+  #back {
+    font-size: 12px;
+    min-height: 36px;
+    padding: 0 12px;
+  }
+  #back i {
+    display: none;
+  }
+  #card {
+    padding: 12px;
+  }
+  #task {
+    top: calc(100px + var(--t));
+    max-width: 70vw;
+  }
+  #play {
+    --button: 42px;
+    --pad: 115px;
+  }
+  #play #map {
+    width: 88px;
+  }
+  #identity h2 {
+    font-size: 18px;
+  }
+  #identity small {
+    font-size: 10px;
+  }
+  #play #progress {
+    font-size: 11px;
+    margin-top: 6px;
+  }
+  #here {
+    gap: 8px;
+  }
+  #actions {
+    gap: 7px;
+  }
+  #actions button,
+  #play #view {
+    font-size: 12px;
+  }
+}
+@media (max-width: 620px) {
+  #markers button {
+    font-size: 10px;
+    padding: 0 7px;
+    min-height: 23px;
+    gap: 3px;
+  }
+  #play {
+    --button: 38px;
+    --pad: 106px;
+  }
+  #play #map {
+    width: 75px;
+  }
+  #gameTools {
+    gap: 6px;
+  }
+  #gameTools .row {
+    gap: 4px;
+  }
+  #play #view {
+    padding: 0 11px;
+    min-height: 34px;
+  }
+  #identity h2 {
+    font-size: 16px;
+    max-width: calc(100vw - 289px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #identity small {
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+  #play #progress {
+    padding: 0 7px;
+    font-size: 10px;
+    gap: 3px;
+    min-height: 28px;
+  }
+  #actions button {
+    padding: 0 10px;
+    gap: 4px;
+  }
+  #actions .row button i {
+    display: none;
+  }
+  #play #bearing {
+    min-height: 35px;
+    font-size: 11px;
+  }
+  #play button[data-icon] svg {
+    width: 17px;
+  }
+  header {
+    height: calc(105px + env(safe-area-inset-top));
+    padding-bottom: 45px;
+  }
+  header .switch {
+    bottom: 7px;
+    width: calc(100% - 2 * var(--edge));
+    padding: 3px;
+  }
+  header .switch button {
+    min-height: 33px;
+    flex: 1;
+  }
+  #finder,
+  #mapTools {
+    top: calc(117px + env(safe-area-inset-top));
+  }
+  #mapTools {
+    bottom: calc(102px + env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+  #finder {
+    gap: 7px;
+  }
+  #site {
+    width: 133px;
+    font-size: 12px;
+    padding-left: 10px;
+  }
+  #finder button {
+    font-size: 12px;
+    padding: 0 10px;
+  }
+  #finder #tourActions button {
+    font-size: 11px;
+    padding: 0 8px;
+    gap: 3px;
+  }
+  #finder .row {
+    gap: 5px;
+  }
+  #mapTools button {
+    min-height: 40px;
+    width: 40px;
+  }
+  #card {
+    max-width: calc(100% - 86px);
+    bottom: calc(102px + env(safe-area-inset-bottom));
+  }
+  #card h2 {
+    font-size: 15px;
+  }
+  #card .row {
+    flex-wrap: wrap;
+  }
+  #card .row button {
+    padding: 0 8px;
+    font-size: 11px;
+  }
+  #card #angle i {
+    display: none;
+  }
+  #cardText {
+    font-size: 11px;
+    margin: 4px 0 7px;
+  }
+  footer .switch button {
+    font-size: 11px;
+    padding: 0 10px;
+  }
+  #status {
+    font-size: 10px;
+  }
+  #scale {
+    font-size: 10px;
+    max-width: 60px;
+  }
+  nav {
+    bottom: calc(54px + env(safe-area-inset-bottom));
+  }
+  #task {
+    max-width: 90vw;
+    top: calc(var(--t) + 88px);
+    font-size: 12px;
+  }
+}
+@media (max-width: 369px) {
+  #identity small {
+    display: none;
+  }
+  #identity h2 {
+    max-width: calc(100vw - 244px);
+  }
+  #play #map {
+    width: 59px;
+  }
+  #play {
+    --button: 34px;
+    --pad: 94px;
+  }
+  #here {
+    gap: 5px;
+  }
+  #gameTools .row {
+    gap: 2px;
+  }
+  #actions .row {
+    gap: 4px;
+  }
+  #actions button {
+    padding: 0 8px;
+  }
+  #site {
+    width: 105px;
+  }
+  #finder button {
+    padding: 0 6px;
+  }
+  .tools {
+    gap: 4px;
+  }
+  .brand svg {
+    display: none;
+  }
+  #card .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-height: 510px) {
+  :root {
+    --edge: 10px;
+  }
+  #play {
+    --button: 36px;
+    --pad: 102px;
+  }
+  #play #map {
+    width: 74px;
+  }
+  #task {
+    top: var(--t);
+    max-width: 33vw;
+  }
+  #play #view {
+    min-height: 33px;
+  }
+  #actions .row button i,
+  #intro {
+    display: none;
+  }
+  #actions {
+    gap: 5px;
+  }
+  #play #bearing {
+    min-height: 32px;
+  }
+  #foot {
+    gap: 5px;
+  }
+  header {
+    height: 48px;
+    padding-block: 0;
+  }
+  .brand {
+    font-size: 15px;
+  }
+  .brand small {
+    font-size: 9px;
+  }
+  .brand svg {
+    width: 29px;
+    height: 29px;
+  }
+  #finder,
+  #mapTools {
+    top: 57px;
+    gap: 5px;
+  }
+  #finder button,
+  #site,
+  #tourActions button {
+    min-height: 33px;
+  }
+  #finder:has(+ #mapTools + #card:not([hidden])) #tourActions {
+    display: none;
+  }
+  #mapTools {
+    bottom: calc(51px + env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: repeat(2, 36px);
+    align-content: start;
+  }
+  #mapTools button {
+    width: 36px;
+    min-height: 36px;
+  }
+  #mapTools #locate {
+    margin-top: 0;
+  }
+  footer {
+    height: calc(42px + env(safe-area-inset-bottom));
+  }
+  nav {
+    display: none;
+  }
+  #card {
+    bottom: calc(50px + env(safe-area-inset-bottom));
+    padding: 10px 12px;
+  }
+  #cardText {
+    margin: 2px 0 5px;
+  }
+  #cardKind {
+    display: none;
+  }
+  #card h2 {
+    font-size: 15px;
+  }
+  #card button {
+    min-height: 33px;
+  }
+  #status {
+    font-size: 11px;
+  }
+}
+@media (max-width: 620px) and (max-height: 510px) {
+  .brand svg {
+    display: none;
+  }
+  header .switch {
+    bottom: auto;
+    width: auto;
+    left: 46%;
+  }
+  header .switch button {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  .tools {
+    gap: 5px;
+  }
+  #finder .row {
+    gap: 4px;
+  }
+  #finder button[data-icon] {
+    width: 36px;
+  }
+  #site {
+    width: 116px;
+  }
+}
+@media (max-width: 530px) and (max-height: 510px) {
+  .brand {
+    display: none;
+  }
+  header .switch {
+    position: static;
+    transform: none;
+  }
+  header .switch button {
+    padding: 0 7px;
+  }
+  #finder:has(+ #mapTools + #card:not([hidden])) #layerPanel:not([hidden]) {
+    z-index: 4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+html,
+body {
+  width: 100%;
+  height: 100%;
+}

@@ -33,14 +33,14 @@ Open [the game](http://127.0.0.1:5298/) or [the campus viewer](http://127.0.0.1:
 
 ### Xiamen University Xiang’an
 
-[Explore the Xiang’an sandbox](https://world-xmu-xiangan.leikunx.com/campus?mode=sandbox). Pick a location and press **到此漫游** to fly there, or choose **从南门出发** to start walking. Use **W/S** to move, **A/D** to turn, **E** to drive, **F** to fly and **Esc** to return to the map. Saves stay in the browser.
+[Walk through Xiang’an](https://world-xmu-xiangan.leikunx.com/), [inspect the white model](https://world-xmu-xiangan.leikunx.com/sky_view) or [open the full-color sandbox](https://world-xmu-xiangan.leikunx.com/sky_view?mode=sandsandbox). The walk starts at the south gate or your last saved position. Use **WASD** to move, **V** to switch between first and third person, **B** to cycle, **E** to drive, **F** to fly and **M** for the map. Press **J** to collect stamps, take a shuttle or start the library time trial. See the [controls and routes](services/world-xmu-xiangan/not-code/play.md).
 
 ```sh
 bun install --cwd services/world-xmu-xiangan --frozen-lockfile
 bun run --cwd services/world-xmu-xiangan dev
 ```
 
-Open the [local sandbox](http://127.0.0.1:3023/campus?mode=sandbox). The [release guide](deployment/docs/xiangan.md) covers the dedicated hostname, TLS and API.
+Open the [local walk](http://127.0.0.1:3023/) or [local map](http://127.0.0.1:3023/sky_view). Saves and postcards stay in the browser. The [release guide](deployment/docs/xiangan.md) covers the dedicated hostname, TLS and API.
 
 ### Xiamen University Zhangzhou
 
@@ -103,7 +103,7 @@ Both development and preview start their own API process. Production Nginx serve
 
 | Path | Purpose |
 | --- | --- |
-| [services/world-xmu-xiangan](services/world-xmu-xiangan/not-code/README.md) | Xiang’an sandbox, campus landmarks, tours and saved walks |
+| [services/world-xmu-xiangan](services/world-xmu-xiangan/not-code/README.md) | Xiang’an first- and third-person exploration, white model, sandbox and time trial |
 | [services/world-xmu](services/world-xmu/) | Bun package and lockfile, frontend, backend, development scripts, models and survey inputs |
 | [services/world-xmu-zhangzhou](services/world-xmu-zhangzhou/not-code/README.md) | Independent Zhangzhou campus walk, atlas, models and tests |
 | [services/world-xmu-malaysia](services/world-xmu-malaysia/not-code/README.md) | Malaysia campus walk, whitebox, sandbox and verification tools |

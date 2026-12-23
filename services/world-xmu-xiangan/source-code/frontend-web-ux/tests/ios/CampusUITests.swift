@@ -19,7 +19,9 @@ final class CampusUITests: XCTestCase {
             add(capture)
         }
         func button(_ name: String) -> XCUIElement {
-            let target = web.buttons[name].firstMatch
+            // WebKit reports aria-pressed controls as switches on iOS.
+            let target = web.descendants(matching: .any)
+                .matching(NSPredicate(format: "label == %@", name)).firstMatch
             let wait = XCTNSPredicateExpectation(
                 predicate: NSPredicate(format: "exists == true AND enabled == true AND hittable == true"),
                 object: target)
@@ -35,6 +37,9 @@ final class CampusUITests: XCTestCase {
             }, object: web)
             XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 15), .completed)
         }
+        _ = button("建筑白模")
+        shot("00 Xiangan whitebox")
+        button("全景沙盘").tap()
         let start = button("从南门出发")
         XCTAssertFalse(web.buttons["继续上次"].exists)
         shot("01 Xiangan overview")
@@ -42,6 +47,12 @@ final class CampusUITests: XCTestCase {
         let forward = button("前进")
         forward.press(forDuration: 1.1)
         shot("02 South gate")
+        button("第一视角 V").tap()
+        _ = button("第三视角 V")
+        shot("02b First person")
+        button("第三视角 V").tap()
+        button("骑行 B").tap()
+        _ = button("下车 B")
         button("驾驶 E").tap()
         _ = button("下车 E")
         button("飞行 F").tap()
