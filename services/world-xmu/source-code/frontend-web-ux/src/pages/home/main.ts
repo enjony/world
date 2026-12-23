@@ -344,10 +344,18 @@ function contextEvents(
     },
     true,
   );
-  // Resizes and asynchronous model, equipment and material changes
-  // update the canvas dimensions or its readiness attributes.
-  new MutationObserver(loop.wake).observe(canvas, { attributes: true });
-  canvas.addEventListener("textureloaded", loop.wake);
+  // Writing a canvas dimension clears the buffer, even at the same size.
+  // Ignore redundant status writes from the frame we just rendered.
+  new MutationObserver((records) => {
+    for (const record of records) {
+      const name = record.attributeName!;
+      if (name === "width" || name === "height" || canvas.getAttribute(name) !== record.oldValue) {
+        loop.invalidate();
+        break;
+      }
+    }
+  }).observe(canvas, { attributes: true, attributeOldValue: true });
+  canvas.addEventListener("textureloaded", loop.invalidate);
   canvas.addEventListener("webglcontextlost", () => {
     loop.play(false);
     status.hidden = false;
@@ -799,7 +807,7 @@ async function start(
         game.inMotion ||
         input.navigation?.state === "planning"
       ));
-  function frame(now: number, dt: number, settled: boolean, inputDt: number) {
+  function frame(now: number, dt: number, settled: boolean, inputDt: number, refresh: boolean) {
     const t = now / 1000;
     const filming = album?.shooting;
     photo = filming || (photograph?.update() ?? false);
@@ -846,7 +854,8 @@ async function start(
     } else skyMode = -1;
     if (buses && !rider?.active && !filming && delta > 0) buses.move(delta);
     const still =
-      canRest(settled && !active(), photo, canvas.height) || (settled && rider?.waiting);
+      !refresh &&
+      (canRest(settled && !active(), photo, canvas.height) || (settled && rider?.waiting));
     // Pick pedestrian detail from this frame’s camera, including immediately after a jump.
     if (!still) {
       petals(elapsed, game);

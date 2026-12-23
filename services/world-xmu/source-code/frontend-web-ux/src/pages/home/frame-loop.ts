@@ -14,7 +14,7 @@ type Clock = {
 // Keep the traffic clock live between gestures. Only active play needs a
 // callback on every refresh. Allow a little timer jitter before presentation.
 export function playFrames(
-  draw: (now: number, dt: number, paced: boolean, inputDt: number) => boolean,
+  draw: (now: number, dt: number, paced: boolean, inputDt: number, refresh: boolean) => boolean,
   clock: Clock = window,
 ) {
   let frame: number | undefined;
@@ -25,6 +25,12 @@ export function playFrames(
   let quiet = false;
   let until = 0;
   let pressed: number | undefined;
+  let refresh = false;
+  // Assets may arrive in a stream. Acknowledge them on the next traffic
+  // tick without restarting the fast input window for every texture.
+  function invalidate() {
+    refresh = true;
+  }
   function request() {
     timer = undefined;
     if (running && frame === undefined) frame = clock.requestAnimationFrame(tick);
@@ -42,7 +48,9 @@ export function playFrames(
     const paced = quiet;
     const settled = paced && pressed === undefined;
     pressed = undefined;
-    const active = draw(now, dt, settled, inputDt);
+    const changed = refresh;
+    refresh = false;
+    const active = draw(now, dt, settled, inputDt, changed);
     if (!running) return;
     if (active) until = now + grace;
     quiet = now >= until;
@@ -78,5 +86,5 @@ export function playFrames(
     until = clock.performance.now() + grace;
     request();
   }
-  return { play, wake };
+  return { play, wake, invalidate };
 }

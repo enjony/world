@@ -9,14 +9,15 @@ import { terrainHeight } from "../src/pages/home/relief";
 import { Fleet, type Bus } from "../src/pages/home/transit-fleet";
 
 function display(hz: number, active = false) {
-  const times: { now: number; dt: number; settled: boolean; input: number }[] = [];
+  const times: { now: number; dt: number; settled: boolean; input: number; refresh: boolean }[] =
+    [];
   let now = 0;
   let frame: FrameRequestCallback | undefined;
   let timer: { time: number; run: () => void } | undefined;
   let callbacks = 0;
   const loop = playFrames(
-    (now, dt, settled, input) => {
-      times.push({ now, dt, settled, input });
+    (now, dt, settled, input, refresh) => {
+      times.push({ now, dt, settled, input, refresh });
       return active;
     },
     {
@@ -119,6 +120,27 @@ test("pausing cancels both kinds of pending work and resume discards elapsed tim
     s.advance(1200);
     expect(s.callbacks()).toBe(count);
   }
+});
+
+test("a stream of texture and status updates cannot promote idle traffic to active play", () => {
+  const s = display(120);
+  s.play(true);
+  s.advance(240);
+  const start = s.times.length;
+  for (let i = 0; i < 240; i++) {
+    s.invalidate();
+    s.invalidate();
+    s.advance(1);
+  }
+  const paced = s.times.slice(start);
+  expect(paced.length).toBeGreaterThanOrEqual(23);
+  expect(paced.length).toBeLessThanOrEqual(25);
+  expect(paced.every((f) => f.settled && f.refresh)).toBe(true);
+  s.advance(22);
+  expect(s.times.at(-1)!.refresh).toBe(false);
+  s.wake();
+  s.advance(1);
+  expect(s.times.at(-1)!.settled).toBe(false);
 });
 
 test("active travel uses elapsed time at both 60 and 120 Hz", () => {
