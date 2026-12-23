@@ -139,9 +139,8 @@ export function moduleGroup(id: string) {
   if (!file) return;
   if (["east-plan.ts", "gates.ts", "mooring.json"].includes(file)) return "mooring";
   if (/^(model|siming|hero)-transfer\.ts$/.test(file)) return "launch";
-  // The ground camera and street data are both needed on the first frame.
-  if (file === "map-survey.ts" || file === "outline-transfer.ts" || file === "chase-motion.ts")
-    return "streets";
+  // Both camera and chassis motion run with the streets loaded from the first frame.
+  if (/^(map-survey|outline-transfer|chase-motion|drive-motion)\.ts$/.test(file)) return "streets";
   if (
     /^(draw-scene|gate-clearance|road-markings|gate-gardens|foundation|building-grades|relief|kindergarten-bank|kindergarten-ground|terrain|grades|noise|beach-profile|swans|atmosphere|campus|detail-shapes|static-batches|plants|gate-stone|signs)\.ts$/.test(
       file,
@@ -156,7 +155,7 @@ export function moduleGroup(id: string) {
   // need the stair profiles before the district meshes arrive. Only the
   // car parts belong here. Sports cameras read the full grid on first use.
   if (
-    /^(game|drive-motion|obstacle-grid|college-steps|nanguang-plan|furong-plan|hillside-steps|fengyu-plan|kindergarten-steps|library-steps|reservoir-path|reservoir-loop|actors|hero|sport-(panels|plate|trim|wheels)|vehicle|details)\.ts$/.test(
+    /^(game|obstacle-grid|college-steps|nanguang-plan|furong-plan|hillside-steps|fengyu-plan|kindergarten-steps|library-steps|reservoir-path|reservoir-loop|actors|hero|sport-(panels|plate|trim|wheels)|vehicle|details)\.ts$/.test(
       file,
     )
   )

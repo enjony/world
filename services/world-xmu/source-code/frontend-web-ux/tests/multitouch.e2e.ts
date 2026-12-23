@@ -442,6 +442,42 @@ for (const viewport of [
 ]) {
   test.describe("two hands " + viewport.width, () => {
     test.use({ isMobile: true, hasTouch: true, viewport });
+    test("a moving takeoff keeps travelling before the wings clear the ground", async ({
+      page,
+    }) => {
+      const { send, tap, up, travel, idle } = await hands(page);
+      await send("touchStart", up);
+      await tap("bike");
+      await travel("bike");
+      await page.waitForFunction(() => window.game.speed > 8);
+      // Start watching before the right finger lifts. A single post-flight
+      // position would miss a full stop during the first few tenths of a second.
+      const samples = page.evaluate(async () => {
+        const game = window.game;
+        const positions = [];
+        const end = performance.now() + 4000;
+        while (performance.now() < end) {
+          await new Promise(requestAnimationFrame);
+          if (!game.flying) continue;
+          positions.push({ x: game.player.x, z: game.player.z, y: game.height, v: game.speed });
+          if (positions.length > 1 && game.height - positions[0]!.y > 3) break;
+        }
+        return positions;
+      });
+      await tap("flight");
+      await travel("wing");
+      const points = await samples;
+      expect(points.length).toBeGreaterThan(3);
+      expect(Math.min(...points.map((p) => p.v))).toBeGreaterThan(0);
+      const start = points[0]!,
+        low = points.find((p) => p.y - start.y >= 0.8)!;
+      expect(Math.hypot(low.x - start.x, low.z - start.z)).toBeGreaterThan(0.65);
+      await tap("bike");
+      await travel("jet");
+      await send("touchEnd");
+      await idle();
+      await page.waitForFunction(() => window.game.speed === 0);
+    });
     test("a late tap beside the car keeps the walking thumb active for a safe retry", async ({
       page,
     }) => {
